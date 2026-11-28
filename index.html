@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263d27">
+<title>Flowera — цветы рядом</title>
+<style>
+:root{--green:#263d27;--linen:#f3ebdd;--terra:#c88a58;--ink:#243126;--muted:#6d766b;--white:#fff;--line:#e4ddcf}
+*{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+header{background:var(--green);color:var(--linen);padding:24px 18px 26px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.08em}
+.logo{font-size:27px;font-weight:800;letter-spacing:-.04em}.tag{opacity:.8;font-size:11px}
+h1{font-size:29px;line-height:1.12;margin:26px 0 8px;max-width:330px}
+header p{margin:0;color:#e5e1d5;font-size:14px}
+main{max-width:760px;margin:auto;padding:20px 16px 100px}
+h2{font-size:21px;margin:22px 0 12px}
+.categories{display:flex;gap:8px;overflow:auto;padding-bottom:5px}
+.chip{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--ink);font-size:13px}
+.chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.photo{height:150px;background:linear-gradient(145deg,#e7dfd0,#f6eee1);display:flex;align-items:center;justify-content:center;color:#777c6b;text-align:center;padding:15px;font-size:13px}
+.cardbody{padding:12px}.card h3{font-size:16px;margin:0 0 5px}.price{font-weight:750;font-size:17px}.desc{font-size:12px;color:var(--muted);margin:7px 0 12px;min-height:50px}
+.add,.primary{width:100%;background:var(--green);color:white;border-radius:12px;padding:12px;font-weight:650}
+.secondary{background:#eee8dc;color:var(--green);border-radius:10px;padding:9px 12px}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px;margin-top:18px}
+.cartrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:28px;height:28px;border-radius:50%;background:#eee8dc;color:var(--green)}
+.total{display:flex;justify-content:space-between;font-weight:750;font-size:18px;padding:14px 0}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:7px 12px;font-size:12px}
+nav button strong{display:block;color:var(--green);font-size:13px}
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:10px 15px;border-radius:999px;font-size:13px;display:none;z-index:9}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:190px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="logo">Flowera</div><div class="tag">ЦВЕТЫ РЯДОМ</div></div><div>ДОСТАВКА 24/7</div></div>
+ <h1>Повод улыбнуться уже рядом 🌷</h1>
+ <p>Букеты на каждый день и для особенных моментов.</p>
+</header>
+<main>
+ <section id="catalog">
+  <h2>Выбираем букет</h2>
+  <div class="categories" id="categories"></div>
+  <div class="grid" id="products"></div>
+  <p class="note">Фотографии в этой пробной сборке временно обозначены заглушками. Добавим оригинальные снимки Flowera, не меняя сами букеты.</p>
+ </section>
+ <section id="cart" class="panel hidden">
+  <h2 style="margin-top:0">Корзина</h2>
+  <div id="cartitems"></div>
+  <div class="total"><span>Итого за букеты</span><span id="total">0 ₽</span></div>
+  <h2>Оформление заявки</h2>
+  <form id="orderform">
+   <label for="customer">Ваше имя *</label><input id="customer" required placeholder="Как к вам обращаться">
+   <label for="phone">Телефон *</label><input id="phone" required type="tel" placeholder="+7">
+   <label for="method">Как получить заказ? *</label>
+   <select id="method" required><option value="">Выберите вариант</option><option>Доставка</option><option>Самовывоз</option></select>
+   <div id="addresswrap" class="hidden"><label for="address">Адрес доставки *</label><input id="address" placeholder="Улица, дом, квартира"></div>
+   <label for="date">Дата *</label><input id="date" type="date" required>
+   <label for="time">Желаемое время *</label><input id="time" type="time" required>
+   <label for="comment">Комментарий</label><textarea id="comment" placeholder="Например, пожелания к заказу"></textarea>
+   <p class="note">Нажимая кнопку, вы подтверждаете отправку заявки для связи по заказу. Заказ будет считаться подтверждённым после согласования с Flowera.</p>
+   <button class="primary" type="submit">Подготовить заявку</button>
+  </form>
+  <div id="sendresult" class="hidden">
+   <p><strong>Заявка подготовлена 🌷</strong></p>
+   <p class="note">Скопируйте текст и отправьте его в чат Flowera в MAX. Само сообщение автоматически не отправляется.</p>
+   <textarea id="ordertext" readonly></textarea>
+   <button class="primary" id="copybtn" type="button">Скопировать заявку</button>
+   <p><a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera в MAX</a></p>
+  </div>
+ </section>
+ <section class="panel" id="about">
+  <h2 style="margin-top:0">Flowera — цветы рядом</h2>
+  <p>Поможем выбрать букет и уточним детали заказа.</p>
+  <p><strong>Телефон:</strong> +7 (905) 035-14-89</p>
+  <p><strong>MAX:</strong> <a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Написать Flowera</a></p>
+ </section>
+</main>
+<nav>
+ <button onclick="showSection('catalog')">🌷<strong>Каталог</strong></button>
+ <button onclick="showSection('cart')">🛒<strong>Корзина <span id="navcount"></span></strong></button>
+ <button onclick="showSection('about')">♡<strong>Контакты</strong></button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const products=[
+ {id:1,name:"Розовый комплимент",price:5000,composition:"Розы, альстромерии, диантусы",category:"Авторские букеты",description:"Когда хочется сказать что-то приятное, но одним сообщением уже не отделаешься. Розы, альстромерии и диантусы сделают всё за тебя."},
+ {id:2,name:"Белое солнце",price:2150,composition:"Тюльпаны, танацетум",category:"Авторские букеты",description:"Немного весны в любое время года. Тюльпаны и танацетум — для тех, кому срочно нужна порция хорошего настроения."},
+ {id:3,name:"Красное и белое",price:4500,composition:"Кустовые и одноголовые розы",category:"Авторские букеты",description:"Два цвета, которые прекрасно понимают друг друга. Кустовые и одноголовые розы — сочетание, которому не нужны долгие объяснения."}
+];
+const categories=["Все","Авторские букеты","Монобукеты","Свадебные букеты","Корзины и коробки","Цветы поштучно","Открытки"];
+let active="Все",cart={};
+const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" ₽";
+function renderCategories(){document.getElementById("categories").innerHTML=categories.map(c=>`<button class="chip ${active===c?'active':''}" onclick="setCategory('${c}')">${c}</button>`).join("")}
+function renderProducts(){let list=active==="Все"?products:products.filter(p=>p.category===active);document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">Здесь будет<br>оригинальное фото букета</div><div class="cardbody"><h3>${p.name}</h3><div class="price">${money(p.price)}</div><p class="desc">${p.description}</p><button class="add" onclick="add(${p.id})">В корзину</button></div></article>`).join(""):`<p class="note">В этой категории пока нет товаров. Добавим её, когда появится ассортимент.</p>`}
+function setCategory(c){active=c;renderCategories();renderProducts()}
+function add(id){cart[id]=(cart[id]||0)+1;renderCart();toast("Добавили в корзину 🌷")}
+function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+function renderCart(){let entries=Object.entries(cart);document.getElementById("navcount").textContent=entries.length?"("+entries.reduce((s,[id,q])=>s+q,0)+")":"";let sum=0;document.getElementById("cartitems").innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>x.id==id);sum+=p.price*q;return `<div class="cartrow"><div><strong>${p.name}</strong><div class="note">${money(p.price)} за букет</div><div class="qty"><button type="button" onclick="change(${id},-1)">−</button>${q}<button type="button" onclick="change(${id},1)">+</button></div></div><strong>${money(p.price*q)}</strong></div>`}).join(""):`<p class="note">Корзина пока пустая. Но это легко исправить — выберите букет в каталоге.</p>`;document.getElementById("total").textContent=money(sum);document.querySelector("#orderform").classList.toggle("hidden",!entries.length);document.getElementById("sendresult").classList.add("hidden")}
+function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});if(id==="cart")document.getElementById("cart").classList.remove("hidden")}
+function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",1600)}
+document.getElementById("method").addEventListener("change",e=>{let show=e.target.value==="Доставка";document.getElementById("addresswrap").classList.toggle("hidden",!show);document.getElementById("address").required=show});
+document.getElementById("orderform").addEventListener("submit",e=>{e.preventDefault();let lines=Object.entries(cart).map(([id,q])=>{let p=products.find(x=>x.id==id);return `${p.name} × ${q} — ${money(p.price*q)}`});let total=Object.entries(cart).reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);let msg=`Новая заявка Flowera 🌷\n\n${lines.join("\n")}\n\nИтого за букеты: ${money(total)}\nПолучение: ${document.getElementById("method").value}\nИмя: ${document.getElementById("customer").value}\nТелефон: ${document.getElementById("phone").value}\n${document.getElementById("address").value? "Адрес: "+document.getElementById("address").value+"\n":""}Дата: ${document.getElementById("date").value}\nВремя: ${document.getElementById("time").value}\nКомментарий: ${document.getElementById("comment").value||"нет"}\n\nЗаявка ожидает подтверждения Flowera.`;document.getElementById("ordertext").value=msg;document.getElementById("sendresult").classList.remove("hidden");document.getElementById("sendresult").scrollIntoView({behavior:"smooth"})});
+document.getElementById("copybtn").addEventListener("click",async()=>{let t=document.getElementById("ordertext");try{await navigator.clipboard.writeText(t.value);toast("Заявка скопирована")}catch(e){t.select();document.execCommand("copy");toast("Попробуйте отправить скопированный текст")}});
+renderCategories();renderProducts();renderCart();
+</script>
+</body></html>
