@@ -28,39 +28,38 @@ while (products.length < total) {
   }
 
   const payload = await response.json();
-  if (!Array.isArray(payload.items)) {
-    throw new Error("Unexpected Flowwow response: items[] is missing");
+  if (!Array.isArray(payload.items) || !Number.isInteger(Number(payload.total))) {
+    throw new Error("Unexpected Flowwow response: expected total and items[]");
   }
 
-  total = Number(payload.total ?? payload.items.length);
+  total = Number(payload.total);
   products.push(...payload.items);
 
   if (payload.items.length === 0 || products.length >= total) break;
   page += 1;
 }
 
-const safeProducts = products.map((p) => ({
-  offerId: p.offerId ?? null,
-  productId: p.productId ?? null,
-  name: p.name ?? "",
-  description: p.description ?? "",
-  url: p.url ?? "",
-  images: Array.isArray(p.images) ? p.images : [],
-  isActive: Boolean(p.isActive),
-  isArchived: Boolean(p.isArchived),
-  available: Number(p.available ?? 0),
-  stock: Number(p.stock ?? 0),
-  categoryId: p.categoryId ?? null,
-  subCategoryId: p.subCategoryId ?? null,
-  type: p.type ?? null
-}));
-
+// Keep the original API object so fields not yet mapped (such as photo data)
+// are preserved. Flowwow prices are stored as source data only and are never
+// used as Flowera retail prices.
 const output = {
   source: "Flowwow Seller API",
   shopId: Number(shopId),
   syncedAt: new Date().toISOString(),
-  total: safeProducts.length,
-  products: safeProducts
+  total: products.length,
+  products: products.map((p) => ({
+    offerId: p.offerId ?? null,
+    productId: p.productId ?? null,
+    name: p.name ?? "",
+    isActive: p.isActive ?? null,
+    type: p.type ?? null,
+    available: p.available ?? null,
+    stock: p.stock ?? null,
+    flowwowPrice: p.price ?? null,
+    discount: p.discount ?? null,
+    currencyCode: p.currencyCode ?? null,
+    raw: p
+  }))
 };
 
 await mkdir("data", { recursive: true });
@@ -69,4 +68,4 @@ const content = JSON.stringify(output, null, 2) + "\n";
 let previous = "";
 try { previous = await readFile(path, "utf8"); } catch {}
 await writeFile(path, content);
-console.log(`Retrieved ${safeProducts.length} Flowwow products. ${previous === content ? "No changes." : "Feed updated."}`);
+console.log(`Retrieved ${products.length} Flowwow products. ${previous === content ? "No changes." : "Feed updated."}`);
