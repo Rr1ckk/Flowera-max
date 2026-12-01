@@ -8,7 +8,7 @@
     "Амариллис луковица в красном воске",
     "Амариллис луковица в сиреневом воске"
   ],
-  "note": "Черновик для ручного отбора. flowwowPrice — цена на Flowwow, не цена Flowera. floweraPrice намеренно null. Ничего из этого файла не опубликовано на витрине.",
+  "note": "Черновик для ручного отбора. floweraPrice намеренно null; flowwowPrice — отдельная цена Flowwow и не является ценой Flowera. Категории Flowera назначаются отдельно от категорий Flowwow. Ничего из этого файла не опубликовано на витрине.",
   "products": [
     {
       "flowwowProductId": 77515701,
@@ -382,7 +382,10 @@
         "subCategoryId": 3
       },
       "floweraPrice": null,
-      "status": "needs_manual_review"
+      "status": "draft_only",
+      "floweraCategory": "Композиции",
+      "floweraSubcategory": "В сумочках",
+      "reviewNote": "Цветочная композиция в сумочке; медвежонок — часть оформления, не отдельный товар."
     },
     {
       "flowwowProductId": 76800471,
@@ -642,7 +645,10 @@
         "subCategoryId": 3
       },
       "floweraPrice": null,
-      "status": "needs_manual_review"
+      "status": "draft_only",
+      "floweraCategory": "Композиции",
+      "floweraSubcategory": "В сумочках",
+      "reviewNote": "Цветочная композиция в сумочке; медвежонок — часть оформления, не отдельный товар."
     },
     {
       "flowwowProductId": 76861274,
@@ -1117,6 +1123,42 @@
       },
       "floweraPrice": null,
       "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77027361,
+      "flowwowOfferId": "",
+      "name": "Мишка с сердечком",
+      "description": "Нежная композиция с плюшевым медвежонком). Размер медвежонка 10 см. Размер шляпной коробки: высота 10 см, ширина 10 см.",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1788876371_38514431.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1788876374_11821106.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1788876390_18631663.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1788876380_61055491.jpg"
+      ],
+      "stockSnapshot": 0,
+      "flowwowPrice": "2050.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraCategory": "Композиции",
+      "floweraSubcategory": "В коробках",
+      "floweraPrice": null,
+      "status": "temporarily_unavailable",
+      "reviewNote": "Композиция с плюшевым медвежонком. В последней синхронизации Flowwow остаток 0; сохранить в черновике, не показывать как доступный товар."
     }
-  ]
+  ],
+  "floweraCategoryNotes": {
+    "Композиции": {
+      "В сумочках": [
+        "Мишка в кружевах",
+        "Ромашки и мишка"
+      ],
+      "В коробках": [
+        "Мишка с сердечком"
+      ]
+    },
+    "note": "Игрушки-медвежата внутри этих товаров — часть цветочной композиции, не самостоятельные подарки или допродажи."
+  }
 }
