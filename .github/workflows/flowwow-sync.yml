@@ -1,0 +1,43 @@
+name: Sync Flowwow catalog
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flowwow-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Read catalog from Flowwow
+        env:
+          FLOWWOW_API_TOKEN: ${{ secrets.FLOWWOW_API_TOKEN }}
+          FLOWWOW_SHOP_ID: "385598"
+        run: node scripts/sync-flowwow.mjs
+
+      - name: Save updated feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/flowwow-products.json
+          if git diff --cached --quiet; then
+            echo "No catalog changes to commit."
+          else
+            git commit -m "Sync Flowwow catalog"
+            git push
+          fi
