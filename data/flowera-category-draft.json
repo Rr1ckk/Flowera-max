@@ -15,8 +15,8 @@
   ],
   "counts": {
     "total": 57,
-    "provisional": 26,
-    "needsReview": 31
+    "provisional": 27,
+    "needsReview": 30
   },
   "products": [
     {
@@ -166,10 +166,10 @@
     {
       "flowwowProductId": 77473833,
       "name": "Лавандовый аромат",
-      "proposedCategory": null,
+      "proposedCategory": "Авторские букеты",
       "proposedSubcategory": null,
-      "status": "needs_review",
-      "evidence": null,
+      "status": "provisional",
+      "evidence": "В описании прямо сказано «букет с чудесным запахом маттиолы»; состав не подтверждает монобукет.",
       "flowwowDescription": "букет с чудесным запахом маттиолы",
       "flowwowProductStatus": "draft_only",
       "flowwowPrice": "2650.00",
