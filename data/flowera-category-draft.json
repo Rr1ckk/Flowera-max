@@ -1,7 +1,7 @@
 {
   "title": "Flowera — черновик распределения каталога по категориям",
   "source": "Flowwow snapshot data/flowera-draft.json; categories are Flowera's own, not Flowwow category IDs",
-  "note": "Консервативная черновая сортировка: категория назначается только по явному указанию формы композиции или букета/состава в описании. Flowwow category IDs не используются как категории Flowera. Неуверенные товары оставлены без категории до сверки фото/состава. Flowwow price is not Flowera price.",
+  "note": "Консервативная черновая сортировка: категория назначается только по явному указанию формы композиции или букета/состава в описании. Flowwow category IDs не используются как категории Flowera. Неуверенные товары оставлены без категории до сверки фото/состава. Две предварительные категории монобукетов (15 поцелуев, Сантини) требуют дополнительной проверки по фото/составу. Flowwow price is not Flowera price.",
   "taxonomy": [
     "Авторские букеты",
     "Монобукеты",
@@ -15,17 +15,17 @@
   ],
   "counts": {
     "total": 57,
-    "provisional": 27,
-    "needsReview": 30
+    "provisional": 29,
+    "needsReview": 28
   },
   "products": [
     {
       "flowwowProductId": 77515701,
       "name": "15 поцелуев",
-      "proposedCategory": null,
+      "proposedCategory": "Монобукеты",
       "proposedSubcategory": null,
-      "status": "needs_review",
-      "evidence": null,
+      "status": "provisional",
+      "evidence": "В описании указан один вид цветка — роза, высота 70 см. Количество 15 по названию не считаем подтверждённым; сверить фото/состав.",
       "flowwowDescription": "роза высота 70 см",
       "flowwowProductStatus": "draft_only",
       "flowwowPrice": "6500.00",
@@ -490,10 +490,10 @@
     {
       "flowwowProductId": 76270477,
       "name": "Сантини",
-      "proposedCategory": null,
+      "proposedCategory": "Монобукеты",
       "proposedSubcategory": null,
-      "status": "needs_review",
-      "evidence": null,
+      "status": "provisional",
+      "evidence": "Название указывает на сантини; предварительно монобукет, но нужно подтвердить по фото/составу, что нет других цветов.",
       "flowwowDescription": "нежный букет для самой нежной",
       "flowwowProductStatus": "draft_only",
       "flowwowPrice": "3500.00",
