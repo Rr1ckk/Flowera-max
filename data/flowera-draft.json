@@ -1,0 +1,1122 @@
+{
+  "source": "Flowwow seller API snapshot",
+  "shopId": 385598,
+  "syncedAt": "2026-12-01T19:42:04.946Z",
+  "totalActiveInStock": 59,
+  "excludedFromDraft": [
+    "Амариллис луковица в белом воске",
+    "Амариллис луковица в красном воске",
+    "Амариллис луковица в сиреневом воске"
+  ],
+  "note": "Черновик для ручного отбора. flowwowPrice — цена на Flowwow, не цена Flowera. floweraPrice намеренно null. Ничего из этого файла не опубликовано на витрине.",
+  "products": [
+    {
+      "flowwowProductId": 77515701,
+      "flowwowOfferId": "",
+      "name": "15 поцелуев",
+      "description": "роза высота 70 см",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1792934469_54532504.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1792934471_32472746.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1792934467_76347785.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "6500.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76848082,
+      "flowwowOfferId": "",
+      "name": "Белое золото",
+      "description": "большой стойкий букет",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1787388856_89266471.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1787388857_44645549.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/82/1787388854_86085182.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3290.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77100514,
+      "flowwowOfferId": "",
+      "name": "Белые розы",
+      "description": "букет из 25 российских роз, высота розы 50 см",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/97/1789545844_61297497.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1789545903_69674154.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1789545824_74951995.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "6300.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77513555,
+      "flowwowOfferId": "",
+      "name": "Белый танец",
+      "description": "размер сумочки 10*10 см, ручка 20 см",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792923697_85695130.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1792923692_37114514.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1450.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 78030517,
+      "flowwowOfferId": "",
+      "name": "Вишневые сумерки",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1796152171_82703631.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3760.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77528849,
+      "flowwowOfferId": "",
+      "name": "Восторг",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1793040455_86108656.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3400.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77949254,
+      "flowwowOfferId": "",
+      "name": "Гармония цвета",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/24/1795760954_46307424.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1795760956_41570017.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1795760952_39191563.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "5400.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77974966,
+      "flowwowOfferId": "",
+      "name": "Голубая мечта",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1795848023_94969932.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1650.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76858694,
+      "flowwowOfferId": "",
+      "name": "Голубое небо",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1787486948_78939799.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1787486952_21376858.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1787486945_36766323.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76904053,
+      "flowwowOfferId": "",
+      "name": "Для самой милой",
+      "description": "Яркая сумочка с гипсофилой",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1787830439_95753464.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1787830442_92685832.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1787830437_61662925.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1850.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77767458,
+      "flowwowOfferId": "",
+      "name": "Желтое облачко",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1794675868_84303838.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1794675873_53197439.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1794675863_27674749.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3350.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 78030466,
+      "flowwowOfferId": "",
+      "name": "Зимнее утро",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796151945_93909084.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796151941_87150885.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77473833,
+      "flowwowOfferId": "",
+      "name": "Лавандовый аромат",
+      "description": "букет с чудесным запахом маттиолы",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/02/1792651310_67299802.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1792651312_21686725.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1792651308_93682832.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2650.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77575908,
+      "flowwowOfferId": "",
+      "name": "Малиновое настроение",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/78/1793283741_41033978.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1793283733_67260587.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3850.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77863436,
+      "flowwowOfferId": "",
+      "name": "Милой маме",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1795278468_48181949.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1795278472_87049392.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/59/1795278465_89819359.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3450.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76909987,
+      "flowwowOfferId": "",
+      "name": "Мини сумочка желтая",
+      "description": "Яркая сумочка",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1787854912_27774074.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/82/1787854908_10055882.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1250.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76910018,
+      "flowwowOfferId": "",
+      "name": "Мини сумочка лаванда",
+      "description": "Яркая сумочка с фиолетовой хризантемой",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1787855073_87075815.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/01/1787855078_31264101.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1787855069_62657219.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1250.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76910003,
+      "flowwowOfferId": "",
+      "name": "Мини сумочка ромашки",
+      "description": "Можно изменить цвет сумочки на ваше пожелание",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1787854991_61650569.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/43/1787854995_73671543.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1787854986_82989321.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1250.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77190652,
+      "flowwowOfferId": "",
+      "name": "Мишка в кружевах",
+      "description": "размер мишки 8 см, размер сумочки 10 см+ ручка 20 см",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1790275607_78391100.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1790275609_12000146.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1790275605_27564494.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1430.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "needs_manual_review"
+    },
+    {
+      "flowwowProductId": 76800471,
+      "flowwowOfferId": "",
+      "name": "Мятно-зеленый",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/55/1786989681_82476555.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/79/1786989684_98130879.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1786989678_95329992.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3490.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76861344,
+      "flowwowOfferId": "",
+      "name": "Невеста",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1787501208_14268654.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/61/1787501205_48412761.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2370.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77027725,
+      "flowwowOfferId": "",
+      "name": "Нежная коробочка",
+      "description": "Нежная и стойкая коробочка из хризантемы с диантусами",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/47/1788878316_58804647.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/18/1788878321_55155918.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1788878313_81069128.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2820.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76036997,
+      "flowwowOfferId": "",
+      "name": "Нежное сердце",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1780656526_30607606.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/09/1780656530_90078209.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1780656523_26717371.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2450.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77863504,
+      "flowwowOfferId": "",
+      "name": "Нежные руки",
+      "description": "композиция в шляпной коробке. размер самой коробки 10*10 см.",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/20/1795278915_68938620.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1795278920_74072004.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1795278911_88921714.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3390.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77677739,
+      "flowwowOfferId": "",
+      "name": "Осеннее волшебство",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794052220_95301168.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1794052224_74306171.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/59/1794052217_39179959.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3450.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77318704,
+      "flowwowOfferId": "",
+      "name": "Осенний букет",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1791367092_48031180.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1791367093_48220640.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1791367094_13192272.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "5500.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 78030305,
+      "flowwowOfferId": "",
+      "name": "Праздничный день",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/93/1796151275_79620993.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1796151278_82881695.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1796151271_67972639.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "4270.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77986328,
+      "flowwowOfferId": "",
+      "name": "Пурпурный поцелуй",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795866306_91523998.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1795866309_54437038.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1795866303_85064594.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1500.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 75962839,
+      "flowwowOfferId": "",
+      "name": "Розовое счастье",
+      "description": "Нежные розовые колокольчики эустомы, в бутонах похожи на розы. Нежный розовый оттенок цветов для самой нежной!",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1780130787_39721842.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1780130791_37348067.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/26/1780130784_71134126.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "4760.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77473761,
+      "flowwowOfferId": "",
+      "name": "Розовый вечер",
+      "description": "большой букет в нежных тонах",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1792650839_40140942.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1792650837_95564483.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "5300.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76416473,
+      "flowwowOfferId": "",
+      "name": "Розовый мир",
+      "description": "композиция в шляпной коробке - оригинальный и стойкий подарок!",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1783752928_59031741.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1783753021_88041515.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1783754012_28380869.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/65/1783754015_86250165.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1783754008_53069528.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "6150.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77190639,
+      "flowwowOfferId": "",
+      "name": "Ромашки и мишка",
+      "description": "размер мишки 8 см, размер сумочки 10 см+ручка 20 см",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1790275449_71989908.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/12/1790275452_25960412.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1790275447_90891041.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1430.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "needs_manual_review"
+    },
+    {
+      "flowwowProductId": 76861274,
+      "flowwowOfferId": "",
+      "name": "Ромашковая коробочка",
+      "description": "композиция в шляпной коробке. размер самой коробки: 10 высота, 10 ширина",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1787500741_64053752.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1787500744_26086688.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1787500738_83787094.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1220.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76416007,
+      "flowwowOfferId": "",
+      "name": "Ромашковое настроение",
+      "description": "композиция в деревянном ящичке розового цвета, с ручкой, который в последующем можно использовать для хранения мелочей",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1783747980_81275358.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1783747983_94552298.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3850.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76386518,
+      "flowwowOfferId": "",
+      "name": "Ромашковый бум",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1783515591_66234394.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1783515688_15505114.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3250.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76191345,
+      "flowwowOfferId": "",
+      "name": "Ромашковый чай",
+      "description": "Нежный букет с ромашками",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/20/1781865399_88272320.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1781865395_28597515.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3150.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77949046,
+      "flowwowOfferId": "",
+      "name": "Роскошный бордо",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1795759870_49735967.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1795759873_29323491.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1795759868_89205552.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "5900.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77297354,
+      "flowwowOfferId": "",
+      "name": "Само совершенство",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1791187550_84439604.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1791187553_21458763.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1791187547_97093885.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77863470,
+      "flowwowOfferId": "",
+      "name": "Самой родной",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795278665_41176523.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "4950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76270477,
+      "flowwowOfferId": "",
+      "name": "Сантини",
+      "description": "нежный букет для самой нежной",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1782557772_54905083.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1782557768_70600442.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3500.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76560686,
+      "flowwowOfferId": "",
+      "name": "Свежесть и нежность",
+      "description": "огромный белый букет",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1784912636_97005230.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1784912637_10854023.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1784912635_14416374.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "5250.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76934434,
+      "flowwowOfferId": "",
+      "name": "Сиреневое счастье",
+      "description": "Букет из крашеной хризантемы",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1788074526_72660295.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1650.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77528416,
+      "flowwowOfferId": "",
+      "name": "Сиреневый аромат",
+      "description": "букет из ароматной маттиолы",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1793035188_71135273.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1793035183_63231627.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76775629,
+      "flowwowOfferId": "",
+      "name": "Сливочные розы",
+      "description": "букет из пионовидных кустовых роз сорта Павлова",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/10/1786779467_54284510.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/34/1786779468_29430134.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1786779466_71201457.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "5390.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76571878,
+      "flowwowOfferId": "",
+      "name": "Сливочный крем",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1784988612_38638751.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1784988616_94585642.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1784988609_56369192.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "5950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77767501,
+      "flowwowOfferId": "",
+      "name": "Солнечные лучики",
+      "description": "композиция в сумочке. размер сумочки 10*10 см",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/33/1794676180_79409833.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794676185_28931968.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1794676176_62982227.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1750.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77820594,
+      "flowwowOfferId": "",
+      "name": "Солнечный день",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025922_52837183.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025925_25955736.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025918_55852736.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "4250.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77984628,
+      "flowwowOfferId": "",
+      "name": "Солнечный поцелуй",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1795863695_63368506.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1795863699_61656527.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1795863686_24574485.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "1610.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76323993,
+      "flowwowOfferId": "",
+      "name": "Супер нежность",
+      "description": "Нежная и стойкая корзиночка",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1783012896_25676027.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1783012897_64560169.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1783012894_57236556.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76859044,
+      "flowwowOfferId": "",
+      "name": "Счастливая мечта",
+      "description": "большой букет из кустовой хризантемы, французских роз и альстромерии",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/75/1787488253_87107775.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1787488250_86831688.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "6400.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77820477,
+      "flowwowOfferId": "",
+      "name": "Сюрприз для мамы",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1795025080_36120563.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1795025084_87230069.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025077_51926483.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2250.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77517422,
+      "flowwowOfferId": "",
+      "name": "Три желания",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1792946972_62496432.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/33/1792946970_22045433.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2350.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 78030423,
+      "flowwowOfferId": "",
+      "name": "Трио",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1796151742_27804164.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796151746_58833621.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1796151739_73474767.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "2850.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77515593,
+      "flowwowOfferId": "",
+      "name": "Утро в Париже",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1792933905_21718857.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1792933909_70315936.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1792933901_40951574.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "6950.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 1
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 77767594,
+      "flowwowOfferId": "",
+      "name": "Французский поцелуй",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1794677012_47270677.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1794677016_83576872.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1794677021_54422562.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1794677007_23238700.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "3850.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 3
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    },
+    {
+      "flowwowProductId": 76972065,
+      "flowwowOfferId": "",
+      "name": "Хризантемовый рай",
+      "description": "",
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1788370242_40381171.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1788370245_17281905.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1788370248_56337636.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1788370240_45083156.jpg"
+      ],
+      "stockSnapshot": 1,
+      "flowwowPrice": "4270.00",
+      "currencyCode": "RUB",
+      "flowwowCategory": {
+        "categoryId": 1,
+        "subCategoryId": 2
+      },
+      "floweraPrice": null,
+      "status": "draft_only"
+    }
+  ]
+}
