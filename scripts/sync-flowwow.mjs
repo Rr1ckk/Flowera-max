@@ -23,8 +23,8 @@ while (products.length < total) {
   });
 
   if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Flowwow API returned HTTP ${response.status}: ${body.slice(0, 500)}`);
+    // Do not print the response body: API errors can contain private information.
+    throw new Error(`Flowwow API returned HTTP ${response.status}`);
   }
 
   const payload = await response.json();
@@ -34,38 +34,62 @@ while (products.length < total) {
 
   total = Number(payload.total);
   products.push(...payload.items);
-
   if (payload.items.length === 0 || products.length >= total) break;
   page += 1;
 }
 
-// Keep the original API object so fields not yet mapped (such as photo data)
-// are preserved. Flowwow prices are stored as source data only and are never
-// used as Flowera retail prices.
-const output = {
+// Keep only fields needed to review and display products.
+// Flowwow prices are deliberately not copied into Flowera's public catalog data.
+const normalized = products.map((p) => ({
+  productId: p.productId ?? null,
+  name: p.name ?? "",
+  description: p.description ?? "",
+  isActive: p.isActive === true,
+  isArchived: p.isArchived === true,
+  available: p.available ?? null,
+  stock: p.stock ?? null,
+  sourceCategoryId: p.categoryId ?? null,
+  sourceSubCategoryId: p.subCategoryId ?? null,
+  images: Array.isArray(p.images) ? p.images : [],
+  flowwowUrl: p.url ?? ""
+}));
+
+const feed = {
   source: "Flowwow Seller API",
   shopId: Number(shopId),
   syncedAt: new Date().toISOString(),
-  total: products.length,
-  products: products.map((p) => ({
-    offerId: p.offerId ?? null,
-    productId: p.productId ?? null,
-    name: p.name ?? "",
-    isActive: p.isActive ?? null,
-    type: p.type ?? null,
-    available: p.available ?? null,
-    stock: p.stock ?? null,
-    flowwowPrice: p.price ?? null,
-    discount: p.discount ?? null,
-    currencyCode: p.currencyCode ?? null,
-    raw: p
-  }))
+  total: normalized.length,
+  products: normalized
+};
+
+// Draft excludes inactive items and bulb products (not part of Flowera's assortment).
+// Flowera category and Flowera price remain blank until manually approved.
+const draftProducts = normalized
+  .filter((p) => p.isActive && p.sourceCategoryId !== 41)
+  .map((p) => ({
+    ...p,
+    floweraCategory: "",
+    floweraPrice: null,
+    reviewStatus: "needs_review"
+  }));
+
+const draft = {
+  note: "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
+  syncedAt: feed.syncedAt,
+  total: draftProducts.length,
+  products: draftProducts
 };
 
 await mkdir("data", { recursive: true });
-const path = "data/flowwow-products.json";
-const content = JSON.stringify(output, null, 2) + "\n";
-let previous = "";
-try { previous = await readFile(path, "utf8"); } catch {}
-await writeFile(path, content);
-console.log(`Retrieved ${products.length} Flowwow products. ${previous === content ? "No changes." : "Feed updated."}`);
+const outputs = [
+  ["data/flowwow-products.json", feed],
+  ["data/flowera-catalog-draft.json", draft]
+];
+
+for (const [path, value] of outputs) {
+  const content = JSON.stringify(value, null, 2) + "\n";
+  let previous = "";
+  try { previous = await readFile(path, "utf8"); } catch {}
+  await writeFile(path, content);
+  console.log(`${path}: ${value.total} products. ${previous === content ? "No changes." : "Updated."}`);
+}
