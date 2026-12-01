@@ -6,50 +6,67 @@
 <meta name="theme-color" content="#263d27">
 <title>Flowera — цветы рядом</title>
 <style>
-:root{--green:#263d27;--linen:#f3ebdd;--terra:#c88a58;--ink:#243126;--muted:#6d766b;--white:#fff;--line:#e4ddcf}
-*{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
-header{background:var(--green);color:var(--linen);padding:24px 18px 26px;border-radius:0 0 24px 24px}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.08em}
-.logo{font-size:27px;font-weight:800;letter-spacing:-.04em}.tag{opacity:.8;font-size:11px}
-h1{font-size:29px;line-height:1.12;margin:26px 0 8px;max-width:330px}
-header p{margin:0;color:#e5e1d5;font-size:14px}
-main{max-width:760px;margin:auto;padding:20px 16px 100px}
-h2{font-size:21px;margin:22px 0 12px}
-.categories{display:flex;gap:8px;overflow:auto;padding-bottom:5px}
-.chip{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--ink);font-size:13px}
-.chip.active{background:var(--green);color:#fff;border-color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden}
-.photo{height:150px;background:linear-gradient(145deg,#e7dfd0,#f6eee1);display:flex;align-items:center;justify-content:center;color:#777c6b;text-align:center;padding:15px;font-size:13px}
-.cardbody{padding:12px}.card h3{font-size:16px;margin:0 0 5px}.price{font-weight:750;font-size:17px}.desc{font-size:12px;color:var(--muted);margin:7px 0 12px;min-height:50px}
-.add,.primary{width:100%;background:var(--green);color:white;border-radius:12px;padding:12px;font-weight:650}
+:root{--green:#263d27;--green2:#354b35;--linen:#f3ebdd;--terra:#c88a58;--ink:#243126;--muted:#73796e;--white:#fff;--line:#e7dfd1;--paper:#fbf9f4;--shadow:0 12px 32px rgba(38,61,39,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}a{color:inherit}
+header{position:relative;overflow:hidden;background:var(--green);color:var(--linen);padding:22px 20px 34px;border-radius:0 0 30px 30px;isolation:isolate}
+header:before{content:"";position:absolute;width:270px;height:270px;border:1px solid rgba(243,235,221,.18);border-radius:50%;right:-105px;top:82px;z-index:-1}
+header:after{content:"✳";position:absolute;right:18px;top:112px;font-size:150px;line-height:1;color:rgba(200,138,88,.25);transform:rotate(-14deg);z-index:-1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:.13em}
+.logo{font-size:29px;font-weight:850;letter-spacing:-.06em;line-height:1}.tag{opacity:.72;font-size:9px;letter-spacing:.2em;margin-top:5px}.delivery{border:1px solid rgba(243,235,221,.35);border-radius:99px;padding:8px 11px;font-size:10px;letter-spacing:.1em}
+.hero-copy{position:relative;max-width:560px;padding-top:38px}.eyebrow{font-size:10px;letter-spacing:.16em;color:#e3c6a9;font-weight:700}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.02;letter-spacing:-.055em;margin:15px 0 13px;max-width:440px}
+header p{margin:0;color:#e5e1d5;font-size:14px;max-width:300px}
+.hero-link{display:inline-flex;align-items:center;gap:18px;margin-top:23px;background:var(--terra);color:#1f2c20;text-decoration:none;padding:12px 17px;border-radius:999px;font-size:13px;font-weight:750;box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.hero-link span{font-size:18px}.scribble{display:block;margin:15px 0 0 8px;color:#e7d6c3;font-size:12px;font-style:italic;transform:rotate(-3deg)}
+main{max-width:900px;margin:auto;padding:25px 16px 110px}
+.section-kicker{font-size:10px;letter-spacing:.16em;color:var(--terra);font-weight:800}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:6px 0 15px}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.04em;margin:0}
+.section-note{font-size:12px;color:var(--muted);max-width:125px;text-align:right}
+.categories{display:flex;gap:8px;overflow:auto;padding:3px 1px 12px;scrollbar-width:none}.categories::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--ink);font-size:12px;transition:.2s}
+.chip.active{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 10px rgba(38,61,39,.14)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 4px 15px rgba(38,61,39,.035);transition:transform .2s,box-shadow .2s}
+.photo{position:relative;aspect-ratio:1/1;min-height:130px;background:linear-gradient(145deg,#e9e1d3,#f7f1e7);display:flex;align-items:center;justify-content:center;color:#74796c;text-align:center;padding:15px;font-size:12px}
+.photo:before{content:"✳";position:absolute;top:10px;right:13px;color:rgba(200,138,88,.65);font-size:23px;transform:rotate(12deg)}
+.photo:after{content:"FLOWERA";position:absolute;bottom:10px;left:12px;font-size:8px;letter-spacing:.2em;color:rgba(38,61,39,.42)}
+.cardbody{padding:13px}.card h3{font-size:15px;line-height:1.25;margin:0 0 7px;letter-spacing:-.02em}.price{font-weight:800;font-size:18px;color:var(--green)}.desc{font-size:12px;line-height:1.45;color:var(--muted);margin:8px 0 13px;min-height:68px}
+.add,.primary{width:100%;background:var(--green);color:white;border-radius:12px;padding:12px;font-weight:700;font-size:13px;transition:background .2s}
+.add:active,.primary:active{background:var(--green2);transform:scale(.99)}
 .secondary{background:#eee8dc;color:var(--green);border-radius:10px;padding:9px 12px}
 .note{font-size:12px;color:var(--muted);margin-top:12px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px;margin-top:18px}
-.cartrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.qty{display:flex;align-items:center;gap:10px}.qty button{width:28px;height:28px;border-radius:50%;background:#eee8dc;color:var(--green)}
-.total{display:flex;justify-content:space-between;font-weight:750;font-size:18px;padding:14px 0}
-label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
-textarea{min-height:75px;resize:vertical}
-.hidden{display:none!important}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:transparent;color:var(--muted);padding:7px 12px;font-size:12px}
-nav button strong{display:block;color:var(--green);font-size:13px}
-.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:10px 15px;border-radius:999px;font-size:13px;display:none;z-index:9}
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:190px}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:20px;box-shadow:var(--shadow)}
+.panel h2{margin-bottom:13px}.cartrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:10px;margin-top:8px}.qty button{width:29px;height:29px;border-radius:50%;background:var(--linen);color:var(--green);font-weight:800}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:15px 0}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(200,138,88,.13)}
+textarea{min-height:78px;resize:vertical}.hidden{display:none!important}
+#about{background:var(--linen);border-color:#e9dfcf;box-shadow:none}#about h2{color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:6px 15px;font-size:17px;min-width:76px}
+nav button strong{display:block;color:var(--green);font-size:11px;font-weight:700}
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:10px 16px;border-radius:999px;font-size:13px;display:none;z-index:9;box-shadow:var(--shadow)}
+#sendresult{overflow-wrap:anywhere}
+@media(min-width:600px){header{padding:28px max(24px,calc((100vw - 860px)/2)) 42px}.hero-copy{padding-top:48px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.photo{aspect-ratio:4/3}.cardbody{padding:15px}.desc{min-height:58px}main{padding-top:34px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
- <div class="top"><div><div class="logo">Flowera</div><div class="tag">ЦВЕТЫ РЯДОМ</div></div><div>ДОСТАВКА 24/7</div></div>
- <h1>Повод улыбнуться уже рядом 🌷</h1>
- <p>Букеты на каждый день и для особенных моментов.</p>
+ <div class="top"><div><div class="logo">Flowera</div><div class="tag">ЦВЕТЫ РЯДОМ</div></div><div class="delivery">ДОСТАВКА 24/7</div></div>
+ <div class="hero-copy">
+  <div class="eyebrow">БУКЕТЫ • КОМПОЗИЦИИ • ДОСТАВКА</div>
+  <h1>Цветы, которые говорят за тебя.</h1>
+  <p>На каждый день, для важных слов и просто потому что захотелось.</p>
+  <a class="hero-link" href="#catalog">Выбрать букет <span>↘</span></a>
+  <span class="scribble">с любовью, без повода</span>
+ </div>
 </header>
 <main>
  <section id="catalog">
-  <h2>Выбираем букет</h2>
+  <div class="section-kicker">НАШ ЦВЕТОЧНЫЙ ОТДЕЛ</div><div class="section-head"><h2>Выбираем букет</h2><div class="section-note">Листай, выбирай,<br>радуй кого-то ♡</div></div>
   <div class="categories" id="categories"></div>
   <div class="grid" id="products"></div>
   <p class="note">Фотографии в этой пробной сборке временно обозначены заглушками. Добавим оригинальные снимки Flowera, не меняя сами букеты.</p>
