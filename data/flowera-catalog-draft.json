@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-01T20:36:16.744Z",
-  "total": 82,
+  "syncedAt": "2026-12-02T21:36:35.117Z",
+  "total": 79,
   "products": [
     {
       "productId": 77515701,
@@ -63,26 +63,6 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 77100514,
-      "name": "Белые розы",
-      "description": "букет из 25 российских роз, высота розы 50 см",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/97/1789545844_61297497.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1789545903_69674154.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1789545824_74951995.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/belye-rozy-3178",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
       "productId": 77513555,
       "name": "Белый танец",
       "description": "размер сумочки 10*10 см, ручка 20 см",
@@ -97,9 +77,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1792923692_37114514.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/beliy-tanec-9641",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 78030517,
@@ -135,26 +115,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1793040455_86108656.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/vostorg-4300",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 77949254,
-      "name": "Гармония цвета",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/24/1795760954_46307424.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1795760956_41570017.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1795760952_39191563.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/garmoniya-cveta-3532",
       "floweraCategory": "",
       "floweraPrice": null,
       "reviewStatus": "needs_review"
@@ -199,6 +159,27 @@
       "reviewStatus": "needs_review"
     },
     {
+      "productId": 77759477,
+      "name": "Для лучшей мамы на свете",
+      "description": "композиция в шляпной коробке из стойких цветов нежных оттенков произведет неизгладимое впечатление!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/45/1794639590_37113745.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1794639595_29393099.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1794639600_83980663.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1794639584_75208523.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/dlya-luchshey-mamy-na-svete",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 76904053,
       "name": "Для самой милой",
       "description": "Яркая сумочка с гипсофилой",
@@ -214,9 +195,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1787830437_61662925.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/dlya-samoy-miloy-2905",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77767458,
@@ -239,20 +220,21 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 78030466,
-      "name": "Зимнее утро",
+      "productId": 78034805,
+      "name": "Жемчужный",
       "description": "",
       "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
+      "sourceSubCategoryId": 1,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796151945_93909084.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796151941_87150885.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1796202066_99229705.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1796202071_50446276.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1796202062_25612669.jpg"
       ],
-      "flowwowUrl": "https://flowwow.com/zimnee-utro-1987",
+      "flowwowUrl": "https://flowwow.com/zhemchuzhniy-8364",
       "floweraCategory": "",
       "floweraPrice": null,
       "reviewStatus": "needs_review"
@@ -277,6 +259,25 @@
       "reviewStatus": "needs_review"
     },
     {
+      "productId": 76351506,
+      "name": "Корзина Любви",
+      "description": "большая оригинальная композиция в корзине, которую в последующем можно использовать для хранения мелочей дома, стойкие цветы в нежной цветовой гамме",
+      "isActive": true,
+      "isArchived": false,
+      "available": 4,
+      "stock": 0,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 4,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1783247963_17453062.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/96/1783247962_36314996.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/korzina-lyubvi-9797",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 75363598,
       "name": "Корзинка Розовая Любовь",
       "description": "Нежно розовая сумка для самой милой девочки🌸",
@@ -291,9 +292,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1775820416_69067331.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/korzinka-rozovaya-lyubov",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75562972,
@@ -311,9 +312,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1778858149_69973992.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/korzinka-s-gipsofilami-siniy-m",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77473833,
@@ -331,46 +332,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1792651308_93682832.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/lavandoviy-aromat-9413",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 77575908,
-      "name": "Малиновое настроение",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/78/1793283741_41033978.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1793283733_67260587.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/malinovoe-nastroenie-3122",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 77863436,
-      "name": "Милой маме",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1795278468_48181949.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1795278472_87049392.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/59/1795278465_89819359.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/miloy-mame-1544",
       "floweraCategory": "",
       "floweraPrice": null,
       "reviewStatus": "needs_review"
@@ -390,9 +351,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/82/1787854908_10055882.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/mini-sumochka-zheltaya",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76910018,
@@ -410,9 +371,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1787855069_62657219.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/mini-sumochka-lavanda",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76910003,
@@ -430,9 +391,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1787854986_82989321.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/mini-sumochka-romashki",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77190652,
@@ -450,9 +411,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1790275605_27564494.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/mishka-v-kruzhevah",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77027361,
@@ -471,9 +432,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1788876380_61055491.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/mishka-s-serdechkom-4033",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76800471,
@@ -510,9 +471,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/61/1787501205_48412761.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nevesta-3755",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77027725,
@@ -530,9 +491,48 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1788878313_81069128.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnaya-korobochka-8874",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 77827946,
+      "name": "Нежная сказка",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/89/1795084408_30045989.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1795084410_73476208.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/81/1795084405_53467081.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/nezhnaya-skazka-7526",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 77745160,
+      "name": "Нежная улыбка",
+      "description": "Композиция в шляпной коробке. Размер самой коробки 20*20 см.",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/65/1794543516_86547465.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/79/1794543508_16966779.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/nezhnaya-ulybka-3558",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76036997,
@@ -550,9 +550,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1780656523_26717371.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnoe-serdce-3084",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77863504,
@@ -570,9 +570,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1795278911_88921714.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnye-ruki",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75654989,
@@ -687,9 +687,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1783013369_84576627.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/obyatiya-cvetov",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77677739,
@@ -712,26 +712,6 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 77318704,
-      "name": "Осенний букет",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1791367092_48031180.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1791367093_48220640.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1791367094_13192272.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/osenniy-buket-1856",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
-    },
-    {
       "productId": 75992384,
       "name": "Первое свидание",
       "description": "композиция в шляпной коробке",
@@ -747,26 +727,26 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1780380575_86693388.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/pervoe-svidanie-6714",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
-      "productId": 78030305,
-      "name": "Праздничный день",
-      "description": "",
+      "productId": 77473980,
+      "name": "Признание в любви",
+      "description": "Шикарная корзина стойких цветов! размер корзины длина 35 см, высота 15 см, ручка 30 см, ширина 25 см",
       "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
+      "sourceSubCategoryId": 4,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/93/1796151275_79620993.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1796151278_82881695.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1796151271_67972639.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1792652306_25043516.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1792652309_61140417.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1792652304_36881984.jpg"
       ],
-      "flowwowUrl": "https://flowwow.com/buket-8839",
+      "flowwowUrl": "https://flowwow.com/priznanie-v-lyubvi-4927",
       "floweraCategory": "",
       "floweraPrice": null,
       "reviewStatus": "needs_review"
@@ -807,9 +787,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/78/1780303593_22745778.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozovaya-nezhnost-4420",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76934415,
@@ -831,6 +811,26 @@
       "reviewStatus": "needs_review"
     },
     {
+      "productId": 77415857,
+      "name": "Розовое совершенство",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792159148_21228330.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1792159154_87375740.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1792159144_47543316.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/rozovoe-sovershenstvo-1520",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 75962839,
       "name": "Розовое счастье",
       "description": "Нежные розовые колокольчики эустомы, в бутонах похожи на розы. Нежный розовый оттенок цветов для самой нежной!",
@@ -846,25 +846,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/26/1780130784_71134126.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozovoe-schaste-5896",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 77473761,
-      "name": "Розовый вечер",
-      "description": "большой букет в нежных тонах",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1792650839_40140942.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1792650837_95564483.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/rozoviy-vecher-2044",
       "floweraCategory": "",
       "floweraPrice": null,
       "reviewStatus": "needs_review"
@@ -906,9 +887,29 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1783754008_53069528.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozoviy-mir-6559",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 76847691,
+      "name": "Романтичная история",
+      "description": "очень красивые необычные пионовидные розы",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1787386278_28414152.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1787386279_96880046.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/89/1787386277_43777389.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/romantichnaya-istoriya-5780",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75877970,
@@ -926,9 +927,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1779451645_23060832.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romashki-8133",
-      "floweraCategory": "Авторские букеты",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77190639,
@@ -946,9 +947,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1790275447_90891041.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romashki-i-mishka",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 76280858,
+      "name": "Ромашки 🌸",
+      "description": "букет из ромашковой кустовой хризантемы - имитация ромашек",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1782662545_54734452.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/01/1782662543_59661801.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/romashki-dlya-natashki-7629",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76861274,
@@ -966,9 +986,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1787500738_83787094.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romashkovaya-korobochka-8485",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76416007,
@@ -985,9 +1005,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1783747983_94552298.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romashkovoe-nastroenie-5297",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76386518,
@@ -1107,25 +1127,6 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 77863470,
-      "name": "Самой родной",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795278665_41176523.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/samoy-rodnoy-3803",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
-    },
-    {
       "productId": 76270477,
       "name": "Сантини",
       "description": "нежный букет для самой нежной",
@@ -1159,9 +1160,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1787952009_80710483.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/sborniy-kompliment",
-      "floweraCategory": "Авторские букеты",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76659267,
@@ -1179,9 +1180,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1785754084_58520686.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/svezhest-s-myatoy",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76560686,
@@ -1237,29 +1238,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1793035183_63231627.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/sireneviy-aromat-4517",
-      "floweraCategory": "Монобукеты",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
-      "productId": 76775629,
-      "name": "Сливочные розы",
-      "description": "букет из пионовидных кустовых роз сорта Павлова",
+      "productId": 76705781,
+      "name": "Сказочные мечты",
+      "description": "",
       "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
+      "sourceSubCategoryId": 2,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/10/1786779467_54284510.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/34/1786779468_29430134.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1786779466_71201457.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1786128277_80030606.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1786128275_90513936.jpg"
       ],
-      "flowwowUrl": "https://flowwow.com/slivochnye-rozy-3331",
-      "floweraCategory": "Монобукеты",
+      "flowwowUrl": "https://flowwow.com/skazochnye-mechty-7267",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76571878,
@@ -1297,26 +1297,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1794676176_62982227.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/solnechnye-luchiki-2938",
-      "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 77820594,
-      "name": "Солнечный день",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025922_52837183.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025925_25955736.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025918_55852736.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/solnechniy-den-7741",
       "floweraCategory": "",
       "floweraPrice": null,
       "reviewStatus": "needs_review"
@@ -1336,9 +1316,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1781627759_48116848.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/solnechniy-luchik-1690",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77984628,
@@ -1396,9 +1376,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1779466025_65362751.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/sumochka-vesna-8267",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75880596,
@@ -1416,9 +1396,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1779465830_41279172.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/sumochka-s-miksom-gipsofily",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76323993,
@@ -1436,9 +1416,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1783012894_57236556.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/super-nezhnost-6053",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76859044,
@@ -1475,65 +1455,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025077_51926483.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/syurpriz-dlya-mamy-5595",
-      "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 77517422,
-      "name": "Три желания",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1792946972_62496432.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/33/1792946970_22045433.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/tri-zhelaniya-7248",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 78030423,
-      "name": "Трио",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1796151742_27804164.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796151746_58833621.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1796151739_73474767.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/trio-1372",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 77515593,
-      "name": "Утро в Париже",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1792933905_21718857.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1792933909_70315936.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1792933901_40951574.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/utro-v-parizhe-2685",
       "floweraCategory": "",
       "floweraPrice": null,
       "reviewStatus": "needs_review"
@@ -1555,9 +1476,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1794677007_23238700.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/francuzskiy-poceluy-1495",
-      "floweraCategory": "Композиции",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76972065,
@@ -1601,24 +1522,44 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 75907204,
-      "name": "Эустома",
-      "description": "Нежный монобукет из эустомы",
+      "productId": 75676698,
+      "name": "Элегантность V",
+      "description": "Шикарный элегантный букет",
+      "isActive": true,
+      "isArchived": false,
+      "available": 1,
+      "stock": 0,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1778050637_84149305.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1778050639_68163569.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1778050635_44072728.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/elegantnost-1",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 75282409,
+      "name": "Яркая весна",
+      "description": "Яркий букет с множеством цветов",
       "isActive": true,
       "isArchived": false,
       "available": 4,
       "stock": 0,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
+      "sourceSubCategoryId": 2,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1779702022_97118319.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/93/1779702028_40823493.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1779702016_11228258.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1775313042_17740986.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1775313044_92086457.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1775313040_40242254.jpg"
       ],
-      "flowwowUrl": "https://flowwow.com/mono-eustoma-2769",
-      "floweraCategory": "Монобукеты",
+      "flowwowUrl": "https://flowwow.com/yarkaya-vesna-2966",
+      "floweraCategory": "",
       "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "reviewStatus": "needs_review"
     }
   ]
 }
