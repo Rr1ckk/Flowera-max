@@ -2,6 +2,10 @@ name: Sync Flowwow catalog
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/flowwow-sync.yml'
+      - 'scripts/sync-flowwow.mjs'
   schedule:
     - cron: "17 */6 * * *"
 
