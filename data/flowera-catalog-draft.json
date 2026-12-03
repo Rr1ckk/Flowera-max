@@ -1,6 +1,6 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-03T19:53:13.199Z",
+  "syncedAt": "2026-12-03T19:55:02.457Z",
   "total": 90,
   "products": [
     {
@@ -130,10 +130,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/bigudi-evkalipt",
       "floweraCategory": "",
-      "floweraPrice": 3800,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 78054940,
@@ -156,10 +156,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/buket-31111",
       "floweraCategory": "",
-      "floweraPrice": 2850,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 78030517,
@@ -556,10 +556,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/letnee-utro-4565",
       "floweraCategory": "",
-      "floweraPrice": 2250,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77767565,
@@ -637,10 +637,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/marsala-7366",
       "floweraCategory": "",
-      "floweraPrice": 3000,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77863436,
