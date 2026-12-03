@@ -129,15 +129,15 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1796326561_64003962.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/bigudi-evkalipt",
-      "floweraCategory": "",
+      "floweraCategory": "Монобукеты",
       "floweraPrice": 3800,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78054940,
-      "name": "Букет",
+      "name": "Счастливый билет",
       "description": "",
       "isActive": true,
       "isArchived": false,
@@ -155,11 +155,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/buket-31111",
-      "floweraCategory": "",
+      "floweraCategory": "Авторские букеты",
       "floweraPrice": 2850,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78030517,
@@ -555,11 +555,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796326977_93137202.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/letnee-utro-4565",
-      "floweraCategory": "",
+      "floweraCategory": "Авторские букеты",
       "floweraPrice": 2250,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77767565,
@@ -636,11 +636,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1796326794_36740298.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/marsala-7366",
-      "floweraCategory": "",
+      "floweraCategory": "Монобукеты",
       "floweraPrice": 3000,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved_category_needed"
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77863436,
