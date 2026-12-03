@@ -1276,8 +1276,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashki-i-mishka",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1000,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76280858,
@@ -1300,8 +1301,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashki-dlya-natashki-7629",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76861274,
@@ -1325,8 +1327,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashkovaya-korobochka-8485",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 850,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76416007,
@@ -1349,8 +1352,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashkovoe-nastroenie-5297",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76386518,
@@ -1373,8 +1377,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashkoviy-bum-4124",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2300,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76922421,
@@ -1397,8 +1402,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashkoviy-kompliment-7338",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1600,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76191345,
@@ -1421,8 +1427,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashkoviy-chay-1285",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2250,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77949046,
@@ -1446,8 +1453,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/roskoshniy-bordo-5415",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 4200,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76908680,
@@ -1471,8 +1479,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/s-godovshchinoy-9452",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 6750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77297354,
@@ -1496,8 +1505,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/samo-sovershenstvo-6552",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1400,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76270477,
