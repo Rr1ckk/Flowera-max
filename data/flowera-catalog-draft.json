@@ -1786,8 +1786,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/sumochka-s-miksom-gipsofily",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 900,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76323993,
@@ -1811,8 +1812,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/super-nezhnost-6053",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2100,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76859044,
@@ -1835,8 +1837,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/schastlivaya-mechta",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 4550,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77820477,
@@ -1860,8 +1863,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/syurpriz-dlya-mamy-5595",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1600,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77767594,
@@ -1886,8 +1890,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/francuzskiy-poceluy-1495",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76972065,
@@ -1912,8 +1917,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/hrizantemoviy-ray-3655",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 3050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75676698,
@@ -1937,8 +1943,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/elegantnost-1",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1550,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75282409,
@@ -1962,8 +1969,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/yarkaya-vesna-2966",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 3650,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     }
   ]
 }
