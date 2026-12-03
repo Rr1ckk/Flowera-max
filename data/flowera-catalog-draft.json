@@ -353,8 +353,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/korzina-lyubvi-9797",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 8400,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75363598,
@@ -377,8 +378,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/korzinka-rozovaya-lyubov",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1450,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75562972,
@@ -402,8 +404,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/korzinka-s-gipsofilami-siniy-m",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 850,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76404634,
@@ -452,8 +455,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/lavandoviy-aromat-9413",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1900,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76909987,
@@ -476,8 +480,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/mini-sumochka-zheltaya",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 900,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76910018,
@@ -501,8 +506,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/mini-sumochka-lavanda",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 900,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76910003,
@@ -526,8 +532,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/mini-sumochka-romashki",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 900,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77190652,
@@ -551,8 +558,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/mishka-v-kruzhevah",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1000,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77027361,
@@ -577,8 +585,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/mishka-s-serdechkom-4033",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1450,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76800471,
@@ -602,8 +611,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/myatno-zeleniy",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2500,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77027725,
