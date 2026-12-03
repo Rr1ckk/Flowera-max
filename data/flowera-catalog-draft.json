@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-02T21:36:35.117Z",
-  "total": 79,
+  "syncedAt": "2026-12-03T18:58:06.894Z",
+  "total": 77,
   "products": [
     {
       "productId": 77515701,
@@ -13,6 +13,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "6500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1792934469_54532504.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1792934471_32472746.jpg",
@@ -33,6 +38,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "3290.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1787388856_89266471.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1787388857_44645549.jpg",
@@ -53,6 +63,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "3520.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1780059488_34254232.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1780059487_62876615.jpg"
@@ -72,6 +87,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792923697_85695130.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1792923692_37114514.jpg"
@@ -91,6 +111,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "3760.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1796152171_82703631.jpg"
@@ -110,6 +135,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "3570.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1793040455_86108656.jpg"
@@ -129,31 +159,16 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1795848023_94969932.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/golubaya-mechta-7449",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 76858694,
-      "name": "Голубое небо",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1787486948_78939799.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1787486952_21376858.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1787486945_36766323.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/goluboe-nebo-6078",
       "floweraCategory": "Монобукеты",
       "floweraPrice": null,
       "reviewStatus": "category_approved_price_needed"
@@ -168,6 +183,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "5950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/45/1794639590_37113745.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1794639595_29393099.jpg",
@@ -189,6 +209,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1850.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1787830439_95753464.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1787830442_92685832.jpg",
@@ -209,6 +234,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "3350.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1794675868_84303838.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1794675873_53197439.jpg",
@@ -229,6 +259,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "4450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1796202066_99229705.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1796202071_50446276.jpg",
@@ -240,6 +275,30 @@
       "reviewStatus": "category_approved_price_needed"
     },
     {
+      "productId": 78030466,
+      "name": "Зимнее утро",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796151945_93909084.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796151941_87150885.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zimnee-utro-1987",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 76925965,
       "name": "Комплимент на праздник",
       "description": "Нежный комплимент",
@@ -249,6 +308,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "2250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1787996200_46835491.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1787996198_54486999.jpg"
@@ -268,6 +332,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 4,
+      "flowwowPrice": "11750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1783247963_17453062.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/96/1783247962_36314996.jpg"
@@ -287,6 +356,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2050.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1775820417_72585042.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1775820416_69067331.jpg"
@@ -306,6 +380,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1200.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1778858155_28533008.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1778858160_52786286.jpg",
@@ -317,6 +396,31 @@
       "reviewStatus": "category_approved_price_needed"
     },
     {
+      "productId": 76404634,
+      "name": "Крем-де-ля-крем",
+      "description": "Российская роза",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "4400.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/47/1783611873_53391247.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1783611875_69814208.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1783611870_71714787.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/krem-de-lya-krem-5858",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 77473833,
       "name": "Лавандовый аромат",
       "description": "букет с чудесным запахом маттиолы",
@@ -326,6 +430,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "2650.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/02/1792651310_67299802.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1792651312_21686725.jpg",
@@ -346,6 +455,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1787854912_27774074.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/82/1787854908_10055882.jpg"
@@ -365,6 +479,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1787855073_87075815.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/01/1787855078_31264101.jpg",
@@ -385,6 +504,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1787854991_61650569.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/43/1787854995_73671543.jpg",
@@ -405,6 +529,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1430.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1790275607_78391100.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1790275609_12000146.jpg",
@@ -425,6 +554,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2050.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1788876371_38514431.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1788876374_11821106.jpg",
@@ -446,6 +580,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "3490.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/55/1786989681_82476555.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/79/1786989684_98130879.jpg",
@@ -453,25 +592,6 @@
       ],
       "flowwowUrl": "https://flowwow.com/myatno-zeleniy",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 76861344,
-      "name": "Невеста",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1787501208_14268654.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/61/1787501205_48412761.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nevesta-3755",
-      "floweraCategory": "Свадебные букеты",
       "floweraPrice": null,
       "reviewStatus": "category_approved_price_needed"
     },
@@ -485,6 +605,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2820.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/47/1788878316_58804647.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/18/1788878321_55155918.jpg",
@@ -505,6 +630,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "5550.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/89/1795084408_30045989.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1795084410_73476208.jpg",
@@ -525,6 +655,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "6520.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/65/1794543516_86547465.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/79/1794543508_16966779.jpg"
@@ -544,6 +679,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1780656526_30607606.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/09/1780656530_90078209.jpg",
@@ -555,6 +695,30 @@
       "reviewStatus": "category_approved_price_needed"
     },
     {
+      "productId": 78044174,
+      "name": "Нежность гербер",
+      "description": "Очень нежный и стойкий букет.",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4270.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1796276434_68945183.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1796276430_19075157.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/nezhnost-gerber-2407",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 77863504,
       "name": "Нежные руки",
       "description": "композиция в шляпной коробке. размер самой коробки 10*10 см.",
@@ -564,6 +728,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "3390.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/20/1795278915_68938620.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1795278920_74072004.jpg",
@@ -584,6 +753,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "3790.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1777890519_99258858.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1777890521_60029492.jpg",
@@ -606,6 +780,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "2950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1787958877_76145964.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1787958875_72460507.jpg"
@@ -625,6 +804,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "5950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1786006766_57740516.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1786006763_36445148.jpg"
@@ -644,6 +828,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "2990.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1780059839_82669786.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1780059838_34121585.jpg"
@@ -663,6 +852,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1650.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1787951870_79024238.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1787951867_70361127.jpg"
@@ -682,6 +876,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2780.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/09/1783013371_45549609.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1783013369_84576627.jpg"
@@ -701,6 +900,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "3450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794052220_95301168.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1794052224_74306171.jpg",
@@ -712,6 +916,31 @@
       "reviewStatus": "category_approved_price_needed"
     },
     {
+      "productId": 77318704,
+      "name": "Осенний букет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1791367092_48031180.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1791367093_48220640.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1791367094_13192272.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/osenniy-buket-1856",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 75992384,
       "name": "Первое свидание",
       "description": "композиция в шляпной коробке",
@@ -721,6 +950,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/34/1780380578_92564934.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1780380582_83515887.jpg",
@@ -732,6 +966,55 @@
       "reviewStatus": "category_approved_price_needed"
     },
     {
+      "productId": 77607638,
+      "name": "Персиковое мороженое",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3920.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1793545304_22973351.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1793545300_77870054.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/persikovoe-morozhenoe",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 78030305,
+      "name": "Праздничный день",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4270.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/93/1796151275_79620993.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1796151278_82881695.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1796151271_67972639.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/buket-8839",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 77473980,
       "name": "Признание в любви",
       "description": "Шикарная корзина стойких цветов! размер корзины длина 35 см, высота 15 см, ручка 30 см, ширина 25 см",
@@ -741,6 +1024,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 4,
+      "flowwowPrice": "8500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1792652306_25043516.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1792652309_61140417.jpg",
@@ -761,6 +1049,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795866306_91523998.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1795866309_54437038.jpg",
@@ -781,6 +1074,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1600.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1780303595_63017905.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1780303597_18314849.jpg",
@@ -801,6 +1099,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1650.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/53/1788074456_47107253.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1788074458_85298080.jpg"
@@ -820,6 +1123,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "2850.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792159148_21228330.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1792159154_87375740.jpg",
@@ -827,26 +1135,6 @@
       ],
       "flowwowUrl": "https://flowwow.com/rozovoe-sovershenstvo-1520",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 75962839,
-      "name": "Розовое счастье",
-      "description": "Нежные розовые колокольчики эустомы, в бутонах похожи на розы. Нежный розовый оттенок цветов для самой нежной!",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1780130787_39721842.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1780130791_37348067.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/26/1780130784_71134126.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/rozovoe-schaste-5896",
-      "floweraCategory": "Монобукеты",
       "floweraPrice": null,
       "reviewStatus": "category_approved_price_needed"
     },
@@ -860,6 +1148,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "2240.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/70/1787958747_51334370.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1787958746_21991448.jpg"
@@ -879,6 +1172,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "6150.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1783752928_59031741.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1783753021_88041515.jpg",
@@ -892,26 +1190,6 @@
       "reviewStatus": "category_approved_price_needed"
     },
     {
-      "productId": 76847691,
-      "name": "Романтичная история",
-      "description": "очень красивые необычные пионовидные розы",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1787386278_28414152.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1787386279_96880046.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/89/1787386277_43777389.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/romantichnaya-istoriya-5780",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
       "productId": 75877970,
       "name": "Ромашки",
       "description": "Нежный \"полевой\" букетик",
@@ -921,6 +1199,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1690.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1779451641_75847199.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1779451647_61713223.jpg",
@@ -941,6 +1224,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1430.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1790275449_71989908.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/12/1790275452_25960412.jpg",
@@ -961,6 +1249,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "2450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1782662545_54734452.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/01/1782662543_59661801.jpg"
@@ -980,6 +1273,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1220.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1787500741_64053752.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1787500744_26086688.jpg",
@@ -1000,6 +1298,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "3850.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1783747980_81275358.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1783747983_94552298.jpg"
@@ -1019,6 +1322,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "3250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1783515591_66234394.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1783515688_15505114.jpg"
@@ -1038,6 +1346,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "2260.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1787952121_90667008.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1787952117_97989963.jpg"
@@ -1057,6 +1370,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "3150.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/20/1781865399_88272320.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1781865395_28597515.jpg"
@@ -1076,6 +1394,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "5900.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1795759870_49735967.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1795759873_29323491.jpg",
@@ -1096,6 +1419,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "9430.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1787848984_85188092.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1787848986_68324248.jpg",
@@ -1116,6 +1444,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1791187550_84439604.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1791187553_21458763.jpg",
@@ -1136,6 +1469,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "3500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1782557772_54905083.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1782557768_70600442.jpg"
@@ -1155,6 +1493,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "1960.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/11/1787952012_13754911.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1787952009_80710483.jpg"
@@ -1174,6 +1517,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1960.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785754087_28201725.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785754089_66308625.jpg",
@@ -1181,45 +1529,6 @@
       ],
       "flowwowUrl": "https://flowwow.com/svezhest-s-myatoy",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 76560686,
-      "name": "Свежесть и нежность",
-      "description": "огромный белый букет",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1784912636_97005230.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1784912637_10854023.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1784912635_14416374.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/svezhest-i-nezhnost",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 76934434,
-      "name": "Сиреневое счастье",
-      "description": "Букет из крашеной хризантемы",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1788074526_72660295.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/sirenevoe-schaste-7992",
-      "floweraCategory": "Монобукеты",
       "floweraPrice": null,
       "reviewStatus": "category_approved_price_needed"
     },
@@ -1233,6 +1542,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "2950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1793035188_71135273.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1793035183_63231627.jpg"
@@ -1252,31 +1566,16 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "5450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1786128277_80030606.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1786128275_90513936.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/skazochnye-mechty-7267",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 76571878,
-      "name": "Сливочный крем",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1784988612_38638751.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1784988616_94585642.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1784988609_56369192.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/slivochniy-krem-9782",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": null,
       "reviewStatus": "category_approved_price_needed"
@@ -1291,6 +1590,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/33/1794676180_79409833.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794676185_28931968.jpg",
@@ -1311,6 +1615,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1390.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/55/1781627762_96156355.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1781627759_48116848.jpg"
@@ -1330,6 +1639,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1795863695_63368506.jpg",
@@ -1351,6 +1665,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
+      "flowwowPrice": "1980.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/59/1787954759_44278059.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1787954757_94281163.jpg"
@@ -1370,6 +1689,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1200.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1779466028_82093673.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1779466031_14493940.jpg",
@@ -1390,6 +1714,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "1250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1779465833_42191791.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1779465836_62111977.jpg",
@@ -1410,6 +1739,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1783012896_25676027.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1783012897_64560169.jpg",
@@ -1430,6 +1764,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "6400.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/75/1787488253_87107775.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1787488250_86831688.jpg"
@@ -1449,6 +1788,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "2250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1795025080_36120563.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1795025084_87230069.jpg",
@@ -1469,6 +1813,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
+      "flowwowPrice": "3850.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1794677012_47270677.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1794677016_83576872.jpg",
@@ -1490,6 +1839,11 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "4270.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1788370242_40381171.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1788370245_17281905.jpg",
@@ -1497,26 +1851,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1788370240_45083156.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/hrizantemoviy-ray-3655",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
-    },
-    {
-      "productId": 75282218,
-      "name": "Элегантность",
-      "description": "Элегантный букет !",
-      "isActive": true,
-      "isArchived": false,
-      "available": 4,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/79/1777013283_30769379.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1777013285_19860474.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1777013281_95915672.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/elegantnost-2323",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": null,
       "reviewStatus": "category_approved_price_needed"
@@ -1531,6 +1865,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "2190.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1778050637_84149305.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1778050639_68163569.jpg",
@@ -1551,6 +1890,11 @@
       "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
+      "flowwowPrice": "5100.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
       "images": [
         "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1775313042_17740986.jpg",
         "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1775313044_92086457.jpg",
