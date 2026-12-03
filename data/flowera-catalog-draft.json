@@ -637,8 +637,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnaya-korobochka-8874",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2000,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77827946,
@@ -662,8 +663,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnaya-skazka-7526",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 3950,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77745160,
@@ -686,8 +688,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnaya-ulybka-3558",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 4650,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76036997,
@@ -711,8 +714,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnoe-serdce-3084",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 78044174,
@@ -760,8 +764,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnye-ruki",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2400,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75654989,
@@ -787,8 +792,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhniy-7204",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2700,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76922609,
@@ -835,8 +841,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhniy-persik-5690",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 4250,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75955171,
@@ -859,8 +866,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnyatina-1112",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2150,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76922406,
@@ -883,8 +891,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnyatinka-2309",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1200,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76324072,
@@ -907,8 +916,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/obyatiya-cvetov",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2000,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77677739,
