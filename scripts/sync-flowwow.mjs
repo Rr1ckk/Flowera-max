@@ -93,6 +93,8 @@ const draftProducts = normalized
       ...p,
       floweraCategory: hasReviewedCategory ? previous.floweraCategory : "",
       floweraPrice: hasApprovedPrice ? previous.floweraPrice : null,
+      priceMode: hasApprovedPrice ? (previous.priceMode ?? "manual_approved") : null,
+      priceSource: hasApprovedPrice ? (previous.priceSource ?? "manual_approved") : null,
       reviewStatus: hasApprovedPrice
         ? "price_approved"
         : hasReviewedCategory
