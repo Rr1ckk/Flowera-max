@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-03 19:48">
+<yml_catalog date="2026-12-03 19:53">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -106,6 +106,14 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/05/1796202066_99229705.jpg</picture>
       </offer>
+      <offer id="77767425">
+        <name>Звёздное небо</name>
+        <vendor>Flowera</vendor>
+        <price>3050</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/15/1794675669_15585315.jpg</picture>
+      </offer>
       <offer id="78030466">
         <name>Зимнее утро</name>
         <vendor>Flowera</vendor>
@@ -159,6 +167,30 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1792651310_67299802.jpg</picture>
         <description>букет с чудесным запахом маттиолы</description>
       </offer>
+      <offer id="77767565">
+        <name>Луговые цветы</name>
+        <vendor>Flowera</vendor>
+        <price>1900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/67/1794676665_93490767.jpg</picture>
+      </offer>
+      <offer id="77575908">
+        <name>Малиновое настроение</name>
+        <vendor>Flowera</vendor>
+        <price>2750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
+      </offer>
+      <offer id="77863436">
+        <name>Милой маме</name>
+        <vendor>Flowera</vendor>
+        <price>2450</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/49/1795278468_48181949.jpg</picture>
+      </offer>
       <offer id="76909987">
         <name>Мини сумочка желтая</name>
         <vendor>Flowera</vendor>
@@ -204,6 +236,14 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/31/1788876371_38514431.jpg</picture>
         <description>Нежная композиция с плюшевым медвежонком). Размер медвежонка 10 см. Размер шляпной коробки: высота 10 см, ширина 10 см.</description>
       </offer>
+      <offer id="76995696">
+        <name>Мозаика</name>
+        <vendor>Flowera</vendor>
+        <price>2750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1788609667_38231021.jpg</picture>
+      </offer>
       <offer id="76800471">
         <name>Мятно-зеленый</name>
         <vendor>Flowera</vendor>
@@ -220,6 +260,14 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/47/1788878316_58804647.jpg</picture>
         <description>Нежная и стойкая коробочка из хризантемы с диантусами</description>
+      </offer>
+      <offer id="76382488">
+        <name>Нежная ромашка</name>
+        <vendor>Flowera</vendor>
+        <price>2100</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/85/1783497808_91751085.jpg</picture>
       </offer>
       <offer id="77827946">
         <name>Нежная сказка</name>
@@ -489,6 +537,23 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/67/1795759870_49735967.jpg</picture>
       </offer>
+      <offer id="76108066">
+        <name>Самая яркая</name>
+        <vendor>Flowera</vendor>
+        <price>3450</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1781181972_14626455.jpg</picture>
+        <description>Самая яркая коробочка!</description>
+      </offer>
+      <offer id="77863470">
+        <name>Самой родной</name>
+        <vendor>Flowera</vendor>
+        <price>3550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg</picture>
+      </offer>
       <offer id="76270477">
         <name>Сантини</name>
         <vendor>Flowera</vendor>
@@ -516,6 +581,24 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785754087_28201725.jpg</picture>
         <description>мягкая свежесть от композиции</description>
       </offer>
+      <offer id="76560686">
+        <name>Свежесть и нежность</name>
+        <vendor>Flowera</vendor>
+        <price>3750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1784912636_97005230.jpg</picture>
+        <description>огромный белый букет</description>
+      </offer>
+      <offer id="76934434">
+        <name>Сиреневое счастье</name>
+        <vendor>Flowera</vendor>
+        <price>1200</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg</picture>
+        <description>Букет из крашеной хризантемы</description>
+      </offer>
       <offer id="77528416">
         <name>Сиреневый аромат</name>
         <vendor>Flowera</vendor>
@@ -533,6 +616,23 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/06/1786128277_80030606.jpg</picture>
       </offer>
+      <offer id="76775629">
+        <name>Сливочные розы</name>
+        <vendor>Flowera</vendor>
+        <price>3850</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/10/1786779467_54284510.jpg</picture>
+        <description>букет из пионовидных кустовых роз сорта Павлова</description>
+      </offer>
+      <offer id="76571878">
+        <name>Сливочный крем</name>
+        <vendor>Flowera</vendor>
+        <price>4250</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1784988612_38638751.jpg</picture>
+      </offer>
       <offer id="77767501">
         <name>Солнечные лучики</name>
         <vendor>Flowera</vendor>
@@ -541,6 +641,14 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/33/1794676180_79409833.jpg</picture>
         <description>композиция в сумочке. размер сумочки 10*10 см</description>
+      </offer>
+      <offer id="77820594">
+        <name>Солнечный день</name>
+        <vendor>Flowera</vendor>
+        <price>3050</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025922_52837183.jpg</picture>
       </offer>
       <offer id="76161182">
         <name>Солнечный лучик</name>
@@ -618,6 +726,15 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/71/1788370242_40381171.jpg</picture>
+      </offer>
+      <offer id="75282218">
+        <name>Элегантность</name>
+        <vendor>Flowera</vendor>
+        <price>2050</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/79/1777013283_30769379.jpg</picture>
+        <description>Элегантный букет !</description>
       </offer>
       <offer id="75676698">
         <name>Элегантность V</name>

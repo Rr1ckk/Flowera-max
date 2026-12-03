@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-03T19:48:15.596Z",
-  "total": 86,
+  "syncedAt": "2026-12-03T19:53:13.199Z",
+  "total": 90,
   "products": [
     {
       "productId": 77515701,
@@ -26,6 +26,8 @@
       "flowwowUrl": "https://flowwow.com/15-poceluev",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 4650,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -51,6 +53,8 @@
       "flowwowUrl": "https://flowwow.com/beloe-zoloto-5666",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2350,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -75,6 +79,8 @@
       "flowwowUrl": "https://flowwow.com/beloe-oblachko-3587",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2500,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -99,7 +105,61 @@
       "flowwowUrl": "https://flowwow.com/beliy-tanec-9641",
       "floweraCategory": "Композиции",
       "floweraPrice": 1050,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78054872,
+      "name": "Бигуди   эвкалипт",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "5300.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796326564_21908774.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1796326561_64003962.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/bigudi-evkalipt",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 78054940,
+      "name": "Букет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3980.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/buket-31111",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 78030517,
@@ -123,6 +183,8 @@
       "flowwowUrl": "https://flowwow.com/buknt-3081",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2700,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -147,6 +209,8 @@
       "flowwowUrl": "https://flowwow.com/vostorg-4300",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2550,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -171,6 +235,8 @@
       "flowwowUrl": "https://flowwow.com/golubaya-mechta-7449",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1250,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -197,6 +263,8 @@
       "flowwowUrl": "https://flowwow.com/dlya-luchshey-mamy-na-svete",
       "floweraCategory": "Композиции",
       "floweraPrice": 4250,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -222,6 +290,8 @@
       "flowwowUrl": "https://flowwow.com/dlya-samoy-miloy-2905",
       "floweraCategory": "Композиции",
       "floweraPrice": 1300,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -247,6 +317,8 @@
       "flowwowUrl": "https://flowwow.com/zheltoe-oblachko-7588",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -272,6 +344,8 @@
       "flowwowUrl": "https://flowwow.com/zhemchuzhniy-8364",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3200,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -297,9 +371,9 @@
       "flowwowUrl": "https://flowwow.com/zvyozdnoe-nebo-4248",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3050,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78030466,
@@ -323,6 +397,8 @@
       "flowwowUrl": "https://flowwow.com/zimnee-utro-1987",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2800,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -347,6 +423,8 @@
       "flowwowUrl": "https://flowwow.com/kompliment-na-prazdnik-7184",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1600,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -371,6 +449,8 @@
       "flowwowUrl": "https://flowwow.com/korzinka-rozovaya-lyubov",
       "floweraCategory": "Композиции",
       "floweraPrice": 1450,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -396,6 +476,8 @@
       "flowwowUrl": "https://flowwow.com/korzinka-s-gipsofilami-siniy-m",
       "floweraCategory": "Композиции",
       "floweraPrice": 850,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -421,6 +503,8 @@
       "flowwowUrl": "https://flowwow.com/krem-de-lya-krem-5858",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3150,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -446,7 +530,36 @@
       "flowwowUrl": "https://flowwow.com/lavandoviy-aromat-9413",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1900,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78054913,
+      "name": "Летнее утро",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3150.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796326980_15659085.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1796326984_74090348.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796326977_93137202.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/letnee-utro-4565",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77767565,
@@ -471,9 +584,9 @@
       "flowwowUrl": "https://flowwow.com/lugovye-cvety-1723",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1900,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77575908,
@@ -498,9 +611,36 @@
       "flowwowUrl": "https://flowwow.com/malinovoe-nastroenie-3122",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2750,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78054888,
+      "name": "Марсала",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "4200.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1796326801_26080023.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1796326794_36740298.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/marsala-7366",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77863436,
@@ -525,9 +665,9 @@
       "flowwowUrl": "https://flowwow.com/miloy-mame-1544",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2450,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76909987,
@@ -551,6 +691,8 @@
       "flowwowUrl": "https://flowwow.com/mini-sumochka-zheltaya",
       "floweraCategory": "Композиции",
       "floweraPrice": 900,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -576,6 +718,8 @@
       "flowwowUrl": "https://flowwow.com/mini-sumochka-lavanda",
       "floweraCategory": "Композиции",
       "floweraPrice": 900,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -601,6 +745,8 @@
       "flowwowUrl": "https://flowwow.com/mini-sumochka-romashki",
       "floweraCategory": "Композиции",
       "floweraPrice": 900,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -626,6 +772,8 @@
       "flowwowUrl": "https://flowwow.com/mishka-v-kruzhevah",
       "floweraCategory": "Композиции",
       "floweraPrice": 1000,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -652,6 +800,8 @@
       "flowwowUrl": "https://flowwow.com/mishka-s-serdechkom-4033",
       "floweraCategory": "Композиции",
       "floweraPrice": 1450,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -676,9 +826,9 @@
       "flowwowUrl": "https://flowwow.com/mozaika-1290",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2750,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76800471,
@@ -703,6 +853,8 @@
       "flowwowUrl": "https://flowwow.com/myatno-zeleniy",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2500,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -728,6 +880,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnaya-korobochka-8874",
       "floweraCategory": "Композиции",
       "floweraPrice": 2000,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -752,9 +906,9 @@
       "flowwowUrl": "https://flowwow.com/nezhnaya-romashka-7929",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2100,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77827946,
@@ -779,6 +933,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnaya-skazka-7526",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3950,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -803,6 +959,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnaya-ulybka-3558",
       "floweraCategory": "Композиции",
       "floweraPrice": 4650,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -828,6 +986,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnoe-serdce-3084",
       "floweraCategory": "Композиции",
       "floweraPrice": 1750,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -852,6 +1012,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnost-gerber-2407",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3050,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -877,6 +1039,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnye-ruki",
       "floweraCategory": "Композиции",
       "floweraPrice": 2400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -904,6 +1068,8 @@
       "flowwowUrl": "https://flowwow.com/nezhniy-7204",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2700,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -928,6 +1094,8 @@
       "flowwowUrl": "https://flowwow.com/nezhniy-lepestok-3479",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2120,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -952,6 +1120,8 @@
       "flowwowUrl": "https://flowwow.com/nezhniy-persik-5690",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 4250,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -976,6 +1146,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnyatina-1112",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2150,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1000,6 +1172,8 @@
       "flowwowUrl": "https://flowwow.com/nezhnyatinka-2309",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1200,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1024,6 +1198,8 @@
       "flowwowUrl": "https://flowwow.com/obyatiya-cvetov",
       "floweraCategory": "Композиции",
       "floweraPrice": 2000,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1049,6 +1225,8 @@
       "flowwowUrl": "https://flowwow.com/osennee-volshebstvo",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2450,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1074,6 +1252,8 @@
       "flowwowUrl": "https://flowwow.com/osenniy-buket-1856",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3950,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1098,6 +1278,8 @@
       "flowwowUrl": "https://flowwow.com/persikovoe-morozhenoe",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2800,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1123,6 +1305,8 @@
       "flowwowUrl": "https://flowwow.com/buket-8839",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3050,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1148,6 +1332,8 @@
       "flowwowUrl": "https://flowwow.com/priznanie-v-lyubvi-4927",
       "floweraCategory": "Композиции",
       "floweraPrice": 6050,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1173,6 +1359,8 @@
       "flowwowUrl": "https://flowwow.com/purpurniy-poceluy-4132",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1250,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1198,6 +1386,8 @@
       "flowwowUrl": "https://flowwow.com/rozovaya-nezhnost-4420",
       "floweraCategory": "Композиции",
       "floweraPrice": 1150,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1222,6 +1412,8 @@
       "flowwowUrl": "https://flowwow.com/rozovoe-nezhnoe-schaste",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1200,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1247,6 +1439,8 @@
       "flowwowUrl": "https://flowwow.com/rozovoe-sovershenstvo-1520",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2050,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1271,6 +1465,8 @@
       "flowwowUrl": "https://flowwow.com/rozoviy-kompliment-3032",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1600,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1298,6 +1494,8 @@
       "flowwowUrl": "https://flowwow.com/rozoviy-mir-6559",
       "floweraCategory": "Композиции",
       "floweraPrice": 4400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1323,6 +1521,8 @@
       "flowwowUrl": "https://flowwow.com/romashki-8133",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1200,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1348,6 +1548,8 @@
       "flowwowUrl": "https://flowwow.com/romashki-i-mishka",
       "floweraCategory": "Композиции",
       "floweraPrice": 1000,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1372,6 +1574,8 @@
       "flowwowUrl": "https://flowwow.com/romashki-dlya-natashki-7629",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1750,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1397,6 +1601,8 @@
       "flowwowUrl": "https://flowwow.com/romashkovaya-korobochka-8485",
       "floweraCategory": "Композиции",
       "floweraPrice": 850,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1421,6 +1627,8 @@
       "flowwowUrl": "https://flowwow.com/romashkovoe-nastroenie-5297",
       "floweraCategory": "Композиции",
       "floweraPrice": 2750,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1445,6 +1653,8 @@
       "flowwowUrl": "https://flowwow.com/romashkoviy-bum-4124",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2300,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1469,6 +1679,8 @@
       "flowwowUrl": "https://flowwow.com/romashkoviy-kompliment-7338",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1600,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1493,6 +1705,8 @@
       "flowwowUrl": "https://flowwow.com/romashkoviy-chay-1285",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2250,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1518,6 +1732,8 @@
       "flowwowUrl": "https://flowwow.com/roskoshniy-bordo-5415",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 4200,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1543,9 +1759,9 @@
       "flowwowUrl": "https://flowwow.com/samaya-yarkaya-8447",
       "floweraCategory": "Композиции",
       "floweraPrice": 3450,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77863470,
@@ -1569,9 +1785,9 @@
       "flowwowUrl": "https://flowwow.com/samoy-rodnoy-3803",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3550,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76270477,
@@ -1595,6 +1811,8 @@
       "flowwowUrl": "https://flowwow.com/santini-6472",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2500,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1619,6 +1837,8 @@
       "flowwowUrl": "https://flowwow.com/sborniy-kompliment",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1644,6 +1864,8 @@
       "flowwowUrl": "https://flowwow.com/svezhest-s-myatoy",
       "floweraCategory": "Композиции",
       "floweraPrice": 1400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1669,9 +1891,9 @@
       "flowwowUrl": "https://flowwow.com/svezhest-i-nezhnost",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3750,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76934434,
@@ -1695,9 +1917,9 @@
       "flowwowUrl": "https://flowwow.com/sirenevoe-schaste-7992",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1200,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77528416,
@@ -1721,6 +1943,8 @@
       "flowwowUrl": "https://flowwow.com/sireneviy-aromat-4517",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2100,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1745,6 +1969,8 @@
       "flowwowUrl": "https://flowwow.com/skazochnye-mechty-7267",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3900,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1770,9 +1996,9 @@
       "flowwowUrl": "https://flowwow.com/slivochnye-rozy-3331",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3850,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76571878,
@@ -1797,9 +2023,9 @@
       "flowwowUrl": "https://flowwow.com/slivochniy-krem-9782",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 4250,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77767501,
@@ -1824,6 +2050,8 @@
       "flowwowUrl": "https://flowwow.com/solnechnye-luchiki-2938",
       "floweraCategory": "Композиции",
       "floweraPrice": 1250,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1849,9 +2077,9 @@
       "flowwowUrl": "https://flowwow.com/solnechniy-den-7741",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3050,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76161182,
@@ -1875,6 +2103,8 @@
       "flowwowUrl": "https://flowwow.com/solnechniy-luchik-1690",
       "floweraCategory": "Композиции",
       "floweraPrice": 1000,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1901,6 +2131,8 @@
       "flowwowUrl": "https://flowwow.com/solnechniy-poceluy-2018",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1250,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1925,6 +2157,8 @@
       "flowwowUrl": "https://flowwow.com/stilniy-kompliment-5469",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1950,6 +2184,8 @@
       "flowwowUrl": "https://flowwow.com/sumochka-vesna-8267",
       "floweraCategory": "Композиции",
       "floweraPrice": 850,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1975,6 +2211,8 @@
       "flowwowUrl": "https://flowwow.com/sumochka-s-miksom-gipsofily",
       "floweraCategory": "Композиции",
       "floweraPrice": 900,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -2000,6 +2238,8 @@
       "flowwowUrl": "https://flowwow.com/super-nezhnost-6053",
       "floweraCategory": "Композиции",
       "floweraPrice": 2100,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -2025,6 +2265,8 @@
       "flowwowUrl": "https://flowwow.com/syurpriz-dlya-mamy-5595",
       "floweraCategory": "Композиции",
       "floweraPrice": 1600,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -2051,6 +2293,8 @@
       "flowwowUrl": "https://flowwow.com/francuzskiy-poceluy-1495",
       "floweraCategory": "Композиции",
       "floweraPrice": 2750,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -2077,6 +2321,8 @@
       "flowwowUrl": "https://flowwow.com/hrizantemoviy-ray-3655",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3050,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -2102,9 +2348,9 @@
       "flowwowUrl": "https://flowwow.com/elegantnost-2323",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2050,
-      "reviewStatus": "price_approved",
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio"
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 75676698,
@@ -2129,6 +2375,8 @@
       "flowwowUrl": "https://flowwow.com/elegantnost-1",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1550,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -2154,6 +2402,8 @@
       "flowwowUrl": "https://flowwow.com/yarkaya-vesna-2966",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3650,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     }
   ]
