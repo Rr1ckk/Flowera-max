@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yml_catalog date="2026-12-03 19:01">
+  <shop>
+    <name>Flowera</name>
+    <company>Flowera</company>
+    <currencies>
+      <currency id="RUB" rate="1"/>
+    </currencies>
+    <categories>
+        <category id="1">Авторские букеты</category>
+    </categories>
+    <offers>
+      <offer id="77528849">
+        <name>Восторг</name>
+        <vendor>Flowera</vendor>
+        <price>2550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg</picture>
+      </offer>
+      <offer id="76925965">
+        <name>Комплимент на праздник</name>
+        <vendor>Flowera</vendor>
+        <price>1600</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/91/1787996200_46835491.jpg</picture>
+        <description>Нежный комплимент</description>
+        <shortDescription>Нежный комплимент</shortDescription>
+      </offer>
+      <offer id="76922609">
+        <name>Нежный лепесток</name>
+        <vendor>Flowera</vendor>
+        <price>2120</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/64/1787958877_76145964.jpg</picture>
+        <description>Супер нежный букет!</description>
+        <shortDescription>Супер нежный букет!</shortDescription>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>
+
