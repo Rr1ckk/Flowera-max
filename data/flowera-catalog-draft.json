@@ -304,9 +304,10 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796151941_87150885.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zimnee-utro-1987",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2800,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76925965,
@@ -429,9 +430,10 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1783611870_71714787.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/krem-de-lya-krem-5858",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 3150,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77473833,
@@ -739,8 +741,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhnost-gerber-2407",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 3050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77863504,
@@ -967,9 +970,10 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1791367094_13192272.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/osenniy-buket-1856",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3950,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75992384,
@@ -1017,9 +1021,10 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1793545300_77870054.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/persikovoe-morozhenoe",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2800,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 78030305,
@@ -1042,9 +1047,10 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1796151271_67972639.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/buket-8839",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77473980,
