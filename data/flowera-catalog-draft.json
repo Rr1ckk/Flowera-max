@@ -942,8 +942,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/osennee-volshebstvo",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2450,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77318704,
@@ -992,8 +993,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/pervoe-svidanie-6714",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77607638,
@@ -1066,8 +1068,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/priznanie-v-lyubvi-4927",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 6050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77986328,
@@ -1091,8 +1094,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/purpurniy-poceluy-4132",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1250,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75982937,
@@ -1116,8 +1120,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/rozovaya-nezhnost-4420",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1150,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76934415,
@@ -1140,8 +1145,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/rozovoe-nezhnoe-schaste",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1200,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77415857,
@@ -1165,8 +1171,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/rozovoe-sovershenstvo-1520",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76922607,
@@ -1189,8 +1196,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/rozoviy-kompliment-3032",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1600,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76416473,
@@ -1216,8 +1224,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/rozoviy-mir-6559",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 4400,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75877970,
@@ -1241,8 +1250,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/romashki-8133",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1200,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77190639,
