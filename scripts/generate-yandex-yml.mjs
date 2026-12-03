@@ -48,7 +48,6 @@ const offers = (Array.isArray(catalog.products) ? catalog.products : [])
       `        <categoryId>${categoryIds.get(p.floweraCategory)}</categoryId>`,
       `        <picture>${escapeXml(picture)}</picture>`,
       description ? `        <description>${escapeXml(description)}</description>` : "",
-      shortDescription ? `        <shortDescription>${escapeXml(shortDescription)}</shortDescription>` : "",
       "      </offer>"
     ].filter(Boolean).join("\n");
   });
