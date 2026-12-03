@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-03 19:55">
+<yml_catalog date="2026-12-03 19:59">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -47,6 +47,14 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792923697_85695130.jpg</picture>
         <description>размер сумочки 10*10 см, ручка 20 см</description>
+      </offer>
+      <offer id="78054872">
+        <name>Бигуди   эвкалипт</name>
+        <vendor>Flowera</vendor>
+        <price>3800</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796326564_21908774.jpg</picture>
       </offer>
       <offer id="78030517">
         <name>Вишневые сумерки</name>
@@ -167,6 +175,14 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1792651310_67299802.jpg</picture>
         <description>букет с чудесным запахом маттиолы</description>
       </offer>
+      <offer id="78054913">
+        <name>Летнее утро</name>
+        <vendor>Flowera</vendor>
+        <price>2250</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796326980_15659085.jpg</picture>
+      </offer>
       <offer id="77767565">
         <name>Луговые цветы</name>
         <vendor>Flowera</vendor>
@@ -182,6 +198,14 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
+      </offer>
+      <offer id="78054888">
+        <name>Марсала</name>
+        <vendor>Flowera</vendor>
+        <price>3000</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg</picture>
       </offer>
       <offer id="77863436">
         <name>Милой маме</name>
@@ -702,6 +726,14 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/27/1783012896_25676027.jpg</picture>
         <description>Нежная и стойкая корзиночка</description>
+      </offer>
+      <offer id="78054940">
+        <name>Счастливый билет</name>
+        <vendor>Flowera</vendor>
+        <price>2850</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg</picture>
       </offer>
       <offer id="77820477">
         <name>Сюрприз для мамы</name>

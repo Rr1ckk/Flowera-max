@@ -1,7 +1,7 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-03T19:55:34.316Z",
+  "syncedAt": "2026-12-03T19:59:18.413Z",
   "total": 256,
   "products": [
     {
@@ -447,27 +447,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1782723150_18130614.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/bryzki-krasok"
-    },
-    {
-      "productId": 78054940,
-      "name": "Букет",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "3980.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/buket-31111"
     },
     {
       "productId": 75960816,
@@ -4824,6 +4803,27 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1787488250_86831688.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/schastlivaya-mechta"
+    },
+    {
+      "productId": 78054940,
+      "name": "Счастливый билет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3980.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/buket-31111"
     },
     {
       "productId": 77820477,

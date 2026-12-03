@@ -1,6 +1,6 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-03T19:55:34.316Z",
+  "syncedAt": "2026-12-03T19:59:18.413Z",
   "total": 90,
   "products": [
     {
@@ -131,32 +131,6 @@
       "flowwowUrl": "https://flowwow.com/bigudi-evkalipt",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3800,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78054940,
-      "name": "Счастливый билет",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "3980.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/buket-31111",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2850,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
@@ -2240,6 +2214,32 @@
       "floweraPrice": 2100,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78054940,
+      "name": "Счастливый билет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3980.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/buket-31111",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2850,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
