@@ -130,10 +130,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/bigudi-evkalipt",
       "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraPrice": 3800,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved_category_needed"
     },
     {
       "productId": 78054940,
@@ -156,10 +156,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/buket-31111",
       "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraPrice": 2850,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved_category_needed"
     },
     {
       "productId": 78030517,
@@ -556,10 +556,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/letnee-utro-4565",
       "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraPrice": 2250,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved_category_needed"
     },
     {
       "productId": 77767565,
@@ -637,10 +637,10 @@
       ],
       "flowwowUrl": "https://flowwow.com/marsala-7366",
       "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraPrice": 3000,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved_category_needed"
     },
     {
       "productId": 77863436,
