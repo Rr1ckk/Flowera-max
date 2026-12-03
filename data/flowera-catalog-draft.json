@@ -295,9 +295,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1794675664_26882108.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zvyozdnoe-nebo-4248",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 78030466,
@@ -467,9 +469,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1794676660_21428284.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/lugovye-cvety-1723",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 1900,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 77575908,
@@ -492,9 +496,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1793283733_67260587.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/malinovoe-nastroenie-3122",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 77863436,
@@ -517,9 +523,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/59/1795278465_89819359.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/miloy-mame-1544",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2450,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 76909987,
@@ -666,9 +674,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1788609664_37343007.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/mozaika-1290",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 76800471,
@@ -740,9 +750,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/33/1783497804_73974233.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnaya-romashka-7929",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2100,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 77827946,
@@ -1529,9 +1541,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1781181970_11791388.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/samaya-yarkaya-8447",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 3450,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 77863470,
@@ -1553,9 +1567,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795278665_41176523.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/samoy-rodnoy-3803",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3550,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 76270477,
@@ -1651,9 +1667,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1784912635_14416374.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/svezhest-i-nezhnost",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3750,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 76934434,
@@ -1675,9 +1693,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1788074526_72660295.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/sirenevoe-schaste-7992",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 1200,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 77528416,
@@ -1748,9 +1768,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1786779466_71201457.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/slivochnye-rozy-3331",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 3850,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 76571878,
@@ -1773,9 +1795,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1784988609_56369192.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/slivochniy-krem-9782",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 4250,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 77767501,
@@ -1823,9 +1847,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025918_55852736.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/solnechniy-den-7741",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 76161182,
@@ -2074,9 +2100,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1777013281_95915672.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/elegantnost-2323",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio"
     },
     {
       "productId": 75676698,
