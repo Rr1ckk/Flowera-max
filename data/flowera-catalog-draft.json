@@ -1337,9 +1337,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1795863686_24574485.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/solnechniy-poceluy-2018",
-      "floweraCategory": "",
+      "floweraCategory": "Монобукеты",
       "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "reviewStatus": "category_approved_price_needed"
     },
     {
       "productId": 76922530,
@@ -1497,9 +1497,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1788370240_45083156.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/hrizantemoviy-ray-3655",
-      "floweraCategory": "",
+      "floweraCategory": "Авторские букеты",
       "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "reviewStatus": "category_approved_price_needed"
     },
     {
       "productId": 75282218,
@@ -1517,9 +1517,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1777013281_95915672.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/elegantnost-2323",
-      "floweraCategory": "",
+      "floweraCategory": "Авторские букеты",
       "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "reviewStatus": "category_approved_price_needed"
     },
     {
       "productId": 75676698,
@@ -1537,9 +1537,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1778050635_44072728.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/elegantnost-1",
-      "floweraCategory": "",
+      "floweraCategory": "Авторские букеты",
       "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "reviewStatus": "category_approved_price_needed"
     },
     {
       "productId": 75282409,
@@ -1557,9 +1557,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1775313040_40242254.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yarkaya-vesna-2966",
-      "floweraCategory": "",
+      "floweraCategory": "Авторские букеты",
       "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "reviewStatus": "category_approved_price_needed"
     }
   ]
 }
