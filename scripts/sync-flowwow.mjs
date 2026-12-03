@@ -38,8 +38,8 @@ while (products.length < total) {
   page += 1;
 }
 
-// Keep only fields needed to review and display products.
-// Flowwow prices are deliberately not copied into Flowera's public catalog data.
+// Keep Flowwow's source price and discount separately.
+// Do not calculate Flowera prices until the displayed-price semantics are verified.
 const normalized = products.map((p) => ({
   productId: p.productId ?? null,
   name: p.name ?? "",
@@ -50,6 +50,11 @@ const normalized = products.map((p) => ({
   stock: p.stock ?? null,
   sourceCategoryId: p.categoryId ?? null,
   sourceSubCategoryId: p.subCategoryId ?? null,
+  flowwowPrice: p.price ?? null,
+  flowwowPriceNumeric: p.pricef ?? null,
+  flowwowDiscount: p.discount ?? null,
+  flowwowDiscountFraction: p.discountf ?? null,
+  flowwowCurrency: p.currency_code ?? null,
   images: Array.isArray(p.images) ? p.images : [],
   flowwowUrl: p.url ?? ""
 }));
@@ -62,16 +67,39 @@ const feed = {
   products: normalized
 };
 
+// Preserve Flowera's reviewed category and manually approved price across syncs.
+let previousDraft = { products: [] };
+try {
+  previousDraft = JSON.parse(await readFile("data/flowera-catalog-draft.json", "utf8"));
+} catch {
+  // First sync or missing draft: create a fresh review draft.
+}
+const previousById = new Map(
+  (Array.isArray(previousDraft.products) ? previousDraft.products : [])
+    .map((p) => [String(p.productId), p])
+);
+
 // Draft excludes inactive items and bulb products (not part of Flowera's assortment).
-// Flowera category and Flowera price remain blank until manually approved.
 const draftProducts = normalized
   .filter((p) => p.isActive && p.sourceCategoryId !== 41)
-  .map((p) => ({
-    ...p,
-    floweraCategory: "",
-    floweraPrice: null,
-    reviewStatus: "needs_review"
-  }));
+  .map((p) => {
+    const previous = previousById.get(String(p.productId)) ?? {};
+    const hasApprovedPrice = previous.reviewStatus === "price_approved"
+      && previous.floweraPrice !== null
+      && previous.floweraPrice !== undefined;
+    const hasReviewedCategory = typeof previous.floweraCategory === "string"
+      && previous.floweraCategory.length > 0;
+    return {
+      ...p,
+      floweraCategory: hasReviewedCategory ? previous.floweraCategory : "",
+      floweraPrice: hasApprovedPrice ? previous.floweraPrice : null,
+      reviewStatus: hasApprovedPrice
+        ? "price_approved"
+        : hasReviewedCategory
+          ? "category_approved_price_needed"
+          : "needs_review"
+    };
+  });
 
 const draft = {
   note: "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
