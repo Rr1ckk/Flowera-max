@@ -47,5 +47,13 @@ jobs:
             echo "No catalog changes to commit."
           else
             git commit -m "Sync Flowwow catalog"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then
+                exit 0
+              fi
+            done
+            echo "Could not push catalog sync after 3 attempts."
+            exit 1
           fi
