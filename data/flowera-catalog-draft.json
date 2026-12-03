@@ -612,8 +612,8 @@
       ],
       "flowwowUrl": "https://flowwow.com/nezhniy-lepestok-3479",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2120,
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76677629,
