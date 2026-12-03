@@ -116,8 +116,8 @@
       ],
       "flowwowUrl": "https://flowwow.com/vostorg-4300",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2550,
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77974966,
@@ -255,8 +255,8 @@
       ],
       "flowwowUrl": "https://flowwow.com/kompliment-na-prazdnik-7184",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1600,
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76351506,
