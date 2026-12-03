@@ -738,9 +738,9 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1796276430_19075157.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnost-gerber-2407",
-      "floweraCategory": "",
+      "floweraCategory": "Авторские букеты",
       "floweraPrice": null,
-      "reviewStatus": "needs_review"
+      "reviewStatus": "category_approved_price_needed"
     },
     {
       "productId": 77863504,
