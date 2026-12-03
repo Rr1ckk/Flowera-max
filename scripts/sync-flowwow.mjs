@@ -84,9 +84,11 @@ const draftProducts = normalized
   .filter((p) => p.isActive && p.sourceCategoryId !== 41)
   .map((p) => {
     const previous = previousById.get(String(p.productId)) ?? {};
-    const hasApprovedPrice = previous.reviewStatus === "price_approved"
-      && previous.floweraPrice !== null
-      && previous.floweraPrice !== undefined;
+    const hasApprovedPrice = previous.floweraPrice !== null
+      && previous.floweraPrice !== undefined
+      && Number(previous.floweraPrice) > 0
+      && (previous.reviewStatus === "price_approved"
+        || ["manual", "manual_approved", "approved_flowwow_ratio"].includes(previous.priceMode));
     const hasReviewedCategory = typeof previous.floweraCategory === "string"
       && previous.floweraCategory.length > 0;
     return {
@@ -95,11 +97,13 @@ const draftProducts = normalized
       floweraPrice: hasApprovedPrice ? previous.floweraPrice : null,
       priceMode: hasApprovedPrice ? (previous.priceMode ?? "manual_approved") : null,
       priceSource: hasApprovedPrice ? (previous.priceSource ?? "manual_approved") : null,
-      reviewStatus: hasApprovedPrice
+      reviewStatus: hasApprovedPrice && hasReviewedCategory
         ? "price_approved"
-        : hasReviewedCategory
-          ? "category_approved_price_needed"
-          : "needs_review"
+        : hasApprovedPrice
+          ? "price_approved_category_needed"
+          : hasReviewedCategory
+            ? "category_approved_price_needed"
+            : "needs_review"
     };
   });
 
