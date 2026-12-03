@@ -25,8 +25,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/15-poceluev",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 4650,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76848082,
@@ -50,8 +51,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/beloe-zoloto-5666",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2350,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 75955087,
@@ -74,8 +76,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/beloe-oblachko-3587",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2500,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77513555,
@@ -98,8 +101,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/beliy-tanec-9641",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1050,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 78030517,
@@ -122,8 +126,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/buknt-3081",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2700,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77528849,
@@ -170,8 +175,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/golubaya-mechta-7449",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1250,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77759477,
@@ -196,8 +202,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/dlya-luchshey-mamy-na-svete",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 4250,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 76904053,
@@ -221,8 +228,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/dlya-samoy-miloy-2905",
       "floweraCategory": "Композиции",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 1300,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 77767458,
@@ -246,8 +254,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/zheltoe-oblachko-7588",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 2400,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 78034805,
@@ -271,8 +280,9 @@
       ],
       "flowwowUrl": "https://flowwow.com/zhemchuzhniy-8364",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": null,
-      "reviewStatus": "category_approved_price_needed"
+      "floweraPrice": 3200,
+      "reviewStatus": "price_approved",
+      "priceMode": "manual_approved"
     },
     {
       "productId": 78030466,
