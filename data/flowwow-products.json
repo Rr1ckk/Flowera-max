@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-04T11:12:27.698Z",
-  "total": 257,
+  "syncedAt": "2026-12-04T14:45:19.522Z",
+  "total": 258,
   "products": [
     {
       "productId": 77701685,
@@ -2073,6 +2073,27 @@
       "flowwowUrl": "https://flowwow.com/mini-schaste"
     },
     {
+      "productId": 78061850,
+      "name": "Миньон в цветах",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5200.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1796382884_56685754.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/53/1796382882_14516053.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/minon-v-cvetah-4007"
+    },
+    {
       "productId": 77687238,
       "name": "Мисс Совершенство",
       "description": "",
@@ -2961,7 +2982,7 @@
       "productId": 78030305,
       "name": "Праздничный день",
       "description": "",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,

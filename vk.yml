@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-04 11:12">
+<yml_catalog date="2026-12-04 14:45">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -470,16 +470,6 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1793545304_22973351.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
-      <offer id="78030305" available="true">
-        <name>Праздничный день</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>78030305</vendorCode>
-        <price>3050</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/93/1796151275_79620993.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="77473980" available="true">
