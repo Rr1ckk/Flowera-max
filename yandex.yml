@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-04 01:02">
+<yml_catalog date="2026-12-04 11:12">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -71,14 +71,6 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg</picture>
-      </offer>
-      <offer id="77974966">
-        <name>Голубая мечта</name>
-        <vendor>Flowera</vendor>
-        <price>1250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg</picture>
       </offer>
       <offer id="77759477">
         <name>Для лучшей мамы на свете</name>

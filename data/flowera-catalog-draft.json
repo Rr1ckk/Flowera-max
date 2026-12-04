@@ -1,6 +1,6 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-04T01:02:23.195Z",
+  "syncedAt": "2026-12-04T11:12:27.698Z",
   "total": 90,
   "products": [
     {
@@ -188,32 +188,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77974966,
-      "name": "Голубая мечта",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "1750.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1795848023_94969932.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/golubaya-mechta-7449",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 1250,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77759477,
       "name": "Для лучшей мамы на свете",
       "description": "композиция в шляпной коробке из стойких цветов нежных оттенков произведет неизгладимое впечатление!",
@@ -358,7 +332,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
+      "sourceSubCategoryId": 1,
       "flowwowPrice": "3950.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -374,6 +348,33 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78059619,
+      "name": "Игра цвета",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1796376272_26960362.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1796376277_58605073.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1796376270_86534404.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/igra-cveta-9123",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76925965,

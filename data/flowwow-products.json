@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-04T01:02:23.195Z",
-  "total": 256,
+  "syncedAt": "2026-12-04T11:12:27.698Z",
+  "total": 257,
   "products": [
     {
       "productId": 77701685,
@@ -708,7 +708,7 @@
       "productId": 77974966,
       "name": "Голубая мечта",
       "description": "",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -1170,7 +1170,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
+      "sourceSubCategoryId": 1,
       "flowwowPrice": "3950.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -1181,6 +1181,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796151941_87150885.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zimnee-utro-1987"
+    },
+    {
+      "productId": 78059619,
+      "name": "Игра цвета",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1796376272_26960362.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1796376277_58605073.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1796376270_86534404.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/igra-cveta-9123"
     },
     {
       "productId": 77279098,
