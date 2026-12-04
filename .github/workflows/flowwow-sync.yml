@@ -31,34 +31,34 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Read catalog from Flowwow
+      # Rebuild from the newest main branch on every push attempt.
+      # This preserves manual Flowera approvals and avoids rebasing generated JSON/YML files.
+      - name: Sync, generate feeds, and save safely
         env:
           FLOWWOW_API_TOKEN: ${{ secrets.FLOWWOW_API_TOKEN }}
           FLOWWOW_SHOP_ID: "385598"
-        run: node scripts/sync-flowwow.mjs
-
-      - name: Generate Yandex Business YML
-        run: node scripts/generate-yandex-yml.mjs
-
-      - name: Generate VK catalog YML
-        run: node scripts/generate-vk-yml.mjs
-
-      - name: Save updated feed
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/flowwow-products.json data/flowera-catalog-draft.json yandex.yml vk.yml
-          if git diff --cached --quiet; then
-            echo "No catalog changes to commit."
-          else
+          for attempt in 1 2 3; do
+            echo "Sync attempt $attempt/3"
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/sync-flowwow.mjs
+            node scripts/generate-yandex-yml.mjs
+            node scripts/generate-vk-yml.mjs
+            git add data/flowwow-products.json data/flowera-catalog-draft.json yandex.yml vk.yml
+            if git diff --cached --quiet; then
+              echo "No catalog changes to commit."
+              exit 0
+            fi
             git commit -m "Sync Flowwow catalog"
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              if git push; then
-                exit 0
-              fi
-            done
-            echo "Could not push catalog sync after 3 attempts."
-            exit 1
-          fi
+            if git push origin HEAD:main; then
+              echo "Catalog and feeds saved successfully."
+              exit 0
+            fi
+            echo "Push race detected; latest main will be fetched and catalog rebuilt."
+          done
+          echo "Could not save catalog after 3 attempts."
+          exit 1
