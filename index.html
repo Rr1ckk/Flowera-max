@@ -438,10 +438,13 @@ header .brand-logo{font-size:0!important;line-height:0!important;vertical-align:
 header .delivery{font-size:9px!important;line-height:1.2!important}
 </style>
 <style id="flowera-hero-click">
-.home-hero-photo{cursor:pointer;position:relative}
+.home-hero-photo{cursor:pointer;position:relative;isolation:isolate}
+.home-hero-photo::after{content:"Смотреть букет  ↗";position:absolute;right:12px;bottom:12px;z-index:2;display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:rgba(255,249,239,.94);color:#263d27;font:800 11px/1.1 inherit;letter-spacing:.01em;box-shadow:0 3px 12px rgba(20,30,18,.18);pointer-events:none}
 .home-hero-photo:focus-visible{outline:3px solid #c88a58;outline-offset:3px}
 .home-hero-photo img{transition:transform .25s ease}
 .home-hero-photo:active img{transform:scale(1.015)}
+@media(hover:hover){.home-hero-photo:hover img{transform:scale(1.025)}.home-hero-photo:hover::after{background:#fff;color:#263d27}}
+@media(max-width:360px){.home-hero-photo::after{right:9px;bottom:9px;padding:8px 10px;font-size:10px}}
 </style>
 </head>
 <body>
