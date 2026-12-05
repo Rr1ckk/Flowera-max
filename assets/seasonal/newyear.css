@@ -1,0 +1,19 @@
+/* Independent decoration. No changes to buttons, navigation or order logic. */
+#homeheader[data-season="newyear"]{position:relative!important;isolation:isolate;padding-top:48px!important}
+#homeheader[data-season="newyear"]>.flowera-season-layer{
+ position:absolute;inset:0 0 auto;z-index:0;height:45px;overflow:hidden;
+ pointer-events:none!important;user-select:none;display:block;
+ background-image:url("fir-left.svg"),url("fir-right.svg");
+ background-repeat:no-repeat,no-repeat;
+ background-size:128px auto,128px auto;
+ background-position:top left,top right;
+}
+#homeheader[data-season="newyear"]>.top,#homeheader[data-season="newyear"]>.hero-copy{position:relative;z-index:1}
+@media(min-width:450px){
+ #homeheader[data-season="newyear"]>.flowera-season-layer{height:56px;background-size:155px auto,155px auto}
+ #homeheader[data-season="newyear"]{padding-top:59px!important}
+}
+@media(max-width:350px){
+ #homeheader[data-season="newyear"]>.flowera-season-layer{height:41px;background-size:112px auto,112px auto}
+ #homeheader[data-season="newyear"]{padding-top:44px!important}
+}
