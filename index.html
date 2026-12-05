@@ -558,7 +558,7 @@ document.getElementById("orderform").addEventListener("submit",e=>{e.preventDefa
 document.getElementById("copybtn").addEventListener("click",async()=>{let t=document.getElementById("ordertext");try{await navigator.clipboard.writeText(t.value);toast("Заявка скопирована")}catch(e){t.select();document.execCommand("copy");toast("Попробуйте отправить скопированный текст")}});
 
 function imageUploadTimestamp(url){
- const match=String(url||"").match(/\\/(\\d{10})_\\d+\\.(?:jpg|jpeg|png|webp)(?:\\?|$)/i);
+ const match=String(url||"").match(/\/(\d{10})_\d+\.(?:jpg|jpeg|png|webp)(?:\?|$)/i);
  return match?Number(match[1]):0;
 }
 function setupReferenceHome(){
@@ -570,7 +570,7 @@ function setupReferenceHome(){
  if(hero&&products.length){
   const newest=newestFirst(products).slice(0,10);
   const dayNumber=Math.floor(Date.now()/86400000);
-  const selected=newest.length?newest[dayNumber%newest.length].product||newest[dayNumber%newest.length]:products[0];
+  const selected=newest.length?newest[dayNumber%newest.length]:products[0];
   if(selected?.image){
    hero.innerHTML='<img src="'+escapeHtml(selected.image)+'" alt="Букет Flowera" loading="eager">';
    usedImages.add(imageKey(selected.image));
