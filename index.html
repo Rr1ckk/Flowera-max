@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#5E8C6A">
+<meta name="theme-color" content="#F3EBDD">
+<meta name="color-scheme" content="light">
 <title>Flowera — цветы рядом</title>
 
 <style>
@@ -192,6 +193,30 @@ nav{background:rgba(239,232,216,.97);border-top-color:#D8D0C1}
 #productdetail{overflow:hidden;padding:17px}#productdetail>.secondary{margin-bottom:13px}
 #favorites,#profile{min-height:230px}#emptyfavorites{text-align:center;padding:45px 10px 24px;font-size:14px}
 #profile h2{margin-bottom:18px}#sendresult textarea{margin:8px 0 12px}
+</style>
+<style id="flowera-fixed-theme">
+:root{color-scheme:only light!important;--green:#263d27;--green2:#354b35;--linen:#f3ebdd;--terra:#c88a58;--ink:#243126;--muted:#667064;--white:#fffaf2;--line:#d8cbb8;--paper:#fffaf2;--shadow:0 12px 32px rgba(38,61,39,.10)}
+html{color-scheme:only light!important;background:#f3ebdd!important}
+body{background:#f3ebdd!important;color:#243126!important}
+header{background:#263d27!important;color:#fffaf2!important}
+main,.home-shortcuts{background:#f3ebdd!important;color:#243126!important}
+.panel,.card,.shortcut,.catalog-search,.chip:not(.active){background-color:#fffaf2!important;color:#243126!important}
+.chip.active{background:#263d27!important;color:#fffaf2!important}
+input,select,textarea{color-scheme:light!important;background-color:#fffaf2!important;color:#243126!important;border-color:#d8cbb8!important}
+button{color-scheme:light!important}
+.bottom-nav{background:rgba(243,235,221,.98)!important;color:#263d27!important}
+.bottom-nav button,.bottom-nav button strong{color:#667064!important}
+.bottom-nav button.nav-active,.bottom-nav button.nav-active strong{color:#c88a58!important}
+.price,.detail-price{color:#263d27!important}
+.hero-link,.add,.primary{background:#c88a58!important;color:#263d27!important}
+.order-options,.help-choice{background:#e8ebd4!important;color:#263d27!important}
+#sendresult{background:#e8ebd4!important;color:#263d27!important}
+@media(prefers-color-scheme:dark){
+ html,body,main,.home-shortcuts{background:#f3ebdd!important;color:#243126!important}
+ header{background:#263d27!important;color:#fffaf2!important}
+ .panel,.card,.shortcut,.catalog-search,.chip:not(.active),input,select,textarea{background-color:#fffaf2!important;color:#243126!important}
+ .bottom-nav{background:rgba(243,235,221,.98)!important}
+}
 </style>
 </head>
 <body>
