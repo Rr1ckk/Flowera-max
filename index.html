@@ -138,6 +138,15 @@ nav{background:rgba(239,232,216,.97);border-top-color:#D8D0C1}
   <span class="scribble">букет сам себя не выберет ↗</span>
  </div>
 </header>
+<section class="home-shortcuts" id="home-shortcuts">
+ <div class="shortcut-grid" id="shortcut-grid">
+  <button class="shortcut" onclick="setCategoryAndGo('Авторские букеты')"><span class="shortcut-icon">✿</span><strong>Авторские букеты</strong><span>С характером ↗</span></button>
+  <button class="shortcut" onclick="setCategoryAndGo('Монобукеты')"><span class="shortcut-icon">❀</span><strong>Монобукеты</strong><span>Когда одного достаточно ↗</span></button>
+  <button class="shortcut" onclick="setCategoryAndGo('Композиции')"><span class="shortcut-icon">❁</span><strong>Композиции</strong><span>Красота в деталях ↗</span></button>
+  <button class="shortcut" onclick="showSection('catalog')"><span class="shortcut-icon">⌕</span><strong>Весь каталог</strong><span>Выбирайте ↗</span></button>
+ </div>
+ <button class="help-choice" onclick="showSection('about')"><span>ⓘ</span><span><strong>Не знаете, что выбрать?</strong><small>Поможем подобрать букет — за 5 минут</small></span><b>›</b></button>
+</section>
 <main>
  <section id="catalog">
   <div class="section-kicker">FLOWERA • УЛЬЯНОВСК</div><div class="section-head"><h2>Ну что, кому сегодня цветы?</h2><div class="section-note">Без сложных поводов.<br>С хорошими букетами.</div></div>
@@ -176,11 +185,16 @@ nav{background:rgba(239,232,216,.97);border-top-color:#D8D0C1}
   <p><strong>Телефон:</strong> +7 (905) 035-14-89</p>
   <p><strong>MAX:</strong> <a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Написать Flowera</a></p>
  </section>
+ <section class="panel hidden" id="favorites"><h2>Избранное</h2><div class="grid" id="favoriteitems"></div><p class="note" id="emptyfavorites">Здесь появятся букеты, которые вы отметили сердечком.</p></section>
+ <section class="panel hidden" id="profile"><h2>Профиль</h2><p>Flowera — цветы рядом</p><p>+7 (905) 035-14-89</p><button class="primary" onclick="showSection('catalog')">Перейти в каталог</button><div class="profile-links"><p>Мои заказы — пока заявки подтверждает менеджер в чате</p><p>Связаться с нами · Условия доставки и оплаты</p></div></section>
+ <section class="panel hidden" id="productdetail"><button class="secondary" onclick="showSection('catalog')">← Назад в каталог</button><div id="detailcontent"></div></section>
 </main>
-<nav>
- <button onclick="showSection('catalog')">🌷<strong>Каталог</strong></button>
- <button onclick="showSection('cart')">🛒<strong>Корзина <span id="navcount"></span></strong></button>
- <button onclick="showSection('about')">♡<strong>Контакты</strong></button>
+<nav class="bottom-nav">
+ <button class="nav-active" onclick="showSection('home-shortcuts')"><span>⌂</span><strong>Главная</strong></button>
+ <button onclick="showSection('catalog')"><span>❀</span><strong>Каталог</strong></button>
+ <button onclick="showSection('favorites')"><span>♡</span><strong>Избранное</strong></button>
+ <button onclick="showSection('cart')"><span>♧<i id="navcount"></i></span><strong>Корзина</strong></button>
+ <button onclick="showSection('profile')"><span>♙</span><strong>Профиль</strong></button>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
@@ -190,18 +204,46 @@ let active="Все",cart={};
 const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" ₽";
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function renderCategories(){categories=["Все",...new Set(products.map(p=>p.category).filter(Boolean))];if(!categories.includes(active))active="Все";document.getElementById("categories").innerHTML=categories.map(c=>"<button class=\"chip "+(active===c?"active":"")+"\" onclick=\"setCategory("+JSON.stringify(c)+")\">"+escapeHtml(c)+"</button>").join("")}
-function renderProducts(){let list=active==="Все"?products:products.filter(p=>p.category===active);document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo"><span>Фото букета</span><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.remove()"></div><div class="cardbody"><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><p class="desc">${escapeHtml(p.description||"Букет от Flowera. Состав и детали уточнит менеджер.")}</p><button class="add" onclick="add('${escapeHtml(p.id)}')">В корзину</button></div></article>`).join(""):`<p class="note">В этой категории пока нет товаров. Добавим её, когда появится ассортимент.</p>`}
+let favorites=new Set();
+function productCard(p){return `<article class="card"><div class="photo product-photo" onclick="openProduct('${escapeHtml(p.id)}')"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.remove()"><button class="favorite-toggle ${favorites.has(String(p.id))?'chosen':''}" aria-label="В избранное" onclick="event.stopPropagation();toggleFavorite('${escapeHtml(p.id)}')">${favorites.has(String(p.id))?'♥':'♡'}</button><span class="stock-tag">В наличии</span></div><div class="cardbody" onclick="openProduct('${escapeHtml(p.id)}')"><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><button class="add" onclick="event.stopPropagation();add('${escapeHtml(p.id)}')">＋</button></div></article>`}
+function renderProducts(){let list=active==="Все"?products:products.filter(p=>p.category===active);document.getElementById("products").innerHTML=list.length?list.map(productCard).join(""):`<p class="note">В этой категории пока нет товаров. Добавим её, когда появится ассортимент.</p>`}
+function toggleFavorite(id){id=String(id);favorites.has(id)?favorites.delete(id):favorites.add(id);renderProducts();renderFavorites()}
+function renderFavorites(){let list=products.filter(p=>favorites.has(String(p.id)));document.getElementById("favoriteitems").innerHTML=list.map(productCard).join("");document.getElementById("emptyfavorites").classList.toggle("hidden",list.length>0)}
+function openProduct(id){let p=products.find(x=>String(x.id)===String(id));if(!p)return;document.getElementById("detailcontent").innerHTML=`<img class="detail-image" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}"><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price">${money(p.price)}</div><span class="stock-tag">В наличии</span><p>${escapeHtml(p.description||"Состав и детали уточнит менеджер.")}</p><h3>Состав букета</h3><p>Уточним состав и доступность у менеджера перед подтверждением заказа</p><button class="primary" onclick="add('${escapeHtml(p.id)}');showSection('cart')">Добавить в корзину</button></div>`;showSection("productdetail")}
+function setCategoryAndGo(cat){let found=categories.find(x=>x.toLowerCase().includes(cat.toLowerCase()));setCategory(found||"Все");showSection("catalog")}
 function setCategory(c){active=c;renderCategories();renderProducts()}
 function add(id){cart[id]=(cart[id]||0)+1;renderCart();toast("Добавили в корзину 🌷")}
 function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function renderCart(){let entries=Object.entries(cart);document.getElementById("navcount").textContent=entries.length?"("+entries.reduce((s,[id,q])=>s+q,0)+")":"";let sum=0;document.getElementById("cartitems").innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));if(!p)return "";sum+=p.price*q;return `<div class="cartrow"><div><strong>${escapeHtml(p.name)}</strong><div class="note">${money(p.price)} за букет</div><div class="qty"><button type="button" onclick="change('${escapeHtml(id)}',-1)">−</button>${q}<button type="button" onclick="change('${escapeHtml(id)}',1)">+</button></div></div><strong>${money(p.price*q)}</strong></div>`}).join(""):`<p class="note">Корзина пока пустая. Но это легко исправить — выберите букет в каталоге.</p>`;document.getElementById("total").textContent=money(sum);document.querySelector("#orderform").classList.toggle("hidden",!entries.length);document.getElementById("sendresult").classList.add("hidden")}
-function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});if(id==="cart")document.getElementById("cart").classList.remove("hidden")}
+function showSection(id){["cart","favorites","profile","productdetail"].forEach(x=>document.getElementById(x).classList.add("hidden"));if(["cart","favorites","profile","productdetail"].includes(id))document.getElementById(id).classList.remove("hidden");if(id==="cart")document.getElementById("cart").classList.remove("hidden");let el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",1600)}
 document.getElementById("method").addEventListener("change",e=>{let show=e.target.value==="Доставка";document.getElementById("addresswrap").classList.toggle("hidden",!show);document.getElementById("address").required=show});
 document.getElementById("orderform").addEventListener("submit",e=>{e.preventDefault();let lines=Object.entries(cart).map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));return p?`${p.name} × ${q} — ${money(p.price*q)}`:""}).filter(Boolean);let total=Object.entries(cart).reduce((s,[id,q])=>s+(products.find(p=>String(p.id)===String(id))?.price||0)*q,0);let msg=`Новая заявка Flowera 🌷\n\n${lines.join("\n")}\n\nИтого за букеты: ${money(total)}\nПолучение: ${document.getElementById("method").value}\nИмя: ${document.getElementById("customer").value}\nТелефон: ${document.getElementById("phone").value}\n${document.getElementById("address").value? "Адрес: "+document.getElementById("address").value+"\n":""}Дата: ${document.getElementById("date").value}\nВремя: ${document.getElementById("time").value}\nКомментарий: ${document.getElementById("comment").value||"нет"}\n\nЗаявка ожидает подтверждения Flowera.`;document.getElementById("ordertext").value=msg;document.getElementById("sendresult").classList.remove("hidden");document.getElementById("sendresult").scrollIntoView({behavior:"smooth"})});
 document.getElementById("copybtn").addEventListener("click",async()=>{let t=document.getElementById("ordertext");try{await navigator.clipboard.writeText(t.value);toast("Заявка скопирована")}catch(e){t.select();document.execCommand("copy");toast("Попробуйте отправить скопированный текст")}});
-async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json");if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));renderCategories();renderProducts();renderCart();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>'}}
+async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json");if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));renderCategories();renderProducts();renderCart();renderFavorites();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>'}}
 loadCatalog();
 </script>
 </body></html>
 <style>:root{--green:#263d27;--linen:#f3ebdd;--terra:#c88a58;--ink:#243126;--muted:#667064;--line:#d8cbb8}body,main{background:var(--linen);color:var(--ink)}header{background:var(--linen);color:var(--green);padding-bottom:30px}header p,.hero-copy p{color:#53614f}.top,.brand-caption{color:var(--green)}.delivery{background:var(--green);color:var(--linen);border:0;font-weight:800}.eyebrow,.section-kicker,.scribble{color:#9a6037}.hero-copy h1{max-width:430px;color:var(--green);font-size:clamp(36px,9vw,54px)}.hero-link,.add,.primary{background:var(--terra);color:var(--green);box-shadow:none;border-radius:999px}#catalog{background:#e8e4d6;border:1px solid var(--line);border-radius:26px;padding:18px 14px 20px}.chip{background:#fffaf2;border-color:var(--line)}.chip.active{background:var(--green);border-color:var(--green)}.card,.panel{background:#fffaf2;border-color:var(--line);border-radius:20px}.price{color:var(--green)}nav{background:rgba(243,235,221,.97);border-top-color:var(--line)}@media(min-width:600px){#catalog{padding:24px}}</style>
+
+<style>
+/* Reference-matched Flowera mobile interface */
+.home-shortcuts{max-width:900px;margin:-8px auto 0;padding:16px 16px 4px;background:#f3ebdd}
+.shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shortcut{min-height:102px;text-align:left;padding:13px;border-radius:17px;background:#fffaf2;border:1px solid #e2d4c0;color:#263d27;display:flex;flex-direction:column;align-items:flex-start;gap:3px;box-shadow:0 4px 12px rgba(38,61,39,.06)}
+.shortcut-icon{font-size:23px;color:#c88a58}.shortcut strong{font-size:13px}.shortcut span:last-child{font-size:10px;color:#7a806f}
+.help-choice{margin-top:11px;width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:#e7e9d1;color:#263d27;text-align:left}
+.help-choice>span:first-child{font-size:24px}.help-choice small{display:block;color:#65715d;font-size:11px}.help-choice b{margin-left:auto;font-size:23px}
+#catalog .section-head h2{font-size:23px}.product-photo{cursor:pointer}.favorite-toggle{position:absolute;z-index:3;right:9px;top:9px;width:31px;height:31px;border-radius:50%;background:#fffaf2;color:#263d27;font-size:18px;line-height:1}.favorite-toggle.chosen{color:#c66c55}
+.stock-tag{position:absolute;z-index:2;left:9px;top:9px;background:#42694d;color:white;border-radius:99px;padding:4px 8px;font-size:9px;font-weight:700}
+.cardbody{position:relative;cursor:pointer;padding:11px 12px 14px}.cardbody .price{font-size:18px}.cardbody .add{position:absolute;right:10px;bottom:12px;width:31px;height:31px;border-radius:50%;padding:0;font-size:18px}
+.detail-image{width:100%;max-height:430px;object-fit:cover;border-radius:17px;margin:14px 0}.detail-meta h2{font-size:25px}.detail-price{font-size:27px;font-weight:850;margin:8px 0;color:#263d27}.detail-meta p{font-size:14px;line-height:1.55}.detail-meta .stock-tag{position:static;display:inline-block}
+.profile-links{margin-top:22px;border-top:1px solid #dfd1bd;padding-top:10px;font-size:13px;color:#667064}
+.bottom-nav{justify-content:space-around;gap:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
+.bottom-nav button{min-width:0;flex:1;padding:3px 1px;color:#687064;font-size:19px}
+.bottom-nav button strong{font-size:9px;color:#687064;font-weight:600}
+.bottom-nav button.nav-active,.bottom-nav button.nav-active strong{color:#c88a58}
+.bottom-nav button>span{display:block;position:relative;font-size:19px;line-height:1.3}
+#navcount{position:absolute;top:-3px;right:calc(50% - 19px);font-size:8px;background:#c88a58;color:#fff;border-radius:99px;padding:1px 4px;font-style:normal}
+@media(min-width:600px){.home-shortcuts{padding-left:24px;padding-right:24px}.shortcut-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
