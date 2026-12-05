@@ -215,7 +215,7 @@ function productCard(p){return `<article class="card"><div class="photo product-
 function renderProducts(){let query=(document.getElementById("catalogsearch")?.value||"").trim().toLocaleLowerCase("ru");let list=active==="Все"?products:products.filter(p=>p.category===active);if(query)list=list.filter(p=>(p.name+" "+p.description+" "+p.category).toLocaleLowerCase("ru").includes(query));document.getElementById("products").innerHTML=list.length?list.map(productCard).join(""):`<p class="note">${query?"Ничего не нашли. Попробуйте другое название.":"В этой категории пока нет товаров. Добавим её, когда появится ассортимент."}</p>`}
 function toggleFavorite(id){id=String(id);favorites.has(id)?favorites.delete(id):favorites.add(id);renderProducts();renderFavorites()}
 function renderFavorites(){let list=products.filter(p=>favorites.has(String(p.id)));document.getElementById("favoriteitems").innerHTML=list.map(productCard).join("");document.getElementById("emptyfavorites").classList.toggle("hidden",list.length>0)}
-function openProduct(id){let p=products.find(x=>String(x.id)===String(id));if(!p)return;document.getElementById("detailcontent").innerHTML=`<img class="detail-image" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}"><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price">${money(p.price)}</div><span class="stock-tag">В наличии</span><p>${escapeHtml(p.description||"Состав и детали уточнит менеджер.")}</p><h3>Состав букета</h3><p>Уточним состав и доступность у менеджера перед подтверждением заказа</p><button class="primary" onclick="add('${escapeHtml(p.id)}');showSection('cart')">Добавить в корзину</button></div>`;showSection("productdetail")}
+function openProduct(id){let p=products.find(x=>String(x.id)===String(id));if(!p)return;document.getElementById("detailcontent").innerHTML=`<img class="detail-image" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}"><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price">${money(p.price)}</div><span class="stock-tag">Наличие подтвердит менеджер</span><p class="detail-description">${escapeHtml(p.description||"Подробности и состав уточнит менеджер перед подтверждением заказа.")}</p><p class="detail-category">${escapeHtml(p.category)}</p><button class="primary" onclick="add('${escapeHtml(p.id)}');showSection('cart')">Добавить в корзину</button></div>`;showSection("productdetail")}
 function setCategoryAndGo(cat){let found=categories.find(x=>x.toLowerCase().includes(cat.toLowerCase()));setCategory(found||"Все");showSection("catalog")}
 function setCategory(c){active=c;renderCategories();renderProducts()}
 function add(id){cart[id]=(cart[id]||0)+1;renderCart();toast("Добавили в корзину 🌷")}
@@ -274,4 +274,12 @@ loadCatalog();
 #sendresult>p:first-child{font-size:20px;color:#263d27;margin:0 0 7px}
 #sendresult .primary{background:#c88a58;color:#263d27;border-radius:999px}
 @media(max-width:390px){.cart-thumb{width:65px;height:65px}.cart-line-total{font-size:11px}.date-time-fields{gap:7px}}
+</style>
+<style>
+/* Finishing details for reference-style product screens */
+.detail-image{display:block;width:calc(100% + 34px);max-width:none;margin:-17px -17px 18px;height:min(62vh,470px);object-fit:cover;border-radius:20px 20px 0 0}
+.detail-meta{padding:0 2px 4px}.detail-meta h2{font-size:26px;margin:0 0 7px}.detail-price{font-size:29px;letter-spacing:-.04em;margin:4px 0 9px}.detail-meta .stock-tag{position:static;display:inline-flex;margin:2px 0 10px}.detail-description{font-size:14px;line-height:1.55;color:#354236;margin:8px 0 14px}.detail-category{font-size:11px;color:#778071;margin:0 0 17px}
+#productdetail{overflow:hidden;padding:17px}#productdetail>.secondary{margin-bottom:13px}
+#favorites,#profile{min-height:230px}#emptyfavorites{text-align:center;padding:45px 10px 24px;font-size:14px}
+#profile h2{margin-bottom:18px}#sendresult textarea{margin:8px 0 12px}
 </style>
