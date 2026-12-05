@@ -558,20 +558,39 @@ document.getElementById("orderform").addEventListener("submit",e=>{e.preventDefa
 document.getElementById("copybtn").addEventListener("click",async()=>{let t=document.getElementById("ordertext");try{await navigator.clipboard.writeText(t.value);toast("Заявка скопирована")}catch(e){t.select();document.execCommand("copy");toast("Попробуйте отправить скопированный текст")}});
 
 function imageUploadTimestamp(url){
- const match=String(url||"").match(/\/(\d{10})_\d+\.(?:jpg|jpeg|png|webp)(?:\?|$)/i);
+ const match=String(url||"").match(/\\/(\\d{10})_\\d+\\.(?:jpg|jpeg|png|webp)(?:\\?|$)/i);
  return match?Number(match[1]):0;
 }
 function setupReferenceHome(){
  const hero=document.getElementById("homeherophoto");
+ const usedImages=new Set();
+ const imageKey=url=>String(url||"").split("?")[0].trim();
+ const newestFirst=list=>[...list].filter(p=>p?.image).sort((a,b)=>imageUploadTimestamp(b.image)-imageUploadTimestamp(a.image));
+ const uniquePick=list=>newestFirst(list).find(p=>!usedImages.has(imageKey(p.image)));
  if(hero&&products.length){
-  const newest=products.map(p=>({product:p,timestamp:imageUploadTimestamp(p.image)})).sort((a,b)=>b.timestamp-a.timestamp).slice(0,10);
+  const newest=newestFirst(products).slice(0,10);
   const dayNumber=Math.floor(Date.now()/86400000);
-  const selected=newest.length?newest[dayNumber%newest.length].product:products[0];
-  if(selected?.image)hero.innerHTML='<img src="'+escapeHtml(selected.image)+'" alt="Букет Flowera" loading="eager">';
+  const selected=newest.length?newest[dayNumber%newest.length].product||newest[dayNumber%newest.length]:products[0];
+  if(selected?.image){
+   hero.innerHTML='<img src="'+escapeHtml(selected.image)+'" alt="Букет Flowera" loading="eager">';
+   usedImages.add(imageKey(selected.image));
+  }
  }
  const shortcuts=[...document.querySelectorAll(".shortcut")];
  const keys=["Авторские букеты","Монобукеты","Композиции","Все"];
- shortcuts.forEach((el,i)=>{const key=keys[i];let p=products.find(x=>key==="Все"||String(x.category||"").toLocaleLowerCase("ru").includes(key.toLocaleLowerCase("ru")));if(!p)p=products[i]||products[0];if(p?.image)el.style.setProperty("--shortcut-photo",'url("'+p.image.replace(/["\\]/g,"")+'")');});
+ shortcuts.forEach((el,i)=>{
+  const key=keys[i];
+  const inCategory=key==="Все"?products:products.filter(p=>String(p.category||"").toLocaleLowerCase("ru")===key.toLocaleLowerCase("ru"));
+  let selected=uniquePick(inCategory);
+  if(!selected)selected=uniquePick(products);
+  if(selected?.image){
+   const image=imageKey(selected.image);
+   usedImages.add(image);
+   el.style.setProperty("--shortcut-photo",'url("'+image.replace(/["\\\\]/g,"")+'")');
+  }else{
+   el.style.removeProperty("--shortcut-photo");
+  }
+ });
 }
 async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json");if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));const validIds=new Set(products.map(p=>String(p.id)));Object.keys(cart).forEach(id=>{if(!validIds.has(String(id)))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();renderCategories();renderProducts();renderCart();renderFavorites();setupReferenceHome();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>'}}
 document.getElementById("catalogsearch").addEventListener("input",renderProducts);
