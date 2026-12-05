@@ -539,6 +539,47 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
 .detail-action{position:sticky;bottom:calc(65px + env(safe-area-inset-bottom));background:var(--linen);padding:10px 0 7px;z-index:7}
 .detail-action .primary{display:block;width:100%;min-height:48px!important;border-radius:999px!important;background:var(--terra)!important;color:#fff!important;font-size:15px;font-weight:750;margin:0!important}
 </style>
+<style id="flowera-checkout-system">
+#cart,#checkout{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+#cart:not(.hidden){display:flex;flex-direction:column;min-height:calc(100dvh - 100px - env(safe-area-inset-bottom))}
+#cartitems{flex:1}
+#cart .cartrow{display:flex!important;align-items:flex-start!important;gap:12px!important;padding:14px 0!important;border-bottom:1px solid var(--line)!important}
+.cart-photo-button{background:#eee3d2;border-radius:13px;width:94px;height:104px;flex:0 0 94px;padding:0;overflow:hidden}
+.cart-photo-button .cart-thumb{display:block;width:100%!important;height:100%!important;object-fit:cover!important;border:0!important;border-radius:0!important}
+#cart .cart-info{flex:1;min-width:0;padding:2px 0}
+#cart .cart-info>strong{display:block;color:var(--ink);font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.cart-item-price{font-size:18px;font-weight:850;margin:4px 0 8px;color:var(--ink)}
+.cart-item-controls{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#cart .qty{display:inline-flex!important;align-items:center;gap:2px;background:var(--white);border-radius:999px;border:1px solid var(--line);padding:0!important;margin:0!important}
+#cart .qty button{width:37px!important;height:38px!important;background:transparent!important;color:var(--ink)!important;font-size:21px!important;padding:0!important}
+#cart .qty span{min-width:25px;text-align:center;font-size:14px;font-weight:700}
+.cart-remove{width:40px;height:40px;display:grid;place-items:center;background:transparent;color:var(--ink)}
+.cart-remove svg,#clearcart svg{width:20px;height:20px}
+.cart-footer{position:sticky;bottom:calc(65px + env(safe-area-inset-bottom));background:var(--linen);padding:12px 0 8px;z-index:5;margin-top:24px}
+.cart-footer .total{display:flex;align-items:center;justify-content:space-between;background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;margin:0 0 10px!important;padding:13px 0 0!important;color:var(--ink)!important;font-weight:800;font-size:18px}
+.cart-footer .total span:last-child{font-size:24px;font-weight:900}
+#checkoutbutton,#checkout #orderform>.primary{display:block;width:100%;min-height:50px!important;background:var(--terra)!important;color:white!important;border-radius:999px!important;font-size:15px!important;font-weight:750!important;box-shadow:none!important}
+.checkout-intro{text-align:center;margin:8px 0 19px;font-size:13px;color:var(--ink)}
+.checkout-intro strong,.checkout-intro span{display:block}
+#checkout .order-field{min-width:0;margin:0 0 11px}
+#checkout .order-field label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin:0 0 4px 8px}
+.order-input{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:0 10px;min-height:46px;box-shadow:0 2px 5px rgba(48,40,28,.04)}
+.order-input:focus-within{border-color:var(--terra)}
+.order-input svg{flex:0 0 19px;width:19px;height:19px;color:var(--green)}
+#checkout .order-input input,#checkout .order-input select{flex:1;width:100%;min-width:0;min-height:44px;font-size:16px!important;background:transparent!important;box-shadow:none!important;border:0!important;margin:0!important;padding:8px 0!important;color:var(--ink)!important}
+#checkout .date-time-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0!important}
+#checkout .order-options{margin:2px 0 15px;padding:0!important;background:transparent!important;border:0!important}
+#checkout .toggle-line{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 0;margin:0;border-bottom:1px solid var(--line)}
+#checkout .toggle-line>span{flex:1;min-width:0}
+#checkout .toggle-line input{width:46px!important;height:27px!important;flex:0 0 46px;min-height:0!important}
+#checkout .toggle-line input:checked{background:var(--terra)!important}
+#checkout .toggle-line input:before{width:21px;height:21px}
+#checkout .toggle-line input:checked:before{transform:translateX(19px)}
+#checkout textarea{width:100%;min-height:82px;border:1px solid var(--line)!important;border-radius:13px!important;font-size:16px!important;background:var(--white)!important;padding:11px!important}
+.checkout-summary{display:flex;align-items:center;justify-content:space-between;padding:10px 0 14px;gap:8px;font-size:13px;color:var(--ink);border-top:1px solid var(--line)}
+.checkout-summary strong{font-size:19px;font-weight:850}
+@media(max-width:350px){.cart-photo-button{width:77px;flex-basis:77px;height:88px}#checkout .date-time-fields{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header id="homeheader">
@@ -587,19 +628,20 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
   <div class="price-notice" role="note">Обратите внимание: цены в каталоге могут временно отличаться от актуальных из-за обновления ассортимента и изменения стоимости цветов. Перед оформлением заказа менеджер подтвердит наличие букета и его окончательную стоимость.</div>
  </section>
  <section id="cart" class="panel hidden">
-  <h2 style="margin-top:0">Корзина</h2>
+  <div class="screen-heading"><button class="screen-back" type="button" aria-label="В каталог" onclick="showSection('catalog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h2>Корзина</h2><button class="screen-back hidden" id="clearcart" type="button" aria-label="Очистить корзину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg></button></div>
   <div id="cartitems"><p class="note">Загружаем корзину…</p></div>
-  <div class="total"><span>Итого за букеты</span><span id="total">0 ₽</span></div>
-  <h2 id="orderheading" class="hidden">Оформление заявки</h2>
-  <form id="orderform" class="hidden">
-   <label for="customer">Ваше имя *</label><input id="customer" name="name" autocomplete="name" required placeholder="Как к вам обращаться">
-   <label for="phone">Телефон *</label><input id="phone" name="tel" autocomplete="tel" inputmode="tel" required type="tel" placeholder="+7">
-   <label for="method">Как получить заказ? *</label>
-   <select id="method" required><option value="">Выберите вариант</option><option>Доставка</option><option>Самовывоз</option></select>
-   <div id="addresswrap" class="hidden"><label for="address">Адрес доставки *</label><input id="address" placeholder="Улица, дом, квартира"></div>
-   <label for="recipient">Кому доставляем?</label><input id="recipient" placeholder="Имя получателя">
-   <label for="recipientphone">Телефон получателя</label><input id="recipientphone" autocomplete="tel" inputmode="tel" type="tel" placeholder="+7">
-   <div class="date-time-fields"><div><label for="date">Дата *</label><input id="date" type="date" required></div><div><label for="time">Время *</label><input id="time" type="time" required></div></div>
+  <div class="cart-footer hidden" id="cartfooter"><div class="total"><span>Итого:</span><span id="total">0 ₽</span></div><button id="checkoutbutton" class="primary" type="button">Оформить заказ</button></div>
+ </section>
+ <section id="checkout" class="panel hidden">
+  <div class="screen-heading"><button class="screen-back" type="button" aria-label="В корзину" onclick="showSection('cart')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="orderheading">Оформление заказа</h2><span></span></div>
+  <form id="orderform" class="hidden"><div class="checkout-intro"><strong>Давайте уточним детали,</strong><span>чтобы букет попал точно по адресу.</span></div>
+   <div class="order-field"><label for="customer">Ваше имя *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg><input id="customer" name="name" autocomplete="name" required placeholder="Как к вам обращаться"></div></div>
+   <div class="order-field"><label for="phone">Телефон *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><input id="phone" name="tel" autocomplete="tel" inputmode="tel" required type="tel" placeholder="+7"></div></div>
+   <div class="order-field"><label for="method">Как получить заказ? *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10h4l3 4v4h-7"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg><select id="method" required><option value="">Выберите вариант</option><option>Доставка</option><option>Самовывоз</option></select></div></div>
+   <div id="addresswrap" class="hidden"><div class="order-field"><label for="address">Адрес доставки *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><input id="address" placeholder="Улица, дом, квартира"></div></div></div>
+   <div class="order-field"><label for="recipient">Кому доставляем?</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg><input id="recipient" placeholder="Имя получателя"></div></div>
+   <div class="order-field"><label for="recipientphone">Телефон получателя</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><input id="recipientphone" autocomplete="tel" inputmode="tel" type="tel" placeholder="+7"></div></div>
+   <div class="date-time-fields"><div><div class="order-field"><label for="date">Дата *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><input id="date" type="date" required></div></div></div><div><div class="order-field"><label for="time">Время *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="time" type="time" required></div></div></div></div>
    <div class="order-options">
     <label class="toggle-line"><span><strong>Это сюрприз</strong><small>Не раскрываем отправителя заранее</small></span><input id="surprise" type="checkbox"></label>
     <label class="toggle-line"><span><strong>Нужна открытка</strong><small>Добавим возможность написать пожелание</small></span><input id="postcard" type="checkbox"></label>
@@ -607,7 +649,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
    <label for="comment">Текст открытки или комментарий</label><textarea id="comment" placeholder="Что написать на открытке или учесть при доставке?"></textarea>
    <p class="note">Дата и время указаны по Ульяновску. Заявка не является подтверждённым заказом: наличие и стоимость согласует менеджер.</p>
    <p class="note">Черновик сохраняется только на этом устройстве. <button id="cleardraft" class="draft-clear" type="button">Очистить данные формы</button></p>
-   <button class="primary" type="submit">Подготовить заявку</button>
+   <div class="checkout-summary"><span>Итого за букеты</span><strong id="checkouttotal">0 ₽</strong></div><button class="primary" type="submit">Подготовить заявку</button>
   </form>
   <div id="sendresult" class="hidden">
    <p><strong>Заявка подготовлена 🌷</strong></p>
@@ -720,7 +762,7 @@ function showDetailPhoto(index){
 function openProduct(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const activeNav=document.querySelector(".bottom-nav button.nav-active")?.dataset.screen;
- detailReturnScreen=["home-shortcuts","catalog","favorites"].includes(activeNav)?activeNav:"catalog";
+ detailReturnScreen=["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
  detailProductId=String(p.id);detailPhotos=[...new Set((p.images||[p.image]).filter(Boolean))];detailPhotoIndex=0;
  document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-description">${escapeHtml(p.description||"Подробности и состав уточнит менеджер перед подтверждением заказа.")}</p><p class="detail-category">${escapeHtml(p.category)}</p></div><div class="detail-action"><button class="primary" type="button" onclick="add(detailProductId)">Добавить в корзину</button></div>`;
  showDetailPhoto(0);syncDetailFavorite();
@@ -733,16 +775,31 @@ function setCategoryAndGo(cat){resetCatalogFilters();let found=categories.find(x
 function setCategory(c){active=c;renderCategories();renderProducts()}
 function add(id){const current=cart[id]||0;if(current>=99){toast("Максимум 99 букетов одного вида");return}cart[id]=current+1;saveCart();renderCart();toast("Добавили в корзину 🌷")}
 function change(id,d){const current=cart[id]||0;const next=current+d;if(next>99){toast("Максимум 99 букетов одного вида");return}if(next<=0)delete cart[id];else cart[id]=next;saveCart();renderCart()}
-function renderCart(){let entries=Object.entries(cart);document.getElementById("navcount").textContent=entries.length?"("+entries.reduce((s,[id,q])=>s+q,0)+")":"";let sum=0;document.getElementById("cartitems").innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));if(!p)return "";sum+=p.price*q;return `<div class="cartrow"><img class="cart-thumb" loading="lazy" src="${escapeHtml(p.image)}" alt="" onerror="this.outerHTML='<div class=cart-thumb cart-thumb-fallback>🌷</div>'"><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="note">${money(p.price)} за букет</div><div class="qty"><button type="button" aria-label="Уменьшить количество: ${escapeHtml(p.name)}" onclick="change('${escapeHtml(id)}',-1)">−</button><span aria-live="polite">${q}</span><button type="button" aria-label="Увеличить количество: ${escapeHtml(p.name)}" onclick="change('${escapeHtml(id)}',1)">+</button></div></div><strong class="cart-line-total">${money(p.price*q)}</strong></div>`}).join(""):`<div class="cart-empty"><span>🌷</span><strong>Пока ничего не выбрали</strong><p>Загляните в каталог — там уже ждут букеты.</p><button class="primary" type="button" onclick="showSection(\'catalog\')">Перейти в каталог</button></div>`;document.getElementById("total").textContent=money(sum);document.querySelector("#orderform").classList.toggle("hidden",!entries.length);document.getElementById("orderheading").classList.toggle("hidden",!entries.length);document.getElementById("ordertext").value="";document.getElementById("sendresult").classList.add("hidden")}
+function cartEntries(){return Object.entries(cart).map(([id,q])=>({id,q,p:products.find(x=>String(x.id)===String(id))})).filter(x=>x.p&&x.q>0)}
+function removeCartItem(id){if(!Object.prototype.hasOwnProperty.call(cart,id))return;delete cart[id];saveCart();renderCart();toast("Букет удалён")}
+function renderCart(){
+ const entries=cartEntries(),count=entries.reduce((sum,x)=>sum+x.q,0),sum=entries.reduce((total,x)=>total+x.p.price*x.q,0);
+ document.getElementById("navcount").textContent=count?String(count):"";
+ document.getElementById("cartitems").innerHTML=entries.length?entries.map(({id,q,p})=>`<div class="cartrow"><button class="cart-photo-button" type="button" aria-label="Открыть букет ${escapeHtml(p.name)}" onclick="openProduct('${escapeHtml(id)}')"><img class="cart-thumb" loading="lazy" src="${escapeHtml(p.image)}" alt="" onerror="this.outerHTML='<span class=cart-thumb>🌷</span>'"></button><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="cart-item-price">${money(p.price*q)}</div><div class="cart-item-controls"><div class="qty"><button type="button" aria-label="Уменьшить количество" onclick="change('${escapeHtml(id)}',-1)">−</button><span aria-live="polite">${q}</span><button type="button" aria-label="Увеличить количество" onclick="change('${escapeHtml(id)}',1)">+</button></div><button class="cart-remove" type="button" aria-label="Удалить ${escapeHtml(p.name)}" onclick="removeCartItem('${escapeHtml(id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg></button></div></div></div>`).join(""):`<div class="cart-empty"><span>🌷</span><strong>Пока ничего не выбрали</strong><p>Загляните в каталог — там уже ждут букеты.</p><button class="primary" type="button" onclick="showSection('catalog')">Перейти в каталог</button></div>`;
+ document.getElementById("total").textContent=money(sum);
+ document.getElementById("checkouttotal").textContent=money(sum);
+ ["cartfooter","clearcart","orderform"].forEach(id=>document.getElementById(id).classList.toggle("hidden",!entries.length));
+ document.getElementById("ordertext").value="";
+ document.getElementById("sendresult").classList.add("hidden");
+ if(!entries.length&&!document.getElementById("checkout").classList.contains("hidden"))showSection("cart");
+}
+document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntries().length||!window.confirm("Удалить все букеты из корзины?"))return;Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();toast("Корзина очищена")});
+document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
- const screens=["catalog","cart","favorites","profile","productdetail","about"];
+ const screens=["catalog","cart","checkout","favorites","profile","productdetail","about"];
+ if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
  if(id!=="home-shortcuts"&&!screens.includes(id))return;
  const isHome=id==="home-shortcuts";
  document.getElementById("homeheader").classList.toggle("hidden",!isHome);
  document.getElementById("home-shortcuts").classList.toggle("hidden",!isHome);
  document.querySelector("main").classList.toggle("hidden",isHome);
  screens.forEach(screen=>document.getElementById(screen).classList.toggle("hidden",screen!==id));
- const activeScreen=id==="productdetail"?"catalog":id==="about"?"profile":id;
+ const activeScreen=id==="checkout"?"cart":id==="productdetail"?detailReturnScreen:id==="about"?"profile":id;
  document.querySelectorAll(".bottom-nav button").forEach(button=>{
   const selected=button.dataset.screen===activeScreen;
   button.classList.toggle("nav-active",selected);
@@ -787,7 +844,7 @@ orderForm.addEventListener("input",onDraftChange);
 orderForm.addEventListener("change",onDraftChange);
 orderForm.querySelector('button[type="submit"]').addEventListener("click",validateOrder);
 field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncDelivery();validateOrder();toast("Данные формы очищены")});
-field("editorder").addEventListener("click",()=>{field("sendresult").classList.add("hidden");orderForm.classList.remove("hidden");field("ordertext").value="";syncDelivery();validateOrder();orderForm.scrollIntoView({behavior:"smooth",block:"start"})});
+field("editorder").addEventListener("click",()=>showSection("checkout"));
 orderForm.addEventListener("submit",e=>{
  e.preventDefault();syncDelivery();validateOrder();if(!orderForm.reportValidity())return;
  const entries=Object.entries(cart).map(([id,q])=>({p:products.find(x=>String(x.id)===String(id)),q})).filter(x=>x.p&&x.q>0);
@@ -879,7 +936,7 @@ function setupReferenceHome(){
   photo.appendChild(img);
  });
 }
-async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json?v=20261205-2",{cache:"no-store"});if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",images:p.images.filter(u=>typeof u==="string"&&u.startsWith("https://")),image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));products.sort((a,b)=>String(a.id)==="78054940"?-1:String(b.id)==="78054940"?1:0);const validIds=new Set(products.map(p=>String(p.id)));Object.keys(cart).forEach(id=>{if(!validIds.has(String(id)))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();renderCategories();renderProducts();renderCart();renderFavorites();renderHomeShelves();setupReferenceHome();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>';document.getElementById("cartitems").innerHTML='<p class="note">Не удалось загрузить корзину. Обновите страницу. Сохранённые букеты не удалены из-за ошибки загрузки.</p>';document.getElementById("orderform").classList.add("hidden");document.getElementById("orderheading").classList.add("hidden")}}
+async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json?v=20261205-2",{cache:"no-store"});if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",images:p.images.filter(u=>typeof u==="string"&&u.startsWith("https://")),image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));products.sort((a,b)=>String(a.id)==="78054940"?-1:String(b.id)==="78054940"?1:0);const validIds=new Set(products.map(p=>String(p.id)));Object.keys(cart).forEach(id=>{if(!validIds.has(String(id)))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();renderCategories();renderProducts();renderCart();renderFavorites();renderHomeShelves();setupReferenceHome();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>';document.getElementById("cartitems").innerHTML='<p class="note">Не удалось загрузить корзину. Обновите страницу. Сохранённые букеты не удалены из-за ошибки загрузки.</p>';document.getElementById("orderform").classList.add("hidden");document.getElementById("cartfooter").classList.add("hidden");document.getElementById("clearcart").classList.add("hidden")}}
 document.getElementById("catalogsearch").addEventListener("input",renderProducts);
 document.getElementById("filtertoggle").addEventListener("click",()=>{const panel=document.getElementById("catalogfilters");const open=panel.classList.contains("hidden");panel.classList.toggle("hidden",!open);document.getElementById("filtertoggle").setAttribute("aria-expanded",String(open));});
 document.getElementById("catalogsort").addEventListener("change",renderProducts);
