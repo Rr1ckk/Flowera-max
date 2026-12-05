@@ -633,6 +633,9 @@ body,button,input,textarea,select{font-family:var(--font-ui)!important}
 #cart .cart-empty>strong,#emptyfavorites h3,#sendresult h2{font-size:clamp(27px,7vw,34px)!important}
 #profile .profile-heading h3{font-size:31px!important}
 @media(max-width:350px){#homeheader .hero-copy h1{font-size:32px!important}#home-shortcuts .help-choice strong{font-size:19px!important}.shelf-heading h2{font-size:23px!important}}
+/* Slightly strengthen the single-weight Neucha face without synthetic bold. */
+#homeheader .hero-copy h1{-webkit-text-stroke:.65px currentColor;paint-order:stroke fill}
+#home-shortcuts .help-choice strong,.shelf-heading h2,#cart .cart-empty>strong,#emptyfavorites h3,#sendresult h2,#profile .profile-heading h3{-webkit-text-stroke:.45px currentColor;paint-order:stroke fill}
 </style>
 </head>
 <body>
