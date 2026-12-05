@@ -1,19 +1,16 @@
-/* Independent decoration. No changes to buttons, navigation or order logic. */
-#homeheader[data-season="newyear"]{position:relative!important;isolation:isolate;padding-top:48px!important}
+/* Seasonal decoration only. No interaction with the storefront. */
+#homeheader[data-season="newyear"]{
+ position:relative!important;isolation:isolate;
+ padding-top:clamp(90px,27vw,123px)!important;
+}
 #homeheader[data-season="newyear"]>.flowera-season-layer{
- position:absolute;inset:0 0 auto;z-index:0;height:45px;overflow:hidden;
+ position:absolute;inset:0 0 auto;z-index:0;
+ height:clamp(87px,27vw,121px);
  pointer-events:none!important;user-select:none;display:block;
- background-image:url("fir-left.svg"),url("fir-right.svg");
- background-repeat:no-repeat,no-repeat;
- background-size:128px auto,128px auto;
- background-position:top left,top right;
+ overflow:hidden;
+ background-image:url("newyear-garland.svg?v=2");
+ background-repeat:no-repeat;
+ background-size:min(100%,450px) auto;
+ background-position:top center;
 }
 #homeheader[data-season="newyear"]>.top,#homeheader[data-season="newyear"]>.hero-copy{position:relative;z-index:1}
-@media(min-width:450px){
- #homeheader[data-season="newyear"]>.flowera-season-layer{height:56px;background-size:155px auto,155px auto}
- #homeheader[data-season="newyear"]{padding-top:59px!important}
-}
-@media(max-width:350px){
- #homeheader[data-season="newyear"]>.flowera-season-layer{height:41px;background-size:112px auto,112px auto}
- #homeheader[data-season="newyear"]{padding-top:44px!important}
-}
