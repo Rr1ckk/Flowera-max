@@ -310,6 +310,22 @@ header .scribble{font-weight:700!important;text-shadow:0 1px 2px rgba(0,0,0,.2)}
 .cart-thumb{border:1px solid #e1d6c6}
 .cartrow{border-bottom:1px solid #e3d8c7}
 </style>
+
+<style id="flowera-mobile-form-finish">
+html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom));scroll-padding-top:12px}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom));overflow-x:hidden}
+#cart #orderform input:not([type=checkbox]),#cart #orderform select,#cart #orderform textarea{font-size:16px!important;min-height:48px;line-height:1.35}
+#cart #orderform label{font-size:13px;margin:15px 0 7px}
+#cart #orderform .date-time-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cart #orderform .toggle-line{min-height:54px}
+#cart #orderform .toggle-line input{width:46px;height:27px}
+#cart #orderform .toggle-line input:before{width:21px;height:21px}
+#cart #orderform .toggle-line input:checked:before{transform:translateX(19px)}
+#cart #orderform .primary,#sendresult .primary{min-height:50px;font-size:15px;font-weight:800}
+.bottom-nav{padding-bottom:calc(9px + env(safe-area-inset-bottom));min-height:62px}
+button,.bottom-nav button{touch-action:manipulation}
+@media(max-width:360px){#cart #orderform .date-time-fields{grid-template-columns:1fr;gap:0}.cartrow{gap:8px}.cart-line-total{font-size:10px}}
+</style>
 </head>
 <body>
 <header>
@@ -345,13 +361,13 @@ header .scribble{font-weight:700!important;text-shadow:0 1px 2px rgba(0,0,0,.2)}
   <div class="total"><span>Итого за букеты</span><span id="total">0 ₽</span></div>
   <h2>Оформление заявки</h2>
   <form id="orderform">
-   <label for="customer">Ваше имя *</label><input id="customer" required placeholder="Как к вам обращаться">
-   <label for="phone">Телефон *</label><input id="phone" required type="tel" placeholder="+7">
+   <label for="customer">Ваше имя *</label><input id="customer" name="name" autocomplete="name" required placeholder="Как к вам обращаться">
+   <label for="phone">Телефон *</label><input id="phone" name="tel" autocomplete="tel" inputmode="tel" required type="tel" placeholder="+7">
    <label for="method">Как получить заказ? *</label>
    <select id="method" required><option value="">Выберите вариант</option><option>Доставка</option><option>Самовывоз</option></select>
    <div id="addresswrap" class="hidden"><label for="address">Адрес доставки *</label><input id="address" placeholder="Улица, дом, квартира"></div>
    <label for="recipient">Кому доставляем?</label><input id="recipient" placeholder="Имя получателя">
-   <label for="recipientphone">Телефон получателя</label><input id="recipientphone" type="tel" placeholder="+7">
+   <label for="recipientphone">Телефон получателя</label><input id="recipientphone" autocomplete="tel" inputmode="tel" type="tel" placeholder="+7">
    <div class="date-time-fields"><div><label for="date">Дата *</label><input id="date" type="date" required></div><div><label for="time">Время *</label><input id="time" type="time" required></div></div>
    <div class="order-options">
     <label class="toggle-line"><span><strong>Это сюрприз</strong><small>Не раскрываем отправителя заранее</small></span><input id="surprise" type="checkbox"></label>
