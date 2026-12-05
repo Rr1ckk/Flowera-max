@@ -637,11 +637,16 @@ body,button,input,textarea,select{font-family:var(--font-ui)!important}
 #homeheader .hero-copy h1{-webkit-text-stroke:.65px currentColor;paint-order:stroke fill}
 #home-shortcuts .help-choice strong,.shelf-heading h2,#cart .cart-empty>strong,#emptyfavorites h3,#sendresult h2,#profile .profile-heading h3{-webkit-text-stroke:.45px currentColor;paint-order:stroke fill}
 </style>
+<style id="flowera-header-slogan">
+#homeheader .brand-lockup{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
+#homeheader .brand-slogan{display:block;color:var(--green)!important;font-family:var(--font-ui)!important;font-size:12px!important;font-weight:650!important;letter-spacing:.11em;line-height:1.3;text-align:center;white-space:nowrap}
+#homeheader .top{min-height:60px!important}
+</style>
 </head>
 <body>
 <header id="homeheader">
  <div class="top">
-  <div class="brand-lockup"><img class="brand-logo" src="assets/flowera-logo-horizontal.svg" alt="Flowera — цветы рядом"></div>
+  <div class="brand-lockup"><img class="brand-logo" src="assets/flowera-logo-horizontal.svg" alt="Flowera"><span class="brand-slogan">цветы рядом</span></div>
   <button class="home-favorite" type="button" aria-label="Избранное" onclick="showSection('favorites')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>
  </div>
  <div class="hero-copy">
