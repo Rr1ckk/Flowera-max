@@ -564,16 +564,37 @@ function imageUploadTimestamp(url){
 function setupReferenceHome(){
  const hero=document.getElementById("homeherophoto");
  const usedImages=new Set();
+ const usedProducts=new Set();
+ const usedUploadTimes=[];
  const imageKey=url=>String(url||"").split("?")[0].trim();
  const newestFirst=list=>[...list].filter(p=>p?.image).sort((a,b)=>imageUploadTimestamp(b.image)-imageUploadTimestamp(a.image));
- const uniquePick=list=>newestFirst(list).find(p=>!usedImages.has(imageKey(p.image)));
+ const uniquePick=list=>{
+  const candidates=newestFirst(list).filter(p=>!usedImages.has(imageKey(p.image))&&!usedProducts.has(String(p.id)));
+  // Flowwow often uploads near-identical/mirrored product photos in one batch.
+  // Keep homepage images from different upload sessions, not merely different URLs.
+  for(const minGap of [86400,3600,0]){
+   const found=candidates.find(p=>{
+    const stamp=imageUploadTimestamp(p.image);
+    return !usedUploadTimes.some(used=>stamp&&used&&Math.abs(stamp-used)<minGap);
+   });
+   if(found)return found;
+  }
+  return undefined;
+ };
+ const reserve=product=>{
+  if(!product)return;
+  usedImages.add(imageKey(product.image));
+  usedProducts.add(String(product.id));
+  const stamp=imageUploadTimestamp(product.image);
+  if(stamp)usedUploadTimes.push(stamp);
+ };
  if(hero&&products.length){
   const newest=newestFirst(products).slice(0,10);
   const dayNumber=Math.floor(Date.now()/86400000);
   const selected=newest.length?newest[dayNumber%newest.length]:products[0];
   if(selected?.image){
    hero.innerHTML='<img src="'+escapeHtml(selected.image)+'" alt="Букет Flowera" loading="eager">';
-   usedImages.add(imageKey(selected.image));
+   reserve(selected);
   }
  }
  const shortcuts=[...document.querySelectorAll(".shortcut")];
@@ -585,7 +606,7 @@ function setupReferenceHome(){
   if(!selected)selected=uniquePick(products);
   if(selected?.image){
    const image=imageKey(selected.image);
-   usedImages.add(image);
+   reserve(selected);
    el.style.setProperty("--shortcut-photo",'url("'+image.replace(/["\\\\]/g,"")+'")');
   }else{
    el.style.removeProperty("--shortcut-photo");
