@@ -291,6 +291,25 @@ header .scribble{font-weight:700!important;text-shadow:0 1px 2px rgba(0,0,0,.2)}
 #sendresult a{color:#263d27;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media(min-width:600px){#cart{padding:25px}#orderform{max-width:620px}}
 </style>
+
+<style id="flowera-product-cart-finish">
+.detail-meta .stock-tag{background:#eee9d9!important;color:#53634d!important;border:1px solid #d8d1bd!important;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:700}
+.detail-category{display:inline-flex!important;align-items:center;background:#e8ebd4;color:#526348!important;border-radius:999px;padding:6px 10px!important;font-weight:700}
+.detail-meta .primary{margin-top:5px;background:#c88a58!important;color:#263d27!important;border-radius:999px!important;min-height:48px;font-size:14px;box-shadow:0 4px 10px rgba(38,61,39,.10)}
+#cart>.total{margin:17px 0 23px;padding:15px 16px;background:#e8ebd4;border:1px solid #d8dfc7;border-radius:15px;color:#263d27;font-weight:750}
+#cart>h2{font-size:21px;margin:8px 0 13px}
+#cart #orderform label{display:block;margin:13px 0 6px;color:#354236;font-size:12px;font-weight:750}
+#cart #orderform input,#cart #orderform select,#cart #orderform textarea{border:1px solid #d8cbb8;border-radius:12px;background:#fffaf2;color:#243126;padding:12px;font-size:14px;width:100%;min-height:44px}
+#cart #orderform textarea{min-height:88px}
+#cart #orderform .primary{background:#c88a58!important;color:#263d27!important;border-radius:999px!important;min-height:48px}
+.cart-empty{padding:27px 15px;text-align:center;background:#f1eddf;border:1px dashed #c9cdb2;border-radius:17px;color:#263d27}
+.cart-empty>span{display:block;font-size:29px;margin-bottom:8px}
+.cart-empty strong{font-size:15px}
+.cart-empty p{font-size:12px;color:#68745f;margin:6px 0 14px}
+.cart-empty .primary{max-width:230px;background:#c88a58!important;color:#263d27!important;border-radius:999px!important}
+.cart-thumb{border:1px solid #e1d6c6}
+.cartrow{border-bottom:1px solid #e3d8c7}
+</style>
 </head>
 <body>
 <header>
@@ -395,7 +414,7 @@ function setCategoryAndGo(cat){let found=categories.find(x=>x.toLowerCase().incl
 function setCategory(c){active=c;renderCategories();renderProducts()}
 function add(id){cart[id]=(cart[id]||0)+1;renderCart();toast("Добавили в корзину 🌷")}
 function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
-function renderCart(){let entries=Object.entries(cart);document.getElementById("navcount").textContent=entries.length?"("+entries.reduce((s,[id,q])=>s+q,0)+")":"";let sum=0;document.getElementById("cartitems").innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));if(!p)return "";sum+=p.price*q;return `<div class="cartrow"><img class="cart-thumb" src="${escapeHtml(p.image)}" alt=""><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="note">${money(p.price)} за букет</div><div class="qty"><button type="button" onclick="change('${escapeHtml(id)}',-1)">−</button><span>${q}</span><button type="button" onclick="change('${escapeHtml(id)}',1)">+</button></div></div><strong class="cart-line-total">${money(p.price*q)}</strong></div>`}).join(""):`<p class="note">Корзина пока пустая. Но это легко исправить — выберите букет в каталоге.</p>`;document.getElementById("total").textContent=money(sum);document.querySelector("#orderform").classList.toggle("hidden",!entries.length);document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden")}
+function renderCart(){let entries=Object.entries(cart);document.getElementById("navcount").textContent=entries.length?"("+entries.reduce((s,[id,q])=>s+q,0)+")":"";let sum=0;document.getElementById("cartitems").innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));if(!p)return "";sum+=p.price*q;return `<div class="cartrow"><img class="cart-thumb" src="${escapeHtml(p.image)}" alt=""><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="note">${money(p.price)} за букет</div><div class="qty"><button type="button" onclick="change('${escapeHtml(id)}',-1)">−</button><span>${q}</span><button type="button" onclick="change('${escapeHtml(id)}',1)">+</button></div></div><strong class="cart-line-total">${money(p.price*q)}</strong></div>`}).join(""):`<div class="cart-empty"><span>🌷</span><strong>Пока ничего не выбрали</strong><p>Загляните в каталог — там уже ждут букеты.</p><button class="primary" type="button" onclick="showSection(\'catalog\')">Перейти в каталог</button></div>`;document.getElementById("total").textContent=money(sum);document.querySelector("#orderform").classList.toggle("hidden",!entries.length);document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden")}
 function showSection(id){["cart","favorites","profile","productdetail"].forEach(x=>document.getElementById(x).classList.add("hidden"));if(["cart","favorites","profile","productdetail"].includes(id))document.getElementById(id).classList.remove("hidden");if(id==="cart")document.getElementById("cart").classList.remove("hidden");document.querySelectorAll(".bottom-nav button").forEach((b,i)=>b.classList.toggle("nav-active",["home-shortcuts","catalog","favorites","cart","profile"][i]===id));let el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",1600)}
 document.getElementById("method").addEventListener("change",e=>{let show=e.target.value==="Доставка";document.getElementById("addresswrap").classList.toggle("hidden",!show);document.getElementById("address").required=show});
