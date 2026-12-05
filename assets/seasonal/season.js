@@ -22,7 +22,7 @@
   const id=selectTheme(new Date(),new URLSearchParams(location.search).get("season"));
   if(!id)return;
   const link=document.createElement("link");
-  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=1";
+  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=2";
   link.addEventListener("load",()=>{
    const layer=document.createElement("div");
    layer.className="flowera-season-layer";layer.setAttribute("aria-hidden","true");layer.setAttribute("inert","");
