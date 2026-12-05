@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-05T00:55:09.431Z",
-  "total": 90,
+  "syncedAt": "2026-12-05T15:33:07.139Z",
+  "total": 81,
   "products": [
     {
       "productId": 77515701,
@@ -136,32 +136,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 78030517,
-      "name": "Вишневые сумерки",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "3760.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1796152171_82703631.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/buknt-3081",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2700,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77528849,
       "name": "Восторг",
       "description": "",
@@ -265,33 +239,6 @@
       "flowwowUrl": "https://flowwow.com/zheltoe-oblachko-7588",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2400,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78034805,
-      "name": "Жемчужный",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "4450.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1796202066_99229705.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1796202071_50446276.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1796202062_25612669.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/zhemchuzhniy-8364",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 3200,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
@@ -559,33 +506,6 @@
       "flowwowUrl": "https://flowwow.com/lugovye-cvety-1723",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1900,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77575908,
-      "name": "Малиновое настроение",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "3850.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/78/1793283741_41033978.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1793283733_67260587.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/malinovoe-nastroenie-3122",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2750,
       "priceMode": "manual",
       "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
@@ -1204,33 +1124,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77677739,
-      "name": "Осеннее волшебство",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "3450.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794052220_95301168.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1794052224_74306171.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/59/1794052217_39179959.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/osennee-volshebstvo",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2450,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77318704,
       "name": "Осенний букет",
       "description": "",
@@ -1738,32 +1631,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77863470,
-      "name": "Самой родной",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "4950.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795278665_41176523.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/samoy-rodnoy-3803",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3550,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 76270477,
       "name": "Сантини",
       "description": "нежный букет для самой нежной",
@@ -1840,33 +1707,6 @@
       "floweraPrice": 1400,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 76560686,
-      "name": "Свежесть и нежность",
-      "description": "огромный белый букет",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5250.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1784912636_97005230.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1784912637_10854023.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1784912635_14416374.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/svezhest-i-nezhnost",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3750,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -2026,33 +1866,6 @@
       "floweraPrice": 1250,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77820594,
-      "name": "Солнечный день",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "4250.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025922_52837183.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025925_25955736.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025918_55852736.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/solnechniy-den-7741",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3050,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -2321,60 +2134,6 @@
       "flowwowUrl": "https://flowwow.com/hrizantemoviy-ray-3655",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3050,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 75282218,
-      "name": "Элегантность",
-      "description": "Элегантный букет !",
-      "isActive": true,
-      "isArchived": false,
-      "available": 4,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "2850.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/79/1777013283_30769379.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1777013285_19860474.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1777013281_95915672.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/elegantnost-2323",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2050,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 75676698,
-      "name": "Элегантность V",
-      "description": "Шикарный элегантный букет",
-      "isActive": true,
-      "isArchived": false,
-      "available": 1,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "2190.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1778050637_84149305.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1778050639_68163569.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1778050635_44072728.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/elegantnost-1",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 1550,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
