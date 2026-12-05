@@ -419,15 +419,17 @@ main{max-width:560px!important;margin:0 auto!important;padding:10px 14px 105px!i
 <style id="flowera-horizontal-header-logo">
 .top{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:0!important;padding:7px 12px 4px!important}
 .brand-lockup{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important}
-.brand-logo{display:block!important;width:min(52vw,176px)!important;height:auto!important;max-height:38px!important;object-fit:contain!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;mix-blend-mode:multiply}
+.brand-logo{display:none!important}
+.brand-wordmark{display:block!important;font-family:Georgia,serif!important;font-size:clamp(30px,8vw,42px)!important;font-weight:800!important;letter-spacing:-.075em!important;line-height:1!important;color:#263d27!important;white-space:nowrap!important}
+.brand-flower{display:inline-block!important;font-family:Arial,sans-serif!important;font-size:.88em!important;letter-spacing:-.12em!important;vertical-align:-.02em!important;margin:0 -.015em!important;color:#263d27!important}
 .brand-caption{display:none!important}
 .delivery{position:static!important;align-self:center!important;transform:none!important;margin:0!important;background:#fff8ec!important;color:#263d27!important;border:1px solid #e7dcc9!important;border-radius:999px!important;padding:4px 11px!important;font-size:9px!important;letter-spacing:.04em!important;line-height:1.2!important}
-@media(max-width:370px){.brand-logo{width:min(48vw,158px)!important;max-height:34px!important}.delivery{font-size:8px!important;padding:4px 9px!important}}
+@media(max-width:370px){.brand-wordmark{font-size:32px!important}.delivery{font-size:8px!important;padding:4px 9px!important}}
 </style>
 </head>
 <body>
 <header>
- <div class="top"><div class="brand-lockup"><img class="brand-logo" src="assets/flowera-logo-horizontal.svg" alt="Логотип Flowera"><div class="brand-caption">ЦВЕТЫ РЯДОМ<br>УЛЬЯНОВСК</div></div><div class="delivery">ДОСТАВКА 24/7</div></div>
+ <div class="top"><div class="brand-lockup"><span class="brand-wordmark" aria-label="Flowera">fl<span class="brand-flower">✿</span>wera</span><div class="brand-caption">ЦВЕТЫ РЯДОМ<br>УЛЬЯНОВСК</div></div><div class="delivery">ДОСТАВКА 24/7</div></div>
  <div class="hero-copy">
   <div class="eyebrow">БУКЕТЫ • КОМПОЗИЦИИ • ДОСТАВКА</div>
   <h1>Ну что, кому сегодня цветы?</h1>
