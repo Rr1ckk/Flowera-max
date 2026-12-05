@@ -479,6 +479,7 @@ header .delivery{font-size:9px!important;line-height:1.2!important}
 #resetfilters.hidden{display:none}
 .catalog-empty{grid-column:1/-1;padding:20px 10px;text-align:center}
 </style>
+<style id="flowera-order-reliability">.draft-clear{color:var(--green2);background:none;text-decoration:underline;padding:4px 0;font-size:inherit}#sendresult .secondary{display:block;width:100%;margin-top:8px;min-height:44px}</style>
 </head>
 <body>
 <header>
@@ -525,10 +526,10 @@ header .delivery{font-size:9px!important;line-height:1.2!important}
  </section>
  <section id="cart" class="panel hidden">
   <h2 style="margin-top:0">Корзина</h2>
-  <div id="cartitems"></div>
+  <div id="cartitems"><p class="note">Загружаем корзину…</p></div>
   <div class="total"><span>Итого за букеты</span><span id="total">0 ₽</span></div>
-  <h2>Оформление заявки</h2>
-  <form id="orderform">
+  <h2 id="orderheading" class="hidden">Оформление заявки</h2>
+  <form id="orderform" class="hidden">
    <label for="customer">Ваше имя *</label><input id="customer" name="name" autocomplete="name" required placeholder="Как к вам обращаться">
    <label for="phone">Телефон *</label><input id="phone" name="tel" autocomplete="tel" inputmode="tel" required type="tel" placeholder="+7">
    <label for="method">Как получить заказ? *</label>
@@ -542,15 +543,17 @@ header .delivery{font-size:9px!important;line-height:1.2!important}
     <label class="toggle-line"><span><strong>Нужна открытка</strong><small>Добавим возможность написать пожелание</small></span><input id="postcard" type="checkbox"></label>
    </div>
    <label for="comment">Текст открытки или комментарий</label><textarea id="comment" placeholder="Что написать на открытке или учесть при доставке?"></textarea>
-   <p class="note">Нажимая кнопку, вы подтверждаете отправку заявки для связи по заказу. Заказ будет считаться подтверждённым после согласования с Flowera.</p>
+   <p class="note">Дата и время указаны по Ульяновску. Заявка не является подтверждённым заказом: наличие и стоимость согласует менеджер.</p>
+   <p class="note">Черновик сохраняется только на этом устройстве. <button id="cleardraft" class="draft-clear" type="button">Очистить данные формы</button></p>
    <button class="primary" type="submit">Подготовить заявку</button>
   </form>
   <div id="sendresult" class="hidden">
    <p><strong>Заявка подготовлена 🌷</strong></p>
    <p class="note">Скопируйте текст и отправьте его в чат Flowera в MAX. Само сообщение автоматически не отправляется.</p>
-   <textarea id="ordertext" readonly></textarea>
+   <textarea id="ordertext" readonly aria-label="Текст подготовленной заявки"></textarea>
    <button class="primary" id="copybtn" type="button">Скопировать заявку</button>
    <p><a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera в MAX</a></p>
+   <button id="editorder" class="secondary" type="button">Изменить данные заявки</button>
    <button class="secondary" type="button" onclick="showSection('catalog')">Вернуться к букетам</button>
    <p class="note">Корзина сохранится. Можно выбрать ещё букеты, а затем снова открыть корзину.</p>
   </div>
@@ -631,22 +634,67 @@ function setCategoryAndGo(cat){let found=categories.find(x=>x.toLowerCase().incl
 function setCategory(c){active=c;renderCategories();renderProducts()}
 function add(id){const current=cart[id]||0;if(current>=99){toast("Максимум 99 букетов одного вида");return}cart[id]=current+1;saveCart();renderCart();toast("Добавили в корзину 🌷")}
 function change(id,d){const current=cart[id]||0;const next=current+d;if(next>99){toast("Максимум 99 букетов одного вида");return}if(next<=0)delete cart[id];else cart[id]=next;saveCart();renderCart()}
-function renderCart(){let entries=Object.entries(cart);document.getElementById("navcount").textContent=entries.length?"("+entries.reduce((s,[id,q])=>s+q,0)+")":"";let sum=0;document.getElementById("cartitems").innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));if(!p)return "";sum+=p.price*q;return `<div class="cartrow"><img class="cart-thumb" loading="lazy" src="${escapeHtml(p.image)}" alt="" onerror="this.outerHTML='<div class=cart-thumb cart-thumb-fallback>🌷</div>'"><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="note">${money(p.price)} за букет</div><div class="qty"><button type="button" aria-label="Уменьшить количество: ${escapeHtml(p.name)}" onclick="change('${escapeHtml(id)}',-1)">−</button><span aria-live="polite">${q}</span><button type="button" aria-label="Увеличить количество: ${escapeHtml(p.name)}" onclick="change('${escapeHtml(id)}',1)">+</button></div></div><strong class="cart-line-total">${money(p.price*q)}</strong></div>`}).join(""):`<div class="cart-empty"><span>🌷</span><strong>Пока ничего не выбрали</strong><p>Загляните в каталог — там уже ждут букеты.</p><button class="primary" type="button" onclick="showSection(\'catalog\')">Перейти в каталог</button></div>`;document.getElementById("total").textContent=money(sum);document.querySelector("#orderform").classList.toggle("hidden",!entries.length);document.getElementById("sendresult").classList.add("hidden")}
+function renderCart(){let entries=Object.entries(cart);document.getElementById("navcount").textContent=entries.length?"("+entries.reduce((s,[id,q])=>s+q,0)+")":"";let sum=0;document.getElementById("cartitems").innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));if(!p)return "";sum+=p.price*q;return `<div class="cartrow"><img class="cart-thumb" loading="lazy" src="${escapeHtml(p.image)}" alt="" onerror="this.outerHTML='<div class=cart-thumb cart-thumb-fallback>🌷</div>'"><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="note">${money(p.price)} за букет</div><div class="qty"><button type="button" aria-label="Уменьшить количество: ${escapeHtml(p.name)}" onclick="change('${escapeHtml(id)}',-1)">−</button><span aria-live="polite">${q}</span><button type="button" aria-label="Увеличить количество: ${escapeHtml(p.name)}" onclick="change('${escapeHtml(id)}',1)">+</button></div></div><strong class="cart-line-total">${money(p.price*q)}</strong></div>`}).join(""):`<div class="cart-empty"><span>🌷</span><strong>Пока ничего не выбрали</strong><p>Загляните в каталог — там уже ждут букеты.</p><button class="primary" type="button" onclick="showSection(\'catalog\')">Перейти в каталог</button></div>`;document.getElementById("total").textContent=money(sum);document.querySelector("#orderform").classList.toggle("hidden",!entries.length);document.getElementById("orderheading").classList.toggle("hidden",!entries.length);document.getElementById("ordertext").value="";document.getElementById("sendresult").classList.add("hidden")}
 function showSection(id){["cart","favorites","profile","productdetail"].forEach(x=>document.getElementById(x).classList.add("hidden"));if(["cart","favorites","profile","productdetail"].includes(id))document.getElementById(id).classList.remove("hidden");if(id==="cart")document.getElementById("cart").classList.remove("hidden");document.querySelectorAll(".bottom-nav button").forEach((b,i)=>b.classList.toggle("nav-active",["home-shortcuts","catalog","favorites","cart","profile"][i]===id));let el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",1600)}
-document.getElementById("method").addEventListener("change",e=>{let show=e.target.value==="Доставка";document.getElementById("addresswrap").classList.toggle("hidden",!show);document.getElementById("address").required=show});
 const ORDER_DRAFT_STORAGE_KEY="flowera_order_draft_v1";
 const orderForm=document.getElementById("orderform");
+const field=id=>document.getElementById(id);
 const orderDraftFields=["customer","phone","method","address","recipient","recipientphone","date","time","surprise","postcard","comment"];
-function saveOrderDraft(){try{const draft={};orderDraftFields.forEach(id=>{const field=document.getElementById(id);if(field)draft[id]=field.type==="checkbox"?field.checked:field.value});localStorage.setItem(ORDER_DRAFT_STORAGE_KEY,JSON.stringify(draft))}catch(error){/* Форма продолжит работать без сохранения черновика */}}
-function restoreOrderDraft(){try{const raw=localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object"||Array.isArray(draft))return;orderDraftFields.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(draft,id))return;const field=document.getElementById(id);if(!field)return;if(field.type==="checkbox")field.checked=draft[id]===true;else if(typeof draft[id]==="string")field.value=draft[id]})}catch(error){/* Повреждённый черновик не мешает оформлению заказа */}}
+function saveOrderDraft(){try{const draft={};orderDraftFields.forEach(id=>{const el=field(id);draft[id]=el.type==="checkbox"?el.checked:el.value});localStorage.setItem(ORDER_DRAFT_STORAGE_KEY,JSON.stringify(draft))}catch(error){}}
+function restoreOrderDraft(){try{const raw=localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object"||Array.isArray(draft))return;orderDraftFields.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(draft,id))return;const el=field(id);if(el.type==="checkbox")el.checked=draft[id]===true;else if(typeof draft[id]==="string")el.value=draft[id]})}catch(error){}}
+function syncDelivery(){const delivery=field("method").value==="Доставка";field("addresswrap").classList.toggle("hidden",!delivery);field("addresswrap").setAttribute("aria-hidden",String(!delivery));field("address").required=delivery;field("address").disabled=!delivery;}
+function cityClock(now){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Ulyanovsk",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
+ return {date:parts.year+"-"+parts.month+"-"+parts.day,time:parts.hour+":"+parts.minute};
+}
+function dateTimeErrors(date,time,now){
+ const city=cityClock(now);
+ return {date:date&&date<city.date?"Выберите сегодняшнюю или более позднюю дату.":"",time:date===city.date&&time&&time<city.time?"Это время уже прошло. Выберите более позднее время.":""};
+}
+function isOrderPhone(value){const v=String(value).trim();return /^[+\d\s().-]+$/.test(v)&&v.replace(/\D/g,"").length>=10&&v.replace(/\D/g,"").length<=15}
+function validateOrder(){
+ const now=new Date(),date=field("date"),time=field("time");
+ date.min=cityClock(now).date;
+ const errors=dateTimeErrors(date.value,time.value,now);
+ date.setCustomValidity(errors.date);time.setCustomValidity(errors.time);
+ field("customer").setCustomValidity(field("customer").value.trim()?"":"Введите имя.");
+ field("address").setCustomValidity(field("method").value==="Доставка"&&!field("address").value.trim()?"Введите адрес доставки.":"");
+ field("phone").setCustomValidity(isOrderPhone(field("phone").value)?"":"Введите телефон: от 10 до 15 цифр.");
+ field("recipientphone").setCustomValidity(!field("recipientphone").value.trim()||isOrderPhone(field("recipientphone").value)?"":"Проверьте телефон получателя.");
+}
+field("address").setAttribute("autocomplete","street-address");
+field("method").setAttribute("aria-controls","addresswrap");
 restoreOrderDraft();
-orderForm.addEventListener("input",saveOrderDraft);
-orderForm.addEventListener("change",saveOrderDraft);
-const deliveryAddress=document.getElementById("address");const deliveryWrap=document.getElementById("addresswrap");deliveryAddress.setAttribute("autocomplete","street-address");document.getElementById("method").setAttribute("aria-controls","addresswrap");document.getElementById("method").addEventListener("change",e=>{const delivery=e.target.value==="Доставка";deliveryAddress.required=delivery;deliveryWrap.setAttribute("aria-hidden",String(!delivery));if(!delivery)deliveryAddress.value="";});
-const orderDate=document.getElementById("date");const orderTime=document.getElementById("time");const localToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};orderDate.min=localToday();function validateOrderDateTime(){const today=localToday();orderDate.setCustomValidity(orderDate.value&&orderDate.value<today?"Выберите сегодняшнюю или более позднюю дату.":"");let message="";if(orderDate.value&&orderTime.value&&orderDate.value===today){const selected=new Date(orderDate.value+"T"+orderTime.value);if(!Number.isNaN(selected.getTime())&&selected.getTime()<Date.now())message="Это время уже прошло. Выберите время позже или другую дату."}orderTime.setCustomValidity(message)}orderDate.addEventListener("change",validateOrderDateTime);orderTime.addEventListener("change",validateOrderDateTime);
-document.getElementById("orderform").addEventListener("submit",e=>{e.preventDefault();let lines=Object.entries(cart).map(([id,q])=>{let p=products.find(x=>String(x.id)===String(id));return p?`${p.name} × ${q} — ${money(p.price*q)}`:""}).filter(Boolean);let total=Object.entries(cart).reduce((s,[id,q])=>s+(products.find(p=>String(p.id)===String(id))?.price||0)*q,0);let msg=`Новая заявка Flowera 🌷\n\n${lines.join("\n")}\n\nИтого за букеты: ${money(total)}\nПолучение: ${document.getElementById("method").value}\nИмя заказчика: ${document.getElementById("customer").value}\nТелефон заказчика: ${document.getElementById("phone").value}\n${document.getElementById("recipient").value?"Получатель: "+document.getElementById("recipient").value+"\n":""}${document.getElementById("recipientphone").value?"Телефон получателя: "+document.getElementById("recipientphone").value+"\n":""}${document.getElementById("address").value? "Адрес: "+document.getElementById("address").value+"\n":""}Дата: ${document.getElementById("date").value}\nВремя: ${document.getElementById("time").value}\nЭто сюрприз: ${document.getElementById("surprise").checked?"да":"нет"}\nНужна открытка: ${document.getElementById("postcard").checked?"да":"нет"}\nКомментарий/текст открытки: ${document.getElementById("comment").value||"нет"}\n\nЗаявка ожидает подтверждения Flowera.`;document.getElementById("ordertext").value=msg;document.getElementById("orderform").classList.add("hidden");document.getElementById("sendresult").classList.remove("hidden");document.getElementById("sendresult").scrollIntoView({behavior:"smooth",block:"center"})});
-document.getElementById("copybtn").addEventListener("click",async()=>{let t=document.getElementById("ordertext");try{await navigator.clipboard.writeText(t.value);toast("Заявка скопирована")}catch(e){t.select();document.execCommand("copy");toast("Попробуйте отправить скопированный текст")}});
+syncDelivery();
+validateOrder();
+function onDraftChange(){syncDelivery();validateOrder();saveOrderDraft()}
+orderForm.addEventListener("input",onDraftChange);
+orderForm.addEventListener("change",onDraftChange);
+orderForm.querySelector('button[type="submit"]').addEventListener("click",validateOrder);
+field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncDelivery();validateOrder();toast("Данные формы очищены")});
+field("editorder").addEventListener("click",()=>{field("sendresult").classList.add("hidden");orderForm.classList.remove("hidden");field("ordertext").value="";syncDelivery();validateOrder();orderForm.scrollIntoView({behavior:"smooth",block:"start"})});
+orderForm.addEventListener("submit",e=>{
+ e.preventDefault();syncDelivery();validateOrder();if(!orderForm.reportValidity())return;
+ const entries=Object.entries(cart).map(([id,q])=>({p:products.find(x=>String(x.id)===String(id)),q})).filter(x=>x.p&&x.q>0);
+ if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
+ const value=id=>field(id).value.trim();
+ const method=value("method");
+ const lines=["Новая заявка Flowera 🌷","",...entries.map(({p,q})=>p.name+" × "+q+" — "+money(p.price*q)),"","Итого за букеты: "+money(entries.reduce((sum,{p,q})=>sum+p.price*q,0)),"Получение: "+method,"Имя заказчика: "+value("customer"),"Телефон заказчика: "+value("phone")];
+ if(value("recipient"))lines.push("Получатель: "+value("recipient"));
+ if(value("recipientphone"))lines.push("Телефон получателя: "+value("recipientphone"));
+ if(method==="Доставка")lines.push("Адрес: "+value("address"));
+ const date=value("date").split("-").reverse().join(".");
+ lines.push("Дата: "+date,"Время (Ульяновск): "+value("time"),"Это сюрприз: "+(field("surprise").checked?"да":"нет"),"Нужна открытка: "+(field("postcard").checked?"да":"нет"),"Комментарий/текст открытки: "+(value("comment")||"нет"),"","Заявка ожидает подтверждения Flowera.");
+ saveOrderDraft();field("ordertext").value=lines.join("\n");orderForm.classList.add("hidden");field("sendresult").classList.remove("hidden");field("sendresult").scrollIntoView({behavior:"smooth",block:"center"});
+});
+field("copybtn").addEventListener("click",async()=>{
+ const t=field("ordertext");if(!t.value)return;
+ try{await navigator.clipboard.writeText(t.value);toast("Заявка скопирована");return}catch(error){}
+ t.focus();t.select();t.setSelectionRange(0,t.value.length);
+ let copied=false;try{copied=document.execCommand("copy")}catch(error){}
+ toast(copied?"Заявка скопирована":"Не удалось скопировать. Скопируйте выделенный текст вручную.");
+});
 
 function imageUploadTimestamp(url){
  const match=String(url||"").match(/\/(\d{10})_\d+\.(?:jpg|jpeg|png|webp)(?:\?|$)/i);
@@ -734,7 +782,7 @@ function setupReferenceHome(){
   }
  });
 }
-async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json?v=20261205-2",{cache:"no-store"});if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));products.sort((a,b)=>String(a.id)==="78054940"?-1:String(b.id)==="78054940"?1:0);const validIds=new Set(products.map(p=>String(p.id)));Object.keys(cart).forEach(id=>{if(!validIds.has(String(id)))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();renderCategories();renderProducts();renderCart();renderFavorites();renderHomeShelves();setupReferenceHome();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>'}}
+async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json?v=20261205-2",{cache:"no-store"});if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));products.sort((a,b)=>String(a.id)==="78054940"?-1:String(b.id)==="78054940"?1:0);const validIds=new Set(products.map(p=>String(p.id)));Object.keys(cart).forEach(id=>{if(!validIds.has(String(id)))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();renderCategories();renderProducts();renderCart();renderFavorites();renderHomeShelves();setupReferenceHome();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>';document.getElementById("cartitems").innerHTML='<p class="note">Не удалось загрузить корзину. Обновите страницу. Сохранённые букеты не удалены из-за ошибки загрузки.</p>';document.getElementById("orderform").classList.add("hidden");document.getElementById("orderheading").classList.add("hidden")}}
 document.getElementById("catalogsearch").addEventListener("input",renderProducts);
 document.getElementById("catalogsort").addEventListener("change",renderProducts);
 document.getElementById("catalogbudget").addEventListener("change",renderProducts);
