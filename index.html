@@ -446,6 +446,29 @@ header .delivery{font-size:9px!important;line-height:1.2!important}
 @media(hover:hover){.home-hero-photo:hover img{transform:scale(1.025)}.home-hero-photo:hover::after{background:#fff;color:#263d27}}
 @media(max-width:360px){.home-hero-photo::after{right:9px;bottom:9px;padding:8px 10px;font-size:10px}}
 </style>
+
+<style id="flowera-home-horizontal-shelves">
+/* Home page: compact horizontal product shelves instead of the large hero photo */
+.home-hero-photo{display:none!important}
+.home-shelves{display:flex;flex-direction:column;gap:19px;margin:0 0 17px}
+.home-shelf{min-width:0}
+.shelf-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 1px 9px}
+.shelf-kicker{display:block;color:#a86a37;font-size:9px;font-weight:850;letter-spacing:.14em;line-height:1.2;margin-bottom:3px}
+.shelf-heading h2{margin:0;color:#263d27;font-size:21px;font-weight:900;letter-spacing:-.04em;line-height:1.1}
+.shelf-hint{flex:none;color:#78806e;font-size:10px;font-weight:650;padding-bottom:2px}
+.shelf-track{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:1px 2px 9px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.shelf-track::-webkit-scrollbar{display:none}
+.shelf-card{display:flex;flex:0 0 142px;min-width:0;flex-direction:column;align-items:stretch;gap:5px;padding:0 0 8px;overflow:hidden;text-align:left;background:#fff9ef;border:1px solid #eadfce;border-radius:14px;color:#243126;box-shadow:0 3px 10px rgba(48,40,28,.06);scroll-snap-align:start}
+.shelf-photo{display:block;width:100%;aspect-ratio:1/1;overflow:hidden;background:#eee4d5}
+.shelf-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.shelf-card-name{display:-webkit-box;min-height:31px;margin:3px 9px 0;overflow:hidden;color:#263d27;font-size:11px;font-weight:750;line-height:1.3;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.shelf-card-price{margin:0 9px;color:#202b21;font-size:14px;font-weight:900}
+.shelf-empty{margin:0;padding:13px 15px;color:#687365;font-size:12px;background:#fff9ef;border-radius:12px}
+.shelf-card:active{transform:scale(.985)}
+@media(min-width:600px){.home-shelves{gap:22px}.shelf-card{flex-basis:158px}.shelf-heading h2{font-size:23px}}
+@media(max-width:370px){.shelf-card{flex-basis:132px}.shelf-heading h2{font-size:20px}}
+</style>
+
 </head>
 <body>
 <header>
@@ -454,12 +477,21 @@ header .delivery{font-size:9px!important;line-height:1.2!important}
   <div class="eyebrow">БУКЕТЫ • КОМПОЗИЦИИ • ДОСТАВКА</div>
   <h1>Ну что, кому сегодня цветы?</h1>
   <p>Букеты на любой повод. А если повода нет — мы не против.</p>
-  <div class="home-hero-photo" id="homeherophoto" aria-label="Букеты Flowera"></div>
   <a class="hero-link" href="#catalog">Выбрать букет <span>↘</span></a>
   <span class="scribble">букет сам себя не выберет ↗</span>
  </div>
 </header>
 <section class="home-shortcuts" id="home-shortcuts">
+ <div class="home-shelves">
+  <section class="home-shelf" aria-labelledby="new-arrivals-title">
+   <div class="shelf-heading"><div><span class="shelf-kicker">ТОЛЬКО ПОЯВИЛИСЬ</span><h2 id="new-arrivals-title">Новинки</h2></div><span class="shelf-hint">Листайте →</span></div>
+   <div class="shelf-track" id="newarrivals" aria-label="Новые букеты"></div>
+  </section>
+  <section class="home-shelf" aria-labelledby="flowera-picks-title">
+   <div class="shelf-heading"><div><span class="shelf-kicker">ВЫБОР КОМАНДЫ</span><h2 id="flowera-picks-title">Выбор Flowera</h2></div><span class="shelf-hint">Листайте →</span></div>
+   <div class="shelf-track" id="flowerapicks" aria-label="Рекомендации Flowera"></div>
+  </section>
+ </div>
  <div class="shortcut-grid" id="shortcut-grid">
   <button class="shortcut" onclick="setCategoryAndGo('Авторские букеты')"><span class="shortcut-icon">✿</span><strong>Авторские букеты</strong><span>С характером ↗</span></button>
   <button class="shortcut" onclick="setCategoryAndGo('Монобукеты')"><span class="shortcut-icon">❀</span><strong>Монобукеты</strong><span>Когда одного достаточно ↗</span></button>
@@ -570,6 +602,18 @@ function imageUploadTimestamp(url){
  const match=String(url||"").match(/\/(\d{10})_\d+\.(?:jpg|jpeg|png|webp)(?:\?|$)/i);
  return match?Number(match[1]):0;
 }
+const FLOWERA_PICK_IDS=["78054872","78054913","78054888"];
+function renderShelfCards(list){
+ return list.map(p=>`<button class="shelf-card" type="button" onclick="openProduct('${escapeHtml(p.id)}')" aria-label="Открыть букет ${escapeHtml(p.name)}"><span class="shelf-photo"><img src="${escapeHtml(p.image)}" alt="" loading="lazy"></span><span class="shelf-card-name">${escapeHtml(p.name)}</span><strong class="shelf-card-price">${money(p.price)}</strong></button>`).join("");
+}
+function renderHomeShelves(){
+ const fresh=[...products].filter(p=>p.image).sort((a,b)=>imageUploadTimestamp(b.image)-imageUploadTimestamp(a.image)).slice(0,10);
+ const picks=FLOWERA_PICK_IDS.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+ const freshTrack=document.getElementById("newarrivals");
+ const picksTrack=document.getElementById("flowerapicks");
+ if(freshTrack)freshTrack.innerHTML=fresh.length?renderShelfCards(fresh):'<p class="shelf-empty">Новинки скоро появятся 🌷</p>';
+ if(picksTrack)picksTrack.innerHTML=picks.length?renderShelfCards(picks):'<p class="shelf-empty">Скоро здесь появится выбор Flowera.</p>';
+}
 function setupReferenceHome(){
  const hero=document.getElementById("homeherophoto");
  const usedImages=new Set();
@@ -638,7 +682,7 @@ function setupReferenceHome(){
   }
  });
 }
-async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json");if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));const validIds=new Set(products.map(p=>String(p.id)));Object.keys(cart).forEach(id=>{if(!validIds.has(String(id)))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();renderCategories();renderProducts();renderCart();renderFavorites();setupReferenceHome();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>'}}
+async function loadCatalog(){try{const response=await fetch("./data/flowera-catalog-draft.json");if(!response.ok)throw new Error("catalog unavailable");const data=await response.json();products=(data.products||[]).filter(p=>p.isActive===true&&p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&p.floweraCategory&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"))).map(p=>({id:p.productId,name:p.name,price:Number(p.floweraPrice),composition:p.description||"",category:p.floweraCategory,description:p.description||"",image:p.images.find(u=>typeof u==="string"&&u.startsWith("https://"))}));const validIds=new Set(products.map(p=>String(p.id)));Object.keys(cart).forEach(id=>{if(!validIds.has(String(id)))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();renderCategories();renderProducts();renderCart();renderFavorites();renderHomeShelves();setupReferenceHome();}catch(error){document.getElementById("products").innerHTML='<p class="note">Не удалось загрузить каталог. Попробуйте обновить страницу или напишите нам.</p>'}}
 document.getElementById("catalogsearch").addEventListener("input",renderProducts);
 loadCatalog();
 </script>
