@@ -607,7 +607,9 @@ function renderShelfCards(list){
  return list.map(p=>`<button class="shelf-card" type="button" onclick="openProduct('${escapeHtml(p.id)}')" aria-label="Открыть букет ${escapeHtml(p.name)}"><span class="shelf-photo"><img src="${escapeHtml(p.image)}" alt="" loading="lazy"></span><span class="shelf-card-name">${escapeHtml(p.name)}</span><strong class="shelf-card-price">${money(p.price)}</strong></button>`).join("");
 }
 function renderHomeShelves(){
- const fresh=[...products].filter(p=>p.image).sort((a,b)=>imageUploadTimestamp(b.image)-imageUploadTimestamp(a.image)).slice(0,10);
+ const featured=products.find(p=>String(p.id)==="78054940");
+ const fresh=[...products].filter(p=>p.image&&String(p.id)!=="78054940").sort((a,b)=>imageUploadTimestamp(b.image)-imageUploadTimestamp(a.image)).slice(0,9);
+ if(featured?.image)fresh.unshift(featured);
  const picks=FLOWERA_PICK_IDS.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
  const freshTrack=document.getElementById("newarrivals");
  const picksTrack=document.getElementById("flowerapicks");
