@@ -50,7 +50,7 @@ export async function beginSession({initData,botToken,store,now=Math.floor(Date.
  if(!activeAccount(account))throw denied();
  const token=randomBytes(32).toString("base64url");
  const expiresAt=now+SESSION_TTL;
- const created=await store.consumeLaunchAndCreateSession({replayKey:launch.replayKey,replayExpiresAt:launch.expiresAt,sessionHash:digest(token),accountId:account.id,expiresAt,now});
+ const created=await store.consumeLaunchAndCreateSession({replayKey:launch.replayKey,replayExpiresAt:launch.expiresAt,sessionHash:digest(token),accountId:account.id,expectedMaxId:launch.maxId,expiresAt,now});
  if(created!==true)throw denied();
  return {token,expiresAt,principal:principal(account)};
 }
