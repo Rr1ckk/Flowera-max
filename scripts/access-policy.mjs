@@ -33,6 +33,7 @@ export function floristTask(principal,task){
   dueAt:task.dueAt,
   assemblyNote:task.assemblyNote,
   status:task.status,
+  version:task.version,
   finishedPhoto:task.finishedPhoto
  };
 }
