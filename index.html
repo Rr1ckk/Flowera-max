@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F3EBDD">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="only light">
 <title>Flowera — цветы рядом</title>
 
 <style>
@@ -716,6 +716,27 @@ body{font-size:16px!important;line-height:1.55!important}
  .shelf-heading{flex-wrap:wrap}
 }
 </style>
+<style id="flowera-webview-contrast-v1">
+/* Explicit foreground and surface pairs for Android/MAX WebView. */
+html{color-scheme:only light!important}
+#checkout .order-input,#checkout textarea,.catalog-search,.catalog-filters select,#sendresult textarea{background:#fffaf2!important}
+#checkout #orderform input:not([type=checkbox]),#checkout #orderform select,#checkout #orderform textarea,.catalog-search input,.catalog-filters select,#sendresult textarea{
+ color:#253326!important;-webkit-text-fill-color:#253326!important;caret-color:#253326!important;opacity:1!important;color-scheme:only light!important
+}
+#checkout #orderform .order-input input,#checkout #orderform .order-input select,.catalog-search input{background:#fffaf2!important}
+#checkout #orderform input::placeholder,#checkout #orderform textarea::placeholder,.catalog-search input::placeholder{color:#586553!important;-webkit-text-fill-color:#586553!important;opacity:1!important}
+#checkout #orderform select option,.catalog-filters select option{background:#fffaf2!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#checkout #orderform select:invalid{color:#586553!important;-webkit-text-fill-color:#586553!important}
+#checkout #orderform input:-webkit-autofill{-webkit-text-fill-color:#253326!important;box-shadow:0 0 0 1000px #fffaf2 inset!important}
+#checkout #orderform input::-webkit-datetime-edit{color:#253326!important;-webkit-text-fill-color:#253326!important}
+.bottom-nav{background:#fffaf2!important}
+.bottom-nav button,.bottom-nav button>span,.bottom-nav button strong{background-color:#fffaf2!important;color:#354b35!important;-webkit-text-fill-color:#354b35!important;opacity:1!important}
+.bottom-nav button.nav-active,.bottom-nav button.nav-active>span,.bottom-nav button.nav-active strong{color:#86471e!important;-webkit-text-fill-color:#86471e!important}
+#navcount{background:#86471e!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
+.screen-heading .screen-back{color:#253326!important;-webkit-text-fill-color:#253326!important;opacity:1!important;background:#f3ebdd!important}
+#sendresult .secondary,#sendresult .result-chat{background:#fffaf2!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#sendresult .primary,#checkoutbutton,#checkout #orderform>.primary,.detail-action .primary{background:#c88a58!important;color:#203522!important;-webkit-text-fill-color:#203522!important}
+</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -1053,7 +1074,9 @@ field("shareordermax").addEventListener("click",async()=>{
   else if(result?.status==="cancelled")setMaxOrderStatus("Ничего страшного. Заявка и корзина сохранены.");
   else setMaxOrderStatus("Проверьте результат в MAX. При необходимости воспользуйтесь копированием заявки.");
  }catch(error){
-  setMaxOrderStatus("Не удалось передать заявку. Скопируйте её и откройте чат Flowera.");
+  const code=error?.error?.code??error?.code;
+  const diagnostic=typeof code==="string"&&/^client\.[a-z0-9_.-]{1,100}$/i.test(code)?" (код: "+code+")":"";
+  setMaxOrderStatus("Не удалось передать заявку. Скопируйте её и откройте чат Flowera."+diagnostic);
  }finally{button.disabled=false}
 });
 
