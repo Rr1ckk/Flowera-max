@@ -50,7 +50,8 @@ jobs:
           node --input-type=module <<'JS'
           import { readFileSync, existsSync } from 'node:fs';
           const catalog = JSON.parse(readFileSync('data/flowera-catalog-draft.json', 'utf8'));
-          if (!Array.isArray(catalog.products) || !catalog.products.some(p => p.isActive === true && p.reviewStatus === 'price_approved' && Number(p.floweraPrice) > 0)) throw new Error('No approved products; refusing to publish.');
+          const hidden = new Set((Array.isArray(catalog.hiddenProductIds)?catalog.hiddenProductIds:[]).map(String));
+          if (!Array.isArray(catalog.products) || !catalog.products.some(p => p.isActive === true && p.isArchived !== true && !hidden.has(String(p.productId)) && p.reviewStatus === 'price_approved' && Number(p.floweraPrice) > 0)) throw new Error('No approved products; refusing to publish.');
           for (const file of ['index.html','manager.html','assets/flowera-fonts.css','assets/flowera-logo-horizontal.svg','assets/seasonal/season.js','assets/seasonal/newyear.css','assets/seasonal/newyear-garland.svg','yandex.yml','vk.yml']) {
             if (!existsSync(file) || !readFileSync(file).length) throw new Error('Missing storefront file: ' + file);
           }
