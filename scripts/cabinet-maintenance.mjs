@@ -1,3 +1,4 @@
+import {DatabaseSync} from "node:sqlite";
 import {randomUUID} from "node:crypto";
 import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
@@ -25,6 +26,9 @@ export function backupDatabase(store,directory,now=new Date()){
  try{
   const path=join(tmp,"snapshot.sqlite");
   store.snapshot(path);chmodSync(path,0o600);
+  // Restoring a snapshot must never revive an old session.
+  const copy=new DatabaseSync(path);
+  try{copy.exec("PRAGMA secure_delete=ON; DELETE FROM sessions; VACUUM;");if(copy.prepare("PRAGMA integrity_check").get().integrity_check!=="ok")throw Error("Invalid snapshot")}finally{copy.close()}
   const target=join(directory,"flowera-"+now.toISOString().replace(/[:.]/g,"-")+"-"+randomUUID()+".sqlite");
   if(existsSync(target))throw Error("Backup target exists");
   renameSync(path,target);
