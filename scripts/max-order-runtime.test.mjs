@@ -10,7 +10,7 @@ test("runtime requires private directory, HTTPS and explicit manager",()=>{
  const dir=mkdtempSync(join(tmpdir(),"flowera-order-test-"));chmodSync(dir,0o700);
  const env={FLOWERA_ORIGIN:origin,FLOWERA_PRIVATE_DIR:dir,FLOWERA_ORDER_MANAGER_ID:"42",FLOWERA_BOT_TOKEN:"synthetic-token",FLOWERA_WEBHOOK_SECRET:"synthetic_secret_12345678901234567"};
  try{
- const cfg=readOrderConfig(env);assert.equal(cfg.port,8788);assert.equal(cfg.managerId,42);
+ const cfg=readOrderConfig(env);assert.equal(cfg.port,8788);assert.equal(cfg.managerId,42);assert.equal(cfg.directOrders,false);assert.equal(readOrderConfig({...env,FLOWERA_DIRECT_ORDERS:"1"}).directOrders,true);
  assert.throws(()=>readOrderConfig({...env,FLOWERA_ORDER_MANAGER_ID:""}));
  assert.throws(()=>readOrderConfig({...env,FLOWERA_ORIGIN:"http://example.test"}));
  assert.throws(()=>readOrderConfig({...env,FLOWERA_WEBHOOK_SECRET:"short"}));
@@ -25,7 +25,7 @@ test("HTTP adapter accepts only configured host and exact webhook route",async()
  req.on("error",fail);req.end(body);
  });
  try{
- assert.equal(await call(),200);assert.equal(await call("/other"),404);
+ assert.equal(await call(),200);assert.equal(await call("/other"),404);assert.equal(await call("/api/orders"),404);
  assert.equal(await call("/max/webhook","wrong.example"),404);
  assert.equal(await call("/max/webhook","flowera.example","GET",""),405);
  assert.equal(await call("/max/webhook","flowera.example","POST","x".repeat(65537)),413);

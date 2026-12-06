@@ -59,8 +59,23 @@ export function createOrderInbox(db) {
  const insert=db.prepare("INSERT OR IGNORE INTO max_order_inbox(message_id,customer_id,order_text,received_at) VALUES (?,?,?,?)");
  const next=db.prepare("SELECT message_id AS id,customer_id AS customerId,order_text AS text,stage FROM max_order_inbox WHERE stage!='complete' ORDER BY received_at,message_id LIMIT 1");
  const advance=db.prepare("UPDATE max_order_inbox SET stage=? WHERE message_id=? AND stage=?");
+ const findDirect=db.prepare("SELECT customer_id,order_text FROM max_order_inbox WHERE message_id=?");
+ const recentDirect=db.prepare("SELECT count(*) AS n FROM max_order_inbox WHERE customer_id=? AND message_id LIKE 'direct:%' AND received_at>?");
+
  return {
   enqueue(order){if(!goodId(order.customerId)||typeof order.id!=="string"||!order.id||typeof order.text!=="string"||!order.text||order.text.length>4000)throw Error("Invalid order");return insert.run(order.id,order.customerId,order.text,Date.now()).changes===1},
+  enqueueDirect(order,now){
+   if(!/^direct:[a-f0-9]{64}$/.test(order.id)||!goodId(order.customerId)||typeof order.text!=="string"||!order.text||order.text.length>4000||!Number.isSafeInteger(now))throw Error("Invalid direct order");
+   db.exec("BEGIN IMMEDIATE");
+   try{
+    const existing=findDirect.get(order.id);
+    let status;
+    if(existing)status=existing.customer_id===order.customerId&&existing.order_text===order.text?"existing":"conflict";
+    else if(recentDirect.get(order.customerId,now-600000).n>=5)status="limited";
+    else{insert.run(order.id,order.customerId,order.text,now);status="created"}
+    db.exec("COMMIT");return status;
+   }catch(e){db.exec("ROLLBACK");throw e}
+  },
   next(){return next.get()||null},
   advance(id,from,to){if(!((from==="pending"&&to==="notified")||(from==="notified"&&to==="complete")))throw Error("Invalid stage");if(advance.run(to,id,from).changes!==1)throw Error("Inbox stage changed")}
  };
