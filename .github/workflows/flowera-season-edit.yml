@@ -1,0 +1,64 @@
+name: Flowera — сезонное оформление
+
+on:
+  workflow_dispatch:
+    inputs:
+      settings:
+        description: "Пакет настроек из раздела Оформление"
+        required: true
+        type: string
+      mode:
+        description: "Предпросмотр или сохранение"
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - save
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flowera-season-settings
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate and update
+        env:
+          FLOWERA_SEASON_PATCH: ${{ inputs.settings }}
+          FLOWERA_EDIT_MODE: ${{ inputs.mode }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/edit-flowera-season.mjs
+            if [ "$FLOWERA_EDIT_MODE" != "save" ]; then
+              exit 0
+            fi
+            if git diff --quiet -- assets/seasonal/settings.json; then
+              echo "No product changes."
+              exit 0
+            fi
+            git add assets/seasonal/settings.json
+            git commit -m "Update Flowera seasonal settings"
+            if git push origin HEAD:main; then
+              echo "Saved to repository. Pages deployment is a separate step."
+              exit 0
+            fi
+          done
+          echo "Unable to save: repository changed concurrently."
+          exit 1
