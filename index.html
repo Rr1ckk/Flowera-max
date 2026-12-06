@@ -898,6 +898,7 @@ button{appearance:none;-webkit-appearance:none}
 }
 @media (prefers-color-scheme: light){.flowera-ui-build:after{content:" · светлая тема"}}
 </style>
+<style id="flowera-heart-round">.home-favorite{border-radius:50%!important;overflow:hidden!important;clip-path:circle(50% at 50% 50%)}</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -1011,7 +1012,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 06.12.5</p>
+ <p class="flowera-ui-build">Версия интерфейса 06.12.6</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
@@ -1187,12 +1188,17 @@ orderForm.addEventListener("submit",e=>{
  if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
  const value=id=>field(id).value.trim();
  const method=value("method");
- const lines=["Новая заявка Flowera 🌷","",...entries.map(({p,q})=>p.name+" × "+q+" — "+money(p.price*q)),"","Итого за букеты: "+money(entries.reduce((sum,{p,q})=>sum+p.price*q,0)),"Получение: "+method,"Имя заказчика: "+value("customer"),"Телефон заказчика: "+value("phone")];
- if(value("recipient"))lines.push("Получатель: "+value("recipient"));
- if(value("recipientphone"))lines.push("Телефон получателя: "+value("recipientphone"));
- if(method==="Доставка")lines.push("Адрес: "+value("address"));
  const date=value("date").split("-").reverse().join(".");
- lines.push("Дата: "+date,"Время (Ульяновск): "+value("time"),"Это сюрприз: "+(field("surprise").checked?"да":"нет"),"Нужна открытка: "+(field("postcard").checked?"да":"нет"),"Комментарий/текст открытки: "+(value("comment")||"нет"),"","Заявка ожидает подтверждения Flowera.");
+ // Compact, lossless order message: omit redundant prose, never truncate customer data.
+ const lines=["Заявка Flowera",...entries.map(({p,q})=>p.name+" ×"+q+" — "+money(p.price*q)),
+  "Итого: "+money(entries.reduce((sum,{p,q})=>sum+p.price*q,0)),
+  method+" · "+date+" "+value("time")+" (Ульяновск)",
+  "Заказчик: "+value("customer")+", "+value("phone")];
+ if(value("recipient"))lines.push("Кому: "+value("recipient"));
+ if(value("recipientphone"))lines.push("Тел. получателя: "+value("recipientphone"));
+ if(method==="Доставка")lines.push("Адрес: "+value("address"));
+ lines.push("Сюрприз: "+(field("surprise").checked?"да":"нет")+"; открытка: "+(field("postcard").checked?"да":"нет"));
+ if(value("comment"))lines.push("Комментарий: "+value("comment"));
  saveOrderDraft();field("ordertext").value=lines.join("\n");setMaxOrderStatus("");syncMaxOrderActions();orderForm.classList.add("hidden");field("sendresult").classList.remove("hidden");showSection("resultscreen");
 });
 field("copybtn").addEventListener("click",async()=>{
@@ -1238,7 +1244,9 @@ field("shareordermax").addEventListener("click",async()=>{
  }catch(error){
   const code=error?.error?.code??error?.code;
   const diagnostic=typeof code==="string"&&/^client\.[a-z0-9_.-]{1,100}$/i.test(code)?" (код: "+code+")":"";
-  setMaxOrderStatus("Не удалось передать заявку. Скопируйте её и откройте чат Flowera."+diagnostic);
+  if(code==="client.web_app_max_share.too_large_text"){
+    setMaxOrderStatus("MAX не принимает заявку такой длины. Все данные сохранены. Скопируйте полный текст и отправьте его в чат Flowera. ("+text.length+" симв.)");
+   }else setMaxOrderStatus("Не удалось передать заявку. Скопируйте её и откройте чат Flowera."+diagnostic);
  }finally{button.disabled=false}
 });
 
