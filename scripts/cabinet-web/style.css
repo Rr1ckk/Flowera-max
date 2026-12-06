@@ -1,0 +1,14 @@
+:root{color-scheme:light;--moss:#253326;--green:#5e8c6a;--clay:#c88a58;--linen:#efe8d8;--paper:#fffcf6;--line:#d8d0c1}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--linen);color:var(--moss);font:16px/1.5 system-ui,-apple-system,Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom))}
+header,.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:16px}header img{max-width:48%;height:auto}header span,footer,.muted{color:#53654f;font-size:14px}
+h1{font-size:27px;line-height:1.2;margin:4px 0 12px;letter-spacing:-.04em}h2{font-size:21px;margin:12px 0}h3{font-size:17px;margin:0;overflow-wrap:anywhere}p{margin:8px 0;overflow-wrap:anywhere}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card.blocked{border-style:dashed}.status{font-size:14px;font-weight:650}.blocked .status{color:#913a2d}
+button,input,select{font:inherit;color:inherit;min-height:48px;border-radius:10px}button{border:1px solid transparent;background:#e1e9db;font-weight:700;cursor:pointer;padding:9px 13px}button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--moss);color:var(--paper)}.accent{background:var(--clay);color:var(--moss);width:100%;margin-top:8px}.danger{color:#913a2d;background:#f8e6e0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #925c32;outline-offset:2px}
+label{display:block;font-weight:650;margin:14px 0}input,select{display:block;width:100%;min-width:0;margin-top:5px;padding:10px;border:1px solid #aaa99a;background:#fff}
+#loginForm button,#maxLogin{width:100%;margin-top:8px}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.buttons button{flex:1 1 125px}dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--moss);width:min(94vw,480px);max-height:85dvh;padding:18px;overflow:auto}dialog::backdrop{background:#25332699}
+#notice:not(:empty),#editorNotice:not(:empty){border-left:3px solid var(--clay);padding-left:10px}footer{margin-top:32px;text-align:center}
