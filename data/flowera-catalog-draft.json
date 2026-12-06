@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-06T07:25:36.133Z",
-  "total": 81,
+  "syncedAt": "2026-12-06T20:26:56.908Z",
+  "total": 78,
   "products": [
     {
       "productId": 77515701,
@@ -133,32 +133,6 @@
       "floweraPrice": 3800,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77528849,
-      "name": "Восторг",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "3570.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1793040455_86108656.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/vostorg-4300",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2550,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -611,33 +585,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1787855069_62657219.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/mini-sumochka-lavanda",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 900,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 76910003,
-      "name": "Мини сумочка ромашки",
-      "description": "Можно изменить цвет сумочки на ваше пожелание",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "1250.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1787854991_61650569.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/43/1787854995_73671543.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1787854986_82989321.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/mini-sumochka-romashki",
       "floweraCategory": "Композиции",
       "floweraPrice": 900,
       "priceMode": "manual_approved",
@@ -1572,33 +1519,6 @@
       "flowwowUrl": "https://flowwow.com/romashkoviy-chay-1285",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2250,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77949046,
-      "name": "Роскошный бордо",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5900.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1795759870_49735967.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1795759873_29323491.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1795759868_89205552.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/roskoshniy-bordo-5415",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 4200,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"

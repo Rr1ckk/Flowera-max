@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-06 07:25">
+<yml_catalog date="2026-12-06 20:26">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -60,16 +60,6 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796326564_21908774.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
-      <offer id="77528849" available="true">
-        <name>Восторг</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>77528849</vendorCode>
-        <price>2550</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="77759477" available="true">
@@ -231,16 +221,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/15/1787855073_87075815.jpg</picture>
         <description>Яркая сумочка с фиолетовой хризантемой</description>
-      </offer>
-      <offer id="76910003" available="true">
-        <name>Мини сумочка ромашки</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76910003</vendorCode>
-        <price>900</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/69/1787854991_61650569.jpg</picture>
-        <description>Можно изменить цвет сумочки на ваше пожелание</description>
       </offer>
       <offer id="77190652" available="true">
         <name>Мишка в кружевах</name>
@@ -581,16 +561,6 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1781865399_88272320.jpg</picture>
         <description>Нежный букет с ромашками</description>
-      </offer>
-      <offer id="77949046" available="true">
-        <name>Роскошный бордо</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>77949046</vendorCode>
-        <price>4200</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/67/1795759870_49735967.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="76108066" available="true">
         <name>Самая яркая</name>
