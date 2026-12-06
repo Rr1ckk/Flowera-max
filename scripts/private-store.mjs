@@ -41,6 +41,9 @@ export function openPrivateStore(directory){
  }
  return {
   close:()=>db.close(),
+  hasOwner:()=>!!one("SELECT id FROM accounts WHERE role='owner'"),
+  // Offline maintenance only. VACUUM INTO creates a consistent SQLite snapshot.
+  snapshot:destination=>db.prepare("VACUUM INTO ?").run(destination),
   // Offline provisioning only; never expose as an HTTP endpoint.
   bootstrapOwner:a=>atomic(()=>{
    if(one("SELECT id FROM accounts LIMIT 1"))return false;
