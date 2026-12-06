@@ -1105,8 +1105,9 @@ async function loadCatalog(){
   const data=await response.json();
   if(!data||!Array.isArray(data.products))throw new Error("invalid catalog");
   const next=[];const seen=new Set();
+  const hidden=new Set((Array.isArray(data.hiddenProductIds)?data.hiddenProductIds:[]).map(String));
   for(const p of data.products){
-   if(!p||!/^\d+$/.test(String(p.productId))||typeof p.name!=="string"||!p.name.trim()||p.isActive!==true||p.reviewStatus!=="price_approved"||!Number.isFinite(Number(p.floweraPrice))||Number(p.floweraPrice)<=0||typeof p.floweraCategory!=="string"||!p.floweraCategory||!Array.isArray(p.images))continue;
+   if(!p||!/^\d+$/.test(String(p.productId))||typeof p.name!=="string"||!p.name.trim()||p.isActive!==true||p.isArchived===true||hidden.has(String(p.productId))||p.reviewStatus!=="price_approved"||!Number.isFinite(Number(p.floweraPrice))||Number(p.floweraPrice)<=0||typeof p.floweraCategory!=="string"||!p.floweraCategory||!Array.isArray(p.images))continue;
    const images=p.images.filter(u=>typeof u==="string"&&u.startsWith("https://"));
    const id=String(p.productId);if(!images.length||seen.has(id))continue;seen.add(id);
    const description=typeof p.description==="string"?p.description:"";
