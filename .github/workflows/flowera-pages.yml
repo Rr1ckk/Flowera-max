@@ -1,0 +1,72 @@
+name: Flowera — публикация витрины
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'data/flowera-catalog-draft.json'
+      - 'yandex.yml'
+      - 'vk.yml'
+  workflow_run:
+    workflows: ["Sync Flowwow catalog", "Flowera — изменить товар"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flowera-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only deploy the trusted default branch, never upstream workflow artifacts.
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out latest trusted catalog
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Validate and prepare storefront
+        run: |
+          set -e
+          node --input-type=module <<'JS'
+          import { readFileSync, existsSync } from 'node:fs';
+          const catalog = JSON.parse(readFileSync('data/flowera-catalog-draft.json', 'utf8'));
+          if (!Array.isArray(catalog.products) || !catalog.products.some(p => p.isActive === true && p.reviewStatus === 'price_approved' && Number(p.floweraPrice) > 0)) throw new Error('No approved products; refusing to publish.');
+          for (const file of ['index.html','assets/flowera-fonts.css','assets/flowera-logo-horizontal.svg','assets/seasonal/season.js','assets/seasonal/newyear.css','assets/seasonal/newyear-garland.svg','yandex.yml','vk.yml']) {
+            if (!existsSync(file) || !readFileSync(file).length) throw new Error('Missing storefront file: ' + file);
+          }
+          for (const file of ['yandex.yml','vk.yml']) {
+            if (!readFileSync(file,'utf8').includes('<offer ')) throw new Error('Empty feed: ' + file);
+          }
+          console.log('Storefront and feeds validated.');
+          JS
+          mkdir -p _site/data
+          cp index.html yandex.yml vk.yml _site/
+          cp -R assets _site/assets
+          cp data/flowera-catalog-draft.json _site/data/
+          touch _site/.nojekyll
+          test -s _site/index.html
+      - name: Upload storefront
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy storefront
+        id: deployment
+        uses: actions/deploy-pages@v4
