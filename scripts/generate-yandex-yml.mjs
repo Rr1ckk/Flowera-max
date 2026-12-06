@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const sourcePath = "data/flowera-catalog-draft.json";
 const outputPath = "yandex.yml";
 const catalog = JSON.parse(await readFile(sourcePath, "utf8"));
+const hidden = new Set((Array.isArray(catalog.hiddenProductIds)?catalog.hiddenProductIds:[]).map(String));
 
 const categoryIds = new Map([
   ["Авторские букеты", 1],
@@ -23,6 +24,8 @@ const escapeXml = (value) => String(value ?? "")
 const offers = (Array.isArray(catalog.products) ? catalog.products : [])
   .filter((p) =>
     p.isActive === true &&
+    p.isArchived !== true &&
+    !hidden.has(String(p.productId)) &&
     p.reviewStatus === "price_approved" &&
     Number.isFinite(Number(p.floweraPrice)) &&
     Number(p.floweraPrice) > 0 &&
