@@ -6,12 +6,14 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'manager.html'
+      - '.github/workflows/flowera-pages.yml'
       - 'assets/**'
       - 'data/flowera-catalog-draft.json'
       - 'yandex.yml'
       - 'vk.yml'
   workflow_run:
-    workflows: ["Sync Flowwow catalog", "Flowera — изменить товар"]
+    workflows: ["Sync Flowwow catalog", "Flowera — изменить товар", "Flowera — пакет изменений"]
     types: [completed]
     branches: [main]
 
@@ -49,7 +51,7 @@ jobs:
           import { readFileSync, existsSync } from 'node:fs';
           const catalog = JSON.parse(readFileSync('data/flowera-catalog-draft.json', 'utf8'));
           if (!Array.isArray(catalog.products) || !catalog.products.some(p => p.isActive === true && p.reviewStatus === 'price_approved' && Number(p.floweraPrice) > 0)) throw new Error('No approved products; refusing to publish.');
-          for (const file of ['index.html','assets/flowera-fonts.css','assets/flowera-logo-horizontal.svg','assets/seasonal/season.js','assets/seasonal/newyear.css','assets/seasonal/newyear-garland.svg','yandex.yml','vk.yml']) {
+          for (const file of ['index.html','manager.html','assets/flowera-fonts.css','assets/flowera-logo-horizontal.svg','assets/seasonal/season.js','assets/seasonal/newyear.css','assets/seasonal/newyear-garland.svg','yandex.yml','vk.yml']) {
             if (!existsSync(file) || !readFileSync(file).length) throw new Error('Missing storefront file: ' + file);
           }
           for (const file of ['yandex.yml','vk.yml']) {
@@ -58,7 +60,7 @@ jobs:
           console.log('Storefront and feeds validated.');
           JS
           mkdir -p _site/data
-          cp index.html yandex.yml vk.yml _site/
+          cp index.html manager.html yandex.yml vk.yml _site/
           cp -R assets _site/assets
           cp data/flowera-catalog-draft.json _site/data/
           touch _site/.nojekyll
