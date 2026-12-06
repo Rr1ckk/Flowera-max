@@ -2,9 +2,15 @@ name: Flowera — проверка редактора
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
+      - 'scripts/employee-accounts.mjs'
+      - 'scripts/employee-accounts.test.mjs'
+      - 'scripts/private-store.mjs'
+      - 'scripts/private-store.test.mjs'
       - 'scripts/florist-tasks.mjs'
       - 'scripts/florist-tasks.test.mjs'
       - 'scripts/cabinet-api.mjs'
@@ -41,4 +47,4 @@ jobs:
         with:
           node-version: "22"
       - name: Test editor without real catalog changes
-        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs
+        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs
