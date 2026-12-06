@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {editProduct} from "./catalog-edit-core.mjs";
+import {editBatch} from "./catalog-batch-core.mjs";
+const fixture=()=>({products:[{productId:101,name:"Тестовый букет",isActive:true,isArchived:false,reviewStatus:"price_approved",floweraCategory:"Монобукеты",floweraPrice:2000,flowwowPrice:"2800",images:["https://example.invalid/photo.jpg"]},{productId:102,name:"Другой букет",isActive:true,isArchived:false,reviewStatus:"price_approved",floweraCategory:"Авторские букеты",floweraPrice:4000}]});
+const patch=(overrides={})=>({id:"101",oldPrice:2000,oldCategory:"Монобукеты",price:2300,category:"Монобукеты",...overrides});
+test("changes one price without modifying source or photo",()=>{const src=fixture(),before=JSON.stringify(src);const r=editProduct(src,{id:101,price:2300});assert.equal(r.after.floweraPrice,2300);assert.equal(r.after.flowwowPrice,"2800");assert.deepEqual(r.after.images,src.products[0].images);assert.equal(JSON.stringify(src),before);assert.deepEqual(r.catalog.products[1],src.products[1]);});
+test("moves category without changing price",()=>{const r=editProduct(fixture(),{id:101,category:"Композиции"});assert.equal(r.after.floweraCategory,"Композиции");assert.equal(r.after.floweraPrice,2000)});
+test("rejects invalid prices",()=>{for(const price of [0,-5,2.5,"abc","1e3",Infinity])assert.throws(()=>editProduct(fixture(),{id:101,price}))});
+test("rejects unsupported category and unknown ID",()=>{assert.throws(()=>editProduct(fixture(),{id:101,category:"Шары"}));assert.throws(()=>editProduct(fixture(),{id:999,price:3000}))});
+test("does not approve unpublished or inactive products",()=>{for(const fields of [{isActive:false},{isArchived:true},{reviewStatus:"needs_review"}]){const src=fixture();Object.assign(src.products[0],fields);assert.throws(()=>editProduct(src,{id:101,price:2300}))}});
+test("updates two products as one batch",()=>{const src=fixture();const r=editBatch(src,[patch(),{id:"102",oldPrice:4000,oldCategory:"Авторские букеты",price:4300,category:"Композиции"}]);assert.equal(r.results.length,2);assert.equal(r.catalog.products[1].floweraCategory,"Композиции");assert.equal(src.products[1].floweraPrice,4000)});
+test("rejects entire batch on stale price",()=>{const src=fixture();const before=JSON.stringify(src);assert.throws(()=>editBatch(src,[patch(),{id:"102",oldPrice:1,oldCategory:"Авторские букеты",price:4300}]));assert.equal(JSON.stringify(src),before)});
+test("rejects stale category",()=>assert.throws(()=>editBatch(fixture(),[patch({oldCategory:"Композиции"})])));
+test("rejects duplicates",()=>assert.throws(()=>editBatch(fixture(),[patch(),patch()])));
+test("rejects missing original values",()=>assert.throws(()=>editBatch(fixture(),[patch({oldPrice:undefined})])));
+test("rejects empty or oversized batch",()=>{assert.throws(()=>editBatch(fixture(),[]));assert.throws(()=>editBatch(fixture(),Array(101).fill(patch())))});
+test("does not write fixture to real catalog",()=>{const src=fixture();editBatch(src,[patch()]);assert.equal(src.products[0].floweraPrice,2000)});
