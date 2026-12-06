@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/cabinet-web/**'
+      - 'scripts/cabinet-web.mjs'
+      - 'scripts/cabinet-web.test.mjs'
       - 'scripts/employee-accounts.mjs'
       - 'scripts/employee-accounts.test.mjs'
       - 'scripts/private-store.mjs'
@@ -46,5 +49,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check browser module syntax
+        run: node --check scripts/cabinet-web/client.mjs
       - name: Test editor without real catalog changes
-        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs
+        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs scripts/cabinet-web.test.mjs
