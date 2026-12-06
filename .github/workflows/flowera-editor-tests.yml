@@ -7,6 +7,8 @@ on:
     paths:
       - 'scripts/florist-tasks.mjs'
       - 'scripts/florist-tasks.test.mjs'
+      - 'scripts/max-auth.mjs'
+      - 'scripts/max-auth.test.mjs'
       - 'scripts/access-policy.mjs'
       - 'scripts/access-policy.test.mjs'
       - 'scripts/catalog-edit-core.mjs'
@@ -35,4 +37,4 @@ jobs:
         with:
           node-version: "22"
       - name: Test editor without real catalog changes
-        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs
+        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs
