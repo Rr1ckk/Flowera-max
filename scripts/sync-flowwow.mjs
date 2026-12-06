@@ -111,6 +111,7 @@ const draft = {
   note: "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
   syncedAt: feed.syncedAt,
   total: draftProducts.length,
+  ...(Array.isArray(previousDraft.hiddenProductIds)?{hiddenProductIds:[...new Set(previousDraft.hiddenProductIds.map(String).filter(id=>/^\d+$/.test(id)))]}:{}),
   products: draftProducts
 };
 
