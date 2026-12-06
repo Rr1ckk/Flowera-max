@@ -8,6 +8,11 @@ on:
       - 'scripts/catalog-edit-core.mjs'
       - 'scripts/catalog-batch-core.mjs'
       - 'scripts/catalog-edit.test.mjs'
+      - 'scripts/catalog-integration.test.mjs'
+      - 'scripts/season-settings-core.mjs'
+      - 'scripts/edit-flowera-season.mjs'
+      - 'scripts/generate-yandex-yml.mjs'
+      - 'scripts/generate-vk-yml.mjs'
       - 'scripts/edit-flowera-product.mjs'
       - 'scripts/edit-flowera-batch.mjs'
       - '.github/workflows/flowera-editor-tests.yml'
@@ -26,4 +31,4 @@ jobs:
         with:
           node-version: "22"
       - name: Test editor without real catalog changes
-        run: node --test scripts/catalog-edit.test.mjs
+        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs
