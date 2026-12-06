@@ -21,13 +21,26 @@
   if(!header)return;
   const id=selectTheme(new Date(),new URLSearchParams(location.search).get("season"));
   if(!id)return;
+  // Apply the decoration only when both the stylesheet and artwork are available.
+  const artwork={newyear:"assets/seasonal/newyear-garland.svg?v=2"}[id];
+  if(!artwork)return;
   const link=document.createElement("link");
   link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=2";
-  link.addEventListener("load",()=>{
+  let styleReady=false,artReady=false,failed=false,applied=false;
+  const apply=()=>{
+   if(failed||applied||!styleReady||!artReady)return;
+   applied=true;
    const layer=document.createElement("div");
    layer.className="flowera-season-layer";layer.setAttribute("aria-hidden","true");layer.setAttribute("inert","");
    header.prepend(layer);header.dataset.season=id;
-  },{once:true});
+  };
+  const fail=()=>{failed=true;link.remove();};
+  const image=new Image();
+  image.onload=()=>{artReady=true;apply();};
+  image.onerror=fail;
+  link.addEventListener("load",()=>{styleReady=true;apply();},{once:true});
+  link.addEventListener("error",fail,{once:true});
   document.head.appendChild(link);
+  image.src=artwork;
  }catch(error){/* The ordinary storefront remains available. */}
 })();
