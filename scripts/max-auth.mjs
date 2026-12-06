@@ -60,6 +60,7 @@ export async function authenticateSession({token,store,now=Math.floor(Date.now()
  if(!session||!Number.isSafeInteger(session.expiresAt)||session.expiresAt<=now)throw denied();
  const account=await store.findAccountById(session.accountId);
  if(!activeAccount(account)||account.id!==session.accountId)throw denied();
+ if(session.authMethod==="password"&&(!Number.isSafeInteger(session.passwordVersion)||account.passwordVersion!==session.passwordVersion))throw denied();
  return principal(account);
 }
 export async function endSession({token,store}){
