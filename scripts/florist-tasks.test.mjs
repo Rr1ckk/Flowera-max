@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {listTasks,updateTask,attachPhoto} from "./florist-tasks.mjs";
+const a={id:"f1",role:"florist",active:true},b={id:"f2",role:"florist",active:true},manager={id:"m1",role:"manager",active:true};
+const task={id:"t1",assignedFloristId:"f1",title:"Тестовый букет",quantity:1,composition:"Розы",status:"assigned",version:0,customerPhone:"PRIVATE",price:4500};
+const other={...task,id:"t2",assignedFloristId:"f2"};
+const start={action:"start",version:0};
+const now=new Date("2026-12-06T10:00:00Z");
+test("florists see only assigned tasks and no financial or contact fields",()=>{const r=listTasks(a,[task,other]);assert.equal(r.length,1);assert.equal(r[0].id,"t1");assert.equal(Object.hasOwn(r[0],"price"),false);assert.equal(Object.hasOwn(r[0],"customerPhone"),false)});
+test("manager sees all tasks",()=>assert.equal(listTasks(manager,[task,other]).length,2));
+test("invalid session denied even on empty task list",()=>{assert.throws(()=>listTasks(null,[]),{code:"FORBIDDEN"});assert.throws(()=>listTasks({...a,active:false},[]),{code:"FORBIDDEN"})});
+test("start and ready transitions do not modify input or assignment",()=>{const r=updateTask(a,task,{...start,assignedFloristId:"f2",price:1},now);assert.equal(r.task.status,"assembling");assert.equal(r.task.version,1);assert.equal(r.task.assignedFloristId,"f1");assert.equal(r.task.price,4500);assert.equal(task.status,"assigned");assert.equal(r.event.actorId,"f1");const done=updateTask(a,r.task,{action:"ready",version:1},now);assert.equal(done.task.status,"ready");assert.equal(done.task.version,2)});
+test("other florist cannot update task",()=>assert.throws(()=>updateTask(b,task,start),{code:"FORBIDDEN"}));
+test("stale update rejected",()=>assert.throws(()=>updateTask(a,{...task,version:1},start),{code:"CONFLICT"}));
+test("cannot skip collection or reopen completed task",()=>{assert.throws(()=>updateTask(a,task,{action:"ready",version:0}));assert.throws(()=>updateTask(a,{...task,status:"ready"},start))});
+test("arbitrary actions rejected",()=>assert.throws(()=>updateTask(a,task,{action:"delete",version:0})));
+test("photo reference can be attached only to assigned task",()=>{const current={...task,status:"assembling",version:1};const r=attachPhoto(a,current,{version:1,photoRef:"task-photos/t1/test.jpg"},now);assert.equal(r.task.finishedPhoto,"task-photos/t1/test.jpg");assert.equal(r.task.version,2);assert.throws(()=>attachPhoto(b,current,{version:1,photoRef:"task-photos/t1/test.jpg"}),{code:"FORBIDDEN"})});
+test("photo rejects arbitrary URL, other task reference and stale version",()=>{const current={...task,status:"assembling",version:1};for(const photoRef of ["https://example.invalid/a.jpg","task-photos/t2/a.jpg","task-photos/t1/../a.jpg"])assert.throws(()=>attachPhoto(a,current,{version:1,photoRef}));assert.throws(()=>attachPhoto(a,current,{version:0,photoRef:"task-photos/t1/a.jpg"}),{code:"CONFLICT"})});
