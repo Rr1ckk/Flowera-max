@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#253326"><title>Flowera — редактор каталога</title>
+<link rel="stylesheet" href="assets/flowera-fonts.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8eddd;color:#253326;font:16px/1.5 Manrope,Arial,sans-serif}main{max-width:680px;margin:auto;padding:16px 14px 150px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}header img{width:125px;max-width:40%;height:auto}a{color:#30482c}h1{font-size:26px;margin:12px 0 4px}p{margin:8px 0}small,.muted{color:#53654f;font-size:14px}.intro{background:#e4e6c2;padding:12px;border-radius:12px;font-size:14px}input,select,button,textarea{font:inherit;color:inherit}input,select,textarea{width:100%;min-width:0;min-height:44px;background:#fff9ef;border:1px solid #b5bca4;border-radius:9px;padding:8px 10px}button{border:0;border-radius:9px;min-height:44px;background:#e4e6c2;padding:9px 13px;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #a56a38;outline-offset:2px}.primary{background:#30482c;color:#fff9ef}.filters{display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0}.card{background:#fff9ef;border-radius:14px;padding:12px;margin:12px 0;border:1px solid #e6d9c4}.card.changed{border:2px solid #5e8c6a;padding:11px}.top{display:flex;align-items:flex-start;gap:12px}.photo{width:83px;height:83px;flex-shrink:0;object-fit:cover;border-radius:9px;background:#e4e6c2}.top h2{font-size:16px;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}.top .muted{margin:0}.price{font-weight:800;font-size:17px}.formrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-top:12px}label{display:block;font-weight:650;font-size:14px}label input,label select{display:block;margin-top:5px;font-weight:500}.adjust{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.adjust button{flex:1;min-width:54px}.error{color:#9e3829;font-size:14px}.delta{font-size:14px;font-weight:700;margin:7px 0 0}.dock{position:fixed;bottom:0;left:0;right:0;background:#fff9ef;border-top:1px solid #d5c6b0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:3}.dock-inner{max-width:652px;margin:auto}.dock-buttons{display:flex;gap:8px}.dock-buttons button{flex:1}dialog{border:0;background:#fff9ef;color:#253326;border-radius:14px;max-width:min(94vw,560px);width:100%;max-height:85dvh;padding:18px;overflow:auto}dialog::backdrop{background:#25332688}dialog h2{font-size:20px;margin-top:0}textarea{min-height:90px;resize:vertical;font-family:monospace;font-size:12px}.summary{max-height:33vh;overflow:auto;padding:0;list-style:none}.summary li{border-bottom:1px solid #ddd6c9;padding:9px 0}.linkbutton{display:block;text-align:center;padding:11px;border-radius:9px;background:#30482c;color:#fff9ef;text-decoration:none;font-weight:700;margin-top:8px}@media(min-width:480px){.filters{grid-template-columns:1.4fr 1fr}.photo{width:100px;height:100px}}
+</style></head><body><main>
+<header><img src="assets/flowera-logo-horizontal.svg" alt="Flowera"><a href="./">К витрине</a></header>
+<h1>Ассортимент</h1><p class="muted">Редактор цен и категорий</p>
+<p class="intro">Подготовьте изменения здесь, затем подтвердите их в GitHub под своей учётной записью. Эта страница не сохраняет цены на сервере и не запрашивает пароль или токен.</p>
+<div class="filters"><label>Поиск<input id="search" type="search" placeholder="Название или артикул"></label><label>Категория<select id="filter"><option value="">Все категории</option></select></label></div>
+<p id="status" role="status" aria-live="polite">Загрузка каталога…</p><button id="retry" hidden>Повторить загрузку</button>
+<section id="products" aria-label="Товары"></section>
+</main><div class="dock"><div class="dock-inner"><p id="count" aria-live="polite">Изменений нет</p><div class="dock-buttons"><button id="clear" disabled>Сбросить</button><button id="review" class="primary" disabled>Проверить изменения</button></div></div></div>
+<dialog id="dialog"><h2>Проверка изменений</h2><ul class="summary" id="summary"></ul><p>Скопируйте пакет, откройте GitHub, нажмите Run workflow и вставьте его в поле changes. Сначала выберите preview. Для применения проверенного пакета повторите запуск с mode = save.</p><label>Пакет изменений<textarea id="payload" readonly spellcheck="false"></textarea></label><p id="copyStatus" role="status"></p><button id="copy" class="primary">Скопировать пакет</button><a class="linkbutton" href="https://github.com/Rr1ckk/Flowera-max/actions/workflows/flowera-batch-edit.yml" target="_blank" rel="noopener">Открыть GitHub</a><button id="close" style="margin-top:8px;width:100%">Продолжить редактирование</button></dialog>
+<script>
+"use strict";
+const categories=["Авторские букеты","Монобукеты","Свадебные букеты","Композиции","Цветы поштучно","Открытки"];
+const $=id=>document.getElementById(id);
+let products=[],edits=new Map(),invalid=new Set(),ready=false;
+const money=x=>Number(x).toLocaleString("ru-RU")+" ₽";
+const norm=x=>String(x??"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
+const validPrice=x=>/^\d+$/.test(String(x))&&Number.isSafeInteger(Number(x))&&Number(x)>0;
+function element(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
+function option(value,label){const node=element("option",label);node.value=value;return node}
+for(const category of categories)$("filter").append(option(category,category));
+function state(p){return edits.get(String(p.productId))||{price:String(p.floweraPrice),category:p.floweraCategory}}
+function change(p,price,category,card,err,delta){
+ const id=String(p.productId);
+ const bad=!validPrice(price)||!categories.includes(category);
+ if(bad)invalid.add(id);else invalid.delete(id);
+ if(!bad&&Number(price)===Number(p.floweraPrice)&&category===p.floweraCategory)edits.delete(id);
+ else edits.set(id,{price,category});
+ card.classList.toggle("changed",edits.has(id));
+ err.textContent=bad?"Укажите целую положительную цену и категорию.":"";
+ delta.textContent=bad?"":Number(price)===Number(p.floweraPrice)?"":money(p.floweraPrice)+" → "+money(price);
+ updateDock();
+}
+function updateDock(){
+ $("count").textContent=edits.size?"Изменено товаров: "+edits.size+(invalid.size?" · Ошибок: "+invalid.size:""):"Изменений нет";
+ $("review").disabled=!ready||!edits.size||!!invalid.size;$("clear").disabled=!edits.size;
+}
+function render(){
+ const query=norm($("search").value),filter=$("filter").value;
+ const visible=products.filter(p=>(!filter||p.floweraCategory===filter)&&norm(p.name+" "+p.productId).includes(query));
+ $("status").textContent=ready?"Показано "+visible.length+" из "+products.length+" товаров":"";
+ $("products").replaceChildren();
+ for(const p of visible){
+  const card=element("article",null,"card"),top=element("div",null,"top");
+  const img=element("img",null,"photo");img.alt="";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
+  const url=Array.isArray(p.images)?p.images.find(x=>typeof x==="string"&&x.startsWith("https://")):null;
+  if(url){img.src=url;img.addEventListener("error",()=>{img.removeAttribute("src")},{once:true})}top.append(img);
+  const title=element("div");title.append(element("h2",p.name),element("p","Артикул: "+p.productId,"muted"),element("p","Сейчас: "+money(p.floweraPrice),"price"));top.append(title);card.append(top);
+  const row=element("div",null,"formrow"),pl=element("label","Цена, ₽"),cl=element("label","Категория");
+  const price=element("input");price.type="text";price.inputMode="numeric";price.setAttribute("aria-label","Цена "+p.name);price.value=state(p).price;
+  const category=element("select");category.setAttribute("aria-label","Категория "+p.name);for(const c of categories)category.append(option(c,c));category.value=state(p).category;
+  pl.append(price);cl.append(category);row.append(pl,cl);card.append(row);
+  const adjust=element("div",null,"adjust"),err=element("p",null,"error"),delta=element("p",null,"delta");
+  function sync(){change(p,price.value,category.value,card,err,delta)}
+  for(const n of [-300,100,300]){const b=element("button",(n>0?"+":"")+n+" ₽");b.type="button";b.onclick=()=>{const base=validPrice(price.value)?Number(price.value):Number(p.floweraPrice);price.value=String(Math.max(1,base+n));sync()};adjust.append(b)}
+  const reset=element("button","↺");reset.type="button";reset.setAttribute("aria-label","Вернуть исходную цену и категорию "+p.name);reset.onclick=()=>{price.value=String(p.floweraPrice);category.value=p.floweraCategory;sync()};adjust.append(reset);card.append(adjust,err,delta);
+  price.addEventListener("input",sync);category.addEventListener("change",sync);if(edits.has(String(p.productId)))sync();$("products").append(card);
+ }
+ if(!visible.length&&ready)$("products").append(element("p","Ничего не найдено.","muted"));
+ updateDock();
+}
+async function load(){
+ $("retry").hidden=true;$("status").textContent="Загрузка каталога…";
+ try{const response=await fetch("./data/flowera-catalog-draft.json",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();if(!Array.isArray(data.products))throw Error("Invalid catalog");
+ products=data.products.filter(p=>p.isActive===true&&p.isArchived!==true&&p.reviewStatus==="price_approved"&&validPrice(p.floweraPrice)&&categories.includes(p.floweraCategory));products.sort((a,b)=>a.name.localeCompare(b.name,"ru"));ready=true;render();
+ }catch(e){$("status").textContent="Не удалось загрузить каталог. Проверьте соединение и повторите."; $("retry").hidden=false;ready=false;updateDock()}
+}
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("retry").onclick=load;
+$("clear").onclick=()=>{if(edits.size&&confirm("Сбросить все неподтверждённые изменения?")){edits.clear();invalid.clear();render()}};
+$("review").onclick=()=>{
+ if(!edits.size||invalid.size)return;
+ const patch=products.filter(p=>edits.has(String(p.productId))).map(p=>{const e=state(p);return {id:String(p.productId),oldPrice:Number(p.floweraPrice),oldCategory:p.floweraCategory,price:Number(e.price),category:e.category}});
+ $("summary").replaceChildren();for(const x of patch){const p=products.find(p=>String(p.productId)===x.id);const li=element("li");li.append(element("strong",p.name),element("div",money(x.oldPrice)+" → "+money(x.price)),element("small",x.oldCategory===x.category?x.category:x.oldCategory+" → "+x.category));$("summary").append(li)}
+ $("payload").value=JSON.stringify(patch);$("copyStatus").textContent="";$("dialog").showModal();
+};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("payload").value);$("copyStatus").textContent="Пакет скопирован."}catch(e){$("payload").focus();$("payload").select();$("copyStatus").textContent="Выделен весь пакет. Скопируйте его вручную."}};
+$("close").onclick=()=>$("dialog").close();
+window.addEventListener("beforeunload",e=>{if(edits.size){e.preventDefault();e.returnValue=""}});
+load();
+</script></body></html>
