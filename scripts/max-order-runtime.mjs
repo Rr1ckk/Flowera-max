@@ -6,6 +6,8 @@ import {pathToFileURL} from "node:url";
 import {privatePath} from "./cabinet-runtime.mjs";
 import {createOrderInbox,createMaxOrderWebhook,createOrderDelivery,createMaxSender} from "./max-order-inbox.mjs";
 
+import {createDirectOrderHandler} from "./max-direct-order.mjs";
+
 const MAX_BODY=65536;
 const secretPattern=/^[A-Za-z0-9_-]{32,256}$/;
 export function readOrderConfig(env=process.env){
@@ -18,32 +20,35 @@ export function readOrderConfig(env=process.env){
  if(!/^\d+$/.test(env.FLOWERA_ORDER_MANAGER_ID??"")||!Number.isSafeInteger(managerId)||managerId<=0)throw Error("Verified manager ID required");
  if(typeof env.FLOWERA_BOT_TOKEN!=="string"||!env.FLOWERA_BOT_TOKEN||/\s/.test(env.FLOWERA_BOT_TOKEN))throw Error("Private token required");
  if(typeof env.FLOWERA_WEBHOOK_SECRET!=="string"||!secretPattern.test(env.FLOWERA_WEBHOOK_SECRET))throw Error("Private webhook secret required");
- return {origin,port,managerId,token:env.FLOWERA_BOT_TOKEN,secret:env.FLOWERA_WEBHOOK_SECRET,directory:privatePath(env.FLOWERA_PRIVATE_DIR)};
+ return {origin,port,managerId,token:env.FLOWERA_BOT_TOKEN,secret:env.FLOWERA_WEBHOOK_SECRET,directory:privatePath(env.FLOWERA_PRIVATE_DIR),directOrders:env.FLOWERA_DIRECT_ORDERS==="1"};
 }
 function reply(res,status){
  if(res.destroyed||res.headersSent){res.destroy();return}
  res.writeHead(status,{"Content-Type":"application/json","Cache-Control":"no-store","Connection":"close","X-Content-Type-Options":"nosniff"});
  res.end(JSON.stringify({ok:status===200}));
 }
-export function createOrderServer({origin,webhook}){
+export function createOrderServer({origin,webhook,directOrder}){
  const host=new URL(origin).host;let active=0;
  const server=createServer({maxHeaderSize:8192,requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
   let counted=false;
   try{
-   if(req.headers.host!==host||req.url!=="/max/webhook")return reply(res,404);
+   const handler=req.url==="/max/webhook"?webhook:req.url==="/api/orders"?directOrder:null;
+   if(req.headers.host!==host||typeof handler!=="function")return reply(res,404);
    if(req.method!=="POST")return reply(res,405);
    const length=req.headers["content-length"];
    if(length!==undefined&&(!/^\d+$/.test(length)||Number(length)>MAX_BODY))return reply(res,413);
    if(active>=16)return reply(res,503);
    active++;counted=true;
    const headers=new Headers();
-   for(const name of ["content-type","content-length","x-max-bot-api-secret"]){if(typeof req.headers[name]==="string")headers.set(name,req.headers[name])}
+   for(const name of ["content-type","content-length","x-max-bot-api-secret","origin"]){if(typeof req.headers[name]==="string")headers.set(name,req.headers[name])}
    // Bound input even when Content-Length is omitted.
    const chunks=[];let bytes=0;
    for await(const chunk of req){bytes+=chunk.length;if(bytes>MAX_BODY){reply(res,413);return}chunks.push(chunk)}
-   const request=new Request(origin+"/max/webhook",{method:"POST",headers,body:Buffer.concat(chunks)});
-   const response=await webhook(request);
-   reply(res,response.status);
+   const request=new Request(origin+req.url,{method:"POST",headers,body:Buffer.concat(chunks)});
+   const response=await handler(request);
+   if(res.destroyed||res.headersSent){res.destroy();return}
+   res.writeHead(response.status,{"Content-Type":"application/json","Cache-Control":"no-store","Connection":"close","X-Content-Type-Options":"nosniff"});
+   res.end(await response.text());
   }catch{reply(res,503)}
   finally{if(counted)active--}
  });
@@ -88,7 +93,8 @@ export async function startOrderRuntime(config=readOrderConfig(),{fetchImpl=fetc
   const webhook=createMaxOrderWebhook({secret:config.secret,inbox});
   const send=createMaxSender({token:config.token,fetchImpl});
   const deliver=createOrderDelivery({inbox,managerId:config.managerId,send});
-  server=createOrderServer({origin:config.origin,webhook});
+  const directOrder=config.directOrders?createDirectOrderHandler({origin:config.origin,botToken:config.token,inbox}):undefined;
+  server=createOrderServer({origin:config.origin,webhook,directOrder});
   await new Promise((ok,fail)=>{server.once("error",fail);server.listen(config.port,"127.0.0.1",()=>{server.removeListener("error",fail);ok()})});
   stop=startOrderWorker(deliver,{onFailure});
  }catch(e){if(server?.listening)await new Promise(ok=>server.close(ok));store.close();throw e}
