@@ -1,0 +1,66 @@
+name: Flowera — пакет изменений
+
+on:
+  workflow_dispatch:
+    inputs:
+      changes:
+        description: "Вставьте пакет из редактора Flowera"
+        required: true
+        type: string
+      mode:
+        description: "Предпросмотр или сохранение"
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - save
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flowwow-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate and update
+        env:
+          FLOWERA_EDIT_BATCH: ${{ inputs.changes }}
+          FLOWERA_EDIT_MODE: ${{ inputs.mode }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/edit-flowera-batch.mjs
+            if [ "$FLOWERA_EDIT_MODE" != "save" ]; then
+              exit 0
+            fi
+            if git diff --quiet -- data/flowera-catalog-draft.json; then
+              echo "No product changes."
+              exit 0
+            fi
+            node scripts/generate-yandex-yml.mjs
+            node scripts/generate-vk-yml.mjs
+            git add data/flowera-catalog-draft.json yandex.yml vk.yml
+            git commit -m "Apply Flowera catalog batch"
+            if git push origin HEAD:main; then
+              echo "Saved to repository. Pages deployment is a separate step."
+              exit 0
+            fi
+          done
+          echo "Unable to save: repository changed concurrently."
+          exit 1
