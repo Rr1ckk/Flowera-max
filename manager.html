@@ -8,6 +8,7 @@
 <h1>Ассортимент</h1><p class="muted">Редактор цен и категорий</p>
 <p class="intro">Подготовьте изменения здесь, затем подтвердите их в GitHub под своей учётной записью. Эта страница не сохраняет цены на сервере и не запрашивает пароль или токен.</p>
 <div class="filters"><label>Поиск<input id="search" type="search" placeholder="Название или артикул"></label><label>Категория<select id="filter"><option value="">Все категории</option></select></label></div>
+<p id="draftstatus" class="intro" role="status" aria-live="polite" hidden></p>
 <p id="status" role="status" aria-live="polite">Загрузка каталога…</p><button id="retry" hidden>Повторить загрузку</button>
 <section id="products" aria-label="Товары"></section>
 </main><div class="dock"><div class="dock-inner"><p id="count" aria-live="polite">Изменений нет</p><div class="dock-buttons"><button id="clear" disabled>Сбросить</button><button id="review" class="primary" disabled>Проверить изменения</button></div></div></div>
@@ -20,11 +21,65 @@ let products=[],edits=new Map(),invalid=new Set(),ready=false;
 const money=x=>Number(x).toLocaleString("ru-RU")+" ₽";
 const norm=x=>String(x??"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
 const validPrice=x=>/^\d+$/.test(String(x))&&Number.isSafeInteger(Number(x))&&Number(x)>0;
+const DRAFT_KEY="flowera_manager_draft_v1";
+let draftWarning="",draftStorageOK=true;
+function buildDraft(items,changes){
+ return {version:1,items:items.filter(p=>changes.has(String(p.productId))).map(p=>{
+  const e=changes.get(String(p.productId));
+  return {id:String(p.productId),oldPrice:Number(p.floweraPrice),oldCategory:p.floweraCategory,price:String(e.price),category:e.category};
+ })};
+}
+function reconcileDraft(items,draft){
+ const changes=new Map(),bad=new Set(),skipped=[],applied=[];
+ if(!draft||draft.version!==1||!Array.isArray(draft.items))throw Error("Invalid draft");
+ const byId=new Map(items.map(p=>[String(p.productId),p]));
+ for(const e of draft.items){
+  if(!e||typeof e.id!=="string"||typeof e.price!=="string"||e.price.length>80||typeof e.category!=="string"||!Number.isSafeInteger(e.oldPrice)||typeof e.oldCategory!=="string"||changes.has(e.id))continue;
+  const p=byId.get(e.id);
+  if(!p){skipped.push(e.id);continue}
+  if(validPrice(e.price)&&Number(e.price)===Number(p.floweraPrice)&&e.category===p.floweraCategory){applied.push(p.name);continue}
+  if(e.oldPrice!==Number(p.floweraPrice)||e.oldCategory!==p.floweraCategory){skipped.push(p.name);continue}
+  changes.set(e.id,{price:e.price,category:e.category});
+  if(!validPrice(e.price)||!categories.includes(e.category))bad.add(e.id);
+ }
+ return {changes,bad,skipped,applied};
+}
+function showDraftStatus(){
+ const parts=[];
+ if(draftWarning)parts.push(draftWarning);
+ if(!draftStorageOK)parts.push("Не удалось сохранить черновик на этом устройстве. Не закрывайте страницу до копирования пакета.");
+ else if(edits.size)parts.push("Черновик сохранён на этом устройстве. Цены на витрине пока не изменены.");
+ $("draftstatus").textContent=parts.join(" ");
+ $("draftstatus").hidden=!parts.length;
+}
+function saveDraft(){
+ try{
+  if(edits.size)localStorage.setItem(DRAFT_KEY,JSON.stringify(buildDraft(products,edits)));
+  else localStorage.removeItem(DRAFT_KEY);
+  draftStorageOK=true;
+ }catch(e){draftStorageOK=false}
+ showDraftStatus();
+}
+function restoreDraft(){
+ try{
+  const raw=localStorage.getItem(DRAFT_KEY);
+  if(!raw){showDraftStatus();return}
+  const result=reconcileDraft(products,JSON.parse(raw));
+  edits=result.changes;invalid=result.bad;
+  const notes=[];
+  if(edits.size)notes.push("Восстановлено изменений: "+edits.size+".");
+  if(result.applied.length)notes.push("Уже совпадают с актуальным каталогом: "+result.applied.length+".");
+  if(result.skipped.length)notes.push("Не восстановлены устаревшие изменения ("+result.skipped.length+"): "+result.skipped.join(", ")+". Проверьте эти товары заново.");
+  draftWarning=notes.join(" ");
+  saveDraft();
+ }catch(e){draftStorageOK=false;draftWarning="Не удалось прочитать сохранённый черновик.";showDraftStatus()}
+}
+
 function element(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
 function option(value,label){const node=element("option",label);node.value=value;return node}
 for(const category of categories)$("filter").append(option(category,category));
 function state(p){return edits.get(String(p.productId))||{price:String(p.floweraPrice),category:p.floweraCategory}}
-function change(p,price,category,card,err,delta){
+function change(p,price,category,card,err,delta,persist=true){
  const id=String(p.productId);
  const bad=!validPrice(price)||!categories.includes(category);
  if(bad)invalid.add(id);else invalid.delete(id);
@@ -33,6 +88,7 @@ function change(p,price,category,card,err,delta){
  card.classList.toggle("changed",edits.has(id));
  err.textContent=bad?"Укажите целую положительную цену и категорию.":"";
  delta.textContent=bad?"":Number(price)===Number(p.floweraPrice)?"":money(p.floweraPrice)+" → "+money(price);
+ if(persist)saveDraft();
  updateDock();
 }
 function updateDock(){
@@ -55,10 +111,10 @@ function render(){
   const category=element("select");category.setAttribute("aria-label","Категория "+p.name);for(const c of categories)category.append(option(c,c));category.value=state(p).category;
   pl.append(price);cl.append(category);row.append(pl,cl);card.append(row);
   const adjust=element("div",null,"adjust"),err=element("p",null,"error"),delta=element("p",null,"delta");
-  function sync(){change(p,price.value,category.value,card,err,delta)}
+  function sync(persist=true){change(p,price.value,category.value,card,err,delta,persist!==false)}
   for(const n of [-300,100,300]){const b=element("button",(n>0?"+":"")+n+" ₽");b.type="button";b.onclick=()=>{const base=validPrice(price.value)?Number(price.value):Number(p.floweraPrice);price.value=String(Math.max(1,base+n));sync()};adjust.append(b)}
   const reset=element("button","↺");reset.type="button";reset.setAttribute("aria-label","Вернуть исходную цену и категорию "+p.name);reset.onclick=()=>{price.value=String(p.floweraPrice);category.value=p.floweraCategory;sync()};adjust.append(reset);card.append(adjust,err,delta);
-  price.addEventListener("input",sync);category.addEventListener("change",sync);if(edits.has(String(p.productId)))sync();$("products").append(card);
+  price.addEventListener("input",sync);category.addEventListener("change",sync);if(edits.has(String(p.productId)))sync(false);$("products").append(card);
  }
  if(!visible.length&&ready)$("products").append(element("p","Ничего не найдено.","muted"));
  updateDock();
@@ -66,11 +122,11 @@ function render(){
 async function load(){
  $("retry").hidden=true;$("status").textContent="Загрузка каталога…";
  try{const response=await fetch("./data/flowera-catalog-draft.json",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();if(!Array.isArray(data.products))throw Error("Invalid catalog");
- products=data.products.filter(p=>p.isActive===true&&p.isArchived!==true&&p.reviewStatus==="price_approved"&&validPrice(p.floweraPrice)&&categories.includes(p.floweraCategory));products.sort((a,b)=>a.name.localeCompare(b.name,"ru"));ready=true;render();
+ products=data.products.filter(p=>p.isActive===true&&p.isArchived!==true&&p.reviewStatus==="price_approved"&&validPrice(p.floweraPrice)&&categories.includes(p.floweraCategory));products.sort((a,b)=>a.name.localeCompare(b.name,"ru"));ready=true;restoreDraft();render();
  }catch(e){$("status").textContent="Не удалось загрузить каталог. Проверьте соединение и повторите."; $("retry").hidden=false;ready=false;updateDock()}
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("retry").onclick=load;
-$("clear").onclick=()=>{if(edits.size&&confirm("Сбросить все неподтверждённые изменения?")){edits.clear();invalid.clear();render()}};
+$("clear").onclick=()=>{if(edits.size&&confirm("Сбросить все неподтверждённые изменения?")){edits.clear();invalid.clear();draftWarning="";saveDraft();render()}};
 $("review").onclick=()=>{
  if(!edits.size||invalid.size)return;
  const patch=products.filter(p=>edits.has(String(p.productId))).map(p=>{const e=state(p);return {id:String(p.productId),oldPrice:Number(p.floweraPrice),oldCategory:p.floweraCategory,price:Number(e.price),category:e.category}});
@@ -79,6 +135,6 @@ $("review").onclick=()=>{
 };
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("payload").value);$("copyStatus").textContent="Пакет скопирован."}catch(e){$("payload").focus();$("payload").select();$("copyStatus").textContent="Выделен весь пакет. Скопируйте его вручную."}};
 $("close").onclick=()=>$("dialog").close();
-window.addEventListener("beforeunload",e=>{if(edits.size){e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",e=>{if(edits.size&&!draftStorageOK){e.preventDefault();e.returnValue=""}});
 load();
 </script></body></html>
