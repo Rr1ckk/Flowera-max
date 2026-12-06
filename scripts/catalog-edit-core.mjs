@@ -1,0 +1,21 @@
+export const categories=["Авторские букеты","Монобукеты","Свадебные букеты","Композиции","Цветы поштучно","Открытки"];
+export function editProduct(catalog,{id,price="",category=""}){
+ id=String(id??"").trim();price=String(price??"").trim();category=String(category??"").trim();
+ if(!/^\d+$/.test(id))throw new Error("Введите ID товара цифрами.");
+ if(!price&&!category)throw new Error("Укажите новую цену или категорию.");
+ if(price&&(!/^\d+$/.test(price)||!Number.isSafeInteger(Number(price))||Number(price)<=0))throw new Error("Цена должна быть целым положительным числом в рублях.");
+ if(category&&!categories.includes(category))throw new Error("Категория не поддерживается каталогом.");
+ if(!catalog||!Array.isArray(catalog.products))throw new Error("Некорректный каталог.");
+ const matches=catalog.products.filter(p=>String(p.productId)===id);
+ if(matches.length!==1)throw new Error("Товар не найден или ID не уникален.");
+ const old=matches[0];
+ if(old.isActive!==true||old.isArchived===true)throw new Error("Товар не активен на Flowwow.");
+ // Do not approve new or unreviewed offers as a side effect of editing.
+ if(old.reviewStatus!=="price_approved")throw new Error("Сначала согласуйте новый товар.");
+ const next={...old};
+ if(price){next.floweraPrice=Number(price);next.priceMode="manual_approved";next.priceSource="manual_approved";}
+ if(category)next.floweraCategory=category;
+ if(!categories.includes(next.floweraCategory)||!Number.isFinite(Number(next.floweraPrice))||Number(next.floweraPrice)<=0)throw new Error("У товара должна быть согласованная цена и категория.");
+ const changed=JSON.stringify(old)!==JSON.stringify(next);
+ return {catalog:{...catalog,products:catalog.products.map(p=>p===old?next:p)},before:old,after:next,changed};
+}
