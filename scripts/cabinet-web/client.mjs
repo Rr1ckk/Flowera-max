@@ -6,6 +6,10 @@ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.
 const button=(text,action,cls)=>{const b=node("button",text,cls);b.type="button";b.addEventListener("click",action);return b};
 const hide=(id,value=true)=>{$(id).hidden=value};
 let principal=null,accounts=[],editorState=null,busy=false;
+// MAX documents WebAppData in the URL fragment. Keep it only in memory,
+// never send the fragment to a third party or load external scripts on login.
+let launchData=window.WebApp?.initData||new URLSearchParams(location.hash.slice(1)).get("WebAppData")||"";
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
 const actions={rename:"Изменить имя",password:"Сменить пароль",max:"Привязка MAX",block:"Заблокировать",unblock:"Разблокировать"};
 function clearEditor(){
  editorState=null;$("editForm").reset();$("fields").replaceChildren();$("editorNotice").textContent="";
@@ -15,7 +19,7 @@ function clearPrivate(){
  principal=null;accounts=[];clearEditor();$("accounts").replaceChildren();$("tasks").replaceChildren();$("role").textContent="";$("quota").textContent="";hide("workspace");hide("accountsPanel");hide("tasksPanel");hide("add");
 }
 function showLogin(){
- clearPrivate();hide("loginPanel",false);hide("maxLogin",!window.WebApp?.initData);
+ clearPrivate();hide("loginPanel",false);hide("maxLogin",!launchData);
 }
 function report(e){
  if(e.status===401){showLogin();message(errors[401]);return}
@@ -91,7 +95,7 @@ $("loginForm").addEventListener("submit",e=>{e.preventDefault();run(async()=>{
  const {principal:p}=await api("/api/session/password",{login:v.login,password:v.password});await showWorkspace(p);message("Вход выполнен.");
 })});
 $("maxLogin").addEventListener("click",()=>run(async()=>{
- const raw=window.WebApp?.initData;if(typeof raw!=="string"||!raw)throw Error("Откройте мини-приложение в MAX.");
+ const raw=launchData;launchData="";hide("maxLogin");if(typeof raw!=="string"||!raw)throw Error("Откройте мини-приложение в MAX.");
  const {principal:p}=await api("/api/session",{initData:raw});await showWorkspace(p);message("Вход выполнен.");
 }));
 $("logout").addEventListener("click",()=>run(async()=>{await api("/api/logout",{});showLogin();message("Вы вышли из кабинета.")}));
@@ -112,7 +116,7 @@ $("editForm").addEventListener("submit",e=>{e.preventDefault();if(!editorState||
   $("editorNotice").textContent=err.message;
  }
 })});
-window.addEventListener("pagehide",()=>{clearPrivate();$("loginForm").reset();hide("loginPanel")});
+window.addEventListener("pagehide",()=>{launchData="";clearPrivate();$("loginForm").reset();hide("loginPanel")});
 window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 async function start(){
  if(location.protocol!=="https:"||!["/cabinet","/cabinet/"].includes(location.pathname)){message("Рабочий кабинет открывается только на защищённом сервере Flowera.");return}
