@@ -16,3 +16,10 @@ test("rejects duplicates",()=>assert.throws(()=>editBatch(fixture(),[patch(),pat
 test("rejects missing original values",()=>assert.throws(()=>editBatch(fixture(),[patch({oldPrice:undefined})])));
 test("rejects empty or oversized batch",()=>{assert.throws(()=>editBatch(fixture(),[]));assert.throws(()=>editBatch(fixture(),Array(101).fill(patch())))});
 test("does not write fixture to real catalog",()=>{const src=fixture();editBatch(src,[patch()]);assert.equal(src.products[0].floweraPrice,2000)});
+
+const visibilityFixture=()=>{const src=fixture();src.products[1].images=["https://example.invalid/b.jpg"];return src};
+test("hides and restores without changing Flowwow availability or price",()=>{const src=visibilityFixture();const r=editBatch(src,[patch({price:2000,oldHidden:false,hidden:true})]);assert.deepEqual(r.catalog.hiddenProductIds,["101"]);assert.deepEqual(r.catalog.products[0],{...src.products[0],priceMode:"manual_approved",priceSource:"manual_approved"});assert.equal(r.results[0].after.hidden,true);assert.equal(src.hiddenProductIds,undefined);const restored=editBatch(r.catalog,[patch({price:2000,oldHidden:true,hidden:false})]);assert.deepEqual(restored.catalog.hiddenProductIds,[])});
+test("rejects stale visibility",()=>{const src=visibilityFixture();src.hiddenProductIds=["101"];assert.throws(()=>editBatch(src,[patch({oldHidden:false,hidden:true})]))});
+test("cannot hide the final eligible product",()=>{const src=visibilityFixture();src.hiddenProductIds=["102"];assert.throws(()=>editBatch(src,[patch({oldHidden:false,hidden:true})]))});
+test("legacy price edit preserves hidden status",()=>{const src=visibilityFixture();src.hiddenProductIds=["101"];assert.deepEqual(editBatch(src,[patch()]).catalog.hiddenProductIds,["101"])});
+test("requires boolean visibility and snapshot",()=>{assert.throws(()=>editBatch(visibilityFixture(),[patch({hidden:true})]));assert.throws(()=>editBatch(visibilityFixture(),[patch({oldHidden:false,hidden:"true"})]))});
