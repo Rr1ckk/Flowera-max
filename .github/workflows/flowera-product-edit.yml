@@ -1,0 +1,88 @@
+name: Flowera — изменить товар
+
+on:
+  workflow_dispatch:
+    inputs:
+      product_id:
+        description: "ID товара Flowwow"
+        required: true
+        type: string
+      price:
+        description: "Новая цена Flowera, ₽ (пусто — без изменений)"
+        required: false
+        type: string
+      category:
+        description: "Новая категория"
+        required: true
+        type: choice
+        default: "Без изменений"
+        options:
+          - "Без изменений"
+          - "Авторские букеты"
+          - "Монобукеты"
+          - "Свадебные букеты"
+          - "Композиции"
+          - "Цветы поштучно"
+          - "Открытки"
+      mode:
+        description: "Предпросмотр или сохранение в репозиторий"
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - save
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flowwow-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate and update
+        env:
+          FLOWERA_EDIT_ID: ${{ inputs.product_id }}
+          FLOWERA_EDIT_PRICE: ${{ inputs.price }}
+          FLOWERA_EDIT_CATEGORY: ${{ inputs.category }}
+          FLOWERA_EDIT_MODE: ${{ inputs.mode }}
+        run: |
+          set -e
+          if [ "$FLOWERA_EDIT_CATEGORY" = "Без изменений" ]; then
+            export FLOWERA_EDIT_CATEGORY=""
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/edit-flowera-product.mjs
+            if [ "$FLOWERA_EDIT_MODE" != "save" ]; then
+              exit 0
+            fi
+            if git diff --quiet -- data/flowera-catalog-draft.json; then
+              echo "No product changes."
+              exit 0
+            fi
+            node scripts/generate-yandex-yml.mjs
+            node scripts/generate-vk-yml.mjs
+            git add data/flowera-catalog-draft.json yandex.yml vk.yml
+            git commit -m "Update Flowera product $FLOWERA_EDIT_ID"
+            if git push origin HEAD:main; then
+              echo "Saved to repository. Pages deployment is a separate step."
+              exit 0
+            fi
+          done
+          echo "Unable to save: repository changed concurrently."
+          exit 1
