@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F3EBDD">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
 <title>Flowera — цветы рядом</title>
 
 <style>
@@ -787,6 +787,117 @@ button{appearance:none;-webkit-appearance:none}
 #profile .profile-menu svg:last-child{color:#586553!important;stroke:#586553!important;opacity:1!important}
 #profile .profile-menu a:focus-visible{outline:2px solid #86471e;outline-offset:2px}
 </style>
+<style id="flowera-adaptive-theme-v5">
+/* One dark palette for the storefront. Important declarations in this layer
+   intentionally take precedence over the legacy unlayered light rules. */
+@layer flowera-adaptive {
+ @media (prefers-color-scheme: dark) {
+  :root{
+   color-scheme:dark!important;
+   --linen:#18221b!important;--white:#29392d!important;--paper:#29392d!important;
+   --ink:#f2ebdd!important;--green:#d2e3cc!important;--green2:#b8cdb5!important;
+   --muted:#b9c9b5!important;--text-secondary:#b9c9b5!important;
+   --line:#50614e!important;--terra:#c88a58!important;
+   --shadow:0 6px 20px rgba(0,0,0,.24)!important;
+   --dark-accent:#edb480;--on-accent:#253326;--dark-soft:#344a37;
+  }
+  html,body,main,#homeheader,.home-shortcuts,.cart-footer,.detail-action{
+   color-scheme:dark!important;background:var(--linen)!important;color:var(--ink)!important;
+  }
+  :where(h1,h2,h3,h4,p,strong,small,label,span,a,button,summary,b,li){
+   color:inherit!important;text-shadow:none!important;
+  }
+  :where(button,input,select,textarea){color-scheme:dark!important}
+  :where(button,a){-webkit-text-fill-color:currentColor!important}
+  :where(.panel,.card,.shortcut,.shelf-card,.catalog-search,#catalogfilters,.chip:not(.active),
+   .order-input,.result-preview,.secondary,.result-chat,.price-notice,.shelf-empty){
+   background:var(--white)!important;color:var(--ink)!important;
+   border-color:var(--line)!important;box-shadow:none!important;
+  }
+  :where(#cart,#checkout,#resultscreen,#profile,#favorites,#productdetail,#sendresult){
+   background:transparent!important;color:var(--ink)!important;
+  }
+  :where(.order-options,.profile-menu,.cartrow,.checkout-summary,.total,.toggle-line){
+   background:transparent!important;color:var(--ink)!important;border-color:var(--line)!important;
+  }
+  :where(.note,.shelf-hint,.home-service,.detail-category,.card-availability,
+   .photo-fallback,.detail-image-fallback,.shelf-photo.image-missing,.flowera-ui-build,
+   #profile small,#profile .profile-footnote,#profile .profile-heading p,
+   #checkout .toggle-line small,.cart-empty p,#emptyfavorites p){
+   color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important;
+  }
+  :where(.price,.detail-price,.cart-item-price,.shelf-card-price,.shelf-card-name,
+   .cardbody h3,.cart-info strong,.detail-description,.screen-heading h2,
+   #homeheader .hero-copy p,.checkout-intro,#checkout label,.result-lead){
+   color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+  }
+  :where(#homeheader .hero-copy h1,.brand-slogan,.shelf-heading h2,.home-doodle,
+   .result-flower,.favorites-doodle,#sendresult h2,#emptyfavorites h3,#profile h3){
+   color:var(--green)!important;-webkit-text-fill-color:var(--green)!important;
+  }
+  #homeheader .brand-logo{background:transparent!important;filter:brightness(0) invert(89%) sepia(10%) saturate(440%)!important;box-shadow:none!important}
+  :where(.shortcut-caption){background:var(--white)!important;color:var(--ink)!important}
+  :where(.shortcut-photo,.shelf-photo,.detail-gallery,.photo,.cart-photo-button,.photo-fallback,.detail-image-fallback,.cart-thumb-fallback){
+   background-color:#344438!important;color:var(--muted)!important;
+  }
+  :where(.help-choice,.profile-contact,#about,.profile-avatar,.detail-stock,.stock-tag,#maxorderstatus:not(.hidden)){
+   background:var(--dark-soft)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important;
+  }
+  :where(.help-choice,.profile-contact,#about) :where(strong,small,p,a,span){
+   color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+  }
+  :where(.profile-menu a,.profile-menu button){background:transparent!important;color:var(--ink)!important;border-bottom-color:var(--line)!important}
+  .profile-menu strong{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  .profile-menu small{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+  .profile-menu svg:first-child{color:var(--green)!important;stroke:var(--green)!important}
+  .profile-menu svg:last-child{color:var(--muted)!important;stroke:var(--muted)!important}
+  :where(.screen-back,.cart-remove,#cart .qty button,#filtertoggle,.home-favorite,.detail-back,.detail-favorite,.detail-prev,.detail-next,.favorite-toggle){
+   background:var(--white)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+   border-color:var(--line)!important;box-shadow:none!important;
+  }
+  .screen-heading .screen-back{background:transparent!important}
+  .screen-heading .screen-back svg>circle{fill:var(--white)!important;stroke:var(--line)!important}
+  .screen-heading .screen-back svg>g{stroke:var(--ink)!important}
+  :where(.cart-remove svg,.order-input svg){color:var(--green)!important;stroke:var(--green)!important}
+  #cart .qty{background:var(--white)!important;color:var(--ink)!important;border-color:var(--line)!important}
+  :where(.chip.active,.primary,.add,.hero-link,#checkoutbutton,#checkout #orderform>.primary,#sendresult .primary){
+   background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important;
+   border-color:var(--terra)!important;box-shadow:none!important;
+  }
+  :where(.primary,.add,.hero-link) :where(span,strong,svg){color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important}
+  :where(.secondary,.result-chat){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  :where(.draft-clear,#resetfilters,.shelf-kicker){color:var(--dark-accent)!important;-webkit-text-fill-color:var(--dark-accent)!important}
+  :where(input:not([type=checkbox]),select,textarea){
+   background:var(--white)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+   caret-color:var(--ink)!important;border-color:var(--line)!important;opacity:1!important;
+  }
+  :where(.order-input,.catalog-search) :where(input,select){background:transparent!important}
+  :where(input,textarea)::placeholder{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important;opacity:1!important}
+  select:invalid{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+  select option{background:var(--white)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  input:-webkit-autofill{-webkit-text-fill-color:var(--ink)!important;box-shadow:0 0 0 1000px var(--white) inset!important}
+  input::-webkit-datetime-edit{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  .toggle-line input{background:#50614e!important}
+  .toggle-line input:checked{background:var(--terra)!important}
+  .toggle-line input:before{background:#f2ebdd!important}
+  .bottom-nav{background:var(--white)!important;border-top-color:var(--line)!important;box-shadow:none!important}
+  .bottom-nav :where(button,button>span,button strong,button svg){
+   background:transparent!important;color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important;
+  }
+  .bottom-nav .nav-active,.bottom-nav .nav-active :where(span,strong,svg){
+   color:var(--dark-accent)!important;-webkit-text-fill-color:var(--dark-accent)!important;
+  }
+  .bottom-nav .nav-active .nav-heart{stroke:var(--dark-accent)!important}
+  #navcount{background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important}
+  :where(.detail-dots,.toast){background:var(--dark-soft)!important;color:var(--ink)!important}
+  .detail-dot:before{background:var(--muted)!important}.detail-dot.current:before{background:var(--dark-accent)!important}
+  :where(.favorite-toggle.chosen,.detail-favorite.chosen){color:#f3a597!important}
+  :where(button,a,input,select,textarea):focus-visible{outline:2px solid var(--dark-accent)!important;outline-offset:2px!important}
+  .flowera-ui-build:after{content:" · тёмная тема"}
+ }
+}
+@media (prefers-color-scheme: light){.flowera-ui-build:after{content:" · светлая тема"}}
+</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -900,7 +1011,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 06.12.4</p>
+ <p class="flowera-ui-build">Версия интерфейса 06.12.5</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
