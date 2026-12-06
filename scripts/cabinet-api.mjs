@@ -1,4 +1,5 @@
 import {beginSession,authenticateSession,endSession} from "./max-auth.mjs";
+import {beginPasswordSession} from "./password-auth.mjs";
 import {listTasks,updateTask} from "./florist-tasks.mjs";
 import {requirePermission,floristTask} from "./access-policy.mjs";
 
@@ -22,9 +23,10 @@ async function body(request){
 // Store adapter MUST restrict task queries by principal, and atomically compare task
 // revision, assignment and current active account/role when committing updates + audit.
 // External ingress MUST enforce request limits and login rate limits before this handler.
-export function createCabinetApi({store,botToken,origin,clock=()=>new Date()}){
+export function createCabinetApi({store,botToken,origin,passwordLogin=false,clock=()=>new Date()}){
  if(typeof botToken!=="string"||!botToken||!store||typeof origin!=="string"||new URL(origin).origin!==origin||!origin.startsWith("https://"))throw Error("Invalid private API configuration");
  for(const method of ["findAccountByMaxId","findAccountById","consumeLaunchAndCreateSession","findSession","deleteSession","listTasksFor","findTask","commitTaskUpdate"])if(typeof store[method]!=="function")throw Error("Missing private store method: "+method);
+ if(passwordLogin)for(const method of ["consumePasswordAttempt","findAccountByLogin","createPasswordSession"])if(typeof store[method]!=="function")throw Error("Missing password store method: "+method);
  return async function handle(request){
   try{
    const url=new URL(request.url),path=url.pathname,method=request.method;
@@ -35,6 +37,12 @@ export function createCabinetApi({store,botToken,origin,clock=()=>new Date()}){
    if(path==="/api/session"&&method==="POST"){
     const input=await body(request);
     const session=await beginSession({initData:input.initData,botToken,store,now:seconds});
+    return json({principal:session.principal},200,{"Set-Cookie":cookie(session.token,session.expiresAt-seconds)});
+   }
+   if(path==="/api/session/password"&&method==="POST"){
+    if(!passwordLogin)return json({error:"NOT_FOUND"},404);
+    const input=await body(request);
+    const session=await beginPasswordSession({login:input.login,password:input.password,store,now:seconds});
     return json({principal:session.principal},200,{"Set-Cookie":cookie(session.token,session.expiresAt-seconds)});
    }
    if(path==="/api/logout"&&method==="POST"){
@@ -56,7 +64,7 @@ export function createCabinetApi({store,botToken,origin,clock=()=>new Date()}){
    if(saved!==true)throw failure("CONFLICT","Задача уже изменилась.");
    return json({task:floristTask(principal,changed.task)});
   }catch(e){
-   const code=e?.code;const statuses={UNAUTHORIZED:401,FORBIDDEN:403,BAD_REQUEST:400,CONFLICT:409,TOO_LARGE:413};
+   const code=e?.code;const statuses={UNAUTHORIZED:401,FORBIDDEN:403,BAD_REQUEST:400,CONFLICT:409,TOO_LARGE:413,RATE_LIMIT:429};
    return json({error:Object.hasOwn(statuses,code)?code:"SERVER_ERROR"},Object.hasOwn(statuses,code)?statuses[code]:500);
   }
  };
