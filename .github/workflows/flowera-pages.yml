@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'manager.html'
       - 'season.html'
+      - 'florist-demo.html'
       - '.github/workflows/flowera-pages.yml'
       - 'assets/**'
       - 'data/flowera-catalog-draft.json'
@@ -53,7 +54,7 @@ jobs:
           const catalog = JSON.parse(readFileSync('data/flowera-catalog-draft.json', 'utf8'));
           const hidden = new Set((Array.isArray(catalog.hiddenProductIds)?catalog.hiddenProductIds:[]).map(String));
           if (!Array.isArray(catalog.products) || !catalog.products.some(p => p.isActive === true && p.isArchived !== true && !hidden.has(String(p.productId)) && p.reviewStatus === 'price_approved' && Number(p.floweraPrice) > 0)) throw new Error('No approved products; refusing to publish.');
-          for (const file of ['index.html','manager.html','season.html','assets/seasonal/settings.json','assets/flowera-fonts.css','assets/flowera-logo-horizontal.svg','assets/seasonal/season.js','assets/seasonal/newyear.css','assets/seasonal/newyear-garland.svg','yandex.yml','vk.yml']) {
+          for (const file of ['index.html','manager.html','season.html','florist-demo.html','assets/seasonal/settings.json','assets/flowera-fonts.css','assets/flowera-logo-horizontal.svg','assets/seasonal/season.js','assets/seasonal/newyear.css','assets/seasonal/newyear-garland.svg','yandex.yml','vk.yml']) {
             if (!existsSync(file) || !readFileSync(file).length) throw new Error('Missing storefront file: ' + file);
           }
           for (const file of ['yandex.yml','vk.yml']) {
@@ -62,7 +63,7 @@ jobs:
           console.log('Storefront and feeds validated.');
           JS
           mkdir -p _site/data
-          cp index.html manager.html season.html yandex.yml vk.yml _site/
+          cp index.html manager.html season.html florist-demo.html yandex.yml vk.yml _site/
           cp -R assets _site/assets
           cp data/flowera-catalog-draft.json _site/data/
           touch _site/.nojekyll
