@@ -5,13 +5,13 @@ import {hashPassword} from "./password-auth.mjs";
 import {createCabinetApi} from "./cabinet-api.mjs";
 const origin="https://cabinet.example.invalid",botToken="test-only-secret",now=1796551200;
 function signed(id){const p={auth_date:String(now),user:JSON.stringify({id,role:"owner"}),query_id:"test-"+id};const key=createHmac("sha256","WebAppData").update(botToken).digest();const hash=createHmac("sha256",key).update(Object.keys(p).sort().map(k=>k+"="+p[k]).join("\n")).digest("hex");return new URLSearchParams({...p,hash}).toString()}
-function setup(passwordLogin=false){
+function setup(passwordLogin=false,shiftService=null){
  const accounts=new Map([["1",{id:"f1",role:"florist",active:true}],["2",{id:"f2",role:"florist",active:true}],["3",{id:"m1",role:"manager",active:true}]]);
  const sessions=new Map(),used=new Set(),events=[];
  const tasks=new Map([["t1",{id:"t1",assignedFloristId:"f1",version:0,status:"assigned",title:"Test",customerPhone:"PRIVATE",price:4500}],["t2",{id:"t2",assignedFloristId:"f2",version:0,status:"assigned",title:"Test2"}]]);
  const store={async findAccountByMaxId(id){return accounts.get(id)},async findAccountById(id){return [...accounts.values()].find(a=>a.id===id)},async consumeLaunchAndCreateSession(x){if(used.has(x.replayKey))return false;used.add(x.replayKey);sessions.set(x.sessionHash,{accountId:x.accountId,expiresAt:x.expiresAt});return true},async findSession(k){return sessions.get(k)},async deleteSession(k){sessions.delete(k)},async listTasksFor(){return [...tasks.values()]},async findTask(id){return tasks.get(id)},async commitTaskUpdate(x){const t=tasks.get(x.task.id),a=await this.findAccountById(x.principal.id);if(!a?.active||a.role!==x.principal.role||t.version!==x.expectedVersion||t.assignedFloristId!==x.expectedAssignedFloristId)return false;tasks.set(t.id,x.task);events.push(x.event);return true}};
  if(passwordLogin){store.consumePasswordAttempt=async()=>true;store.findAccountByLogin=async login=>login==='florist.test'?accounts.get('1'):undefined;store.createPasswordSession=async v=>{sessions.set(v.sessionHash,v);return true}}
- const api=createCabinetApi({store,botToken,origin,passwordLogin,clock:()=>new Date(now*1000)});
+ const api=createCabinetApi({store,botToken,origin,passwordLogin,shiftService,clock:()=>new Date(now*1000)});
  const call=(path,{method="GET",data,cookie="",requestOrigin=origin}={})=>api(new Request(origin+path,{method,headers:{"Origin":requestOrigin,"Cookie":cookie,"Content-Type":"application/json"},...(method==="POST"?{body:JSON.stringify(data??{})}:{})}));
  const login=async id=>{const r=await call("/api/session",{method:"POST",data:{initData:signed(id),role:"owner"}});assert.equal(r.status,200);return {cookie:r.headers.get("set-cookie").split(";")[0],response:r}};
  return {call,login,accounts,tasks,events,store};
@@ -26,3 +26,17 @@ test("manager sees all tasks; failed atomic update returns conflict",async()=>{c
 
 test("browser login uses same cookie, tasks and permissions without MAX",async()=>{const s=setup(true),a=s.accounts.get("1");a.passwordHash=await hashPassword("test-only secure password");a.passwordVersion=1;const response=await s.call("/api/session/password",{method:"POST",data:{login:"florist.test",password:"test-only secure password",role:"owner"}});assert.equal(response.status,200);assert.equal((await response.json()).principal.role,"florist");const cookie=response.headers.get("set-cookie").split(";")[0];const tasks=(await (await s.call("/api/tasks",{cookie})).json()).tasks;assert.equal(tasks.length,1);assert.equal(tasks[0].id,"t1");assert.equal((await s.call("/api/tasks/t2/status",{method:"POST",cookie,data:{action:"start",version:0}})).status,403);a.passwordVersion++;assert.equal((await s.call("/api/me",{cookie})).status,401)});
 test("password endpoint disabled until storage configured; login rate limit returns 429",async()=>{assert.equal((await setup().call("/api/session/password",{method:"POST",data:{}})).status,404);const s=setup(true);s.store.consumePasswordAttempt=async()=>false;assert.equal((await s.call("/api/session/password",{method:"POST",data:{login:"florist.test",password:"test-only secure password"}})).status,429)});
+
+test("shift routes opt in, authenticate and use verified principal",async()=>{
+ const events=[];
+ const shiftService={overview:async p=>{events.push(p.id);return []},setShift:async(p,id,input)=>{events.push([p.id,id,input.action]);return {changed:true}},listOpenTasks:async()=>[],claim:async(p,id,input)=>{events.push([p.id,id,input.version]);return {id}}};
+ const s=setup(false,shiftService);
+ assert.equal((await s.call("/api/shifts")).status,401);
+ assert.equal((await setup().call("/api/shifts")).status,404);
+ const {cookie}=await s.login(1);
+ assert.equal((await s.call("/api/shifts",{cookie})).status,200);
+ assert.equal((await s.call("/api/shifts/f1",{method:"POST",cookie,data:{action:"open"},requestOrigin:"https://evil.invalid"})).status,403);
+ assert.equal((await s.call("/api/shifts/f1",{method:"POST",cookie,data:{action:"open"}})).status,200);
+ assert.equal((await s.call("/api/open-tasks/t1/claim",{method:"POST",cookie,data:{version:0}})).status,200);
+ assert.deepEqual(events,["f1",["f1","f1","open"],["f1","t1",0]]);
+});

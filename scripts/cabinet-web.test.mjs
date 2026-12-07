@@ -31,3 +31,9 @@ test("client API restricts paths, refuses redirects and uses same-origin cookies
  await assert.rejects(api("https://evil.invalid/api/logout",{}));
  const denied=createApi(async()=>new Response("",{status:401}));await assert.rejects(denied("/api/me"),{status:401});
 });
+
+test("same-origin client permits shift and claim routes",async()=>{
+ const calls=[];const api=createApi(async(path)=>{calls.push(path);return new Response("{}",{headers:{"Content-Type":"application/json"}})});
+ await api("/api/shifts");await api("/api/shifts/f1",{action:"open"});await api("/api/open-tasks");await api("/api/open-tasks/t1/claim",{version:1});
+ assert.equal(calls.length,4);await assert.rejects(api("/api/shifts/../../private"));
+});

@@ -17,6 +17,10 @@ on:
       - 'scripts/employee-accounts.test.mjs'
       - 'scripts/private-store.mjs'
       - 'scripts/private-store.test.mjs'
+      - 'scripts/order-lifecycle.mjs'
+      - 'scripts/order-lifecycle.test.mjs'
+      - 'scripts/florist-shifts.mjs'
+      - 'scripts/florist-shifts.test.mjs'
       - 'scripts/florist-tasks.mjs'
       - 'scripts/florist-tasks.test.mjs'
       - 'scripts/cabinet-api.mjs'
@@ -59,4 +63,4 @@ jobs:
       - name: Check browser module syntax
         run: node --check scripts/cabinet-web/client.mjs
       - name: Test editor without real catalog changes
-        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs scripts/cabinet-web.test.mjs scripts/cabinet-runtime.test.mjs scripts/max-order-inbox.test.mjs scripts/max-order-runtime.test.mjs
+        run: node --test scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs scripts/cabinet-web.test.mjs scripts/cabinet-runtime.test.mjs scripts/max-order-inbox.test.mjs scripts/max-order-runtime.test.mjs scripts/florist-shifts.test.mjs scripts/order-lifecycle.test.mjs

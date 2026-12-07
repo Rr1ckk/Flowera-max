@@ -24,11 +24,12 @@ async function body(request){
 // Store adapter MUST restrict task queries by principal, and atomically compare task
 // revision, assignment and current active account/role when committing updates + audit.
 // External ingress MUST enforce request limits and login rate limits before this handler.
-export function createCabinetApi({store,botToken,origin,passwordLogin=false,accountManagement=false,clock=()=>new Date()}){
+export function createCabinetApi({store,botToken,origin,passwordLogin=false,accountManagement=false,shiftService=null,clock=()=>new Date()}){
  if(typeof botToken!=="string"||!botToken||!store||typeof origin!=="string"||new URL(origin).origin!==origin||!origin.startsWith("https://"))throw Error("Invalid private API configuration");
  for(const method of ["findAccountByMaxId","findAccountById","consumeLaunchAndCreateSession","findSession","deleteSession","listTasksFor","findTask","commitTaskUpdate"])if(typeof store[method]!=="function")throw Error("Missing private store method: "+method);
  if(passwordLogin)for(const method of ["consumePasswordAttempt","findAccountByLogin","createPasswordSession"])if(typeof store[method]!=="function")throw Error("Missing password store method: "+method);
  if(accountManagement)for(const method of ["listAccountsFor","commitAccountCreate","commitAccountChange"])if(typeof store[method]!=="function")throw Error("Missing account store method: "+method);
+ if(shiftService!==null)for(const name of ["overview","setShift","listOpenTasks","claim"])if(typeof shiftService[name]!=="function")throw Error("Missing shift service: "+name);
  return async function handle(request){
   try{
    const url=new URL(request.url),path=url.pathname,method=request.method;
@@ -51,8 +52,16 @@ export function createCabinetApi({store,botToken,origin,passwordLogin=false,acco
     await endSession({token,store});return json({ok:true},200,{"Set-Cookie":cookie("",0)});
    }
    const accountRoute=accountManagement&&((path==="/api/accounts"&&(method==="GET"||method==="POST"))||(method==="POST"&&/^\/api\/accounts\/[A-Za-z0-9_-]{1,80}$/.test(path)));
-   if(!accountRoute&&!((path==="/api/me"||path==="/api/tasks")&&method==="GET")&&!(method==="POST"&&/^\/api\/tasks\/[A-Za-z0-9_-]{1,80}\/status$/.test(path)))return json({error:"NOT_FOUND"},404);
+   const shiftRoute=shiftService!==null&&((path==="/api/shifts"||path==="/api/open-tasks")&&method==="GET"||method==="POST"&&(/^\/api\/shifts\/[A-Za-z0-9_-]{1,80}$/.test(path)||/^\/api\/open-tasks\/[A-Za-z0-9_-]{1,80}\/claim$/.test(path)));
+   if(!shiftRoute&&!accountRoute&&!((path==="/api/me"||path==="/api/tasks")&&method==="GET")&&!(method==="POST"&&/^\/api\/tasks\/[A-Za-z0-9_-]{1,80}\/status$/.test(path)))return json({error:"NOT_FOUND"},404);
    const principal=await authenticateSession({token,store,now:seconds});
+   if(shiftRoute){
+    if(path==="/api/shifts")return json({staff:await shiftService.overview(principal)});
+    if(path==="/api/open-tasks")return json({tasks:await shiftService.listOpenTasks(principal)});
+    const id=path.split("/")[3],input=await body(request);
+    if(path.startsWith("/api/shifts/"))return json(await shiftService.setShift(principal,id,input));
+    return json({task:await shiftService.claim(principal,id,input)});
+   }
    if(accountRoute){
     requirePermission(principal,"accounts.manage");
     if(method==="GET")return json({accounts:await listAccounts(principal,store)});
