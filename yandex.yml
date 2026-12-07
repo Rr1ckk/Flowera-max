@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-06 20:26">
+<yml_catalog date="2026-12-07 07:59">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -97,15 +97,6 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796151945_93909084.jpg</picture>
-      </offer>
-      <offer id="76925965">
-        <name>Комплимент на праздник</name>
-        <vendor>Flowera</vendor>
-        <price>1600</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/91/1787996200_46835491.jpg</picture>
-        <description>Нежный комплимент</description>
       </offer>
       <offer id="75363598">
         <name>Корзинка Розовая Любовь</name>
@@ -341,14 +332,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/09/1783013371_45549609.jpg</picture>
         <description>Нежнейшая стойкая корзиночка</description>
       </offer>
-      <offer id="77318704">
-        <name>Осенний букет</name>
-        <vendor>Flowera</vendor>
-        <price>3950</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/80/1791367092_48031180.jpg</picture>
-      </offer>
       <offer id="77607638">
         <name>Персиковое мороженое</name>
         <vendor>Flowera</vendor>
@@ -524,15 +507,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785754087_28201725.jpg</picture>
         <description>мягкая свежесть от композиции</description>
       </offer>
-      <offer id="76934434">
-        <name>Сиреневое счастье</name>
-        <vendor>Flowera</vendor>
-        <price>1200</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg</picture>
-        <description>Букет из крашеной хризантемы</description>
-      </offer>
       <offer id="77528416">
         <name>Сиреневый аромат</name>
         <vendor>Flowera</vendor>
@@ -559,14 +533,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/10/1786779467_54284510.jpg</picture>
         <description>букет из пионовидных кустовых роз сорта Павлова</description>
       </offer>
-      <offer id="76571878">
-        <name>Сливочный крем</name>
-        <vendor>Flowera</vendor>
-        <price>4250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1784988612_38638751.jpg</picture>
-      </offer>
       <offer id="77767501">
         <name>Солнечные лучики</name>
         <vendor>Flowera</vendor>
@@ -584,14 +550,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1781627762_96156355.jpg</picture>
         <description>Композиция в сумочке. Высота сумочки 10 см, ширина 10 см</description>
-      </offer>
-      <offer id="77984628">
-        <name>Солнечный поцелуй</name>
-        <vendor>Flowera</vendor>
-        <price>1250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg</picture>
       </offer>
       <offer id="76922530">
         <name>Стильный комплимент</name>

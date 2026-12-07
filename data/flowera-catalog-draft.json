@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-06T20:26:56.908Z",
-  "total": 78,
+  "syncedAt": "2026-12-07T07:59:44.403Z",
+  "total": 75,
   "products": [
     {
       "productId": 77515701,
@@ -296,32 +296,6 @@
       "priceMode": null,
       "priceSource": null,
       "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 76925965,
-      "name": "Комплимент на праздник",
-      "description": "Нежный комплимент",
-      "isActive": true,
-      "isArchived": false,
-      "available": 4,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "2250.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1787996200_46835491.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1787996198_54486999.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/kompliment-na-prazdnik-7184",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 1600,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
     },
     {
       "productId": 75363598,
@@ -1071,33 +1045,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77318704,
-      "name": "Осенний букет",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5500.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1791367092_48031180.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1791367093_48220640.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1791367094_13192272.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/osenniy-buket-1856",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3950,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77607638,
       "name": "Персиковое мороженое",
       "description": "",
@@ -1551,6 +1498,32 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 77863470,
+      "name": "Самой родной",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795278665_41176523.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/samoy-rodnoy-3803",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 76270477,
       "name": "Сантини",
       "description": "нежный букет для самой нежной",
@@ -1627,32 +1600,6 @@
       "floweraPrice": 1400,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 76934434,
-      "name": "Сиреневое счастье",
-      "description": "Букет из крашеной хризантемы",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "1650.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1788074526_72660295.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/sirenevoe-schaste-7992",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 1200,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -1735,33 +1682,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 76571878,
-      "name": "Сливочный крем",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5950.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1784988612_38638751.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1784988616_94585642.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1784988609_56369192.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/slivochniy-krem-9782",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 4250,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77767501,
       "name": "Солнечные лучики",
       "description": "композиция в сумочке. размер сумочки 10*10 см",
@@ -1789,6 +1709,33 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 77820594,
+      "name": "Солнечный день",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025922_52837183.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025925_25955736.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795025918_55852736.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/solnechniy-den-7741",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 76161182,
       "name": "Солнечный лучик",
       "description": "Композиция в сумочке. Высота сумочки 10 см, ширина 10 см",
@@ -1810,34 +1757,6 @@
       "flowwowUrl": "https://flowwow.com/solnechniy-luchik-1690",
       "floweraCategory": "Композиции",
       "floweraPrice": 1000,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77984628,
-      "name": "Солнечный поцелуй",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "1750.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1795863695_63368506.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1795863699_61656527.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1795863686_24574485.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/solnechniy-poceluy-2018",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 1250,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
