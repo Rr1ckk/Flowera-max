@@ -16,7 +16,7 @@ function clearEditor(){
  if($("editor").open)$("editor").close();
 }
 function clearPrivate(){
- principal=null;accounts=[];clearEditor();$("accounts").replaceChildren();$("tasks").replaceChildren();$("role").textContent="";$("quota").textContent="";hide("workspace");hide("accountsPanel");hide("tasksPanel");hide("add");
+ principal=null;accounts=[];clearEditor();$("accounts").replaceChildren();$("tasks").replaceChildren();$("role").textContent="";$("quota").textContent="";hide("workspace");hide("accountsPanel");hide("tasksPanel");hide("shiftsPanel");hide("openTasksPanel");$("shifts").replaceChildren();$("openTasks").replaceChildren();hide("add");
 }
 function showLogin(){
  clearPrivate();hide("loginPanel",false);hide("maxLogin",!launchData);
@@ -58,11 +58,50 @@ async function loadTasks(){
   list.append(card);
  }
 }
+async function loadShifts(){
+ const list=$("shifts"),open=$("openTasks");
+ list.replaceChildren();open.replaceChildren();
+ hide("shiftsPanel");hide("openTasksPanel");
+ let staff;
+ try{({staff}=await api("/api/shifts"))}catch(e){if(e.status===404)return;throw e}
+ hide("shiftsPanel",false);
+ $("shiftTitle").textContent=principal.role==="florist"?"Моя смена":"Рабочие смены";
+ if(!staff.length)list.append(node("p","Нет активных сотрудников.","muted"));
+ for(const employee of staff){
+  const card=node("article",null,"card"),s=employee.shift;
+  card.append(node("h3",employee.name),node("p",s?"На смене":"Вне смены","status"));
+  if(s)card.append(node("p","Начало: "+new Intl.DateTimeFormat("ru-RU",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Samara"}).format(new Date(s.startedAt))+" (Ульяновск)","muted"));
+  if(s||employee.active)card.append(button(s?"Завершить смену":"Начать смену",()=>run(async()=>{
+   const path="/api/shifts/"+encodeURIComponent(employee.employeeId);
+   const input=s?{action:"close",shiftId:s.id}:{action:"open"};
+   let result=await api(path,input);
+   if(result.warning==="UNFINISHED_TASKS"){
+    if(!window.confirm("Осталось незавершённых заданий: "+result.unfinished+". Завершить смену? Задания сохранятся."))return;
+    result=await api(path,{...input,confirmUnfinished:true});
+   }
+   await loadShifts();await loadTasks();message(result.changed?"Смена обновлена.":"Смена уже открыта.");
+  }),s?"":"accent"));
+  list.append(card);
+ }
+ if(principal.role!=="florist"||!staff.some(e=>e.shift&&e.employeeId===principal.id))return;
+ const {tasks}=await api("/api/open-tasks");
+ hide("openTasksPanel",false);
+ if(!tasks.length)open.append(node("p","Свободных заданий пока нет.","muted"));
+ for(const t of tasks){
+  const card=node("article",null,"card");card.append(node("h3",t.title||"Задание"));
+  for(const [key,label] of [["composition","Состав"],["quantity","Количество"],["dueAt","Срок"],["assemblyNote","Комментарий"]])if(t[key]!=null)card.append(node("p",label+": "+(Array.isArray(t[key])?t[key].join(", "):String(t[key]))));
+  card.append(button("Принять в работу",()=>run(async()=>{
+   try{await api("/api/open-tasks/"+encodeURIComponent(t.id)+"/claim",{version:t.version})}
+   catch(e){if(e.status===409||e.status===403){await loadShifts();await loadTasks()}throw e}
+   await loadShifts();await loadTasks();message("Задание закреплено за вами.");
+  }),"primary"));open.append(card);
+ }
+}
 async function showWorkspace(p){
  if(!Object.hasOwn(roles,p?.role)||p.active!==true)throw Error("Некорректная сессия.");
  clearPrivate();principal=p;hide("loginPanel");$("loginForm").reset();hide("workspace",false);$("role").textContent=roles[p.role];
  if(p.role==="owner"){hide("accountsPanel",false);await loadAccounts()}
- hide("tasksPanel",false);await loadTasks();
+ hide("tasksPanel",false);await loadTasks();await loadShifts();
 }
 function field(name,label,{type="text",value="",required=false,options,maxlength,minlength,autocomplete}={}){
  const wrap=node("label",label),input=node(options?"select":"input");
@@ -99,6 +138,7 @@ $("maxLogin").addEventListener("click",()=>run(async()=>{
  const {principal:p}=await api("/api/session",{initData:raw});await showWorkspace(p);message("Вход выполнен.");
 }));
 $("logout").addEventListener("click",()=>run(async()=>{await api("/api/logout",{});showLogin();message("Вы вышли из кабинета.")}));
+$("refreshShifts").addEventListener("click",()=>run(async()=>{await loadShifts();await loadTasks();message("Смены и задания обновлены.")}));
 $("refresh").addEventListener("click",()=>run(async()=>{await loadAccounts();message("Список обновлён.")}));
 $("add").addEventListener("click",()=>openEditor("create"));
 $("cancel").addEventListener("click",clearEditor);

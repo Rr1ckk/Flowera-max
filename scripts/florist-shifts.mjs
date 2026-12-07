@@ -29,6 +29,21 @@ const isOpen=t=>t?.status==="open"&&t.assignedFloristId===null&&validId(t.id)&&N
 export function createShiftService({store,clock=()=>new Date(),makeId=randomUUID}){
  if(typeof store?.transaction!=="function")throw Error("Transactional private store required");
  return {
+  async overview(principal){
+   return store.transaction(async tx=>{
+    const a=await actor(tx,principal);
+    const staff=manager(a)?await tx.floristAccounts():[a];
+    const result=[];
+    for(const employee of staff){
+     if(employee?.role!=="florist"||!validId(employee.id))continue;
+     const s=await tx.activeShift(employee.id);
+     if(s&&!activeFor(s,employee.id))throw conflict();
+     if(!employee.active&&!s)continue;
+     result.push({employeeId:employee.id,name:typeof employee.name==="string"?employee.name:"Флорист",active:employee.active===true,shift:s?shiftView(s):null});
+    }
+    return result;
+   });
+  },
   async setShift(principal,employeeId,input){
    if(!validId(employeeId))throw bad();
    keys(input,["action","shiftId","confirmUnfinished"]);
