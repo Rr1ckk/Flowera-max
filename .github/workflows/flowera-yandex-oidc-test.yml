@@ -10,12 +10,20 @@ on:
         description: "ID функции flowera-cabinet (проверка доступа, необязательно)"
         required: false
         type: string
+      copy_current_version:
+        description: "Создать копию текущей версии (без изменения кода)"
+        required: false
+        default: false
+        type: boolean
 permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
 jobs:
   verify:
     if: github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     permissions:
       id-token: write
     steps:
@@ -25,6 +33,7 @@ jobs:
           YC_SERVICE_ACCOUNT_ID: ${{ inputs.service_account_id }}
           OIDC_AUDIENCE: https://github.com/Rr1ckk
           YC_CABINET_FUNCTION_ID: ${{ inputs.cabinet_function_id }}
+          YC_COPY_CURRENT: ${{ inputs.copy_current_version }}
         run: |
           python3 - <<'PY'
           import json, os, re, sys, urllib.parse, urllib.request, urllib.error
@@ -102,6 +111,9 @@ jobs:
               stop("Yandex token exchange failed.")
           print("Yandex IAM: OK")
           function_id = os.environ.get("YC_CABINET_FUNCTION_ID", "").strip()
+          copy_current = os.environ.get("YC_COPY_CURRENT") == "true"
+          if copy_current and not function_id:
+              stop("Cabinet function ID is required for copy.")
           if function_id:
               if not re.fullmatch(r"[a-z0-9]{20}", function_id):
                   stop("Invalid cabinet function ID.")
@@ -119,7 +131,97 @@ jobs:
                   stop("Unexpected function identity or status.")
               print("Cloud Functions read access: OK")
               print("Cabinet function: ACTIVE")
-              print("No cloud resources were modified.")
+              import time
+              api = "https://serverless-functions.api.cloud.yandex.net/functions/v1"
+              def request(url, data=None):
+                  try:
+                      headers = {"Authorization": "Bearer " + result["access_token"]}
+                      payload = None
+                      if data is not None:
+                          headers["Content-Type"] = "application/json"
+                          payload = json.dumps(data).encode()
+                      req = urllib.request.Request(url, data=payload, headers=headers)
+                      with urllib.request.urlopen(req, timeout=30) as res:
+                          return json.load(res)
+                  except urllib.error.HTTPError as error:
+                      stop("Cloud API request failed: HTTP " + str(error.code))
+                  except Exception:
+                      stop("Cloud API request failed; check operation in console before retry.")
+              def version_by_tag(tag):
+                  return request(api + "/versions:byTag?" + urllib.parse.urlencode({"functionId":function_id,"tag":tag}))
+              def valid_id(value):
+                  return isinstance(value,str) and re.fullmatch(r"[a-z0-9]{20}",value)
+              def wait_operation(op, label):
+                  oid = op.get("id")
+                  if not valid_id(oid):
+                      stop(label + ": invalid operation ID")
+                  print(label + " operation: " + oid)
+                  for _ in range(90):
+                      if op.get("done") is True:
+                          if "error" in op:
+                              code = op["error"].get("code")
+                              stop(label + ": operation failed (code " + str(code if isinstance(code,int) else "unknown") + ")")
+                          return op.get("response", {})
+                      time.sleep(3)
+                      op = request("https://operation.api.cloud.yandex.net/operations/" + oid)
+                  stop(label + ": operation not confirmed; inspect console before retry.")
+              current = version_by_tag("$latest")
+              old = current.get("id")
+              if (not valid_id(old) or current.get("functionId") != function_id
+                  or current.get("status") != "ACTIVE" or current.get("runtime") != "nodejs22"
+                  or current.get("entrypoint") != "index.handler"
+                  or not valid_id(current.get("serviceAccountId"))):
+                  stop("Unexpected current version configuration; no changes made.")
+              env = current.get("environment", {})
+              if (not isinstance(env, dict) or set(env) - {"YDB_CONNECTION_STRING","CABINET_ORIGIN"}
+                  or not isinstance(env.get("YDB_CONNECTION_STRING"), str)
+                  or not env["YDB_CONNECTION_STRING"].startswith("grpcs://")
+                  or current.get("secrets") or current.get("namedServiceAccounts")
+                  or current.get("storageMounts") or current.get("mounts")
+                  or current.get("asyncInvocationConfig") or current.get("connectivity",{}).get("networkId")):
+                  stop("Unexpected environment or advanced settings; no changes made.")
+              if current.get("resources",{}).get("memory") != "268435456" or current.get("executionTimeout") != "30s":
+                  stop("Unexpected memory or timeout; no changes made.")
+              print("Current version: " + old)
+              print("Current settings: verified (values not logged)")
+              if not copy_current:
+                  print("No cloud resources were modified.")
+              else:
+                  run = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
+                  if not re.fullmatch(r"[0-9]+-[0-9]+", run):
+                      stop("Invalid workflow run ID.")
+                  backup = "backup-" + run
+                  candidate = "copy-" + run
+                  print("Preserving existing version under tag: " + backup)
+                  wait_operation(request(api + "/versions/" + old + ":setTag", {"tag":backup}), "Backup")
+                  if version_by_tag(backup).get("id") != old or version_by_tag("$latest").get("id") != old:
+                      stop("Backup or concurrent version check failed; no version created.")
+                  # Copy the existing deployment package, not arbitrary source.
+                  # Retain version settings; the service will assign $latest automatically.
+                  keys = ("runtime","entrypoint","resources","executionTimeout","serviceAccountId",
+                          "environment","namedServiceAccounts","concurrency","connectivity","secrets",
+                          "logOptions","storageMounts","asyncInvocationConfig","tmpfsSize","mounts","metadataOptions")
+                  payload = {k:current[k] for k in keys if k in current and current[k] not in (None, {}, [])}
+                  payload.update({"functionId":function_id,"versionId":old,
+                                  "description":"Flowera deployment smoke test: unchanged package",
+                                  "tag":[candidate]})
+                  print("Creating version from existing package (no source changes)")
+                  wait_operation(request(api + "/versions",payload), "Create version")
+                  created = version_by_tag(candidate)
+                  new = created.get("id")
+                  if not valid_id(new) or new == old or created.get("functionId") != function_id or created.get("status") != "ACTIVE":
+                      stop("New version not confirmed active; inspect console. Backup tag: " + backup)
+                  if version_by_tag("$latest").get("id") != new:
+                      stop("Latest tag differs; inspect console. Backup tag: " + backup)
+                  defaults = {"environment":{},"namedServiceAccounts":{},"concurrency":"1","connectivity":{},
+                              "secrets":[],"storageMounts":[],"mounts":[],"tmpfsSize":"0","metadataOptions":{}}
+                  if any(current.get(k,defaults.get(k)) != created.get(k,defaults.get(k)) for k in keys):
+                      stop("Version settings differ; inspect console. Backup tag: " + backup)
+                  print("New version: " + new)
+                  print("Cloud version creation: OK")
+                  print("Settings comparison: OK")
+                  print("Backup retained: " + backup)
+                  print("No function invocation, database writes or gateway changes performed.")
           else:
               print("Authentication verified. No cloud resources were accessed or changed.")
           PY
