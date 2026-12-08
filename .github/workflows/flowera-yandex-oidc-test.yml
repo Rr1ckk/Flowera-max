@@ -42,6 +42,28 @@ jobs:
           except Exception:
               stop("GitHub OIDC request failed.")
           print("GitHub OIDC: OK")
+          # Decode only public identity claims for diagnostics; never log the JWT,
+          # signature, access token, request headers, or the full error body.
+          import base64
+          try:
+              segment = jwt.split(".")[1]
+              claims = json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
+              expected = {"iss": "https://token.actions.githubusercontent.com",
+                          "aud": os.environ["OIDC_AUDIENCE"],
+                          "sub": "repo:Rr1ckk/Flowera-max:ref:refs/heads/main"}
+              mismatch = False
+              for key, value in expected.items():
+                  actual = claims.get(key)
+                  matches = actual == value or (key == "aud" and isinstance(actual, list) and value in actual)
+                  print("OIDC " + key + ": " + ("MATCH" if matches else "MISMATCH"))
+                  if not matches:
+                      mismatch = True
+                      if isinstance(actual, str) and re.fullmatch(r"[A-Za-z0-9:/._%+-]{1,250}", actual):
+                          print("Actual public " + key + ": " + actual)
+              if mismatch:
+                  stop("OIDC claims differ from configured federation; no exchange attempted.")
+          except (ValueError, KeyError, IndexError, TypeError):
+              stop("Could not decode public OIDC claims.")
           body = urllib.parse.urlencode({
               "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
               "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
@@ -56,7 +78,21 @@ jobs:
               if not isinstance(result.get("access_token"), str) or not result["access_token"]:
                   stop("Yandex IAM token missing.")
           except urllib.error.HTTPError as e:
-              stop("Yandex token exchange failed: HTTP " + str(e.code) + ". Check federation issuer, audience, subject and service account ID.")
+              print("Yandex token exchange failed: HTTP " + str(e.code))
+              try:
+                  error = json.loads(e.read(8192))
+                  kind = error.get("error")
+                  if kind in {"invalid_request", "invalid_client", "invalid_grant", "unauthorized_client", "invalid_target", "invalid_token", "access_denied", "unsupported_grant_type", "server_error", "temporarily_unavailable"}:
+                      print("OAuth error: " + kind)
+                  desc = error.get("error_description", "")
+                  if isinstance(desc, str):
+                      terms = {"subject": "subject", "audience": "audience", "issuer": "issuer", "signature": "signature", "jwks": "jwks", "federation": "federation", "credential": "credential", "service account": "service account", "expired": "expired", "not found": "not found", "disabled": "disabled", "permission": "permission"}
+                      hits = [label for term, label in terms.items() if term in desc.lower()]
+                      if hits:
+                          print("Diagnostic categories: " + ", ".join(hits))
+              except Exception:
+                  pass
+              stop("Check matching identity claims and service account ID.")
           except Exception:
               stop("Yandex token exchange failed.")
           print("Yandex IAM: OK")
