@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-07 07:59">
+<yml_catalog date="2026-12-08 01:56">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -55,15 +55,6 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796326564_21908774.jpg</picture>
-      </offer>
-      <offer id="77759477">
-        <name>Для лучшей мамы на свете</name>
-        <vendor>Flowera</vendor>
-        <price>4250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/45/1794639590_37113745.jpg</picture>
-        <description>композиция в шляпной коробке из стойких цветов нежных оттенков произведет неизгладимое впечатление!</description>
       </offer>
       <offer id="76904053">
         <name>Для самой милой</name>
@@ -348,14 +339,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/16/1792652306_25043516.jpg</picture>
         <description>Шикарная корзина стойких цветов! размер корзины длина 35 см, высота 15 см, ручка 30 см, ширина 25 см</description>
-      </offer>
-      <offer id="77986328">
-        <name>Пурпурный поцелуй</name>
-        <vendor>Flowera</vendor>
-        <price>1250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795866306_91523998.jpg</picture>
       </offer>
       <offer id="75982937">
         <name>Розовая нежность</name>

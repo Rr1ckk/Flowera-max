@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-07T07:59:44.403Z",
-  "total": 75,
+  "syncedAt": "2026-12-08T01:56:04.039Z",
+  "total": 77,
   "products": [
     {
       "productId": 77515701,
@@ -136,32 +136,30 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77759477,
-      "name": "Для лучшей мамы на свете",
-      "description": "композиция в шляпной коробке из стойких цветов нежных оттенков произведет неизгладимое впечатление!",
+      "productId": 77974966,
+      "name": "Голубая мечта",
+      "description": "",
       "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "5950.00",
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "1750.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
       "flowwowCurrency": null,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/45/1794639590_37113745.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1794639595_29393099.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1794639600_83980663.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1794639584_75208523.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1795848023_94969932.jpg"
       ],
-      "flowwowUrl": "https://flowwow.com/dlya-luchshey-mamy-na-svete",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 4250,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
+      "flowwowUrl": "https://flowwow.com/golubaya-mechta-7449",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76904053,
@@ -189,6 +187,62 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 77986139,
+      "name": "Для самой нежной",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "1750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795865997_97573023.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1795866000_29031319.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/53/1795866004_23297453.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1795866007_38296164.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/45/1795865993_79615345.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/dlya-samoy-nezhnoy-4703",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 77985847,
+      "name": "Для самой яркой",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "2350.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1795865545_25261473.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1795865548_46528740.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/09/1795865541_71466809.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/dlya-samoy-yarkoy-2794",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77767458,
@@ -1098,33 +1152,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77986328,
-      "name": "Пурпурный поцелуй",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "1750.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795866306_91523998.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1795866309_54437038.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1795866303_85064594.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/purpurniy-poceluy-4132",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 1250,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 75982937,
       "name": "Розовая нежность",
       "description": "",
@@ -1601,6 +1628,32 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76934434,
+      "name": "Сиреневое счастье",
+      "description": "Букет из крашеной хризантемы",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "1650.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/95/1788074526_72660295.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/sirenevoe-schaste-7992",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77528416,
