@@ -50,7 +50,7 @@ jobs:
               claims = json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
               expected = {"iss": "https://token.actions.githubusercontent.com",
                           "aud": os.environ["OIDC_AUDIENCE"],
-                          "sub": "repo:Rr1ckk/Flowera-max:ref:refs/heads/main"}
+                          "sub": "repo:Rr1ckk@160657872/Flowera-max@1476055789:ref:refs/heads/main"}
               mismatch = False
               for key, value in expected.items():
                   actual = claims.get(key)
@@ -58,7 +58,7 @@ jobs:
                   print("OIDC " + key + ": " + ("MATCH" if matches else "MISMATCH"))
                   if not matches:
                       mismatch = True
-                      if isinstance(actual, str) and re.fullmatch(r"[A-Za-z0-9:/._%+-]{1,250}", actual):
+                      if isinstance(actual, str) and re.fullmatch(r"[A-Za-z0-9@:/._%+-]{1,250}", actual):
                           print("Actual public " + key + ": " + actual)
               if mismatch:
                   stop("OIDC claims differ from configured federation; no exchange attempted.")
