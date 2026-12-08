@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-08T01:56:04.039Z",
-  "total": 257,
+  "syncedAt": "2026-12-08T18:14:49.125Z",
+  "total": 259,
   "products": [
     {
       "productId": 77701685,
@@ -1029,6 +1029,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1794590098_13992064.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/duo-buket-8271"
+    },
+    {
+      "productId": 78106704,
+      "name": "Ёлочка",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "3100.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1796723681_28209340.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1796723677_65853277.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yolochka-5077"
     },
     {
       "productId": 77767458,
@@ -2076,7 +2098,7 @@
       "productId": 78061850,
       "name": "Миньон в цветах",
       "description": "",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -3131,6 +3153,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/53/1792158168_61546553.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/radostnaya-novost"
+    },
+    {
+      "productId": 78112764,
+      "name": "Радуга цвета",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "1960.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1796751735_65954000.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/96/1796751738_16920696.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1796751733_71606517.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/raduga-cveta-1735"
     },
     {
       "productId": 77670209,

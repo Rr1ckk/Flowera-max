@@ -1,6 +1,6 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-08T01:56:04.039Z",
+  "syncedAt": "2026-12-08T18:14:49.125Z",
   "total": 77,
   "products": [
     {
@@ -620,32 +620,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 78061850,
-      "name": "Миньон в цветах",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5200.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1796382884_56685754.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/53/1796382882_14516053.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/minon-v-cvetah-4007",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
       "productId": 77190652,
       "name": "Мишка в кружевах",
       "description": "размер мишки 8 см, размер сумочки 10 см+ ручка 20 см",
@@ -1150,6 +1124,33 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78112764,
+      "name": "Радуга цвета",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "1960.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1796751735_65954000.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/96/1796751738_16920696.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1796751733_71606517.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/raduga-cveta-1735",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75982937,
