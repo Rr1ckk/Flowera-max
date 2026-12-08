@@ -1,0 +1,64 @@
+name: Flowera — Yandex Cloud connection test
+on:
+  workflow_dispatch:
+    inputs:
+      service_account_id:
+        description: "ID сервисного аккаунта flowera-deploy"
+        required: true
+        type: string
+permissions: {}
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      id-token: write
+    steps:
+      - name: Verify federated authentication without resource access
+        shell: bash
+        env:
+          YC_SERVICE_ACCOUNT_ID: ${{ inputs.service_account_id }}
+          OIDC_AUDIENCE: https://github.com/Rr1ckk
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request, urllib.error
+          def stop(message):
+              print(message)
+              sys.exit(1)
+          account = os.environ.get("YC_SERVICE_ACCOUNT_ID", "")
+          if not re.fullmatch(r"[a-z0-9]{20}", account):
+              stop("Invalid service account ID.")
+          try:
+              url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience": os.environ["OIDC_AUDIENCE"]})
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  jwt = json.load(res)["value"]
+              if not isinstance(jwt, str) or not jwt:
+                  stop("GitHub OIDC token missing.")
+          except urllib.error.HTTPError as e:
+              stop("GitHub OIDC request failed: HTTP " + str(e.code))
+          except Exception:
+              stop("GitHub OIDC request failed.")
+          print("GitHub OIDC: OK")
+          body = urllib.parse.urlencode({
+              "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+              "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+              "audience": account,
+              "subject_token": jwt,
+              "subject_token_type": "urn:ietf:params:oauth:token-type:id_token"
+          }).encode()
+          try:
+              req = urllib.request.Request("https://auth.yandex.cloud/oauth/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result = json.load(res)
+              if not isinstance(result.get("access_token"), str) or not result["access_token"]:
+                  stop("Yandex IAM token missing.")
+          except urllib.error.HTTPError as e:
+              stop("Yandex token exchange failed: HTTP " + str(e.code) + ". Check federation issuer, audience, subject and service account ID.")
+          except Exception:
+              stop("Yandex token exchange failed.")
+          print("Yandex IAM: OK")
+          print("Authentication verified. No cloud resources were accessed or changed.")
+          PY
