@@ -6,6 +6,10 @@ on:
         description: "ID сервисного аккаунта flowera-deploy"
         required: true
         type: string
+      cabinet_function_id:
+        description: "ID функции flowera-cabinet (проверка доступа, необязательно)"
+        required: false
+        type: string
 permissions: {}
 jobs:
   verify:
@@ -20,6 +24,7 @@ jobs:
         env:
           YC_SERVICE_ACCOUNT_ID: ${{ inputs.service_account_id }}
           OIDC_AUDIENCE: https://github.com/Rr1ckk
+          YC_CABINET_FUNCTION_ID: ${{ inputs.cabinet_function_id }}
         run: |
           python3 - <<'PY'
           import json, os, re, sys, urllib.parse, urllib.request, urllib.error
@@ -96,5 +101,25 @@ jobs:
           except Exception:
               stop("Yandex token exchange failed.")
           print("Yandex IAM: OK")
-          print("Authentication verified. No cloud resources were accessed or changed.")
+          function_id = os.environ.get("YC_CABINET_FUNCTION_ID", "").strip()
+          if function_id:
+              if not re.fullmatch(r"[a-z0-9]{20}", function_id):
+                  stop("Invalid cabinet function ID.")
+              try:
+                  req = urllib.request.Request(
+                      "https://serverless-functions.api.cloud.yandex.net/functions/v1/functions/" + function_id,
+                      headers={"Authorization": "Bearer " + result["access_token"]})
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      function = json.load(res)
+              except urllib.error.HTTPError as error:
+                  stop("Cloud Functions read access: HTTP " + str(error.code))
+              except Exception:
+                  stop("Cloud Functions read access check failed.")
+              if function.get("id") != function_id or function.get("name") != "flowera-cabinet" or function.get("status") != "ACTIVE":
+                  stop("Unexpected function identity or status.")
+              print("Cloud Functions read access: OK")
+              print("Cabinet function: ACTIVE")
+              print("No cloud resources were modified.")
+          else:
+              print("Authentication verified. No cloud resources were accessed or changed.")
           PY
