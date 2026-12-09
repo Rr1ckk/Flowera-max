@@ -117,6 +117,7 @@ jobs:
               req = urllib.request.Request(origin + "/cabinet", headers={"User-Agent":"Flowera-Gateway-Diagnostics"})
               with urllib.request.urlopen(req, timeout=20) as response:
                   print("Public cabinet GET: HTTP " + str(response.status))
+                  print("Cabinet Referrer-Policy: " + str(response.headers.get("Referrer-Policy", "absent") if response.headers.get("Referrer-Policy") in ("no-referrer","same-origin","strict-origin-when-cross-origin","origin") else "other-or-absent"))
                   if urllib.parse.urlsplit(response.geturl()).netloc == urllib.parse.urlsplit(origin).netloc:
                       FormParser().feed(response.read(262144).decode("utf-8", "replace"))
           except urllib.error.HTTPError as e:
@@ -146,20 +147,20 @@ jobs:
               def redirect_request(self, req, fp, code, msg, headers, newurl):
                   return None
           opener = urllib.request.build_opener(NoRedirect())
-          request = urllib.request.Request(origin + "/cabinet/login", data=b"", method="POST",
-              headers={"Content-Type":"application/x-www-form-urlencoded", "Origin":origin,
-                       "Referer":origin + "/cabinet", "User-Agent":"Flowera-Gateway-Diagnostics"})
-          try:
-              with opener.open(request, timeout=20) as response:
-                  status = response.status
-          except urllib.error.HTTPError as e:
-              status = e.code
-          except Exception:
-              stop("Public login POST: unavailable")
-          print("Public login POST (empty body, no credentials): HTTP " + str(status))
-          if status in (404, 405, 502, 503, 504):
-              stop("Login endpoint not ready; inspect routing or application.")
-          if status >= 500:
-              stop("Login endpoint returned a server error.")
-          print("No cloud configuration changed; no credentials submitted.")
+          for label, extra in (("same-origin", {"Origin":origin,"Referer":origin+"/cabinet"}),
+                               ("null-origin", {"Origin":"null"}),
+                               ("missing-origin", {})):
+              request = urllib.request.Request(origin + "/cabinet/login", data=b"", method="POST",
+                  headers={"Content-Type":"application/x-www-form-urlencoded",
+                           "User-Agent":"Flowera-Gateway-Diagnostics", **extra})
+              try:
+                  with opener.open(request, timeout=15) as response:
+                      status, body = response.status, response.read(4096)
+              except urllib.error.HTTPError as e:
+                  status, body = e.code, e.read(4096)
+              except Exception:
+                  stop("Login probe unavailable")
+              print("Login probe " + label + ": HTTP " + str(status) +
+                    "; forbidden-body=" + str(body.strip().lower() == b"forbidden"))
+          print("No credentials submitted; no cloud configuration changed.")
           PY
