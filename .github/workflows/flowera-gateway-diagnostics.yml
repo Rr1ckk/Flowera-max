@@ -142,5 +142,24 @@ jobs:
               stop("Gateway specification read: HTTP " + str(e.code))
           except Exception:
               stop("Gateway specification read: failed")
-          print("No cloud resources changed; no login submitted.")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          request = urllib.request.Request(origin + "/cabinet/login", data=b"", method="POST",
+              headers={"Content-Type":"application/x-www-form-urlencoded", "Origin":origin,
+                       "Referer":origin + "/cabinet", "User-Agent":"Flowera-Gateway-Diagnostics"})
+          try:
+              with opener.open(request, timeout=20) as response:
+                  status = response.status
+          except urllib.error.HTTPError as e:
+              status = e.code
+          except Exception:
+              stop("Public login POST: unavailable")
+          print("Public login POST (empty body, no credentials): HTTP " + str(status))
+          if status in (404, 405, 502, 503, 504):
+              stop("Login endpoint not ready; inspect routing or application.")
+          if status >= 500:
+              stop("Login endpoint returned a server error.")
+          print("No cloud configuration changed; no credentials submitted.")
           PY
