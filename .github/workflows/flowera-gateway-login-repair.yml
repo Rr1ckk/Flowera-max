@@ -1,0 +1,199 @@
+name: Flowera — Gateway login route repair
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-gateway-login-repair.yml'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  diagnose:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      id-token: write
+    env:
+      YC_SERVICE_ACCOUNT_ID: ajeou16ip4l9s0eck3a0
+      OIDC_AUDIENCE: https://github.com/Rr1ckk
+      YC_GATEWAY_ID: d5d8n30de6866saefqi9
+      CABINET_ORIGIN: https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net
+    steps:
+      - name: Add missing login route after validating current gateway
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request, urllib.error
+          def stop(message):
+              print(message)
+              sys.exit(1)
+          account = os.environ.get("YC_SERVICE_ACCOUNT_ID", "")
+          if not re.fullmatch(r"[a-z0-9]{20}", account):
+              stop("Invalid service account ID.")
+          try:
+              url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience": os.environ["OIDC_AUDIENCE"]})
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  jwt = json.load(res)["value"]
+              if not isinstance(jwt, str) or not jwt:
+                  stop("GitHub OIDC token missing.")
+          except urllib.error.HTTPError as e:
+              stop("GitHub OIDC request failed: HTTP " + str(e.code))
+          except Exception:
+              stop("GitHub OIDC request failed.")
+          print("GitHub OIDC: OK")
+          # Decode only public identity claims for diagnostics; never log the JWT,
+          # signature, access token, request headers, or the full error body.
+          import base64
+          try:
+              segment = jwt.split(".")[1]
+              claims = json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
+              expected = {"iss": "https://token.actions.githubusercontent.com",
+                          "aud": os.environ["OIDC_AUDIENCE"],
+                          "sub": "repo:Rr1ckk@160657872/Flowera-max@1476055789:ref:refs/heads/main"}
+              mismatch = False
+              for key, value in expected.items():
+                  actual = claims.get(key)
+                  matches = actual == value or (key == "aud" and isinstance(actual, list) and value in actual)
+                  print("OIDC " + key + ": " + ("MATCH" if matches else "MISMATCH"))
+                  if not matches:
+                      mismatch = True
+                      if isinstance(actual, str) and re.fullmatch(r"[A-Za-z0-9@:/._%+-]{1,250}", actual):
+                          print("Actual public " + key + ": " + actual)
+              if mismatch:
+                  stop("OIDC claims differ from configured federation; no exchange attempted.")
+          except (ValueError, KeyError, IndexError, TypeError):
+              stop("Could not decode public OIDC claims.")
+          body = urllib.parse.urlencode({
+              "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+              "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+              "audience": account,
+              "subject_token": jwt,
+              "subject_token_type": "urn:ietf:params:oauth:token-type:id_token"
+          }).encode()
+          try:
+              req = urllib.request.Request("https://auth.yandex.cloud/oauth/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result = json.load(res)
+              if not isinstance(result.get("access_token"), str) or not result["access_token"]:
+                  stop("Yandex IAM token missing.")
+          except urllib.error.HTTPError as e:
+              print("Yandex token exchange failed: HTTP " + str(e.code))
+              try:
+                  error = json.loads(e.read(8192))
+                  kind = error.get("error")
+                  if kind in {"invalid_request", "invalid_client", "invalid_grant", "unauthorized_client", "invalid_target", "invalid_token", "access_denied", "unsupported_grant_type", "server_error", "temporarily_unavailable"}:
+                      print("OAuth error: " + kind)
+                  desc = error.get("error_description", "")
+                  if isinstance(desc, str):
+                      terms = {"subject": "subject", "audience": "audience", "issuer": "issuer", "signature": "signature", "jwks": "jwks", "federation": "federation", "credential": "credential", "service account": "service account", "expired": "expired", "not found": "not found", "disabled": "disabled", "permission": "permission"}
+                      hits = [label for term, label in terms.items() if term in desc.lower()]
+                      if hits:
+                          print("Diagnostic categories: " + ", ".join(hits))
+              except Exception:
+                  pass
+              stop("Check matching identity claims and service account ID.")
+          except Exception:
+              stop("Yandex token exchange failed.")
+          print("Yandex IAM: OK")
+          from html.parser import HTMLParser
+          origin = os.environ["CABINET_ORIGIN"]
+          class FormParser(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag != "form":
+                      return
+                  attrs = dict(attrs)
+                  url = urllib.parse.urlsplit(urllib.parse.urljoin(origin + "/cabinet", attrs.get("action") or "/cabinet"))
+                  method = (attrs.get("method") or "GET").upper()
+                  if url.netloc == urllib.parse.urlsplit(origin).netloc and url.path in ("/cabinet", "/cabinet/login"):
+                      print("Login form: " + (method if method in ("GET", "POST") else "OTHER") + " " + url.path)
+                  else:
+                      print("Login form: unexpected action (not logged)")
+          try:
+              req = urllib.request.Request(origin + "/cabinet", headers={"User-Agent":"Flowera-Gateway-Diagnostics"})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  print("Public cabinet GET: HTTP " + str(response.status))
+                  if urllib.parse.urlsplit(response.geturl()).netloc == urllib.parse.urlsplit(origin).netloc:
+                      FormParser().feed(response.read(262144).decode("utf-8", "replace"))
+          except urllib.error.HTTPError as e:
+              print("Public cabinet GET: HTTP " + str(e.code))
+          except Exception:
+              print("Public cabinet GET: unavailable")
+          api = "https://serverless-apigateway.api.cloud.yandex.net/apigateways/v1/apigateways/" + os.environ["YC_GATEWAY_ID"]
+          try:
+              req = urllib.request.Request(api + ":spec?format=JSON", headers={"Authorization":"Bearer " + result["access_token"]})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  spec = json.loads(json.load(response)["openapiSpec"])
+              print("Gateway specification read: OK")
+              for path in ("/cabinet", "/cabinet/login"):
+                  operations = spec.get("paths", {}).get(path, {})
+                  for method in ("get", "post"):
+                      op = operations.get(method)
+                      if not isinstance(op, dict):
+                          print("Gateway route " + method.upper() + " " + path + ": absent")
+                          continue
+                      integration = op.get("x-yc-apigateway-integration", {})
+                      print("Gateway route " + method.upper() + " " + path + ": present; correct function=" + str(integration.get("function_id") == "d4ebrvmkuoghtbka22dc") + "; format2=" + str(str(integration.get("payload_format_version")) == "2.0"))
+          except urllib.error.HTTPError as e:
+              stop("Gateway specification read: HTTP " + str(e.code))
+          except Exception:
+              stop("Gateway specification read: failed")
+          import copy, time
+          paths = spec.get("paths", {})
+          base = paths.get("/cabinet", {}).get("get", {}).get("x-yc-apigateway-integration", {})
+          if (base.get("type") != "cloud_functions"
+              or base.get("function_id") != "d4ebrvmkuoghtbka22dc"
+              or base.get("service_account_id") != "aje7q4aeuj58p13srq4v"
+              or str(base.get("payload_format_version")) != "2.0"):
+              stop("Unexpected cabinet integration; no changes made.")
+          login = paths.get("/cabinet/login", {})
+          if not isinstance(login, dict):
+              stop("Unexpected login route; no changes made.")
+          if "post" in login:
+              if login["post"].get("x-yc-apigateway-integration") != base:
+                  stop("Existing login route differs; no changes made.")
+              print("Login POST already configured; no changes made.")
+              sys.exit(0)
+          updated = copy.deepcopy(spec)
+          updated["paths"].setdefault("/cabinet/login", {})["post"] = {
+              "x-yc-apigateway-integration": copy.deepcopy(base),
+              "responses": {"default": {"description": "Cabinet login response"}}
+          }
+          def cloud_request(url, method="GET", payload=None):
+              headers = {"Authorization": "Bearer " + result["access_token"]}
+              if payload is not None:
+                  headers["Content-Type"] = "application/json"
+              try:
+                  req = urllib.request.Request(url, method=method, headers=headers,
+                      data=json.dumps(payload).encode() if payload is not None else None)
+                  with urllib.request.urlopen(req, timeout=25) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as e:
+                  stop("Cloud request failed: HTTP " + str(e.code))
+              except Exception:
+                  stop("Cloud request uncertain; inspect current specification before retry.")
+          if json.loads(cloud_request(api + ":spec?format=JSON")["openapiSpec"]) != spec:
+              stop("Concurrent specification change; no changes made.")
+          op = cloud_request(api, "PATCH", {"updateMask":"openapiSpec","openapiSpec":json.dumps(updated)})
+          oid = op.get("id", "")
+          if not re.fullmatch(r"[a-z0-9]{20}", oid):
+              stop("Operation ID unavailable; inspect current specification before retry.")
+          for _ in range(40):
+              if op.get("done"):
+                  if "error" in op:
+                      stop("Update operation failed; code " + str(op["error"].get("code", "unknown")))
+                  break
+              time.sleep(3)
+              op = cloud_request("https://operation.api.cloud.yandex.net/operations/" + oid)
+          else:
+              stop("Update not confirmed; inspect current specification before retry.")
+          actual = json.loads(cloud_request(api + ":spec?format=JSON")["openapiSpec"])
+          if actual != updated:
+              stop("Read-back specification differs; inspect gateway before further changes.")
+          print("Login POST added and verified; all other specification fields preserved.")
+          print("No login submitted; no function or database changes.")
+          PY
