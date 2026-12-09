@@ -100,6 +100,15 @@ jobs:
           except Exception:
               stop("Yandex token exchange failed.")
           print("Yandex IAM: OK")
+          function_api = "https://serverless-functions.api.cloud.yandex.net/functions/v1/versions:byTag?" + urllib.parse.urlencode({"functionId":"d4ebrvmkuoghtbka22dc","tag":"$latest"})
+          try:
+              req = urllib.request.Request(function_api, headers={"Authorization":"Bearer " + result["access_token"]})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  latest = json.load(response)
+              print("Latest version: " + str(latest.get("id")))
+              print("Latest version status: " + str(latest.get("status")))
+          except urllib.error.HTTPError as e:
+              print("Latest version read: HTTP " + str(e.code))
           from html.parser import HTMLParser
           origin = os.environ["CABINET_ORIGIN"]
           class FormParser(HTMLParser):
