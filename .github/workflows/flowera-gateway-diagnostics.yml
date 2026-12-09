@@ -171,5 +171,22 @@ jobs:
                   stop("Login probe unavailable")
               print("Login probe " + label + ": HTTP " + str(status) +
                     "; forbidden-body=" + str(body.strip().lower() == b"forbidden"))
+          # Random non-session cookie exercises only the read-only session lookup.
+          import secrets
+          fake = secrets.token_urlsafe(32)
+          req = urllib.request.Request(origin + "/cabinet", headers={
+              "Cookie":"__Host-flowera=" + fake, "User-Agent":"Flowera-Gateway-Diagnostics"})
+          try:
+              with opener.open(req, timeout=25) as response:
+                  code, body = response.status, response.read(262144)
+          except urllib.error.HTTPError as e:
+              code, body = e.code, e.read(262144)
+          except Exception:
+              stop("Session lookup probe unavailable")
+          print("Random-cookie GET: HTTP " + str(code))
+          print("Random-cookie GET shows login form: " + str(b'action="/cabinet/login"' in body))
+          print("Random-cookie GET shows temporary outage: " + str("Кабинет временно недоступен".encode() in body))
+          if code != 200 or b'action="/cabinet/login"' not in body:
+              stop("Session lookup probe failed")
           print("No credentials submitted; no cloud configuration changed.")
           PY
