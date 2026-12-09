@@ -229,8 +229,8 @@ jobs:
                   index = replace_once(index,
                       """const redirect=c=>({statusCode:303,headers:{...security,Location:'/cabinet','Set-Cookie':c},body:'',isBase64Encoded:false});""",
                       """const redirect=(c,location='/cabinet')=>({statusCode:303,headers:{...security,Location:location,'Set-Cookie':c},body:'',isBase64Encoded:false});
-function afterLogin(event){return new URLSearchParams(event.rawQueryString||'').get('login')==='complete'}
-function cabinetPage(event,t,ok){const msg=afterLogin(event)&&!ok?(t?'Сессия не найдена. Выполните вход повторно.':'Браузер не передал cookie сессии. Откройте кабинет в обычном браузере с разрешёнными cookie.'):'';const r=reply(200,page(ok,msg));return {...r,headers:{...r.headers,'X-Flowera-Session':ok?'active':t?'unrecognized':'missing'}}}""")
+          function afterLogin(event){return new URLSearchParams(event.rawQueryString||'').get('login')==='complete'}
+          function cabinetPage(event,t,ok){const msg=afterLogin(event)&&!ok?(t?'Сессия не найдена. Выполните вход повторно.':'Браузер не передал cookie сессии. Откройте кабинет в обычном браузере с разрешёнными cookie.'):'';const r=reply(200,page(ok,msg));return {...r,headers:{...r.headers,'X-Flowera-Session':ok?'active':t?'unrecognized':'missing'}}}""")
                   index = replace_once(index,
                       """if(method==='GET'&&path==='/cabinet'){const t=tokenOf(event);return reply(200,page(t?await store.session(digest(t)):false));}""",
                       """if(method==='GET'&&path==='/cabinet'){const t=tokenOf(event);return cabinetPage(event,t,t?await store.session(digest(t)):false);}""")
@@ -248,26 +248,26 @@ function cabinetPage(event,t,ok){const msg=afterLogin(event)&&!ok?(t?'Сесси
                       if subprocess.run(["node","--check",tmp+"/index.js"], capture_output=True).returncode != 0:
                           stop("Patched JavaScript failed syntax check.")
                       test = """
-const assert=require('node:assert/strict'),{route}=require('./index.js');
-const t='a'.repeat(43),c='__Host-flowera='+t;
-const origin='https://example.apigw.yandexcloud.net';
-const event={version:'2.0',rawPath:'/cabinet',rawQueryString:'login=complete',requestContext:{http:{method:'GET'}}};
-const store={session:async()=>true};
-(async()=>{
-  for(const extra of [{cookies:[c]},{headers:{Cookie:c}},{cookies:['other=x; '+c]},{cookies:[c],headers:{cookie:c}}]){
-    const r=await route({...event,...extra},store,origin);
-    assert.equal(r.headers['X-Flowera-Session'],'active');
-  }
-  for(const extra of [{},{cookies:[c,c]},{cookies:[c],headers:{cookie:'__Host-flowera='+'b'.repeat(43)}}]){
-    const r=await route({...event,...extra},store,origin);
-    assert.equal(r.headers['X-Flowera-Session'],'missing');
-    assert.match(r.body,/Браузер не передал/);
-  }
-  const r=await route({...event,cookies:[c]},{session:async()=>false},origin);
-  assert.equal(r.headers['X-Flowera-Session'],'unrecognized');
-  assert.match(r.body,/Сессия не найдена/);
-})().catch(e=>{console.error(e.message);process.exitCode=1});
-"""
+          const assert=require('node:assert/strict'),{route}=require('./index.js');
+          const t='a'.repeat(43),c='__Host-flowera='+t;
+          const origin='https://example.apigw.yandexcloud.net';
+          const event={version:'2.0',rawPath:'/cabinet',rawQueryString:'login=complete',requestContext:{http:{method:'GET'}}};
+          const store={session:async()=>true};
+          (async()=>{
+            for(const extra of [{cookies:[c]},{headers:{Cookie:c}},{cookies:['other=x; '+c]},{cookies:[c],headers:{cookie:c}}]){
+              const r=await route({...event,...extra},store,origin);
+              assert.equal(r.headers['X-Flowera-Session'],'active');
+            }
+            for(const extra of [{},{cookies:[c,c]},{cookies:[c],headers:{cookie:'__Host-flowera='+'b'.repeat(43)}}]){
+              const r=await route({...event,...extra},store,origin);
+              assert.equal(r.headers['X-Flowera-Session'],'missing');
+              assert.match(r.body,/Браузер не передал/);
+            }
+            const r=await route({...event,cookies:[c]},{session:async()=>false},origin);
+            assert.equal(r.headers['X-Flowera-Session'],'unrecognized');
+            assert.match(r.body,/Сессия не найдена/);
+          })().catch(e=>{console.error(e.message);process.exitCode=1});
+          """
                       with open(tmp + "/test.cjs","w") as f:
                           f.write(test)
                       if subprocess.run(["node",tmp+"/test.cjs"],capture_output=True).returncode != 0:
