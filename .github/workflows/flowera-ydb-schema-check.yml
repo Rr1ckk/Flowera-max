@@ -104,8 +104,10 @@ jobs:
               req = urllib.request.Request(version_url, headers={"Authorization":"Bearer "+result["access_token"]})
               with urllib.request.urlopen(req,timeout=20) as res:
                   version = json.load(res)
-              if version.get("id") != "d4ekch7ejvh9ftd14hhj" or version.get("status") != "ACTIVE":
+              if version.get("functionId") != "d4ebrvmkuoghtbka22dc" or not re.fullmatch(r"[a-z0-9]{20}", str(version.get("id", ""))) or version.get("status") != "ACTIVE" or version.get("entrypoint") != "index.handler":
                   stop("Unexpected active version; no database read attempted.")
+              print("Current active cabinet version: " + version["id"])
+              print("Read-only probe; deployment settings and secrets will not be changed.")
               conn = version.get("environment",{}).get("YDB_CONNECTION_STRING","")
               if not isinstance(conn,str) or not conn.startswith("grpcs://"):
                   stop("Missing database configuration.")
