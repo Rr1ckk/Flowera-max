@@ -124,7 +124,7 @@ jobs:
                   req=urllib.request.Request(url,headers=headers,data=None if data is None else json.dumps(data).encode())
                   with opener.open(req,timeout=25) as res: return json.load(res)
               except urllib.error.HTTPError as e:
-                  stop("Cloud API: HTTP "+str(e.code)+"; operation stopped.")
+                  stop("Cloud API: HTTP "+str(e.code)+"; "+("write" if data is not None else "read")+" request stopped.")
               except Exception:
                   stop("Cloud API request not confirmed; inspect before retry.")
           def bytag(tag="$latest"):
@@ -168,11 +168,13 @@ jobs:
           package=base64.b64encode(built["buf"].getvalue()).decode("ascii")
           keys=("runtime","entrypoint","resources","executionTimeout","serviceAccountId","environment","namedServiceAccounts","concurrency","connectivity","secrets","logOptions","storageMounts","asyncInvocationConfig","tmpfsSize","mounts","metadataOptions")
           settings={k:current[k] for k in keys if k in current and current[k] not in (None,{},[])}
-          backup="marketing-before-"+os.environ["GITHUB_RUN_ID"]
+          # A previous immutable version can be copied by ID for rollback.
+          # No extra tag required; preserve all existing tags and their quota.
+          saved=request(api+"/versions/"+old)
+          if saved.get("id")!=old or saved.get("functionId")!=fid or saved.get("status")!="ACTIVE":
+              stop("Previous version not verified; no deployment.")
           if bytag().get("id")!=old: stop("Concurrent deployment detected.")
-          wait(request(api+"/versions/"+old+":setTag",{"tag":backup}),"Backup tag")
-          if bytag(backup).get("id")!=old or bytag().get("id")!=old: stop("Rollback tag not confirmed.")
-          print("Previous version retained under "+backup)
+          print("Rollback source verified by version ID: "+old)
           payload={**settings,"functionId":fid,"description":"Flowera marketing "+os.environ["GITHUB_RUN_ID"],"content":package,"secrets":[{"id":sid,"versionId":vid,"key":key,"environmentVariable":key}]}
           created=wait(request(api+"/versions",payload),"Create marketing version")
           new=created.get("id","")
