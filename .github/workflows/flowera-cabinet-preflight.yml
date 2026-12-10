@@ -1,0 +1,162 @@
+name: Flowera — cabinet preflight (read only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-cabinet-preflight.yml'
+permissions: {}
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    env:
+      YC_SERVICE_ACCOUNT_ID: ajeou16ip4l9s0eck3a0
+      OIDC_AUDIENCE: https://github.com/Rr1ckk
+    steps:
+      - name: Inspect live cabinet version and anonymous access; no database queries
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request, urllib.error
+          def stop(message):
+              print(message)
+              sys.exit(1)
+          account = os.environ.get("YC_SERVICE_ACCOUNT_ID", "")
+          if not re.fullmatch(r"[a-z0-9]{20}", account):
+              stop("Invalid service account ID.")
+          try:
+              url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience": os.environ["OIDC_AUDIENCE"]})
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  jwt = json.load(res)["value"]
+              if not isinstance(jwt, str) or not jwt:
+                  stop("GitHub OIDC token missing.")
+          except urllib.error.HTTPError as e:
+              stop("GitHub OIDC request failed: HTTP " + str(e.code))
+          except Exception:
+              stop("GitHub OIDC request failed.")
+          print("GitHub OIDC: OK")
+          # Decode only public identity claims for diagnostics; never log the JWT,
+          # signature, access token, request headers, or the full error body.
+          import base64
+          try:
+              segment = jwt.split(".")[1]
+              claims = json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
+              expected = {"iss": "https://token.actions.githubusercontent.com",
+                          "aud": os.environ["OIDC_AUDIENCE"],
+                          "sub": "repo:Rr1ckk@160657872/Flowera-max@1476055789:ref:refs/heads/main"}
+              mismatch = False
+              for key, value in expected.items():
+                  actual = claims.get(key)
+                  matches = actual == value or (key == "aud" and isinstance(actual, list) and value in actual)
+                  print("OIDC " + key + ": " + ("MATCH" if matches else "MISMATCH"))
+                  if not matches:
+                      mismatch = True
+                      if isinstance(actual, str) and re.fullmatch(r"[A-Za-z0-9@:/._%+-]{1,250}", actual):
+                          print("Actual public " + key + ": " + actual)
+              if mismatch:
+                  stop("OIDC claims differ from configured federation; no exchange attempted.")
+          except (ValueError, KeyError, IndexError, TypeError):
+              stop("Could not decode public OIDC claims.")
+          body = urllib.parse.urlencode({
+              "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+              "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+              "audience": account,
+              "subject_token": jwt,
+              "subject_token_type": "urn:ietf:params:oauth:token-type:id_token"
+          }).encode()
+          try:
+              req = urllib.request.Request("https://auth.yandex.cloud/oauth/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result = json.load(res)
+              if not isinstance(result.get("access_token"), str) or not result["access_token"]:
+                  stop("Yandex IAM token missing.")
+          except urllib.error.HTTPError as e:
+              print("Yandex token exchange failed: HTTP " + str(e.code))
+              try:
+                  error = json.loads(e.read(8192))
+                  kind = error.get("error")
+                  if kind in {"invalid_request", "invalid_client", "invalid_grant", "unauthorized_client", "invalid_target", "invalid_token", "access_denied", "unsupported_grant_type", "server_error", "temporarily_unavailable"}:
+                      print("OAuth error: " + kind)
+                  desc = error.get("error_description", "")
+                  if isinstance(desc, str):
+                      terms = {"subject": "subject", "audience": "audience", "issuer": "issuer", "signature": "signature", "jwks": "jwks", "federation": "federation", "credential": "credential", "service account": "service account", "expired": "expired", "not found": "not found", "disabled": "disabled", "permission": "permission"}
+                      hits = [label for term, label in terms.items() if term in desc.lower()]
+                      if hits:
+                          print("Diagnostic categories: " + ", ".join(hits))
+              except Exception:
+                  pass
+              stop("Check matching identity claims and service account ID.")
+          except Exception:
+              stop("Yandex token exchange failed.")
+          print("Yandex IAM: OK")
+
+          api = "https://serverless-functions.api.cloud.yandex.net/functions/v1"
+          fid = "d4ebrvmkuoghtbka22dc"
+          folder = "b1gjt1k44vium5o01gkh"
+          origin = "https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def get(url):
+              try:
+                  req = urllib.request.Request(url, headers={"Authorization":"Bearer "+result["access_token"]})
+                  with opener.open(req,timeout=20) as res:
+                      return json.load(res)
+              except urllib.error.HTTPError as e:
+                  stop("Management read: HTTP "+str(e.code))
+              except Exception:
+                  stop("Management read failed.")
+          fn = get(api+"/functions/"+fid)
+          current = get(api+"/versions:byTag?"+urllib.parse.urlencode({"functionId":fid,"tag":"$latest"}))
+          vid = current.get("id","")
+          if fn.get("name")!="flowera-cabinet" or fn.get("folderId")!=folder or current.get("functionId")!=fid or current.get("status")!="ACTIVE" or not re.fullmatch("[a-z0-9]{20}",vid):
+              stop("Unexpected cabinet identity or state.")
+          env = current.get("environment",{})
+          print("Current active version: "+vid)
+          print("Runtime and entrypoint match: "+str(current.get("runtime")=="nodejs22" and current.get("entrypoint")=="index.handler"))
+          print("Runtime service account match: "+str(current.get("serviceAccountId")=="aje7q4aeuj58p13srq4v"))
+          print("Origin match: "+str(env.get("CABINET_ORIGIN")==origin))
+          print("Database configuration present: "+str(isinstance(env.get("YDB_CONNECTION_STRING"),str) and env["YDB_CONNECTION_STRING"].startswith("grpcs://")))
+          print("Expected environment names only: "+str(set(env)=={"CABINET_ORIGIN","YDB_CONNECTION_STRING"}))
+          print("Marketing secret reference present: "+str(any(isinstance(s,dict) and s.get("environmentVariable")=="YANDEX_ANALYTICS_TOKEN" for s in current.get("secrets",[]))))
+          # Version descriptions may contain private text. Classify known deployment families, never print raw descriptions.
+          def family(v):
+              d = str(v.get("description","")).lower()
+              if "rollback" in d: return "rollback"
+              if "marketing" in d: return "marketing"
+              if "staff" in d: return "staff"
+              if "workspace" in d: return "workspace"
+              if "login" in d or "session" in d: return "login"
+              return "other"
+          print("Current version family: "+family(current))
+          try:
+              versions = get(api+"/versions?"+urllib.parse.urlencode({"functionId":fid,"pageSize":30}))
+              for v in versions.get("versions",[]):
+                  ident = v.get("id","")
+                  if isinstance(ident,str) and re.fullmatch("[a-z0-9]{20}",ident) and v.get("functionId")==fid:
+                      print("Version "+ident+" family="+family(v)+" current="+str(ident==vid))
+          except Exception:
+              print("Version history unavailable.")
+          import secrets
+          for label,headers in [("anonymous",{}),("invalid session",{"Cookie":"__Host-flowera="+secrets.token_urlsafe(32)})]:
+              try:
+                  req=urllib.request.Request(origin+"/cabinet",headers=headers)
+                  with opener.open(req,timeout=20) as res:
+                      page=res.read(262144)
+                      private=any(marker in page for marker in (b'id="staff"',b'id="marketing"',b'id="finance"'))
+                      state=res.headers.get("X-Flowera-Session","")
+                      state=state if state in ("active","missing","unrecognized") else "not-reported"
+                      print("Cabinet "+label+": HTTP "+str(res.status)+", session="+state+", private panels="+str(private))
+                      if private or state=="active": stop("Unexpected private page exposure.")
+              except urllib.error.HTTPError as e:
+                  print("Cabinet "+label+": HTTP "+str(e.code))
+              except Exception:
+                  print("Cabinet "+label+": response unavailable.")
+          print("Read-only preflight finished. No cloud or database writes, no secret values exported.")
+          PY

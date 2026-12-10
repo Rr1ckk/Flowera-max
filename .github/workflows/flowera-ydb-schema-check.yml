@@ -1,10 +1,6 @@
 name: Flowera — YDB schema check (read only)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/flowera-ydb-schema-check.yml'
 permissions: {}
 jobs:
   inspect:

@@ -1,0 +1,5 @@
+# Cabinet release recovery
+
+The previous deployment was blocked by a different active immutable cloud version; the independent YDB probe was denied. Automatic cloud deployment and YDB probe on push are paused; both can still be run explicitly. Storefront publishing and offline unit tests remain enabled. A separate management-only preflight records the active version ID, known description family, configuration match booleans and anonymous/invalid-cookie checks, without exposing secret values or touching YDB.
+
+Do not replace the deployment baseline simply because an ID changed. Verify provenance of the active package and its configuration, including any rollback. Rebuild from verified source, preserve the existing service account and secret references, and check login and rollback before releasing. Direct GitHub YDB access is not required for normal operation; determine the existing runtime service account's scoped access and safe migration method separately. Never grant broad rights to make a diagnostic pass. Finance remains unpublished until isolated database and authentication checks pass.
