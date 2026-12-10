@@ -13,6 +13,39 @@
   const today=cityDate(now);
   return /^\d{4}-\d{2}-\d{2}$/.test(config.from)&&/^\d{4}-\d{2}-\d{2}$/.test(config.through)&&today>=config.from&&today<=config.through?"newyear":"";
  }
+
+ const holidayIds=["78128976","78126431","78130362","78126530"];
+ function holidayItems(items,hidden){
+  return holidayIds.map(id=>items.find(p=>String(p.productId)===id)).filter(p=>p&&p.isActive===true&&p.isArchived!==true&&!hidden.has(String(p.productId))&&typeof p.name==="string"&&p.name.trim()&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://")));
+ }
+ async function mountHolidayCollection(){
+  const home=document.getElementById("home-shortcuts");
+  if(!home||document.getElementById("newyearcollection"))return;
+  const response=await fetch("./data/flowera-catalog-draft.json",{cache:"no-store"});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(!Array.isArray(data.products))return;
+  const hidden=new Set((Array.isArray(data.hiddenProductIds)?data.hiddenProductIds:[]).map(String));
+  const list=holidayItems(data.products,hidden);
+  if(!list.length)return;
+  const section=document.createElement("section");section.id="newyearcollection";section.setAttribute("aria-labelledby","newyear-title");
+  const title=document.createElement("h2");title.id="newyear-title";title.textContent="Новогодняя коллекция ✳";
+  const desc=document.createElement("p");desc.className="newyear-caption";desc.textContent="Праздничные цветы и композиции. Наличие и окончательную цену подтвердит флорист.";
+  const track=document.createElement("div");track.className="shelf-track";track.setAttribute("aria-label","Новогодняя коллекция");
+  for(const p of list){
+   const approved=p.reviewStatus==="price_approved"&&Number(p.floweraPrice)>0&&Number.isFinite(Number(p.floweraPrice))&&typeof p.floweraCategory==="string"&&p.floweraCategory.length>0;
+   const card=document.createElement(approved?"button":"a");card.className="shelf-card holiday-card";
+   if(approved){card.type="button";card.addEventListener("click",()=>{if(typeof window.openProduct==="function")window.openProduct(String(p.productId));});}
+   else {card.href="https://max.ru/id732811954585_bot";card.target="_blank";card.rel="noopener";card.setAttribute("aria-label","Уточнить цену: "+p.name);}
+   const frame=document.createElement("span");frame.className="shelf-photo";
+   const image=document.createElement("img");image.src=p.images.find(u=>typeof u==="string"&&u.startsWith("https://"));image.alt="";image.loading="lazy";image.addEventListener("error",()=>{frame.classList.add("image-missing");image.remove()},{once:true});frame.append(image);
+   const name=document.createElement("span");name.className="shelf-card-name";name.textContent=p.name;
+   const price=document.createElement("strong");price.className="shelf-card-price";price.textContent=approved?new Intl.NumberFormat("ru-RU").format(Number(p.floweraPrice))+" ₽":"Цена уточняется";
+   card.append(frame,name,price);track.append(card);
+  }
+  section.append(title,desc,track);home.prepend(section);
+ }
+
  try{
   const header=document.getElementById("homeheader");
   if(!header)return;
@@ -25,11 +58,12 @@
   }
   const id=selectTheme(new Date(),preview,config);
   if(!id)return;
+  if(id==="newyear")mountHolidayCollection().catch(()=>{});
   // Apply the decoration only when both the stylesheet and artwork are available.
   const artwork={newyear:"assets/seasonal/newyear-garland.svg?v=2"}[id];
   if(!artwork)return;
   const link=document.createElement("link");
-  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=2";
+  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=3";
   let styleReady=false,artReady=false,failed=false,applied=false;
   const apply=()=>{
    if(failed||applied||!styleReady||!artReady)return;
