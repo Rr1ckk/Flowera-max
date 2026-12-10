@@ -211,3 +211,13 @@ test("gift hint is visible before care and facts; share panel can be closed acce
  vm.runInNewContext(slice("function openSharePanel(","async function copyBouquet(")+"\nthis.open=openSharePanel;this.close=closeSharePanel",state);
  state.open("hint");assert.deepEqual(states,["true","false"]);state.open("share");assert.deepEqual(states,["false","true"]);state.close();assert.deepEqual(states,["false","false"]);assert.equal(state.shareData,null);
 });
+
+test("warm palette reduces dark green surfaces and preserves navigation and logo",()=>{
+ assert.match(html,/--linen:#211f1d!important;--white:#302d29!important/);
+ assert.match(html,/#home-shortcuts \.help-choice\{background:#f0ded1/);
+ assert.match(html,/#home-shortcuts \.remember-home\{background:#e2e9dc/);
+ assert.match(html,/\.bottom-nav button\.nav-active>span\{background:#4a352b!important/);
+ assert.equal((html.match(/data-screen="(?:home-shortcuts|catalog|favorites|cart|profile)"/g)||[]).length,5);
+ assert.match(html,/assets\/flowera-logo-horizontal\.svg/);
+ assert.match(html,/font-family:"Nunito"/);
+});

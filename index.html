@@ -1033,6 +1033,50 @@ button{appearance:none;-webkit-appearance:none}
 #productdetail #sharepanel{padding:12px;border-radius:16px;scroll-margin-top:12px}
 @media(prefers-color-scheme:dark){#productdetail .hint-action{background:#304537!important;color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important;border-color:#5e8c6a!important}#productdetail .bouquet-share-action{color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}}
 </style>
+<style id="flowera-warm-balance">
+:root{--flowera-blush:#f0ded1;--flowera-cream:#fffaf2;--flowera-clay-ink:#794625}
+@media (prefers-color-scheme: light){
+ #home-shortcuts .help-choice{background:#f0ded1!important;border:1px solid #e1c6b3!important;color:#533c2d!important}
+ #home-shortcuts .help-choice :is(strong,small,svg){color:#533c2d!important;-webkit-text-fill-color:currentColor!important}
+ #home-shortcuts .remember-home{background:#e2e9dc!important;color:#253326!important;border:1px solid #bacbb7}
+ #home-shortcuts .wedding-home{background:#f6e9e1!important;color:#533c2d!important;border-color:#dfc6b9}
+ #home-shortcuts .special-order:first-child{background:#f2e4d5!important;color:#533c2d!important}
+ #home-shortcuts .special-order:last-child{background:#fffaf2!important;color:#253326!important}
+ #home-shortcuts .special-order small{color:#625548!important}
+ #bouquetpicker .picker-intro,#checkout .checkout-intro{background:#f0ded1!important;color:#533c2d!important;border:1px solid #e1c6b3}
+ #photoorder .photo-order-intro,#wedding .wedding-intro{background:#f6e9e1!important;color:#533c2d!important;border:1px solid #dfc6b9}
+ #remember .remember-intro{background:#e2e9dc!important;color:#253326!important;border:1px solid #bacbb7}
+ :is(#bouquetpicker .picker-intro,#checkout .checkout-intro,#photoorder .photo-order-intro,#wedding .wedding-intro,#remember .remember-intro) :is(h3,p,strong,span){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+ #productdetail .hint-action{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important;border-color:#e1c6b3!important}
+ .bottom-nav button,.bottom-nav button>span,.bottom-nav button strong,.bottom-nav button svg{color:#65594e!important;-webkit-text-fill-color:#65594e!important}
+ .bottom-nav button.nav-active,.bottom-nav button.nav-active :is(span,strong,svg){color:#794625!important;-webkit-text-fill-color:#794625!important}
+ .bottom-nav button.nav-active>span{background:#f0ded1!important}
+}
+.bottom-nav button>span{width:44px!important;min-height:30px!important;height:30px!important;margin:0 auto 2px!important;border-radius:12px!important}
+.bottom-nav button>span svg{width:23px!important;height:23px!important}
+.bottom-nav button>span svg.nav-brand-flower{width:25px!important;height:25px!important}
+.bottom-nav button:focus-visible{outline:2px solid #c88a58!important;outline-offset:-3px}
+@layer flowera-adaptive {
+ @media (prefers-color-scheme: dark){
+  :root{--linen:#211f1d!important;--white:#302d29!important;--paper:#302d29!important;--ink:#f2ebdd!important;--green:#b9cdb6!important;--green2:#a4bda5!important;--muted:#c5baad!important;--text-secondary:#c5baad!important;--line:#524a42!important;--terra:#c88a58!important;--dark-soft:#39342f;--on-accent:#30251e}
+  #homeheader .hero-copy h1,.shelf-heading h2,#newyearcollection h2{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  :where(.shortcut-photo,.shelf-photo,.detail-gallery,.photo,.cart-photo-button,.photo-fallback,.detail-image-fallback,.cart-thumb-fallback){background-color:#3d3731!important}
+  .toggle-line input{background:#655b50!important}
+  .toggle-line input:checked{background:var(--terra)!important}
+  #home-shortcuts .help-choice,#bouquetpicker .picker-intro,#checkout .checkout-intro,#productdetail .hint-action{background:#4a352b!important;color:#f4e6d9!important;-webkit-text-fill-color:#f4e6d9!important;border-color:#795645!important}
+  #home-shortcuts .remember-home,#remember .remember-intro{background:#344238!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#586d5b!important}
+  #home-shortcuts .wedding-home,#wedding .wedding-intro,#photoorder .photo-order-intro{background:#453633!important;color:#f3e5dc!important;-webkit-text-fill-color:#f3e5dc!important;border-color:#765b50!important}
+  #home-shortcuts .special-order,#home-shortcuts .budget-card,#newyearcollection{background:var(--white)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
+  #home-shortcuts .special-order:first-child{background:#45372c!important;border-color:#74583f!important}
+  :is(#home-shortcuts .help-choice,#home-shortcuts .remember-home,#home-shortcuts .wedding-home,#bouquetpicker .picker-intro,#checkout .checkout-intro,#productdetail .hint-action,#remember .remember-intro,#wedding .wedding-intro,#photoorder .photo-order-intro) :is(strong,small,span,h3,p,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+  #home-shortcuts .budget-card small,#home-shortcuts .special-order small,#newyearcollection .newyear-caption{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+  #home-shortcuts .special-icon,#home-shortcuts .wedding-home svg{color:var(--dark-accent)!important}
+  .bottom-nav button>span{width:44px!important;min-height:30px!important;height:30px!important;margin:0 auto 2px!important;border-radius:12px!important}
+  .bottom-nav button.nav-active>span{background:#4a352b!important}
+  #checkout .order-step span{background:#4a352b!important;color:#f4e6d9!important}
+ }
+}
+</style>
 <script defer src="assets/seasonal/season.js?v=6"></script>
 </head>
 <body>
@@ -1231,7 +1275,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.11</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.12</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
