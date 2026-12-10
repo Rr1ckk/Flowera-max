@@ -167,3 +167,19 @@ test("holiday shelf selects four explicit active visible items and never invents
  assert.match(season,/p\.reviewStatus==="price_approved"/);
  assert.match(season,/"Цена уточняется"/);
 });
+
+test("delivery requires recipient phone, pickup does not, and both validate supplied numbers",()=>{
+ const check=vm.runInNewContext(slice("function isOrderPhone(","function validateOrder(")+"\nrecipientPhoneError");
+ assert.notEqual(check("Доставка",""),"");
+ assert.equal(check("Самовывоз",""),"");
+ assert.equal(check("Доставка","+7 (900) 123-45-67"),"");
+ assert.notEqual(check("Самовывоз","123"),"");
+ assert.match(script,/field\("recipientphone"\)\.required=delivery/);
+ assert.match(html,/id="recipientrequired"/);
+});
+test("checkout keeps three clear stages and the manual MAX confirmation",()=>{
+ const screen=html.slice(html.indexOf('<section id="checkout"'),html.indexOf('<section id="resultscreen"'));
+ assert.equal((screen.match(/class="order-step"/g)||[]).length,3);
+ assert.match(screen,/Заявка не является подтверждённым заказом/);
+ assert.match(script,/recipientPhoneError\(field\("method"\)\.value,field\("recipientphone"\)\.value\)/);
+});
