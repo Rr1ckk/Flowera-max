@@ -1,0 +1,101 @@
+name: Flowera — замена истории Нобилис на 9x16
+on:
+  push:
+    branches: [main]
+    paths: ['assets/Flowera_Nobilis_Final_9x16.jpg']
+permissions:
+  contents: read
+concurrency:
+  group: flowera-vk-story
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Validate explicit new campaign release
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib, subprocess, os, re
+          path="assets/Flowera_Nobilis_Final_9x16.jpg"
+          before=os.environ["BEFORE"]
+          assert re.fullmatch(r"[0-9a-f]{40}",before) and before!="0"*40
+          subprocess.run(["git","cat-file","-e",before+"^{commit}"],check=True)
+          prior=subprocess.run(["git","cat-file","-e",before+":"+path],capture_output=True)
+          assert prior.returncode!=0, "Asset already existed; refusing duplicate"
+          data=pathlib.Path(path).read_bytes()
+          assert hashlib.sha256(data).hexdigest()=="5d93415eaf9ef71da571336bf5fefb18569e89d897c4d22c168bf83fee74eab8"
+          assert data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9")
+          print("Approved campaign JPEG verified.")
+          PY
+      - name: Publish approved image once
+        env:
+          VK_COMMUNITY_TOKEN: ${{ secrets.VK_COMMUNITY_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.parse, urllib.request, urllib.error, pathlib, secrets
+          token=os.environ.get("VK_COMMUNITY_TOKEN","")
+          if not token: raise SystemExit("Community token missing")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def post(url,data,content_type,label):
+              try:
+                  req=urllib.request.Request(url,data=data,headers={"Content-Type":content_type,"User-Agent":"FloweraCampaign/1.0","Accept":"application/json"},method="POST")
+                  with opener.open(req,timeout=25) as response:
+                      print(label+": HTTP "+str(response.status))
+                      raw=response.read(2*1024*1024)
+                      try: result=json.loads(raw)
+                      except ValueError: raise SystemExit(label+": non-JSON response")
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(label+": HTTP "+str(exc.code))
+              except urllib.error.URLError as exc:
+                  raise SystemExit(label+": transport "+type(exc.reason).__name__)
+              except Exception as exc:
+                  raise SystemExit(label+": "+type(exc).__name__)
+              if not isinstance(result,dict): raise SystemExit(label+": invalid response")
+              if "error" in result:
+                  code=result["error"].get("error_code") if isinstance(result["error"],dict) else None
+                  raise SystemExit(label+": API error "+str(code if isinstance(code,int) else "unknown"))
+              return result
+          def api(method,**params):
+              data=urllib.parse.urlencode(dict(params,access_token=token,v="5.199")).encode()
+              return post("https://api.vk.com/method/"+method,data,"application/x-www-form-urlencoded",method).get("response")
+          gid=243301102
+          group=api("groups.getById",group_ids="flowera_ulsk")
+          rows=group.get("groups",[]) if isinstance(group,dict) else group
+          if not isinstance(rows,list) or len(rows)!=1 or rows[0].get("id")!=gid or rows[0].get("screen_name")!="flowera_ulsk":
+              raise SystemExit("Community identity mismatch")
+          old_id=456239028
+          print("Approved replacement; old story retained until save confirmed")
+          server=api("stories.getPhotoUploadServer",group_id=gid,add_to_news=1)
+          url=server.get("upload_url") if isinstance(server,dict) else None
+          if not isinstance(url,str): raise SystemExit("Upload URL missing")
+          u=urllib.parse.urlsplit(url)
+          host=u.hostname or ""
+          if u.scheme!="https" or u.username or u.password or not any(host==d or host.endswith("."+d) for d in ("vk.com","vk.ru","userapi.com","vkuseraudio.net","vkuserphoto.ru","vkuservideo.net")):
+              raise SystemExit("Unexpected upload host")
+          boundary=secrets.token_hex(24)
+          data=pathlib.Path("assets/Flowera_Nobilis_Final_9x16.jpg").read_bytes()
+          body=("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"flowera.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n").encode()+data+("\r\n--"+boundary+"--\r\n").encode()
+          uploaded=post(url,body,"multipart/form-data; boundary="+boundary,"Story upload")
+          nested=uploaded.get("response",uploaded)
+          value=nested.get("upload_result") if isinstance(nested,dict) else None
+          if not isinstance(value,str) or not value: raise SystemExit("No upload result; story not confirmed")
+          saved=api("stories.save",upload_results=value)
+          items=saved.get("items",[]) if isinstance(saved,dict) else saved
+          ids=[x["id"] for x in items if isinstance(x,dict) and x.get("owner_id")==-gid and isinstance(x.get("id"),int)] if isinstance(items,list) else []
+          new_ids=[i for i in ids if i!=old_id]
+          if len(new_ids)!=1: raise SystemExit("Save response needs manual verification; old story retained; do not retry")
+          print("Story published:", "https://vk.ru/story-"+str(gid)+"_"+str(new_ids[0]))
+          deleted=api("stories.delete",owner_id=-gid,story_id=old_id)
+          if deleted!=1: raise SystemExit("New story published, old story removal not confirmed")
+          print("Old story removed:",old_id)
+          PY
