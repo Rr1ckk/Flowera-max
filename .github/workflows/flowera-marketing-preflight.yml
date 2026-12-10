@@ -140,7 +140,13 @@ jobs:
                       if b'id="staff"' in page or state=="active": stop("Unexpected access; no deployment.")
               except Exception:
                   stop("Live cabinet verification failed.")
+          runtime_sa=version.get("serviceAccountId","")
+          if re.fullmatch("[a-z0-9]{20}",runtime_sa):
+              print("Cabinet runtime service account: "+runtime_sa)
           folder=function.get("folderId")
+          if isinstance(folder,str) and re.fullmatch("[a-z0-9]{20}",folder):
+              print("Cabinet folder: "+folder)
+          print("GitHub deployment service account: "+account)
           if isinstance(folder,str) and re.fullmatch("[a-z0-9]{20}",folder):
               try:
                   url="https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets?"+urllib.parse.urlencode({"folderId":folder,"pageSize":100})
