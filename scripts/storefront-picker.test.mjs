@@ -197,3 +197,17 @@ test("rounded heading typography and holiday carousel affordance preserve existi
  assert.ok(readFileSync(new URL("../assets/nunito-variable.ttf",import.meta.url)).length>10000);
  assert.match(readFileSync(new URL("../assets/nunito-OFL.txt",import.meta.url),"utf8"),/SIL OPEN FONT LICENSE/);
 });
+
+test("gift hint is visible before care and facts; share panel can be closed accessibly",()=>{
+ const product=script.slice(script.indexOf("function openProduct("),script.indexOf("function setCategoryAndGo("));
+ const hint=product.indexOf('class="secondary hint-action"');
+ assert.ok(hint>product.indexOf('class="detail-price-row"')&&hint<product.indexOf("renderDetailFacts(p)")&&hint<product.indexOf("renderDetailCare(p)"));
+ assert.match(product,/onclick="closeSharePanel\(\)"/);
+ assert.match(product,/aria-controls="sharepanel" aria-expanded="false"/);
+ const buttons=[{classList:{contains:k=>k==="hint-action"},setAttribute:(k,v)=>states[0]=v},{classList:{contains:k=>k==="bouquet-share-action"},setAttribute:(k,v)=>states[1]=v}];
+ const states=[],fields={};
+ const el=id=>fields[id]??(fields[id]={classList:{add(){},remove(){}},value:"",textContent:""});
+ const state={products:[{id:"1"}],detailProductId:"1",catalogState:"ready",shareData:null,bouquetMessage:()=>({full:"test"}),document:{getElementById:el,querySelectorAll:()=>buttons}};
+ vm.runInNewContext(slice("function openSharePanel(","async function copyBouquet(")+"\nthis.open=openSharePanel;this.close=closeSharePanel",state);
+ state.open("hint");assert.deepEqual(states,["true","false"]);state.open("share");assert.deepEqual(states,["false","true"]);state.close();assert.deepEqual(states,["false","false"]);assert.equal(state.shareData,null);
+});
