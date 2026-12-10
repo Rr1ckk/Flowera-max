@@ -983,6 +983,21 @@ button{appearance:none;-webkit-appearance:none}
 #productdetail .detail-related .shelf-track{padding-bottom:12px}
 #productdetail .detail-related .note{margin:0 0 10px}
 </style>
+<style id="flowera-wedding">
+.wedding-home{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:17px;margin:12px 0;border-radius:18px;border:1px solid #c88a58;background:#efe8d8;color:#253326}
+.wedding-home strong{font-size:17px;display:block}.wedding-home small{font-size:13px;display:block;margin-top:4px}.wedding-home svg{width:35px;height:35px;flex:none;color:#8e593a}
+#wedding{max-width:760px;margin:auto;padding:16px}
+#wedding .wedding-intro{background:#253326;color:#efe8d8;border-radius:18px;padding:20px;margin:12px 0}
+#wedding .wedding-intro h3{font-size:24px;margin:0 0 8px}#wedding .wedding-intro p{margin:0;color:#efe8d8}
+#wedding .wedding-fields{display:grid;gap:8px;margin:12px 0}
+#wedding .wedding-fields label{font-size:14px;min-width:0;margin:0}
+#wedding input,#wedding select{margin-top:5px;min-height:48px}
+#wedding textarea{min-height:100px;margin-top:5px}
+#wedding .wedding-action{display:block;width:100%;text-align:center;text-decoration:none;margin-top:10px;padding:12px;min-height:48px;border-radius:12px}
+#weddingresult{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+@media(min-width:620px){#wedding .wedding-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){.wedding-home{background:#29362b;color:#efe8d8}.wedding-home svg{color:#d7a57e}}
+</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -1009,6 +1024,7 @@ button{appearance:none;-webkit-appearance:none}
   <button class="special-order" type="button" onclick="openPickerMode(true)"><span class="special-icon" aria-hidden="true">↯</span><strong>Я опять забыл</strong><small>Цветы нужны срочно? Начнём с выбора.</small></button>
   <button class="special-order" type="button" onclick="showSection('photoorder')"><span class="special-icon" aria-hidden="true">▧</span><strong>Хочу такой же</strong><small>Покажите флористу фото букета мечты.</small></button>
  </div>
+ <button class="wedding-home" type="button" onclick="showSection('wedding')"><span><strong>Цветы для вашего «да»</strong><small>Свадебный букет — по вашему вкусу.</small></span><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="18" r="8"/><circle cx="21" cy="18" r="8"/><path d="M12 5 9 9l3 3 3-3-3-4ZM22 3v5M19.5 5.5h5"/></svg></button>
  <button class="remember-home" type="button" onclick="showSection('remember')"><strong>Flowera помнит ♡</strong><span>Важные даты. Без «ой, сегодня же!»</span></button>
  <section class="budget-collections" aria-labelledby="budget-title">
   <h2 id="budget-title">Цветы на любую сумму</h2>
@@ -1061,6 +1077,30 @@ button{appearance:none;-webkit-appearance:none}
   <h3>Мои важные даты</h3><div id="rememberlist"></div>
   <p class="note">Даты хранятся только в этом браузере. Flowera не получает их и не отправляет уведомления. Для напоминаний добавьте файл .ics в календарь телефона и проверьте настройки уведомлений. Если MAX не открывает файл, воспользуйтесь обычным браузером или добавьте событие вручную.</p>
   <p class="note">Удаление даты здесь не удаляет событие из календаря телефона. Изменить или удалить его можно в самом календаре.</p>
+ </section>
+ <section id="wedding" class="panel hidden">
+  <div class="screen-heading"><button class="secondary" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Свадебные цветы</h2><span></span></div>
+  <div class="wedding-intro"><h3>Цветы для вашего «да».</h3><p>Нежность, чистота форм и ничего лишнего. Расскажите, каким вы видите свой букет.</p></div>
+  <form id="weddingform">
+   <div class="wedding-fields">
+    <label for="weddingstyle">Стиль букета<select id="weddingstyle"><option value="any">Доверюсь флористу</option><option value="classic">Классический</option><option value="mono">Монобукет</option><option value="airy">Воздушный и нежный</option><option value="minimal">Минималистичный</option><option value="natural">Свободная форма</option></select></label>
+    <label for="weddingpalette">Цветовая гамма<select id="weddingpalette"><option value="any">Обсудим</option><option value="white">Белая / молочная</option><option value="pastel">Пудровая / пастельная</option><option value="peach">Персиковая / кремовая</option><option value="bright">Яркая</option><option value="custom">Своя гамма</option></select></label>
+    <label for="weddingdate">Дата свадьбы<input id="weddingdate" type="date" required></label>
+    <label for="weddingbudget">Бюджет, ₽ (необязательно)<input id="weddingbudget" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Обсудим с флористом"></label>
+    <label for="weddingmethod">Как получить?<select id="weddingmethod"><option value="any">Обсудим</option><option value="pickup">Самовывоз</option><option value="delivery">Доставка</option></select></label>
+    <label for="weddingextras">Дополнительно<select id="weddingextras"><option value="none">Только букет невесты</option><option value="buttonhole">Букет и бутоньерка (уточнить)</option><option value="custom">Другие свадебные цветы (уточнить)</option></select></label>
+   </div>
+   <label for="weddingnote">Пожелания (необязательно)</label><textarea id="weddingnote" maxlength="500" placeholder="Любимые цветы, размер, оттенки, без зелени…"></textarea>
+   <p class="note">Это запрос на индивидуальный расчёт, не оформленный заказ. Состав, доступность, сроки и стоимость подтвердит флорист.</p>
+   <button class="primary wedding-action" type="submit">Подготовить заявку</button>
+  </form>
+  <p id="weddingstatus" class="note" role="status" aria-live="polite"></p>
+  <div id="weddingresult" class="hidden">
+   <h3>Расскажем флористу</h3><label for="weddingmessage">Текст заявки</label><textarea id="weddingmessage" readonly></textarea>
+   <button class="secondary wedding-action" type="button" onclick="copyWeddingRequest()">Скопировать заявку</button>
+   <a class="primary wedding-action" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera</a>
+   <p class="note">Вставьте заявку в чат. Если есть фото платья или примеры букетов, приложите их там. Форма не отправляет данные автоматически.</p>
+  </div>
  </section>
  <section id="photoorder" class="panel hidden">
   <div class="screen-heading"><button class="secondary" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Хочу такой же</h2><span></span></div>
@@ -1152,7 +1192,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.6</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.7</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
@@ -1291,18 +1331,19 @@ function renderCart(){
 document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntries().length||!window.confirm("Точно убираем все букеты?"))return;Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();toast("Корзина очищена")});
 document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
- const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember"];
+ const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember","wedding"];
  if(id==="resultscreen"&&!document.getElementById("ordertext").value.trim())id="checkout";
  if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
  if(id!=="home-shortcuts"&&!screens.includes(id))return;
  if(id==="photoorder")renderPhotoRequest();
+ if(id==="wedding")document.getElementById("weddingdate").min=cityClock(new Date()).date;
  if(id==="remember")renderRemember();
  const isHome=id==="home-shortcuts";
  document.getElementById("homeheader").classList.toggle("hidden",!isHome);
  document.getElementById("home-shortcuts").classList.toggle("hidden",!isHome);
  document.querySelector("main").classList.toggle("hidden",isHome);
  screens.forEach(screen=>document.getElementById(screen).classList.toggle("hidden",screen!==id));
- const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:(id==="about"||id==="remember")?"profile":(id==="bouquetpicker"||id==="photoorder")?"home-shortcuts":id;
+ const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:(id==="about"||id==="remember")?"profile":(id==="bouquetpicker"||id==="photoorder"||id==="wedding")?"home-shortcuts":id;
  document.querySelectorAll(".bottom-nav button").forEach(button=>{
   const selected=button.dataset.screen===activeScreen;
   button.classList.toggle("nav-active",selected);
@@ -1523,6 +1564,45 @@ document.getElementById("rememberform").addEventListener("submit",e=>{
  if(!persistRemember([...rememberEntries,entry])){rememberStatus("Браузер не разрешил сохранить дату. Добавьте её в календарь вручную.");return}
  e.target.reset();renderRemember();rememberStatus("Дата сохранена на этом устройстве. Нажмите «В календарь», чтобы настроить напоминание.");
 });
+
+
+const weddingLabels={
+ style:{any:"доверюсь флористу",classic:"классический",mono:"монобукет",airy:"воздушный и нежный",minimal:"минималистичный",natural:"свободная форма"},
+ palette:{any:"обсудим",white:"белая / молочная",pastel:"пудровая / пастельная",peach:"персиковая / кремовая",bright:"яркая",custom:"своя гамма"},
+ method:{any:"обсудим",pickup:"самовывоз",delivery:"доставка"},
+ extras:{none:"только букет невесты",buttonhole:"букет и бутоньерка — уточнить возможность",custom:"другие свадебные цветы — уточнить возможность"}
+};
+function weddingRequest(data,today){
+ if(!data||!validRememberDate(data.date)||data.date<today)return null;
+ const keys=["style","palette","method","extras"];
+ if(keys.some(k=>typeof data[k]!=="string"||!Object.prototype.hasOwnProperty.call(weddingLabels[k],data[k])))return null;
+ const budget=String(data.budget??"").trim();
+ if(budget&&(!/^\d{1,7}$/.test(budget)||Number(budget)<1||Number(budget)>1000000))return null;
+ const note=String(data.note??"").trim().slice(0,500);
+ const lines=["Здравствуйте, Flowera! Хочу обсудить свадебный букет.","Дата свадьбы: "+data.date.split("-").reverse().join("."),"Стиль: "+weddingLabels.style[data.style],"Гамма: "+weddingLabels.palette[data.palette],"Бюджет: "+(budget?money(Number(budget)):"обсудим с флористом"),"Получение: "+weddingLabels.method[data.method],"Дополнительно: "+weddingLabels.extras[data.extras]];
+ if(note)lines.push("Пожелания: "+note);
+ lines.push("Подскажите, пожалуйста, возможный состав, стоимость и сроки.");
+ return lines.join("\n");
+}
+function weddingStatus(message){document.getElementById("weddingstatus").textContent=message}
+function invalidateWedding(){document.getElementById("weddingresult").classList.add("hidden");document.getElementById("weddingmessage").value="";weddingStatus("")}
+document.getElementById("weddingform").addEventListener("input",invalidateWedding);
+document.getElementById("weddingform").addEventListener("change",invalidateWedding);
+document.getElementById("weddingform").addEventListener("submit",e=>{
+ e.preventDefault();const today=cityClock(new Date()).date;document.getElementById("weddingdate").min=today;
+ const data=Object.fromEntries(["style","palette","date","budget","method","extras","note"].map(k=>[k,document.getElementById("wedding"+k).value]));
+ const message=weddingRequest(data,today);
+ if(!message){invalidateWedding();weddingStatus("Проверьте дату и бюджет.");return}
+ document.getElementById("weddingmessage").value=message;
+ document.getElementById("weddingresult").classList.remove("hidden");weddingStatus("Заявка подготовлена. Отправьте её в чат Flowera.");
+});
+async function copyWeddingRequest(){
+ const field=document.getElementById("weddingmessage");if(!field.value)return;
+ try{await navigator.clipboard.writeText(field.value);weddingStatus("Заявка скопирована. Откройте чат и отправьте её.");return}catch{}
+ field.focus();field.select();field.setSelectionRange(0,field.value.length);
+ let copied=false;try{copied=document.execCommand("copy")}catch{}
+ weddingStatus(copied?"Заявка скопирована. Откройте чат и отправьте её.":"Скопируйте выделенную заявку вручную.");
+}
 
 function openPickerMode(urgent){
  const mode=urgent===true;

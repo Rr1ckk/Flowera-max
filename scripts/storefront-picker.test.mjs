@@ -138,3 +138,18 @@ test("care differentiates compositions from cut bouquets without assuming floral
  assert.match(detailTools.renderDetailCare({category:"Композиции"}),/общие рекомендации/);
  assert.match(script,/if\(document\.getElementById\("productdetail"\)\.classList\.contains\("hidden"\)\)detailReturnScreen=/);
 });
+
+test("wedding request uses selected preferences, date and optional budget without inventing a quote",()=>{
+ const helpers=vm.runInNewContext(slice("function validRememberDate(","function validRememberEntry(")+slice("const weddingLabels=","function weddingStatus(")+"\nweddingRequest",{money:n=>n+" ₽"});
+ const data={style:"mono",palette:"white",date:"2027-05-20",budget:"5000",method:"pickup",extras:"none",note:"Без зелени"};
+ const msg=helpers(data,"2026-12-10");
+ assert.match(msg,/20\.05\.2027/);assert.match(msg,/монобукет/);assert.match(msg,/белая \/ молочная/);assert.match(msg,/5000 ₽/);assert.match(msg,/Без зелени/);
+ assert.match(helpers({...data,budget:""},"2026-12-10"),/обсудим с флористом/);
+ for(const update of [{date:"2026-12-09"},{date:"2027-02-30"},{budget:"-1"},{budget:"2e3"},{style:"__proto__"}])assert.equal(helpers({...data,...update},"2026-12-10"),null);
+});
+test("wedding screen requires manual sending, and edits invalidate previous message",()=>{
+ assert.match(html,/Форма не отправляет данные автоматически/);
+ assert.match(html,/Состав, доступность, сроки и стоимость подтвердит флорист/);
+ assert.match(script,/getElementById\("weddingform"\)\.addEventListener\("input",invalidateWedding\)/);
+ assert.match(script,/if\(id==="wedding"\)document\.getElementById\("weddingdate"\)\.min=/);
+});
