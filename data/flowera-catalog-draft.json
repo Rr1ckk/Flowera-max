@@ -51,11 +51,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1796893942_50563867.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/belaya-snezhinka",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2850,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76848082,
@@ -1042,11 +1042,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/43/1796899661_36723843.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/novogodniy-amarillis",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 3500,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76324072,
@@ -1311,11 +1311,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1796882067_54086891.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romantichniy-ng",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1950,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 75877970,
@@ -1787,11 +1787,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1796882757_84482394.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/snezhniy-nobilis-2962",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1950,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77415695,
