@@ -1,0 +1,89 @@
+name: Flowera — публикация истории VK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/vk-story-release.json']
+permissions:
+  contents: read
+concurrency:
+  group: flowera-vk-story
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Validate explicit new campaign release
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib, subprocess, os, re
+          path=".github/vk-story-release.json"
+          release=json.loads(pathlib.Path(path).read_text())
+          assert release=={"campaign":"nobilis-december-2026","image":"assets/Flowera_Snezhny_Nobilis_VK_1950.jpg","sha256":"0f44a5428b6ebc938ef67d1be18a9366fb7891053f6bd6d0ccbccfdefc1af9b9","community":243301102,"publish":True}, "Unexpected release"
+          before=os.environ["BEFORE"]
+          assert re.fullmatch(r"[0-9a-f]{40}",before) and before!="0"*40
+          prior=subprocess.run(["git","show",before+":"+path],capture_output=True)
+          assert prior.returncode!=0, "Release already existed; refusing duplicate"
+          data=pathlib.Path(release["image"]).read_bytes()
+          assert hashlib.sha256(data).hexdigest()==release["sha256"]
+          assert data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9")
+          print("Approved campaign JPEG verified.")
+          PY
+      - name: Publish approved image once
+        env:
+          VK_COMMUNITY_TOKEN: ${{ secrets.VK_COMMUNITY_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.parse, urllib.request, pathlib, secrets
+          token=os.environ.get("VK_COMMUNITY_TOKEN","")
+          if not token: raise SystemExit("Community token missing")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def post(url,data,content_type,label):
+              try:
+                  req=urllib.request.Request(url,data=data,headers={"Content-Type":content_type},method="POST")
+                  with opener.open(req,timeout=25) as response:
+                      result=json.loads(response.read(2*1024*1024))
+              except Exception:
+                  raise SystemExit(label+": request failed; do not retry publication blindly")
+              if not isinstance(result,dict): raise SystemExit(label+": invalid response")
+              if "error" in result:
+                  code=result["error"].get("error_code") if isinstance(result["error"],dict) else None
+                  raise SystemExit(label+": API error "+str(code if isinstance(code,int) else "unknown"))
+              return result
+          def api(method,**params):
+              data=urllib.parse.urlencode(dict(params,access_token=token,v="5.199")).encode()
+              return post("https://api.vk.com/method/"+method,data,"application/x-www-form-urlencoded",method).get("response")
+          gid=243301102
+          group=api("groups.getById",group_ids="flowera_ulsk")
+          rows=group.get("groups",[]) if isinstance(group,dict) else group
+          if not isinstance(rows,list) or len(rows)!=1 or rows[0].get("id")!=gid or rows[0].get("screen_name")!="flowera_ulsk":
+              raise SystemExit("Community identity mismatch")
+          server=api("stories.getPhotoUploadServer",group_id=gid,add_to_news=1)
+          url=server.get("upload_url") if isinstance(server,dict) else None
+          if not isinstance(url,str): raise SystemExit("Upload URL missing")
+          u=urllib.parse.urlsplit(url)
+          host=u.hostname or ""
+          if u.scheme!="https" or u.username or u.password or not any(host==d or host.endswith("."+d) for d in ("vk.com","vk.ru","userapi.com","vkuseraudio.net","vkuserphoto.ru","vkuservideo.net")):
+              raise SystemExit("Unexpected upload host")
+          boundary=secrets.token_hex(24)
+          data=pathlib.Path("assets/Flowera_Snezhny_Nobilis_VK_1950.jpg").read_bytes()
+          body=("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"flowera.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n").encode()+data+("\r\n--"+boundary+"--\r\n").encode()
+          uploaded=post(url,body,"multipart/form-data; boundary="+boundary,"Story upload")
+          nested=uploaded.get("response",uploaded)
+          value=nested.get("upload_result") if isinstance(nested,dict) else None
+          if not isinstance(value,str) or not value: raise SystemExit("No upload result; story not confirmed")
+          saved=api("stories.save",upload_results=value)
+          items=saved.get("items",[]) if isinstance(saved,dict) else saved
+          ids=[x["id"] for x in items if isinstance(x,dict) and x.get("owner_id")==-gid and isinstance(x.get("id"),int)] if isinstance(items,list) else []
+          if not ids: raise SystemExit("Save response needs manual verification; do not retry")
+          print("Story published:",", ".join("https://vk.ru/story-"+str(gid)+"_"+str(i) for i in ids))
+          PY
