@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-10T17:06:44.624Z",
-  "total": 81,
+  "syncedAt": "2026-12-10T17:12:31.980Z",
+  "total": 83,
   "products": [
     {
       "productId": 77515701,
@@ -1022,6 +1022,33 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 78130362,
+      "name": "Новогодний амариллис",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "4900.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/70/1796899663_81081470.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796899666_82088751.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/43/1796899661_36723843.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/novogodniy-amarillis",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 76324072,
       "name": "Объятия цветов",
       "description": "Нежнейшая стойкая корзиночка",
@@ -1738,6 +1765,33 @@
       "priceMode": "manual",
       "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78126530,
+      "name": "Снежный нобилис",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "2700.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796882760_15234902.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/35/1796882763_80471735.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1796882757_84482394.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/snezhniy-nobilis-2962",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77415695,
