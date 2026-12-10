@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/flowera-marketing-deploy.yml'
+      # Founder and administrator labels are display-only; existing session roles remain unchanged.
 permissions: {}
 concurrency:
   group: flowera-cabinet-cloud-update

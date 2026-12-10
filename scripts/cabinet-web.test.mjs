@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createCabinetWeb} from "./cabinet-web.mjs";
-import {accountActions,remainingSlots,buildCreate,buildChange,createApi} from "./cabinet-web/client-core.mjs";
+import {roles,accountActions,remainingSlots,buildCreate,buildChange,createApi} from "./cabinet-web/client-core.mjs";
 test("cabinet serves only allowlisted assets with secure headers",async()=>{
  const store=Object.fromEntries(["findAccountByMaxId","findAccountById","consumeLaunchAndCreateSession","findSession","deleteSession","listTasksFor","findTask","commitTaskUpdate"].map(key=>[key,async()=>undefined]));
  const origin="https://cabinet.example.invalid",web=createCabinetWeb({store,origin,botToken:"test-only"});
@@ -30,4 +30,10 @@ test("client API restricts paths, refuses redirects and uses same-origin cookies
  assert.equal(call.options.redirect,"error");assert.equal(call.options.credentials,"same-origin");assert.equal(call.options.cache,"no-store");
  await assert.rejects(api("https://evil.invalid/api/logout",{}));
  const denied=createApi(async()=>new Response("",{status:401}));await assert.rejects(denied("/api/me"),{status:401});
+});
+
+test("founder and administrator labels are presentation only",()=>{
+ assert.equal(roles.manager,"Основатель и владелец Flowera");
+ assert.equal(roles.owner,"Администратор Flowera");
+ assert.deepEqual(Object.keys(roles),["owner","manager","florist"]);
 });

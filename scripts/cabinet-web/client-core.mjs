@@ -1,4 +1,4 @@
-export const roles=Object.freeze({owner:"Владелец",manager:"Старший менеджер",florist:"Флорист"});
+export const roles=Object.freeze({owner:"Администратор Flowera",manager:"Основатель и владелец Flowera",florist:"Флорист"});
 export const errors=Object.freeze({401:"Вход не подтверждён или сессия завершилась.",403:"Нет доступа к этому действию.",404:"Раздел ещё не подключён или запись не найдена.",409:"Данные изменились, заняты или достигнут лимит. Обновите список.",429:"Слишком много попыток. Попробуйте позже.",400:"Проверьте введённые данные.",503:"Кабинет временно недоступен."});
 export function remainingSlots(accounts){
  return {manager:Math.max(0,1-accounts.filter(a=>a.role==="manager").length),florist:Math.max(0,2-accounts.filter(a=>a.role==="florist").length)};

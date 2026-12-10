@@ -33,7 +33,7 @@ async function run(fn){
 function drawAccounts(){
  const list=$("accounts");list.replaceChildren();
  const slots=remainingSlots(accounts);
- $("quota").textContent="Аккаунтов: "+accounts.length+" из 4. Свободно: менеджер — "+slots.manager+", флористы — "+slots.florist+".";
+ $("quota").textContent="Аккаунтов: "+accounts.length+" из 4. Свободно: основатель — "+slots.manager+", флористы — "+slots.florist+".";
  hide("add",!slots.manager&&!slots.florist);
  for(const a of accounts){
   const card=node("article",null,"card"+(a.active?"":" blocked"));
