@@ -18,6 +18,7 @@ jobs:
         env:
           CHECK_EVENT: ${{ github.event_name }}
           VK_SERVICE_TOKEN: ${{ secrets.VK_SERVICE_TOKEN }}
+          VK_COMMUNITY_TOKEN: ${{ secrets.VK_COMMUNITY_TOKEN }}
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.parse
@@ -25,8 +26,8 @@ jobs:
           token=os.environ.get("VK_SERVICE_TOKEN","")
           if not token:
               raise SystemExit("VK service secret missing")
-          def call(method, **params):
-              req=urllib.request.Request("https://api.vk.com/method/"+method,data=urllib.parse.urlencode(dict(params,access_token=token,v="5.199")).encode(),method="POST")
+          def call(method, auth=None, **params):
+              req=urllib.request.Request("https://api.vk.com/method/"+method,data=urllib.parse.urlencode(dict(params,access_token=auth or token,v="5.199")).encode(),method="POST")
               try:
                   with urllib.request.urlopen(req,timeout=20) as res:
                       body=json.load(res)
@@ -59,10 +60,25 @@ jobs:
                   metrics={k:p[k]["count"] for k in ("views","likes","comments","reposts") if isinstance(p.get(k),dict) and isinstance(p[k].get("count"),int)}
                   date=datetime.fromtimestamp(p["date"],timezone.utc).isoformat() if isinstance(p.get("date"),int) else None
                   record=dict(id=p["id"],date=date,pinned=bool(p.get("is_pinned")),**metrics)
+                  if p["id"]==10:
+                      record["campaign"]="nobilis-december-2026"
+                      record["photo_count"]=sum(a.get("type")=="photo" for a in p.get("attachments",[]) if isinstance(a,dict))
+                      record["product_link_present"]="https://rr1ckk.github.io/Flowera-max/?bouquet=78126530" in str(p.get("text","")) or any(a.get("type")=="link" and a.get("link",{}).get("url")=="https://rr1ckk.github.io/Flowera-max/?bouquet=78126530" for a in p.get("attachments",[]) if isinstance(a,dict))
                   snapshot.append(record)
                   print("Public post:",json.dumps(record))
               from pathlib import Path
-              Path("vk-public-metrics.json").write_text(json.dumps(dict(collected_at=datetime.now(timezone.utc).isoformat(),community_id=gid,members_count=rows[0].get("members_count"),wall_post_count=wall.get("count"),sample_limit=20,posts=snapshot),ensure_ascii=False,indent=2),encoding="utf-8")
+              story={"id":456239028,"owner_id":-gid,"campaign":"nobilis-december-2026","status":"unavailable"}
+              community_token=os.environ.get("VK_COMMUNITY_TOKEN","")
+              if community_token:
+                  stats=call("stories.getStats",auth=community_token,owner_id=-gid,story_id=story["id"])
+                  if isinstance(stats,dict):
+                      for k in ("views","replies","shares","likes","link_clicks","bans","open","answer"):
+                          v=stats.get(k)
+                          if isinstance(v,int) and not isinstance(v,bool): story[k]=v
+                          elif isinstance(v,dict) and isinstance(v.get("count"),int): story[k]=v["count"]
+                      if any(k in story for k in ("views","replies","shares","likes","link_clicks","bans","open","answer")): story["status"]="available"
+              print("Campaign story:",json.dumps(story))
+              Path("vk-public-metrics.json").write_text(json.dumps(dict(collected_at=datetime.now(timezone.utc).isoformat(),community_id=gid,members_count=rows[0].get("members_count"),wall_post_count=wall.get("count"),sample_limit=20,posts=snapshot,campaign_story=story),ensure_ascii=False,indent=2),encoding="utf-8")
               if items and os.environ.get("CHECK_EVENT")!="schedule":
                   newest=max(items,key=lambda p:p.get("date",0))
                   comments=call("wall.getComments",owner_id=-gid,post_id=newest["id"],count=1,need_likes=0)
