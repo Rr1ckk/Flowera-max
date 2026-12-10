@@ -1008,7 +1008,18 @@ button{appearance:none;-webkit-appearance:none}
 #checkout .checkout-intro strong,#checkout .checkout-intro span{color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}
 @media(prefers-color-scheme:dark){#checkout .order-step{color:#efe8d8}#checkout .recipient-help{color:#cccfc4}#checkout .order-step span{background:#5e8c6a;color:#fff}}
 </style>
-<script defer src="assets/seasonal/season.js?v=5"></script>
+<style id="flowera-rounded-headings">
+@font-face{font-family:"Nunito";src:url("assets/nunito-variable.ttf") format("truetype");font-weight:200 1000;font-style:normal;font-display:swap}
+:root{--font-accent:"Nunito","Manrope",system-ui,sans-serif}
+#homeheader .hero-copy h1{font-family:var(--font-accent)!important;font-size:clamp(30px,8vw,44px)!important;font-weight:900!important;letter-spacing:-.025em!important;line-height:1.08!important;max-width:calc(100% - 48px)!important;-webkit-text-stroke:0!important}
+#homeheader .hero-copy{padding-top:10px!important}
+#home-shortcuts .help-choice strong,.shelf-heading h2,#cart .cart-empty>strong,#emptyfavorites h3,#sendresult h2,#profile .profile-heading h3{font-family:var(--font-accent)!important;font-weight:850!important;letter-spacing:-.015em!important;line-height:1.15!important;-webkit-text-stroke:0!important}
+#home-shortcuts .help-choice strong{font-size:20px!important}
+.shelf-heading h2{font-size:clamp(21px,5.8vw,25px)!important}
+#home-shortcuts .budget-collections h2,#home-shortcuts .special-order strong,#home-shortcuts .remember-home strong,#home-shortcuts .wedding-home strong,#newyearcollection h2,main h2,main h3{font-family:var(--font-accent)!important;font-weight:850!important;letter-spacing:-.015em!important;-webkit-text-stroke:0!important}
+@media(max-width:350px){#homeheader .hero-copy h1{font-size:29px!important}#home-shortcuts .help-choice strong{font-size:19px!important}}
+</style>
+<script defer src="assets/seasonal/season.js?v=6"></script>
 </head>
 <body>
 <header id="homeheader">
@@ -1017,7 +1028,7 @@ button{appearance:none;-webkit-appearance:none}
   <button class="home-favorite" type="button" aria-label="Избранное" onclick="showSection('favorites')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>
  </div>
  <div class="hero-copy">
-  <h1>Ну что, кому<br>сегодня цветы?</h1>
+  <h1>Кому сегодня<br>цветы?</h1>
   <svg class="home-doodle" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 46C22 30 10 11 22 9c8-1 10 13 10 19 3-11 12-24 18-17 8 9-11 27-20 35ZM48 37l14-10M51 46l16-3M47 54l12 5"/></svg>
   <p>Цветы по поводу. Цветы без повода.<br>Мы за оба варианта.</p>
  </div>
@@ -1206,7 +1217,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.9</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.10</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>

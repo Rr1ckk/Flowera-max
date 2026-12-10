@@ -43,7 +43,14 @@
    const price=document.createElement("strong");price.className="shelf-card-price";price.textContent=approved?new Intl.NumberFormat("ru-RU").format(Number(p.floweraPrice))+" ₽":"Цена уточняется";
    card.append(frame,name,price);track.append(card);
   }
-  section.append(title,desc,track);home.prepend(section);
+  const nav=document.createElement("div");nav.className="holiday-navigation";
+  const hint=document.createElement("button");hint.type="button";hint.className="holiday-next";hint.textContent="Листайте →";hint.setAttribute("aria-label","Следующие новогодние букеты");
+  const back=document.createElement("button");back.type="button";back.className="holiday-back hidden";back.textContent="←";back.setAttribute("aria-label","Предыдущие новогодние букеты");
+  const refresh=()=>{const max=Math.max(0,track.scrollWidth-track.clientWidth);nav.classList.toggle("hidden",max<=2);back.classList.toggle("hidden",track.scrollLeft<=2);hint.disabled=track.scrollLeft>=max-2;hint.textContent=hint.disabled?"Все букеты":"Листайте →";};
+  const move=direction=>{const first=track.firstElementChild;if(!first)return;const step=first.getBoundingClientRect().width+10;track.scrollBy({left:direction*step,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
+  hint.addEventListener("click",()=>move(1));back.addEventListener("click",()=>move(-1));track.addEventListener("scroll",refresh,{passive:true});
+  nav.append(back,hint);section.append(title,desc,nav,track);home.prepend(section);
+  requestAnimationFrame(refresh);if(typeof ResizeObserver==="function")new ResizeObserver(refresh).observe(track);else window.addEventListener("resize",refresh);
  }
 
  try{
@@ -63,7 +70,7 @@
   const artwork={newyear:"assets/seasonal/newyear-garland.svg?v=2"}[id];
   if(!artwork)return;
   const link=document.createElement("link");
-  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=3";
+  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=4";
   let styleReady=false,artReady=false,failed=false,applied=false;
   const apply=()=>{
    if(failed||applied||!styleReady||!artReady)return;

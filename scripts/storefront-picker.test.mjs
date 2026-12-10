@@ -183,3 +183,17 @@ test("checkout keeps three clear stages and the manual MAX confirmation",()=>{
  assert.match(screen,/Заявка не является подтверждённым заказом/);
  assert.match(script,/recipientPhoneError\(field\("method"\)\.value,field\("recipientphone"\)\.value\)/);
 });
+
+test("rounded heading typography and holiday carousel affordance preserve existing logo",()=>{
+ assert.match(html,/font-family:"Nunito";src:url\("assets\/nunito-variable\.ttf"\)/);
+ assert.match(html,/<h1>Кому сегодня<br>цветы\?<\/h1>/);
+ assert.match(html,/#home-shortcuts \.help-choice strong,\.shelf-heading h2/);
+ assert.match(html,/assets\/flowera-logo-horizontal\.svg/);
+ const season=readFileSync(new URL("../assets/seasonal/season.js",import.meta.url),"utf8");
+ const css=readFileSync(new URL("../assets/seasonal/newyear.css",import.meta.url),"utf8");
+ assert.match(season,/hint\.addEventListener\("click",\(\)=>move\(1\)\)/);
+ assert.match(season,/track\.scrollBy/);
+ assert.match(css,/flex:0 0 calc\(\(100% - 36px\)\/2\)!important/);
+ assert.ok(readFileSync(new URL("../assets/nunito-variable.ttf",import.meta.url)).length>10000);
+ assert.match(readFileSync(new URL("../assets/nunito-OFL.txt",import.meta.url),"utf8"),/SIL OPEN FONT LICENSE/);
+});
