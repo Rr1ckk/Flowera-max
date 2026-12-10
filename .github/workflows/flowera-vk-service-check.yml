@@ -1,6 +1,8 @@
 name: Flowera — проверка сервисного ключа VK
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/flowera-vk-service-check.yml']
@@ -14,6 +16,7 @@ jobs:
     steps:
       - name: Verify public community metrics without personal data
         env:
+          CHECK_EVENT: ${{ github.event_name }}
           VK_SERVICE_TOKEN: ${{ secrets.VK_SERVICE_TOKEN }}
         run: |
           python3 - <<'PY'
@@ -45,20 +48,34 @@ jobs:
           if isinstance(rows[0].get("members_count"),int):
               print("Community members:",rows[0]["members_count"])
           wall=call("wall.get",owner_id=-gid,count=20,filter="owner")
+          if not isinstance(wall,dict):
+              raise SystemExit('Wall metrics unavailable; no snapshot recorded')
           if isinstance(wall,dict):
               print("Wall post count:",wall.get("count"))
               items=[p for p in wall.get("items",[]) if p.get("owner_id")==-gid and isinstance(p.get("id"),int)]
               print("Sample size:",len(items))
+              snapshot=[]
               for p in items:
                   metrics={k:p[k]["count"] for k in ("views","likes","comments","reposts") if isinstance(p.get(k),dict) and isinstance(p[k].get("count"),int)}
                   date=datetime.fromtimestamp(p["date"],timezone.utc).isoformat() if isinstance(p.get("date"),int) else None
-                  print("Public post:",json.dumps(dict(id=p["id"],date=date,pinned=bool(p.get("is_pinned")),**metrics)))
-              if items:
+                  record=dict(id=p["id"],date=date,pinned=bool(p.get("is_pinned")),**metrics)
+                  snapshot.append(record)
+                  print("Public post:",json.dumps(record))
+              from pathlib import Path
+              Path("vk-public-metrics.json").write_text(json.dumps(dict(collected_at=datetime.now(timezone.utc).isoformat(),community_id=gid,members_count=rows[0].get("members_count"),wall_post_count=wall.get("count"),sample_limit=20,posts=snapshot),ensure_ascii=False,indent=2),encoding="utf-8")
+              if items and os.environ.get("CHECK_EVENT")!="schedule":
                   newest=max(items,key=lambda p:p.get("date",0))
                   comments=call("wall.getComments",owner_id=-gid,post_id=newest["id"],count=1,need_likes=0)
                   if isinstance(comments,dict):
                       print("Latest post comment count:",comments.get("count"))
-          call("photos.getAlbums",owner_id=-gid,count=1)
-          call("stats.get",group_id=gid,interval="day",intervals_count=1)
+          if os.environ.get("CHECK_EVENT")!="schedule":
+              call("photos.getAlbums",owner_id=-gid,count=1)
+              call("stats.get",group_id=gid,interval="day",intervals_count=1)
           print("Service check complete. No writes. No personal data or secret values logged.")
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowera-vk-public-metrics
+          path: vk-public-metrics.json
+          if-no-files-found: error
+          retention-days: 30
