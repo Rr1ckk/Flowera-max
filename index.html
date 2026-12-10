@@ -950,6 +950,18 @@ button{appearance:none;-webkit-appearance:none}
 #urgentnotice{border-left:3px solid #c88a58;padding:10px 12px;font-size:14px;margin:12px 0}
 @media(prefers-color-scheme:dark){.special-order{background:#252b26;color:#efe8d8;border-color:#505b51}.special-order small{color:#cccfc4}.special-order .special-icon{color:#d7a57e}}
 </style>
+<style id="flowera-dates-style">
+.remember-home{display:block;width:100%;text-align:left;padding:16px;margin:12px 0;border-radius:18px;background:#253326;color:#efe8d8}
+.remember-home span{display:block;font-size:13px;margin-top:4px}.remember-home strong{font-size:17px}
+#remember{max-width:760px;margin:auto;padding:16px}
+#remember .remember-intro{background:#253326;color:#efe8d8;padding:18px;border-radius:18px;margin:14px 0}
+#remember .remember-intro h3{margin:0 0 8px;font-size:23px}#remember .remember-intro p{margin:0;color:#efe8d8}
+#remember form{display:grid;gap:8px}#remember input,#remember select{min-height:46px}
+#remember .date-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+#remember .date-row strong{display:block;overflow-wrap:anywhere}
+#remember .date-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#remember .date-actions button{min-height:44px;flex:1 1 120px}
+</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -976,6 +988,7 @@ button{appearance:none;-webkit-appearance:none}
   <button class="special-order" type="button" onclick="openPickerMode(true)"><span class="special-icon" aria-hidden="true">↯</span><strong>Я опять забыл</strong><small>Цветы нужны срочно? Начнём с выбора.</small></button>
   <button class="special-order" type="button" onclick="showSection('photoorder')"><span class="special-icon" aria-hidden="true">▧</span><strong>Хочу такой же</strong><small>Покажите флористу фото букета мечты.</small></button>
  </div>
+ <button class="remember-home" type="button" onclick="showSection('remember')"><strong>Flowera помнит ♡</strong><span>Важные даты. Без «ой, сегодня же!»</span></button>
  <section class="budget-collections" aria-labelledby="budget-title">
   <h2 id="budget-title">Цветы на любую сумму</h2>
   <div id="budgetcollections" class="budget-grid"></div>
@@ -1012,6 +1025,21 @@ button{appearance:none;-webkit-appearance:none}
   <a id="pickerchat" class="picker-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Лучше спрошу флориста</a>
   <a id="urgentcall" class="picker-chat hidden" href="tel:+79050351489">Позвонить в Flowera</a>
   <p class="price-notice">Подбор ориентировочный. Наличие и окончательную цену подтвердит менеджер.</p>
+ </section>
+ <section id="remember" class="panel hidden">
+  <div class="screen-heading"><button class="secondary" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Flowera помнит</h2><span></span></div>
+  <div class="remember-intro"><h3>Помнить о близких — красиво.</h3><p>Сохраните важную дату и добавьте её в календарь.</p></div>
+  <form id="rememberform">
+   <label for="remembername">Что за повод?</label><input id="remembername" maxlength="80" required placeholder="Например, день рождения мамы" autocomplete="off">
+   <label for="rememberdate">Ближайшая дата</label><input id="rememberdate" type="date" required>
+   <label for="rememberlead">Напомнить заранее</label><select id="rememberlead"><option value="1">За 1 день</option><option value="3" selected>За 3 дня</option><option value="5">За 5 дней</option><option value="7">За 7 дней</option></select>
+   <label><input id="rememberannual" type="checkbox" checked style="width:auto;min-height:0"> Повторять ежегодно</label>
+   <button class="primary" type="submit">Сохранить дату</button>
+  </form>
+  <p id="rememberstatus" class="note" role="status" aria-live="polite"></p>
+  <h3>Мои важные даты</h3><div id="rememberlist"></div>
+  <p class="note">Даты хранятся только в этом браузере. Flowera не получает их и не отправляет уведомления. Для напоминаний добавьте файл .ics в календарь телефона и проверьте настройки уведомлений. Если MAX не открывает файл, воспользуйтесь обычным браузером или добавьте событие вручную.</p>
+  <p class="note">Удаление даты здесь не удаляет событие из календаря телефона. Изменить или удалить его можно в самом календаре.</p>
  </section>
  <section id="photoorder" class="panel hidden">
   <div class="screen-heading"><button class="secondary" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Хочу такой же</h2><span></span></div>
@@ -1096,13 +1124,14 @@ button{appearance:none;-webkit-appearance:none}
  <div class="profile-heading"><div class="profile-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg></div><div><h3>О, свои!</h3><p>Рады видеть вас в Flowera</p></div></div>
  <div class="profile-menu">
  <a href="#cart" onclick="event.preventDefault();showSection('cart')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2.5 11h-13L3 9ZM7 9l5-6 5 6M9 13v4m6-4v4"/></svg><span><strong>Моя корзина</strong><small>Что уже присмотрели</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+ <a href="#remember" onclick="event.preventDefault();showSection('remember')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span><strong>Flowera помнит</strong><small>Мои важные даты</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
  <a href="#favorites" onclick="event.preventDefault();showSection('favorites')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg><span><strong>Избранное</strong><small>То, к чему лежит сердце</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
  <a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span><strong>Написать нам</strong><small>Мы живые. И на связи.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
  <a href="#about" onclick="event.preventDefault();showSection('about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span><strong>О нас</strong><small>Цветы рядом. Мы тоже.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.3</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.4</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
@@ -1217,17 +1246,18 @@ function renderCart(){
 document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntries().length||!window.confirm("Точно убираем все букеты?"))return;Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();toast("Корзина очищена")});
 document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
- const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker","photoorder"];
+ const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember"];
  if(id==="resultscreen"&&!document.getElementById("ordertext").value.trim())id="checkout";
  if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
  if(id!=="home-shortcuts"&&!screens.includes(id))return;
  if(id==="photoorder")renderPhotoRequest();
+ if(id==="remember")renderRemember();
  const isHome=id==="home-shortcuts";
  document.getElementById("homeheader").classList.toggle("hidden",!isHome);
  document.getElementById("home-shortcuts").classList.toggle("hidden",!isHome);
  document.querySelector("main").classList.toggle("hidden",isHome);
  screens.forEach(screen=>document.getElementById(screen).classList.toggle("hidden",screen!==id));
- const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:id==="about"?"profile":(id==="bouquetpicker"||id==="photoorder")?"home-shortcuts":id;
+ const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:(id==="about"||id==="remember")?"profile":(id==="bouquetpicker"||id==="photoorder")?"home-shortcuts":id;
  document.querySelectorAll(".bottom-nav button").forEach(button=>{
   const selected=button.dataset.screen===activeScreen;
   button.classList.toggle("nav-active",selected);
@@ -1378,6 +1408,76 @@ function setupReferenceHome(){
  });
 }
 
+
+
+const REMEMBER_KEY="flowera_dates_v1";
+function validRememberDate(s){
+ if(typeof s!=="string"||!/^20\d{2}-\d{2}-\d{2}$/.test(s))return false;
+ const d=new Date(s+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;
+}
+function validRememberEntry(x){return Boolean(x&&typeof x.id==="string"&&/^[a-zA-Z0-9-]{1,80}$/.test(x.id)&&typeof x.name==="string"&&x.name.trim()&&x.name.length<=80&&validRememberDate(x.date)&&[1,3,5,7].includes(x.lead)&&typeof x.annual==="boolean")}
+function nextRememberDate(x,today){
+ if(!validRememberEntry(x)||!validRememberDate(today))return null;
+ if(!x.annual)return x.date>=today?x.date:null;
+ for(let y=Math.max(+x.date.slice(0,4),+today.slice(0,4));y<2100;y++){
+  const d=String(y)+x.date.slice(4);if(validRememberDate(d)&&d>=today&&d>=x.date)return d;
+ }return null;
+}
+function icsEscape(s){return String(s).replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,")}
+function icsFold(line){
+ const encoder=new TextEncoder();let out="",part="",length=0;
+ for(const ch of line){const n=encoder.encode(ch).length;if(length+n>75){out+=part+"\r\n";part=" ";length=1}part+=ch;length+=n}return out+part;
+}
+function rememberCalendar(x,today,now){
+ const date=nextRememberDate(x,today);if(!date)return null;
+ const end=new Date(date+"T00:00:00Z");end.setUTCDate(end.getUTCDate()+1);
+ const compact=s=>s.replace(/-/g,"");
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Flowera//Important dates//RU","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+x.id+"@flowera.local","DTSTAMP:"+now.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z"),"DTSTART;VALUE=DATE:"+compact(date),"DTEND;VALUE=DATE:"+compact(end.toISOString().slice(0,10)),"SUMMARY:"+icsEscape(x.name),"DESCRIPTION:Цветы к важной дате: https://rr1ckk.github.io/Flowera-max/"];
+ if(x.annual)lines.push("RRULE:FREQ=YEARLY");
+ lines.push("BEGIN:VALARM","TRIGGER:-P"+x.lead+"D","ACTION:DISPLAY","DESCRIPTION:Важная дата скоро. Пора подумать о цветах.","END:VALARM","END:VEVENT","END:VCALENDAR");
+ return lines.map(icsFold).join("\r\n")+"\r\n";
+}
+function readRemember(){try{const v=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"[]");return Array.isArray(v)?v.filter(validRememberEntry).slice(0,100):[]}catch{return []}}
+let rememberEntries=readRemember();
+function persistRemember(next){try{localStorage.setItem(REMEMBER_KEY,JSON.stringify(next));rememberEntries=next;return true}catch{return false}}
+function rememberToday(){return cityClock(new Date()).date}
+function rememberStatus(message){document.getElementById("rememberstatus").textContent=message}
+function renderRemember(){
+ const today=rememberToday(),list=document.getElementById("rememberlist"),dateField=document.getElementById("rememberdate");
+ dateField.min=today;dateField.max="2099-12-31";list.replaceChildren();
+ const ordered=rememberEntries.map(x=>({x,date:nextRememberDate(x,today)})).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+ if(!ordered.length){const empty=document.createElement("p");empty.className="note";empty.textContent="Пока пусто. У хороших поводов есть место.";list.append(empty)}
+ for(const {x,date} of ordered){
+  const row=document.createElement("article");row.className="date-row";
+  const title=document.createElement("strong");title.textContent=x.name;
+  const detail=document.createElement("p");detail.className="note";detail.textContent=(date?date.split("-").reverse().join("."):"Дата прошла")+" · за "+x.lead+" дн."+(x.annual?" · ежегодно":"");
+  const actions=document.createElement("div");actions.className="date-actions";
+  const button=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=label;b.addEventListener("click",fn);actions.append(b);return b};
+  button("В календарь",()=>downloadRemember(x.id)).disabled=!date;
+  button("Подобрать цветы",()=>openPickerMode(false));
+  button("Удалить",()=>{if(!window.confirm("Удалить дату из Flowera?"))return;if(persistRemember(rememberEntries.filter(y=>y.id!==x.id))){renderRemember();rememberStatus("Дата удалена из Flowera.")}else rememberStatus("Не удалось удалить дату.")});
+  row.append(title,detail,actions);list.append(row);
+ }
+}
+function downloadRemember(id){
+ const x=rememberEntries.find(y=>y.id===id);if(!x)return;
+ const content=rememberCalendar(x,rememberToday(),new Date());if(!content)return;
+ try{
+  const url=URL.createObjectURL(new Blob([content],{type:"text/calendar;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="flowera-date.ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  rememberStatus("Файл подготовлен. Откройте его в календаре и проверьте напоминание. Если скачивание недоступно, добавьте дату вручную.");
+ }catch{rememberStatus("Не удалось открыть файл. Добавьте дату в календарь вручную.")}
+}
+document.getElementById("rememberform").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=document.getElementById("remembername").value.trim(),date=document.getElementById("rememberdate").value,lead=Number(document.getElementById("rememberlead").value),annual=document.getElementById("rememberannual").checked;
+ const id=globalThis.crypto?.randomUUID?.()||"date-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+ const entry={id,name,date,lead,annual};
+ if(!validRememberEntry(entry)||date<rememberToday()){rememberStatus("Укажите название и будущую дату или сегодня.");return}
+ if(rememberEntries.length>=100){rememberStatus("Сохранено 100 дат. Удалите ненужную.");return}
+ if(!persistRemember([...rememberEntries,entry])){rememberStatus("Браузер не разрешил сохранить дату. Добавьте её в календарь вручную.");return}
+ e.target.reset();renderRemember();rememberStatus("Дата сохранена на этом устройстве. Нажмите «В календарь», чтобы настроить напоминание.");
+});
 
 function openPickerMode(urgent){
  const mode=urgent===true;

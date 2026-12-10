@@ -84,3 +84,30 @@ test("urgent mode reuses real catalog picker and keeps availability disclaimer",
  assert.deepEqual(seen,["render","bouquetpicker","render","bouquetpicker"]);
  assert.match(html,/Это подборка из каталога, а не остатки в магазине/);
 });
+
+const reminder=vm.runInNewContext(slice("const REMEMBER_KEY=","function readRemember(")+"\n({validRememberDate,validRememberEntry,nextRememberDate,rememberCalendar})",{TextEncoder});
+test("remember dates handle annual rollover, leap days and expired one-off events",()=>{
+ const x={id:"abc-123",name:"День рождения мамы",date:"2026-12-15",lead:3,annual:true};
+ assert.equal(reminder.nextRememberDate(x,"2026-12-10"),"2026-12-15");
+ assert.equal(reminder.nextRememberDate(x,"2026-12-16"),"2027-12-15");
+ assert.equal(reminder.nextRememberDate({...x,annual:false},"2026-12-16"),null);
+ assert.equal(reminder.nextRememberDate({...x,date:"2028-02-29"},"2029-03-01"),"2032-02-29");
+ assert.equal(reminder.validRememberDate("2026-02-30"),false);
+ assert.equal(reminder.validRememberEntry({...x,lead:999}),false);
+});
+test("calendar event has valid dates, recurrence and alarm; escapes injected lines",()=>{
+ const x={id:"abc-123",name:"Праздник, мамы;\nEND:VEVENT",date:"2026-12-31",lead:5,annual:true};
+ const result=reminder.rememberCalendar(x,"2026-12-10",new Date("2026-12-10T12:00:00Z"));
+ assert.match(result,/DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101/);
+ assert.match(result,/RRULE:FREQ=YEARLY/);assert.match(result,/TRIGGER:-P5D/);
+ assert.equal(result.split("\r\n").filter(l=>l==="END:VEVENT").length,1);
+ assert.ok(result.includes("SUMMARY:Праздник\\, мамы\\;\\nEND:VEVENT"));
+ const long=reminder.rememberCalendar({...x,name:"я".repeat(80),annual:false},"2026-12-10",new Date("2026-12-10T12:00:00Z"));
+ assert.doesNotMatch(long,/RRULE:/);assert.ok(long.split("\r\n").every(l=>Buffer.byteLength(l)<=75));
+});
+test("reminder screen separates local storage from calendar notifications",()=>{
+ assert.match(html,/Даты хранятся только в этом браузере/);
+ assert.match(html,/Flowera не получает их и не отправляет уведомления/);
+ assert.match(script,/localStorage\.setItem\(REMEMBER_KEY,JSON\.stringify\(next\)\)/);
+ assert.match(script,/renderRemember\(\);/);
+});
