@@ -1,0 +1,74 @@
+name: Flowera — новогодний пост VK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flowera-vk-nobilis-post.yml']
+permissions:
+  contents: read
+concurrency:
+  group: flowera-vk-wall
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check campaign and publish once
+        env:
+          VK_COMMUNITY_TOKEN: ${{ secrets.VK_COMMUNITY_TOKEN }}
+          VK_SERVICE_TOKEN: ${{ secrets.VK_SERVICE_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, urllib.parse, urllib.request, urllib.error
+          from datetime import datetime, timedelta, timezone
+          path=".github/workflows/flowera-vk-nobilis-post.yml"
+          before=os.environ["BEFORE"]
+          assert re.fullmatch(r"[0-9a-f]{40}",before) and before!="0"*40
+          subprocess.run(["git","cat-file","-e",before+"^{commit}"],check=True)
+          if subprocess.run(["git","show",before+":"+path],capture_output=True).returncode==0:
+              raise SystemExit("Already released; refusing duplicate")
+          gid=243301102
+          link="https://rr1ckk.github.io/Flowera-max/?bouquet=78126530"
+          catalog=json.loads(pathlib.Path("data/flowera-catalog-draft.json").read_text())
+          p=next(x for x in catalog["products"] if str(x["productId"])=="78126530")
+          assert p["isActive"] is True and p.get("isArchived") is not True and p["reviewStatus"]=="price_approved" and p["floweraPrice"]==1950
+          assert "78126530" not in set(map(str,catalog.get("hiddenProductIds",[])))
+          service=os.environ["VK_SERVICE_TOKEN"]
+          community=os.environ["VK_COMMUNITY_TOKEN"]
+          assert service and community
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def call(method,token,**params):
+              req=urllib.request.Request("https://api.vk.com/method/"+method,data=urllib.parse.urlencode(dict(params,access_token=token,v="5.199")).encode(),headers={"User-Agent":"FloweraCampaign/1.0"},method="POST")
+              try:
+                  with opener.open(req,timeout=20) as res: body=json.loads(res.read(4*1024*1024))
+              except urllib.error.HTTPError as e: raise SystemExit(method+": HTTP "+str(e.code))
+              except Exception: raise SystemExit(method+": request uncertain; do not retry blindly")
+              if not isinstance(body,dict) or "error" in body or "response" not in body:
+                  err=body.get("error",{}) if isinstance(body,dict) else {}
+                  code=err.get("error_code") if isinstance(err,dict) else None
+                  raise SystemExit(method+": API error "+str(code if isinstance(code,int) else "unknown"))
+              print(method+": OK")
+              return body["response"]
+          for key in (service,community):
+              g=call("groups.getById",key,group_ids="flowera_ulsk")
+              rows=g.get("groups",[]) if isinstance(g,dict) else g
+              assert isinstance(rows,list) and len(rows)==1 and rows[0].get("id")==gid and rows[0].get("screen_name")=="flowera_ulsk"
+          wall=call("wall.get",service,owner_id=-gid,count=100,filter="owner")
+          assert isinstance(wall,dict) and isinstance(wall.get("items"),list)
+          if any(link in str(x.get("text","")) or any(a.get("type")=="link" and a.get("link",{}).get("url")==link for a in x.get("attachments",[]) if isinstance(a,dict)) for x in wall["items"]):
+              raise SystemExit("Campaign link already present; no duplicate")
+          message="Новый год. В компактной комплектации. 🎄\n\nКогда хочется праздника, но ставить ещё одну ёлку — перебор.\n\n«Снежный нобилис» — 1 950 ₽.\n\nПринимаем новогодние предзаказы.\n\nЗаказать:\n"+link+"\n\n📍 Проспект Столыпина, 3\n📞 +7 (905) 035-14-89\n\nFlowera — цветы рядом. И праздник тоже."
+          # Send only the agreed text and link. No unsupported photo attachment or paid promotion.
+          result=call("wall.post",community,owner_id=-gid,from_group=1,message=message,guid="flowera-nobilis-20261211")
+          if not isinstance(result,dict) or not isinstance(result.get("post_id"),int):
+              raise SystemExit("Post response uncertain; do not retry")
+          print("Post published: https://vk.ru/wall-"+str(gid)+"_"+str(result["post_id"]))
+          PY
