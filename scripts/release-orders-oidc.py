@@ -1,0 +1,189 @@
+"""Manual deployment against the existing Flowera cabinet and its OIDC federation."""
+import base64
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+FID = "d4ebrvmkuoghtbka22dc"
+FOLDER = "b1gjt1k44vium5o01gkh"
+RUNTIME_ACCOUNT = "aje7q4aeuj58p13srq4v"
+DEPLOY_ACCOUNT = "ajeou16ip4l9s0eck3a0"
+AUDIENCE = "https://github.com/Rr1ckk"
+SUBJECT = "repo:Rr1ckk@160657872/Flowera-max@1476055789:ref:refs/heads/main"
+ORIGIN = "https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net"
+STOREFRONT = "https://rr1ckk.github.io"
+FUNCTION = "https://serverless-functions.api.cloud.yandex.net/functions/v1"
+OPERATIONS = "https://operation.api.cloud.yandex.net/operations"
+KEYS = ("runtime", "entrypoint", "resources", "executionTimeout", "serviceAccountId", "environment",
+        "namedServiceAccounts", "concurrency", "connectivity", "secrets", "logOptions", "storageMounts",
+        "asyncInvocationConfig", "tmpfsSize", "mounts", "metadataOptions")
+ID = r"[a-z0-9]{20}"
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+
+
+opener = urllib.request.build_opener(NoRedirect())
+
+
+def request(url, token, data=None, form=False):
+    headers = {"Authorization": "Bearer " + token} if token else {}
+    if data is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded" if form else "application/json"
+        data = (urllib.parse.urlencode(data) if form else json.dumps(data)).encode()
+    with opener.open(urllib.request.Request(url, headers=headers, data=data), timeout=20) as response:
+        return json.load(response)
+
+
+def oidc():
+    url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience": AUDIENCE})
+    jwt = request(url, os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])["value"]
+    part = jwt.split(".")[1]
+    claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+    if (claims.get("iss"), claims.get("aud"), claims.get("sub")) != ("https://token.actions.githubusercontent.com", AUDIENCE, SUBJECT):
+        raise ValueError("Federation claims changed")
+    return request("https://auth.yandex.cloud/oauth/token", "", {
+        "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+        "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+        "audience": DEPLOY_ACCOUNT, "subject_token": jwt,
+        "subject_token_type": "urn:ietf:params:oauth:token-type:id_token"
+    }, form=True)["access_token"]
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def settings(version):
+    return {key: version[key] for key in KEYS if version.get(key) not in (None, {}, [])}
+
+
+def smoke(orders):
+    probes = [("/cabinet", "GET", {}, 200)]
+    if orders:
+        probes += [("/cabinet/orders", "GET", {}, 303), ("/api/orders", "POST", {}, 403),
+                   ("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 204)]
+    for path, method, headers, expected in probes:
+        try:
+            with opener.open(urllib.request.Request(ORIGIN + path, method=method, headers=headers), timeout=10) as response:
+                status = response.status
+                if method == "OPTIONS" and response.headers.get("Access-Control-Allow-Origin") != STOREFRONT:
+                    return False
+        except urllib.error.HTTPError as error:
+            status = error.code
+        except OSError:
+            return False
+        if status != expected:
+            return False
+    return True
+
+
+def main():
+    mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
+    require(mode in {"preflight", "activate", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    if mode != "preflight":
+        require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
+    token = oidc()
+
+    def cloud(path, data=None):
+        return request(FUNCTION + path, token, data)
+
+    def latest():
+        return cloud("/versions:byTag?" + urllib.parse.urlencode({"functionId": FID, "tag": "$latest"}))
+
+    def version(version_id):
+        value = cloud("/versions/" + version_id)
+        require(value.get("id") == version_id and value.get("functionId") == FID and value.get("status") == "ACTIVE",
+                "Version belongs to another function or is unavailable.")
+        return value
+
+    def create(source_settings, content):
+        operation = cloud("/versions", {**source_settings, **content, "functionId": FID})
+        operation_id = operation.get("id", "")
+        require(re.fullmatch(ID, operation_id), "Missing operation ID. Inspect current Cloud state.")
+        for _ in range(45):
+            if operation.get("done"):
+                require("error" not in operation, "Cloud operation failed. Inspect its status before repeating.")
+                result = operation["response"]["id"]
+                require(re.fullmatch(ID, result) and latest().get("id") == result, "Latest version changed unexpectedly.")
+                return result
+            time.sleep(2)
+            operation = request(OPERATIONS + "/" + operation_id, token)
+        raise SystemExit("Operation timed out. Inspect Cloud state before repeating.")
+
+    current = version(expected)
+    function = cloud("/functions/" + FID)
+    require(function.get("name") == "flowera-cabinet" and function.get("folderId") == FOLDER and latest().get("id") == expected,
+            "Live function or baseline differs.")
+    require(current.get("runtime") == "nodejs22" and current.get("entrypoint") == "index.handler"
+            and current.get("serviceAccountId") == RUNTIME_ACCOUNT and current.get("environment", {}).get("CABINET_ORIGIN") == ORIGIN,
+            "Unexpected cabinet runtime configuration.")
+    require(smoke(False), "Cabinet read-only smoke test failed.")
+    print("OIDC, current cabinet and immutable rollback source verified:", expected)
+    if mode == "preflight":
+        return
+    if mode == "rollback":
+        target = os.environ.get("ROLLBACK_VERSION", "")
+        require(re.fullmatch(ID, target) and target != expected, "Provide the previous immutable version ID.")
+        saved = version(target)
+        require(latest().get("id") == expected, "Concurrent release detected.")
+        restored = create(settings(saved), {"versionId": target, "description": "Flowera orders rollback"})
+        require(smoke(False), "Rollback created, cabinet smoke test failed.")
+        print("Rollback confirmed:", restored)
+        return
+
+    secret_id, secret_version = os.environ["LOCKBOX_ID"], os.environ["LOCKBOX_VERSION"]
+    digest = os.environ["BASELINE_SHA256"]
+    require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Verified Lockbox IDs required.")
+    archive = Path("reviewed-baseline/cabinet.zip")
+    require(re.fullmatch(r"[a-f0-9]{64}", digest) and hashlib.sha256(archive.read_bytes()).hexdigest() == digest,
+            "Baseline ZIP differs from reviewed artifact.")
+    lockbox = "https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets/"
+    metadata = request(lockbox + secret_id, token)
+    bindings = request(lockbox + secret_id + ":listAccessBindings", token)
+    require(metadata.get("folderId") == FOLDER and metadata.get("status") == "ACTIVE" and
+            any(item.get("roleId") == "lockbox.payloadViewer" and item.get("subject", {}).get("id") == RUNTIME_ACCOUNT
+                for item in bindings.get("accessBindings", [])), "Existing runtime Lockbox access was not confirmed.")
+    candidate_settings = settings(current)
+    names = ("FLOWERA_BOT_TOKEN", "FLOWERA_ORDER_OWNER_IDS", "FLOWERA_ORDER_FLORIST_IDS", "FLOWERA_ORDER_RATE_SECRET")
+    candidate_settings["secrets"] = [ref for ref in current.get("secrets", []) if ref["environmentVariable"] not in names]
+    candidate_settings["secrets"] += [
+        {"id": secret_id, "versionId": secret_version, "key": name, "environmentVariable": name} for name in names
+    ]
+    with tempfile.TemporaryDirectory() as work:
+        package = Path(work) / "orders.zip"
+        subprocess.run(["python3", "scripts/build-orders-cloud-candidate.py", str(archive), str(package)], check=True)
+        content = base64.b64encode(package.read_bytes()).decode()
+    require(latest().get("id") == expected, "Concurrent release detected.")
+    new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
+    print("Created cabinet version:", new)
+    for _ in range(5):
+        if smoke(True):
+            print("Gateway and anonymous cabinet smoke tests passed.")
+            return
+        time.sleep(4)
+    require(latest().get("id") == new, "Smoke failed and latest changed. Inspect before rollback.")
+    restored = create(settings(current), {"versionId": expected, "description": "Flowera orders automatic rollback"})
+    require(smoke(False), "Previous version copied, cabinet health unconfirmed.")
+    raise SystemExit("Release smoke failed. Previous cabinet restored as " + restored)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except urllib.error.HTTPError as error:
+        raise SystemExit("Cloud request failed with HTTP " + str(error.code) + ". Inspect state before retry.") from None
+    except (OSError, ValueError, KeyError, IndexError, subprocess.CalledProcessError):
+        raise SystemExit("Release could not be confirmed. Check inputs and current Cloud state.") from None

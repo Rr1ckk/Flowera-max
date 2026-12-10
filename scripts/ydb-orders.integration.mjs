@@ -15,7 +15,7 @@ assert.ok(await driver.ready(20000));
 const run = createOrderQuery(driver, sdk);
 const query = (sql, params) => run(sql, params).catch(error => {console.error(error.issues ?? error); throw error;});
 try {
-  const schema = readFileSync(new URL("../deploy/flowera-orders.yql", import.meta.url), "utf8") + `
+  const schema = ["flowera-orders.yql","flowera-orders-launch.yql"].map(name => readFileSync(new URL("../deploy/" + name, import.meta.url), "utf8")).join("\n") + `
 CREATE TABLE staff_accounts (employee_id Utf8, name Utf8, active Bool, role Utf8, password_version Uint64, PRIMARY KEY(employee_id));
 CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));`;
   for (const ddl of schema.split(";").map(sql => sql.trim()).filter(Boolean)) {
@@ -36,23 +36,33 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
   const store = createYdbOrders(query);
   const cabinet = "https://cabinet.example.invalid", shop = "https://shop.example.invalid";
   let fail = true;
+  const deliveredTo = [];
   const notifications = [];
   const api = createCloudOrders({
     store,
     staff:createYdbStaff({run:query, attempt:async () => true}),
     storefrontOrigin:shop, cabinetOrigin:cabinet,
     tokenOf:event => event.cookies?.[0],
-    notify:async text => {if (fail) throw Error("synthetic delivery error"); notifications.push(text)},
+    rateSecret:"synthetic-local-only-order-rate-secret",
+    notifications:{owners:[1,2],florists:{"test-florist":3},send:async (id,text) => {
+      if (fail && id === 2) throw Error("synthetic delivery error");
+      deliveredTo.push(id);notifications.push(text);
+    }},
     catalog:{products:[{productId:"42",name:"Тестовый букет",floweraPrice:1234,isActive:true,
       reviewStatus:"price_approved",floweraCategory:"Букеты",images:["https://image.example.invalid/test"]}]}
   });
-  function event(rawPath, method, headers, body, token) {
-    return {version:"2.0", rawPath, requestContext:{http:{method}}, headers, body, cookies:token ? [token] : []};
+  function event(rawPath, method, headers, body, token, sourceIp = "192.0.2.1") {
+    return {version:"2.0", rawPath, requestContext:{http:{method,sourceIp}}, headers, body, cookies:token ? [token] : []};
   }
-  const post = input => api.route(event("/api/orders","POST",{origin:shop,"content-type":"application/json"},JSON.stringify(input)));
+  let ip=1;
+  const post = (input, sourceIp="192.0.2." + ip++) => api.route(event("/api/orders","POST",{origin:shop,"content-type":"application/json","x-forwarded-for":"203.0.113.9"},JSON.stringify(input),undefined,sourceIp));
+  const cabinetPost = (body, token) => api.route(event("/cabinet/orders","POST",
+    {origin:cabinet,"content-type":"application/x-www-form-urlencoded"},new URLSearchParams(body).toString(),token));
+  assert.equal((await cabinetPost({duty:"open",employee:"test-florist",shift:""},staffToken)).statusCode,303);
+  assert.equal((await cabinetPost({duty:"open",employee:"test-florist",shift:""},staffToken)).statusCode,409);
   const order = {key:randomUUID(), items:[{id:"42",quantity:1,price:123400}], phone:"+7 000 000-00-00", method:"Самовывоз", comment:"<script>test</script>"};
   assert.equal((await api.route(event("/api/orders","OPTIONS",{origin:shop}))).statusCode, 204);
-  assert.equal((await post({...order,method:"Доставка"})).statusCode, 400);
+  assert.equal((await post({...order,method:"Доставка",address:"Вымышленный адрес"})).statusCode, 400);
   const price = await post({...order,items:[{...order.items[0],price:100}]});
   assert.equal(JSON.parse(price.body).error,"PRICE_CHANGED");
   const duplicates = await Promise.all([post(order), post(order)]);
@@ -65,7 +75,10 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
   assert.equal(JSON.parse((await post({...order,comment:"changed"})).body).error,"KEY_CONFLICT");
   const lastItem = await Promise.all([post({...order,key:randomUUID()}),post({...order,key:randomUUID()})]);
   assert.deepEqual(lastItem.map(result => result.statusCode).sort(),[200,409]);
-  assert.equal(notifications.length,0);
+  assert.deepEqual(deliveredTo.sort(),[1,1,3,3]);
+  const spam = "192.0.2.200";
+  for (let count=0;count<8;count++) assert.equal((await post({},spam)).statusCode,400);
+  assert.equal((await post({},spam)).statusCode,429);
   await query("UPDATE flowera_orders SET notify_after=CurrentUtcTimestamp();");
   fail = false;
   assert.equal(await api.deliver(),true);
@@ -79,11 +92,6 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
   assert.match(list.body,/Тестовый букет/);
   assert.match(list.body,/&lt;script&gt;test&lt;\/script&gt;/);
   assert.match(list.body,/Оплата после подтверждения/);
-  assert.doesNotMatch((await openCabinet(staffToken)).body,/Тестовый букет/);
-  const assign = await api.route(event("/cabinet/orders","POST",
-    {origin:cabinet,"content-type":"application/x-www-form-urlencoded"},
-    new URLSearchParams({id:order.key,florist:"test-florist"}).toString(),managerToken));
-  assert.equal(assign.statusCode,303);
   const assigned = await openCabinet(staffToken);
   assert.match(assigned.body,/Тестовый букет/);
   assert.doesNotMatch(assigned.body,/0000000000|&lt;script&gt;test/);
@@ -94,9 +102,31 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
   assert.equal((await update("received","confirmed")).statusCode,303);
   assert.equal((await update("received","confirmed")).statusCode,409);
   assert.match((await openCabinet(managerToken)).body,/согласуйте оплату/);
-  assert.equal((await update("confirmed","cancelled",managerToken)).statusCode,303);
-  assert.equal((await post({...order,key:randomUUID()})).statusCode,200);
-  assert.equal((await query("SELECT * FROM flowera_orders;")).length,3);
+  assert.equal((await update("confirmed","ready")).statusCode,303);
+  assert.equal((await update("ready","courier",managerToken)).statusCode,409);
+  const sale={sale:"SYNTH-42",product:"42",quantity:"1"};
+  assert.equal((await cabinetPost(sale,staffToken)).statusCode,403);
+  assert.equal((await cabinetPost(sale,managerToken)).statusCode,303);
+  assert.equal((await cabinetPost(sale,managerToken)).statusCode,303);
+  assert.equal((await cabinetPost({...sale,quantity:"2"},managerToken)).statusCode,409);
+  assert.equal((await update("ready","cancelled",managerToken)).statusCode,303);
+  assert.equal((await post({...order,key:randomUUID()})).statusCode,409);
+  const shift=await store.duty(session);
+  assert.equal((await cabinetPost({duty:"close",employee:"test-florist",shift:shift.shift_id},staffToken)).statusCode,303);
+  assert.equal((await cabinetPost({reconcile:"42:1:0",available:"1"},managerToken)).statusCode,409);
+  assert.equal((await cabinetPost({reconcile:"42:0:0",available:"1"},managerToken)).statusCode,303);
+
+  const delivery={...order,key:randomUUID(),method:"Доставка",address:"Вымышленный адрес",recipientphone:"+70000000001"};
+  assert.equal((await post(delivery)).statusCode,200);
+  assert.equal((await store.list(session)).some(row=>row.order_id===delivery.key),false);
+  assert.equal((await cabinetPost({duty:"open",employee:"test-florist",shift:""},staffToken)).statusCode,303);
+  assert.equal((await store.list(session)).some(row=>row.order_id===delivery.key),true);
+  assert.equal((await cabinetPost({id:delivery.key,from:"received",to:"confirmed"},staffToken)).statusCode,303);
+  assert.equal((await cabinetPost({id:delivery.key,from:"confirmed",to:"ready"},staffToken)).statusCode,303);
+  assert.equal((await cabinetPost({id:delivery.key,from:"ready",to:"delivered"},managerToken)).statusCode,409);
+  assert.equal((await cabinetPost({id:delivery.key,from:"ready",to:"courier"},managerToken)).statusCode,303);
+  assert.equal((await cabinetPost({id:delivery.key,from:"courier",to:"delivered"},managerToken)).statusCode,303);
+  assert.equal((await query("SELECT order_id FROM flowera_orders;")).length,3);
   console.log("YDB integration passed with synthetic orders.");
 } finally {
   await driver.destroy();

@@ -62,7 +62,7 @@ export function createOrderService({catalog, loadCatalog, store, clock = () => n
       comment: text("comment", 1000), surprise: input.surprise === true, postcard: input.postcard === true
     };
     if (!contact.phone || !["Доставка", "Самовывоз"].includes(method) ||
-        (method === "Доставка" && !contact.address) ||
+        (method === "Доставка" && (!contact.address || !contact.recipientphone)) ||
         (contact.date && !/^\d{4}-\d{2}-\d{2}$/.test(contact.date)) ||
         (contact.time && (!contact.date || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(contact.time)))) {
       throw orderError("BAD_REQUEST");

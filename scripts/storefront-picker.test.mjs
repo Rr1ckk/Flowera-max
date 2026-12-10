@@ -166,12 +166,13 @@ test("holiday shelf selects five explicit active visible items and never invents
  assert.match(season,/"Цена уточняется"/);
 });
 
-test("recipient phone is optional and a supplied number is validated",()=>{
+test("delivery requires a recipient phone and offers a copy-from-customer action",()=>{
  const check=vm.runInNewContext(slice("function isOrderPhone(","function validateOrder(")+"\nrecipientPhoneError");
  assert.equal(check(""),"");
  assert.equal(check("+7 (900) 123-45-67"),"");
  assert.notEqual(check("123"),"");
- assert.doesNotMatch(html,/id="recipientphone"[^>]* required/);
+ assert.match(script,/field\("recipientphone"\)\.required=delivery/);
+ assert.match(html,/id="recipientself"/);
 });
 test("checkout keeps the existing stages and explains when payment happens",()=>{
  const screen=html.slice(html.indexOf('<section id="checkout"'),html.indexOf('<section id="resultscreen"'));
@@ -246,7 +247,7 @@ test("empty cart keeps readable paired colors in both themes and holiday heading
 });
 
 test("checkout submits to the order API and retains the pending submission on network failure",()=>{
- assert.match(script,/localStorage.setItem\(PENDING_ORDER_KEY,JSON.stringify\(pendingOrder\)\)/);
+ assert.match(script,/sessionStorage.setItem\(PENDING_ORDER_KEY,JSON.stringify\(pendingOrder\)\)/);
  assert.match(script,/fetch\(ORDER_API,/);
  assert.match(script,/response.ok&&typeof result.number==="string"/);
  assert.match(html,/id="ordernumber"/);

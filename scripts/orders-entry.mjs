@@ -21,18 +21,28 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   const store = createYdbOrders(run);
   const staff = createYdbStaff({run, attempt: () => baseStore.attempt()});
   const token = process.env.FLOWERA_BOT_TOKEN;
-  const employee = Number(process.env.FLOWERA_ORDER_MANAGER_ID);
-  const notify = token && Number.isSafeInteger(employee) && employee > 0 ? text => createMaxSender({token})(employee, text) : null;
+  const maxId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
+  const owners = (process.env.FLOWERA_ORDER_OWNER_IDS || "").split(",").map(value => value.trim()).filter(maxId).map(Number);
+  const legacyManager = process.env.FLOWERA_ORDER_MANAGER_ID;
+  if (maxId(legacyManager)) owners.push(Number(legacyManager));
+  const florists = Object.create(null);
+  for (const mapping of (process.env.FLOWERA_ORDER_FLORIST_IDS || "").split(",")) {
+    const [account, recipient] = mapping.trim().split(":");
+    if (/^[A-Za-z0-9_-]{1,80}$/.test(account) && maxId(recipient)) florists[account] = Number(recipient);
+  }
+  const notifications = token ? {owners, florists, send:createMaxSender({token})} : null;
+  const rateSecret = process.env.FLOWERA_ORDER_RATE_SECRET;
   const orders = createCloudOrders({
     store, staff, loadCatalog, cabinetOrigin:origin,
-    storefrontOrigin:process.env.FLOWERA_STOREFRONT_ORIGIN || "https://rr1ckk.github.io", tokenOf, notify
+    storefrontOrigin:process.env.FLOWERA_STOREFRONT_ORIGIN || "https://rr1ckk.github.io", tokenOf, notifications,
+    rateSecret:rateSecret?.length >= 32 ? rateSecret : null
   });
 
   const timer = !event.version && event.messages?.some(message =>
     message.event_metadata?.event_type === "yandex.cloud.events.serverless.triggers.TimerMessage");
   if (timer) {
     // Concurrent triggers share the database lease. Limit each invocation's work.
-    for (let count = 0; count < 5; count++) {
+    for (let count = 0; count < 2; count++) {
       try {if (!await orders.deliver()) break} catch {
         if (Date.now() >= nextAlerts) {
           console.error("Flowera order notification failed; pending order remains in YDB.");
