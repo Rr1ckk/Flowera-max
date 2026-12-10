@@ -250,3 +250,12 @@ test("empty cart keeps readable paired colors in both themes and holiday heading
  assert.doesNotMatch(season,/image\.onerror=fail/);
  assert.match(holiday,/holiday-heading\{[^}]*background:#253326/);
 });
+
+test("browser order has combined copy and chat navigation, no false submission, and phone fallback",()=>{
+ assert.match(html,/id="copyopenmax"/);
+ assert.match(html,/href="tel:\+79050351489">Нет MAX/);
+ assert.match(script,/if\(!await copyOrderText\(\)\)\{/);
+ assert.match(script,/Заявка скопирована, но ещё не отправлена/);
+ assert.match(script,/window\.location\.assign\("https:\/\/max\.ru\/id732811954585_bot"\)/);
+ assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
+});
