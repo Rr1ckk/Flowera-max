@@ -125,6 +125,59 @@ jobs:
           print("Database configuration present: "+str(isinstance(env.get("YDB_CONNECTION_STRING"),str) and env["YDB_CONNECTION_STRING"].startswith("grpcs://")))
           print("Expected environment names only: "+str(set(env)=={"CABINET_ORIGIN","YDB_CONNECTION_STRING"}))
           print("Marketing secret reference present: "+str(any(isinstance(s,dict) and s.get("environmentVariable")=="YANDEX_ANALYTICS_TOKEN" for s in current.get("secrets",[]))))
+          # Management metadata only. Never connect to the database from CI or print connection strings.
+          rm="https://resource-manager.api.cloud.yandex.net/resource-manager/v1"
+          ydb="https://ydb.api.cloud.yandex.net/ydb/v1"
+          def optional_get(url,label):
+              try:
+                  req=urllib.request.Request(url,headers={"Authorization":"Bearer "+result["access_token"]})
+                  with opener.open(req,timeout=20) as res: return json.load(res)
+              except urllib.error.HTTPError as e:
+                  print(label+": HTTP "+str(e.code)+" (metadata unavailable)")
+              except Exception:
+                  print(label+": metadata unavailable")
+              return None
+          runtime=current.get("serviceAccountId")
+          ci=os.environ["YC_SERVICE_ACCOUNT_ID"]
+          if runtime!="aje7q4aeuj58p13srq4v" or runtime==ci:
+              stop("Unexpected service account configuration.")
+          conn=env.get("YDB_CONNECTION_STRING","")
+          parsed=urllib.parse.urlparse(conn)
+          dbpath=urllib.parse.parse_qs(parsed.query).get("database",[])
+          if parsed.scheme!="grpcs" or not parsed.hostname or not parsed.hostname.endswith(".yandexcloud.net") or parsed.username or parsed.password or len(dbpath)!=1 or not re.fullmatch("/ru-central1/[a-z0-9]{20}/[a-z0-9]{20}",dbpath[0]):
+              stop("Database configuration format not verified.")
+          dbfolder,dbid=dbpath[0].split("/")[-2:]
+          if dbfolder!=folder: stop("Database is outside verified cabinet folder.")
+          db=optional_get(ydb+"/databases/"+dbid,"YDB management")
+          if db is not None:
+              if db.get("id")!=dbid or db.get("folderId")!=folder: stop("Unexpected database metadata.")
+              status=db.get("status")
+              print("Database status: "+(status if status in ("RUNNING","PROVISIONING","STOPPED","STARTING","STOPPING","ERROR","UPDATING","STATUS_UNSPECIFIED") else "other"))
+              print("Database serverless: "+str("serverlessDatabase" in db))
+          allowed_roles={"ydb.admin","ydb.editor","ydb.viewer","ydb.auditor","admin","editor","viewer","auditor","resource-manager.admin","resource-manager.editor","resource-manager.viewer"}
+          def show_acl(url,label):
+              items=[]
+              token=""
+              for _ in range(5):
+                  query={"pageSize":100}
+                  if token: query["pageToken"]=token
+                  data=optional_get(url+"?"+urllib.parse.urlencode(query),label)
+                  if data is None:return
+                  items.extend(data.get("accessBindings",[]))
+                  token=data.get("nextPageToken","")
+                  if not token:break
+              if token:
+                  print(label+": incomplete; no conclusion")
+                  return
+              for who,ident in (("cabinet runtime",runtime),("GitHub CI",ci)):
+                  roles=sorted({b.get("roleId") for b in items if b.get("subject",{}).get("id")==ident and b.get("roleId") in allowed_roles})
+                  print(label+" "+who+" direct data-related roles: "+(", ".join(roles) if roles else "none observed"))
+          show_acl(rm+"/folders/"+folder+":listAccessBindings","Folder ACL")
+          folder_meta=optional_get(rm+"/folders/"+folder,"Folder metadata")
+          if folder_meta is not None:
+              cloud=folder_meta.get("cloudId","")
+              if re.fullmatch("[a-z0-9]{20}",cloud):show_acl(rm+"/clouds/"+cloud+":listAccessBindings","Cloud ACL")
+          print("ACL inspection is metadata only; inherited roles and actual runtime query access are not proven.")
           # Version descriptions may contain private text. Classify known deployment families, never print raw descriptions.
           def family(v):
               d = str(v.get("description","")).lower()
