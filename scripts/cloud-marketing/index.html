@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Маркетинг · Flowera</title>
+<link rel="stylesheet" href="/cabinet/marketing/style.css"><script type="module" src="/cabinet/marketing/client.mjs"></script></head>
+<body><main>
+<header><img width="150" src="/cabinet/marketing/logo.svg" alt="Flowera"><a href="/cabinet">В кабинет</a></header>
+<h1>Маркетинг</h1>
+<p id="notice" role="status" aria-live="polite"></p>
+<section class="card"><h2>Новая история</h2>
+<form id="draft">
+<label>Баннер JPEG или PNG, до 1 МБ<input type="file" name="file" accept="image/jpeg,image/png" required></label>
+<div class="fields">
+<label>ID товара<input name="product" inputmode="numeric" pattern="[0-9]{1,20}" required></label>
+<label>Цена на баннере, ₽<input name="rubles" type="number" min="0.01" step="0.01" required></label>
+</div>
+<label>Дата и время, Ульяновск<input name="scheduled" type="datetime-local" required></label>
+<label>Заменить историю<select name="replaces" id="replaces"><option value="">Без замены</option></select></label>
+<button class="primary">Сохранить черновик</button>
+</form>
+</section>
+<section class="card"><h2>Календарь и очередь</h2><label>Дата, Ульяновск<input id="day" type="date"></label><button type="button" id="allDays">Все даты</button><div id="queue"></div></section>
+<section class="card"><h2>История и статистика VK</h2><div id="history"></div>
+<button type="button" id="import">Подключить «Снежный нобилис»</button></section>
+</main></body></html>

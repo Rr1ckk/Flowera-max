@@ -1,0 +1,15 @@
+CREATE TABLE marketing_queue (
+    queue_key Utf8 NOT NULL,
+    revision Utf8 NOT NULL,
+    payload Utf8 NOT NULL,
+    PRIMARY KEY (queue_key)
+);
+
+CREATE TABLE marketing_media (
+    digest Utf8 NOT NULL,
+    jpeg_base64 Utf8 NOT NULL,
+    PRIMARY KEY (digest)
+);
+
+INSERT INTO marketing_queue (queue_key, revision, payload)
+VALUES ('vk-stories'u, 'initial'u, '[]'u);

@@ -122,11 +122,61 @@ const store={session:async()=>true};
                 print(result.stderr[:1500])
                 stop("Marketing candidate tests failed.")
             print("Owner-only marketing, no anonymous reads, invalid period, cache and missing-secret tests: OK")
-        # Package only in local memory for integrity confirmation. Not deployed or published.
+        # Default build remains the existing analytics candidate. The queue
+        # candidate is only produced with an explicit local output argument.
+        queue_output = None
+        if len(sys.argv) > 1:
+            if len(sys.argv) != 3 or sys.argv[1] != "--queue-output":
+                stop("Usage: build-marketing-cloud-candidate.py [--queue-output FILE]")
+            queue_output = pathlib.Path(sys.argv[2])
+            index = replace_once(index, "exports.handler=async(event,context)=>{let driver;try{",
+                                 "async function invoke(event,context,timer=false){let driver;try{")
+            index = replace_once(index,
+                "return await route(event,makeStore(q=>driver.tableClient.withSession(s=>s.executeQuery(q)),s=>TypedData.createNativeObjects(s)),origin);",
+                """const store=makeStore(q=>driver.tableClient.withSession(s=>s.executeQuery(q)),s=>TypedData.createNativeObjects(s));
+ if(timer || event?.version==='2.0' && (event.rawPath==='/cabinet/marketing'||event.rawPath?.startsWith('/cabinet/marketing/'))){
+  const {TypedValues}=require('ydb-sdk');
+  const {createCloudQueue,marketingRoute,runScheduled}=await import('./cloud-marketing/cabinet.mjs');
+  const {createVkStories}=await import('./cloud-marketing/vk.mjs');
+  const run=async(sql,params)=>{
+   const bindings=Object.fromEntries(Object.entries(params).map(([k,v])=>['$'+k,TypedValues.utf8(v)]));
+   const result=await driver.tableClient.withSession(s=>s.executeQuery(sql,bindings));
+   if(!result.resultSets?.[0])throw Error('MARKETING_RESULT');
+   return TypedData.createNativeObjects(result.resultSets[0]);
+  };
+  if(timer)return await runScheduled(createCloudQueue(run),event);
+  return await marketingRoute(event,{origin,queue:createCloudQueue(run),
+   auth:async e=>{const t=tokenOf(e);const h=t&&digest(t);return h&&await store.session(h)?h:null},
+   legacyReader:()=>createVkStories(process.env.VK_COMMUNITY_TOKEN)});
+ }
+ return await route(event,store,origin);""")
+            index = replace_once(index, "exports.route=route;exports.makeStore=makeStore;",
+                "exports.handler=(event,context)=>invoke(event,context);\n"
+                "exports.marketingTimer=(event,context)=>invoke(event,context,true);\n"
+                "exports.route=route;exports.makeStore=makeStore;")
+            index = replace_once(index, "Яндекс Бизнес</span></div><p>'+links+'</p>",
+                'Яндекс Бизнес</span></div><p><a href="/cabinet/marketing">Истории VK и календарь</a></p><p>'+ "'+links+'</p>")
+            dependencies = json.loads(manifest)
+            dependencies["dependencies"]["sharp"] = "0.34.5"
+            manifest = json.dumps(dependencies).encode()
+            with tempfile.TemporaryDirectory() as tmp:
+                patched = pathlib.Path(tmp, "index.js")
+                patched.write_bytes(index)
+                if subprocess.run(["node", "--check", str(patched)]).returncode:
+                    stop("Queue candidate failed syntax check.")
+
+        # Package locally. No deployment or remote configuration changes.
         buf = io.BytesIO()
         with zipfile.ZipFile(buf,"w",compression=zipfile.ZIP_DEFLATED) as z:
             z.writestr("index.js",index)
             z.writestr("package.json",manifest)
             z.writestr("marketing-reader.mjs",reader)
+            if queue_output is not None:
+                for name in ("cabinet.mjs", "queue.mjs", "store.mjs", "vk.mjs", "index.html", "client.mjs", "style.css"):
+                    z.write(pathlib.Path("scripts/cloud-marketing", name), "cloud-marketing/" + name)
+                z.write("assets/flowera-logo-horizontal.svg", "cloud-marketing/logo.svg")
+        if queue_output is not None:
+            with queue_output.open("xb") as destination:
+                destination.write(buf.getvalue())
         print("Cloud candidate ZIP assembled; SHA256: "+hashlib.sha256(buf.getvalue()).hexdigest())
         print("No deployment performed.")
