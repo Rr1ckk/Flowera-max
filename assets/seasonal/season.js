@@ -14,7 +14,7 @@
   return /^\d{4}-\d{2}-\d{2}$/.test(config.from)&&/^\d{4}-\d{2}-\d{2}$/.test(config.through)&&today>=config.from&&today<=config.through?"newyear":"";
  }
 
- const holidayIds=["78128976","78126431","78130362","78126530"];
+ const holidayIds=["78126530","78126431","78030466","78128976","78130362"];
  function holidayItems(items,hidden){
   return holidayIds.map(id=>items.find(p=>String(p.productId)===id)).filter(p=>p&&p.isActive===true&&p.isArchived!==true&&!hidden.has(String(p.productId))&&typeof p.name==="string"&&p.name.trim()&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://")));
  }

@@ -1123,7 +1123,7 @@ button{appearance:none;-webkit-appearance:none}
  }
 }
 </style>
-<script defer src="assets/seasonal/season.js?v=7"></script>
+<script defer src="assets/seasonal/season.js?v=8"></script>
 </head>
 <body>
 <header id="homeheader">
@@ -1916,7 +1916,24 @@ async function loadCatalog(){
    next.push({id,name:p.name,price:Number(p.floweraPrice),composition:description,category:p.floweraCategory,description,images,image:images[0]});
   }
   if(data.products.length>0&&!next.length)throw new Error("no valid active offers");
-  next.sort((a,b)=>a.id==="78054940"?-1:b.id==="78054940"?1:0);
+  // Keep seasonal products first while the configured holiday collection is active.
+  let holidayActive=false;
+  try{
+   const preview=new URLSearchParams(location.search).get("season");
+   if(preview==="newyear")holidayActive=true;
+   else if(preview!=="off"){
+    const res=await fetch("./assets/seasonal/settings.json",{cache:"no-store"});
+    if(res.ok){
+     const config=await res.json();
+     const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Ulyanovsk",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+     const today=parts.year+"-"+parts.month+"-"+parts.day;
+     holidayActive=config.mode==="newyear"||(config.mode==="auto"&&today>=config.from&&today<=config.through);
+    }
+   }
+  }catch{/* The regular catalog still works if seasonal settings are unavailable. */}
+  const priority=holidayActive?["78126530","78126431","78030466","78128976","78130362","78054940"]:["78054940"];
+  const rank=id=>{const i=priority.indexOf(id);return i<0?priority.length:i;};
+  next.sort((a,b)=>rank(a.id)-rank(b.id));
   products=next;catalogState="ready";
   renderCategories();renderProducts();renderCart();renderFavorites();renderPicker();renderHomeShelves();setupReferenceHome();renderBudgetCollections();openInitialBouquet();
   if(next.length){const validIds=new Set(next.map(p=>p.id));Object.keys(cart).forEach(id=>{if(!validIds.has(id))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();}

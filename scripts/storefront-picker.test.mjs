@@ -154,15 +154,15 @@ test("wedding screen requires manual sending, and edits invalidate previous mess
  assert.match(script,/if\(id==="wedding"\)document\.getElementById\("weddingdate"\)\.min=/);
 });
 
-test("holiday shelf selects four explicit active visible items and never invents prices",()=>{
+test("holiday shelf selects five explicit active visible items and never invents prices",()=>{
  const season=readFileSync(new URL("../assets/seasonal/season.js",import.meta.url),"utf8");
  new vm.Script(season);
  const a=season.indexOf("const holidayIds="),b=season.indexOf("async function mountHolidayCollection(");
  assert.ok(a>=0&&b>a);
  const select=vm.runInNewContext(season.slice(a,b)+"\nholidayItems");
  const base={name:"Праздничный",isActive:true,isArchived:false,images:["https://example.invalid/photo.jpg"]};
- const rows=[{...base,productId:78128976},{...base,productId:78126431},{...base,productId:78130362,isActive:false},{...base,productId:78126530,isArchived:true},{...base,productId:123}];
- assert.deepEqual(Array.from(select(rows,new Set(["78126431"])),x=>x.productId),[78128976]);
+ const rows=[{...base,productId:78128976},{...base,productId:78126431},{...base,productId:78130362,isActive:false},{...base,productId:78126530,isArchived:true},{...base,productId:78030466},{...base,productId:123}];
+ assert.deepEqual(Array.from(select(rows,new Set(["78126431"])),x=>x.productId),[78030466,78128976]);
  assert.match(season,/home\.prepend\(section\)/);
  assert.match(season,/p\.reviewStatus==="price_approved"/);
  assert.match(season,/"Цена уточняется"/);
@@ -235,7 +235,7 @@ test("product category and availability use paired colors in dark and light them
 });
 
 test("empty cart keeps readable paired colors in both themes and holiday heading has seasonal decoration",()=>{
- const css=html.slice(html.indexOf('<style id="flowera-brand-balance-v2">'),html.indexOf('<script defer src="assets/seasonal/season.js?v=7">'));
+ const css=html.slice(html.indexOf('<style id="flowera-brand-balance-v2">'),html.indexOf('<script defer src="assets/seasonal/season.js?v=8">'));
  assert.match(css,/#cart \.cart-empty\{background:#efe8d8!important;color:#253326!important/);
  assert.equal((css.match(/#cart \.cart-empty p\{color:#4b5d49!important;-webkit-text-fill-color:#4b5d49!important;opacity:1!important\}/g)||[]).length,2);
  const lum=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
