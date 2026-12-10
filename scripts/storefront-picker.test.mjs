@@ -213,7 +213,7 @@ test("gift hint is visible before care and facts; share panel can be closed acce
 });
 
 test("warm palette reduces dark green surfaces and preserves navigation and logo",()=>{
- assert.match(html,/--linen:#211f1d!important;--white:#302d29!important/);
+ assert.match(html,/--linen:#202622!important;--white:#2d3630!important/);
  assert.match(html,/#home-shortcuts \.help-choice\{background:#f0ded1/);
  assert.match(html,/#home-shortcuts \.remember-home\{background:#e2e9dc/);
  assert.match(html,/\.bottom-nav button\.nav-active>span\{background:#4a352b!important/);
@@ -223,7 +223,7 @@ test("warm palette reduces dark green surfaces and preserves navigation and logo
 });
 
 test("product category and availability use paired colors in dark and light themes",()=>{
- const css=html.slice(html.indexOf('<style id="flowera-category-contrast">'),html.indexOf('<script defer src="assets/seasonal/season.js?v=6">'));
+ const css=html.slice(html.indexOf('<style id="flowera-category-contrast">'),html.indexOf('<style id="flowera-brand-balance-v2">'));
  assert.match(css,/#productdetail \.detail-category\{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important/);
  assert.match(css,/@layer flowera-adaptive\s*\{\s*@media\(prefers-color-scheme:dark\)/);
  assert.match(css,/#productdetail \.detail-category\{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important/);
@@ -232,4 +232,21 @@ test("product category and availability use paired colors in dark and light them
   const pair=[lum(bg),lum(fg)].sort((a,b)=>b-a);
   assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5);
  }
+});
+
+test("empty cart keeps readable paired colors in both themes and holiday heading has seasonal decoration",()=>{
+ const css=html.slice(html.indexOf('<style id="flowera-brand-balance-v2">'),html.indexOf('<script defer src="assets/seasonal/season.js?v=7">'));
+ assert.match(css,/#cart \.cart-empty\{background:#efe8d8!important;color:#253326!important/);
+ assert.equal((css.match(/#cart \.cart-empty p\{color:#4b5d49!important;-webkit-text-fill-color:#4b5d49!important;opacity:1!important\}/g)||[]).length,2);
+ const lum=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+ for(const [bg,fg] of [["efe8d8","253326"],["efe8d8","4b5d49"],["c88a58","253326"],["202622","f2ebdd"],["253326","edb480"]]){
+  const pair=[lum(bg),lum(fg)].sort((a,b)=>b-a);
+  assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5);
+ }
+ const season=readFileSync(new URL("../assets/seasonal/season.js",import.meta.url),"utf8");
+ const holiday=readFileSync(new URL("../assets/seasonal/newyear.css",import.meta.url),"utf8");
+ assert.match(season,/heading\.append\(kicker,title,sparkle\)/);
+ assert.match(season,/if\(failed\|\|applied\|\|!styleReady\)return/);
+ assert.doesNotMatch(season,/image\.onerror=fail/);
+ assert.match(holiday,/holiday-heading\{[^}]*background:#253326/);
 });

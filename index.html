@@ -1058,7 +1058,7 @@ button{appearance:none;-webkit-appearance:none}
 .bottom-nav button:focus-visible{outline:2px solid #c88a58!important;outline-offset:-3px}
 @layer flowera-adaptive {
  @media (prefers-color-scheme: dark){
-  :root{--linen:#211f1d!important;--white:#302d29!important;--paper:#302d29!important;--ink:#f2ebdd!important;--green:#b9cdb6!important;--green2:#a4bda5!important;--muted:#c5baad!important;--text-secondary:#c5baad!important;--line:#524a42!important;--terra:#c88a58!important;--dark-soft:#39342f;--on-accent:#30251e}
+  :root{--linen:#202622!important;--white:#2d3630!important;--paper:#2d3630!important;--ink:#f2ebdd!important;--green:#bdd4bf!important;--green2:#a4bda5!important;--muted:#c0cbbd!important;--text-secondary:#c0cbbd!important;--line:#4e5e51!important;--terra:#c88a58!important;--dark-soft:#36443a;--on-accent:#253326}
   #homeheader .hero-copy h1,.shelf-heading h2,#newyearcollection h2{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
   :where(.shortcut-photo,.shelf-photo,.detail-gallery,.photo,.cart-photo-button,.photo-fallback,.detail-image-fallback,.cart-thumb-fallback){background-color:#3d3731!important}
   .toggle-line input{background:#655b50!important}
@@ -1087,7 +1087,43 @@ button{appearance:none;-webkit-appearance:none}
  }
 }
 </style>
-<script defer src="assets/seasonal/season.js?v=6"></script>
+<style id="flowera-brand-balance-v2">
+@media(prefers-color-scheme:light){
+ :root{--linen:#efe8d8;--paper:#fffaf2;--white:#fffaf2;--green:#253326;--green2:#5e8c6a;--ink:#253326;--muted:#536653;--text-secondary:#536653;--terra:#c88a58;--line:#d1c7b6}
+ #homeheader .hero-copy h1,#homeheader .brand-slogan,.shelf-heading h2{color:#253326!important}
+ #home-shortcuts .help-choice{background:#e1eadd!important;color:#253326!important;border:1px solid #b7cbb3!important}
+ #home-shortcuts .help-choice :is(strong,small,svg){color:#253326!important;-webkit-text-fill-color:#253326!important}
+ #home-shortcuts .remember-home{background:#253326!important;color:#efe8d8!important;border:1px solid #5e8c6a}
+ #home-shortcuts .remember-home :is(strong,span){color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}
+ #home-shortcuts .budget-card{border-color:#c2d1bc!important}
+ .bottom-nav button,.bottom-nav button>span,.bottom-nav button strong,.bottom-nav button svg{color:#536653!important;-webkit-text-fill-color:#536653!important}
+ .bottom-nav button.nav-active,.bottom-nav button.nav-active :is(span,strong,svg){color:#794625!important;-webkit-text-fill-color:#794625!important}
+}
+#cart .cart-empty{background:#efe8d8!important;color:#253326!important;border:1px solid #a6b7a0!important;border-radius:20px!important;padding:28px 16px!important}
+#cart .cart-empty>strong{display:block;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#cart .cart-empty p{color:#4b5d49!important;-webkit-text-fill-color:#4b5d49!important;opacity:1!important}
+#cart .cart-empty .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+@layer flowera-adaptive {
+ @media(prefers-color-scheme:dark){
+  #homeheader .hero-copy h1,.shelf-heading h2{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  #home-shortcuts .help-choice,#bouquetpicker .picker-intro{background:#344238!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#586d5b!important}
+  #home-shortcuts .help-choice :is(strong,small,svg),#bouquetpicker .picker-intro :is(h3,p){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+  #home-shortcuts .remember-home,#remember .remember-intro{background:#253326!important;border:1px solid #5e8c6a!important}
+  #home-shortcuts .special-order:first-child,#home-shortcuts .wedding-home,#photoorder .photo-order-intro,#wedding .wedding-intro{background:#303b33!important;color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important;border-color:#586d5b!important}
+  #home-shortcuts .special-order:first-child .special-icon,#home-shortcuts .wedding-home svg{color:#edb480!important}
+  #productdetail .detail-category,#productdetail .detail-stock,#productdetail .detail-meta .stock-tag,#products .stock-tag,#favoriteitems .stock-tag{background:#344238!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#586d5b!important}
+  #cart .cart-empty{background:#efe8d8!important;color:#253326!important;border:1px solid #5e8c6a!important}
+  #cart .cart-empty>strong{color:#253326!important;-webkit-text-fill-color:#253326!important}
+  #cart .cart-empty p{color:#4b5d49!important;-webkit-text-fill-color:#4b5d49!important;opacity:1!important}
+  #cart .cart-empty .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+  .bottom-nav .nav-active>span{background:#4a352b!important}
+  .bottom-nav :where(button,button>span,button strong,button svg){color:#bdd4bf!important;-webkit-text-fill-color:#bdd4bf!important}
+  .bottom-nav .nav-active,.bottom-nav .nav-active :where(span,strong,svg){color:#edb480!important;-webkit-text-fill-color:#edb480!important}
+  :where(.shortcut-photo,.shelf-photo,.detail-gallery,.photo,.cart-photo-button,.photo-fallback,.detail-image-fallback,.cart-thumb-fallback){background-color:#344238!important}
+ }
+}
+</style>
+<script defer src="assets/seasonal/season.js?v=7"></script>
 </head>
 <body>
 <header id="homeheader">
@@ -1285,7 +1321,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.13</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.14</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>

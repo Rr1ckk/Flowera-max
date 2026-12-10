@@ -33,3 +33,22 @@
 #newyearcollection .holiday-card .shelf-card-name{min-height:2.8em!important}
 @media(max-width:320px){#newyearcollection .holiday-card{flex-basis:calc(100% - 52px)!important}}
 @media(prefers-color-scheme:dark){#newyearcollection .holiday-navigation button{color:#efe8d8}}
+
+/* Festive brand header: pine, linen and warm clay, without covering product photography. */
+#newyearcollection{border:1px solid #5e8c6a!important;padding:12px!important}
+#newyearcollection .holiday-heading{position:relative;overflow:hidden;isolation:isolate;padding:14px 42px 13px 14px;background:#253326!important;border:1px solid #5e8c6a;border-radius:13px;color:#efe8d8!important;margin-bottom:12px}
+#newyearcollection .holiday-kicker{font-size:11px!important;font-weight:800;letter-spacing:.075em;text-transform:uppercase;color:#edb480!important;-webkit-text-fill-color:#edb480!important;margin:0 0 5px}
+#newyearcollection .holiday-heading h2{position:relative;font-size:clamp(20px,5.3vw,26px)!important;line-height:1.15;color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important;margin:0}
+#newyearcollection .holiday-sparkle{position:absolute;top:10px;right:9px;color:#edb480!important;font-size:15px;letter-spacing:1px;pointer-events:none}
+#newyearcollection .holiday-heading:after{content:"❄";position:absolute;bottom:-19px;right:-9px;font-size:67px;line-height:1;color:#5e8c6a;opacity:.55;z-index:-1;pointer-events:none}
+#newyearcollection .newyear-caption{margin-bottom:6px}
+#newyearcollection .holiday-navigation button{border-color:#5e8c6a;color:#253326}
+@layer flowera-adaptive{
+ @media(prefers-color-scheme:dark){
+  #newyearcollection{border-color:#5e8c6a!important}
+  #newyearcollection .holiday-heading{background:#253326!important;color:#efe8d8!important}
+  #newyearcollection .holiday-heading h2{color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}
+  #newyearcollection .holiday-kicker{color:#edb480!important;-webkit-text-fill-color:#edb480!important}
+  #newyearcollection .holiday-navigation button{color:#bdd4bf!important;border-color:#5e8c6a!important}
+ }
+}

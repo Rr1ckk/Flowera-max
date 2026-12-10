@@ -49,7 +49,11 @@
   const refresh=()=>{const max=Math.max(0,track.scrollWidth-track.clientWidth);nav.classList.toggle("hidden",max<=2);back.classList.toggle("hidden",track.scrollLeft<=2);hint.disabled=track.scrollLeft>=max-2;hint.textContent=hint.disabled?"Все букеты":"Листайте →";};
   const move=direction=>{const first=track.firstElementChild;if(!first)return;const step=first.getBoundingClientRect().width+10;track.scrollBy({left:direction*step,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
   hint.addEventListener("click",()=>move(1));back.addEventListener("click",()=>move(-1));track.addEventListener("scroll",refresh,{passive:true});
-  nav.append(back,hint);section.append(title,desc,nav,track);home.prepend(section);
+  nav.append(back,hint);
+  const heading=document.createElement("div");heading.className="holiday-heading";
+  const kicker=document.createElement("p");kicker.className="holiday-kicker";kicker.textContent="Праздничная подборка";
+  const sparkle=document.createElement("span");sparkle.className="holiday-sparkle";sparkle.textContent="✦  ✧";sparkle.setAttribute("aria-hidden","true");
+  heading.append(kicker,title,sparkle);section.append(heading,desc,nav,track);home.prepend(section);
   requestAnimationFrame(refresh);if(typeof ResizeObserver==="function")new ResizeObserver(refresh).observe(track);else window.addEventListener("resize",refresh);
  }
 
@@ -70,22 +74,19 @@
   const artwork={newyear:"assets/seasonal/newyear-garland.svg?v=2"}[id];
   if(!artwork)return;
   const link=document.createElement("link");
-  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=4";
-  let styleReady=false,artReady=false,failed=false,applied=false;
+  link.rel="stylesheet";link.href="assets/seasonal/"+id+".css?v=5";
+  let styleReady=false,failed=false,applied=false;
   const apply=()=>{
-   if(failed||applied||!styleReady||!artReady)return;
+   if(failed||applied||!styleReady)return;
    applied=true;
    const layer=document.createElement("div");
    layer.className="flowera-season-layer";layer.setAttribute("aria-hidden","true");layer.setAttribute("inert","");
    header.prepend(layer);header.dataset.season=id;
   };
   const fail=()=>{failed=true;link.remove();};
-  const image=new Image();
-  image.onload=()=>{artReady=true;apply();};
-  image.onerror=fail;
   link.addEventListener("load",()=>{styleReady=true;apply();},{once:true});
   link.addEventListener("error",fail,{once:true});
   document.head.appendChild(link);
-  image.src=artwork;
+
  }catch(error){/* The ordinary storefront remains available. */}
 })();
