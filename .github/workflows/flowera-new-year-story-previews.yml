@@ -1,0 +1,80 @@
+name: Flowera — макеты новогодних историй
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flowera-new-year-story-previews.yml']
+permissions:
+  contents: read
+jobs:
+  previews:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install image layout tools
+        run: python3 -m pip install --quiet Pillow CairoSVG
+      - name: Assemble previews using original photos and existing logo
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, io, urllib.request, urllib.parse
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          import cairosvg
+          catalog=json.loads(pathlib.Path("data/flowera-catalog-draft.json").read_text())
+          hidden=set(map(str,catalog.get("hiddenProductIds",[])))
+          plans=[
+              ("78126431", "12 декабря", "Романтичный", "Новый год", "Праздник на двоих.", 1950),
+              ("78030466", "13 декабря", "Зимнее утро", "", "Зима, которую хочется подарить.", 2800),
+              ("78128976", "14 декабря", "Белая снежинка", "", "Снег, который не тает в руках.", 2850),
+          ]
+          out=pathlib.Path("story-previews"); out.mkdir(exist_ok=True)
+          moss="#253326"; paper="#EFE8D8"; green="#5E8C6A"; clay="#C88A58"
+          def font(size,bold=False):
+              return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans"+("-Bold" if bold else "")+".ttf",size)
+          def centered(draw,text,y,f,fill=moss):
+              draw.text((540,y),text,font=f,fill=fill,anchor="mt")
+          logo=Image.open(io.BytesIO(cairosvg.svg2png(url="assets/flowera-logo-horizontal.svg",output_width=490))).convert("RGBA")
+          manifest=[]
+          for pid,date,line1,line2,tag,price in plans:
+              p=next(x for x in catalog["products"] if str(x["productId"])==pid)
+              assert p.get("isActive") is True and not p.get("isArchived") and pid not in hidden
+              assert p.get("reviewStatus")=="price_approved" and p.get("floweraPrice")==price
+              url=p["images"][0]
+              u=urllib.parse.urlsplit(url)
+              assert u.scheme=="https" and u.hostname=="content2.flowwow-images.com"
+              req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
+              with urllib.request.urlopen(req,timeout=25) as response:
+                  assert urllib.parse.urlsplit(response.geturl()).hostname=="content2.flowwow-images.com"
+                  raw=response.read(12*1024*1024)
+              with Image.open(io.BytesIO(raw)) as src:
+                  photo=ImageOps.exif_transpose(src).convert("RGB")
+              photo.thumbnail((936,936),Image.Resampling.LANCZOS)
+              canvas=Image.new("RGB",(1080,1920),paper); draw=ImageDraw.Draw(canvas)
+              canvas.paste(logo,((1080-logo.width)//2,200),logo)
+              centered(draw,"НОВОГОДНЯЯ КОЛЛЕКЦИЯ",325,font(27,True),green)
+              centered(draw,line1,385,font(66,True))
+              if line2: centered(draw,line2,464,font(66,True))
+              centered(draw,tag,563,font(31))
+              # Keep the entire catalog photo, no generative changes or cropping.
+              draw.rounded_rectangle((64,628,1016,1580),radius=24,fill="#ffffff")
+              canvas.paste(photo,((1080-photo.width)//2,628+(952-photo.height)//2))
+              draw.rounded_rectangle((327,1515,753,1635),radius=60,fill=moss)
+              centered(draw,f"{price:,}".replace(","," ")+" ₽",1545,font(57,True),paper)
+              centered(draw,"Заказать в каталоге Flowera",1665,font(34,True))
+              centered(draw,"проспект Столыпина, 3",1720,font(27))
+              filename=pid+".jpg"
+              canvas.save(out/filename,quality=94,subsampling=0)
+              manifest.append(dict(date=date,product_id=pid,filename=filename,price=price,product_url="https://rr1ckk.github.io/Flowera-max/?bouquet="+pid,source_image=url))
+              print("Preview created:",pid,price,"RUB")
+          (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+          print("Draft previews only; no VK calls or publication.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowera-new-year-story-previews
+          path: story-previews/
+          if-no-files-found: error
+          retention-days: 14
