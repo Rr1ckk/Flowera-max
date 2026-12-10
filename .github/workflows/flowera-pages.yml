@@ -49,6 +49,7 @@ jobs:
       - name: Validate and prepare storefront
         run: |
           set -e
+          node --test scripts/storefront-picker.test.mjs
           node --input-type=module <<'JS'
           import { readFileSync, existsSync } from 'node:fs';
           const catalog = JSON.parse(readFileSync('data/flowera-catalog-draft.json', 'utf8'));

@@ -899,6 +899,23 @@ button{appearance:none;-webkit-appearance:none}
 @media (prefers-color-scheme: light){.flowera-ui-build:after{content:" · светлая тема"}}
 </style>
 <style id="flowera-heart-round">.home-favorite{border-radius:50%!important;overflow:hidden!important;clip-path:circle(50% at 50% 50%)}</style>
+<style id="flowera-picker-style">
+#bouquetpicker{max-width:760px;margin:0 auto;padding:16px;color:var(--ink)}
+#bouquetpicker .picker-intro{background:var(--green);color:#fff;border-radius:18px;padding:18px;margin:12px 0}
+#bouquetpicker .picker-intro h3{font-size:22px;margin:0 0 7px;letter-spacing:-.03em}
+#bouquetpicker .picker-intro p{font-size:14px;margin:0;color:#fff}
+#bouquetpicker .picker-fields{display:grid;gap:8px;margin:12px 0}
+#bouquetpicker label{margin:0;font-size:13px}
+#bouquetpicker select{margin-top:5px;min-height:46px}
+#bouquetpicker .picker-primary,#bouquetpicker .picker-chat{min-height:46px;display:block;width:100%;text-align:center;margin-top:12px}
+#bouquetpicker .picker-chat{padding:12px;text-decoration:none;border:1px solid var(--line);border-radius:12px}
+#bouquetpicker .picker-note{margin:12px 0;font-size:13px}
+#bouquetpicker .picker-results{margin-top:14px}
+#bouquetpicker .picker-back{min-height:44px}
+.detail-action .quick-checkout{display:block;margin-top:8px;width:100%;min-height:44px}
+@media(min-width:620px){#bouquetpicker .picker-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){#bouquetpicker{color:#efe8d8}#bouquetpicker .picker-intro{background:#253326}#bouquetpicker .picker-chat{color:inherit}}
+</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -920,7 +937,7 @@ button{appearance:none;-webkit-appearance:none}
   <button class="shortcut" type="button" onclick="setCategoryAndGo('Композиции')"><span class="shortcut-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 9c-5-7 5-7 0 0 8-4 9 5 2 4 6 6-3 10-4 2-4 7-11 0-4-3-7-3-1-10 4-5Z"/><circle cx="12" cy="12" r="2"/></svg></span><span class="shortcut-caption"><strong>Композиции</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></span></button>
   <button class="shortcut" type="button" onclick="resetCatalogFilters();showSection('catalog')"><span class="shortcut-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 9c-5-7 5-7 0 0 8-4 9 5 2 4 6 6-3 10-4 2-4 7-11 0-4-3-7-3-1-10 4-5Z"/><circle cx="12" cy="12" r="2"/></svg></span><span class="shortcut-caption"><strong>Все букеты</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></span></button>
  </div>
- <button class="help-choice" type="button" onclick="showSection('about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 8a4 4 0 1 1 6 3.5c-1.5 1-2 2-2 3.5"/><path d="M12 19h.01"/><circle cx="12" cy="12" r="10"/></svg><span><strong>Цветочный ступор?</strong><small>Разберёмся за 5 минут</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></button>
+ <button class="help-choice" type="button" onclick="showSection('bouquetpicker')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 8a4 4 0 1 1 6 3.5c-1.5 1-2 2-2 3.5"/><path d="M12 19h.01"/><circle cx="12" cy="12" r="10"/></svg><span><strong>Цветочный ступор?</strong><small>Три вопроса — и есть варианты</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></button>
  <div class="home-shelves">
   <section class="home-shelf" aria-labelledby="new-arrivals-title">
    <div class="shelf-heading"><div><span class="shelf-kicker">ТОЛЬКО ПОЯВИЛИСЬ</span><h2 id="new-arrivals-title">Свежие знакомства</h2></div><span class="shelf-hint">Листайте →</span></div>
@@ -935,6 +952,23 @@ button{appearance:none;-webkit-appearance:none}
  <div class="home-service"><span>Цветы рядом · Ульяновск</span><strong>Доставка 24/7</strong></div>
 </section>
 <main class="hidden">
+ <section id="bouquetpicker" class="panel hidden">
+  <div class="screen-heading"><button class="secondary picker-back" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Подбор букета</h2><span></span></div>
+  <div class="picker-intro"><h3>Не разбираетесь в цветах?</h3><p>И не надо. Расскажите немного — подберём варианты из каталога.</p></div>
+  <form id="pickerform">
+   <div class="picker-fields">
+    <label>На какую сумму?<select id="pickerbudget"><option value="2000">До 2 000 ₽</option><option value="3500" selected>До 3 500 ₽</option><option value="5000">До 5 000 ₽</option><option value="10000">До 10 000 ₽</option><option value="0">Без ограничения</option></select></label>
+    <label>Кого радуем?<select id="pickerwho"><option value="any">Пока неважно</option><option value="mother">Маму</option><option value="love">Любимого человека</option><option value="friend">Подругу / друга</option><option value="colleague">Коллегу</option><option value="self">Себя</option></select></label>
+    <label>Какой повод?<select id="pickeroccasion"><option value="any">Просто так</option><option value="birthday">День рождения</option><option value="date">Свидание</option><option value="anniversary">Годовщина</option><option value="thanks">Благодарность</option><option value="apology">Хочу извиниться</option></select></label>
+   </div>
+   <button class="primary picker-primary" type="submit">Подобрать букет</button>
+  </form>
+  <p id="pickerstatus" class="picker-note" role="status" aria-live="polite"></p>
+  <div class="grid picker-results" id="pickerresults"></div>
+  <button id="pickerall" class="secondary picker-primary hidden" type="button">Показать остальные в бюджете</button>
+  <a class="picker-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Лучше спрошу флориста</a>
+  <p class="price-notice">Подбор ориентировочный. Наличие и окончательную цену подтвердит менеджер.</p>
+ </section>
  <section id="catalog">
   <div class="screen-heading"><button class="screen-back" type="button" aria-label="На главную" onclick="showSection('home-shortcuts')"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="21.5" fill="#FFFAF2" stroke="#D8CBB8"/><g transform="translate(10 10)" fill="none" stroke="#253326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></g></svg></button><h2>Каталог</h2><span></span></div>
   <label class="catalog-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalogsearch" type="search" placeholder="Ищем тот самый букет" aria-label="Название или цветы" autocomplete="off"></label>
@@ -1012,7 +1046,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 06.12.6</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.1</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
@@ -1075,7 +1109,7 @@ function resetCatalogFilters(){
  renderCategories();
  renderProducts();
 }
-function toggleFavorite(id){id=String(id);if(catalogState!=="ready"||!products.some(p=>String(p.id)===id))return;favorites.has(id)?favorites.delete(id):favorites.add(id);saveFavorites();renderProducts();renderFavorites();syncDetailFavorite()}
+function toggleFavorite(id){id=String(id);if(catalogState!=="ready"||!products.some(p=>String(p.id)===id))return;favorites.has(id)?favorites.delete(id):favorites.add(id);saveFavorites();renderProducts();renderFavorites();renderPicker();syncDetailFavorite()}
 function renderFavorites(){if(catalogState!=="ready"){document.getElementById("emptyfavorites").classList.add("hidden");const items=document.getElementById("favoriteitems");items.classList.remove("hidden");items.innerHTML=loadingMessage("избранное");return;}const list=products.filter(p=>favorites.has(String(p.id)));document.getElementById("favoriteitems").innerHTML=list.map(productCard).join("");document.getElementById("favoriteitems").classList.toggle("hidden",!list.length);document.getElementById("emptyfavorites").classList.toggle("hidden",list.length>0)}
 let detailProductId=null,detailReturnScreen="catalog",detailPhotoIndex=0,detailPhotos=[];
 function syncDetailFavorite(){
@@ -1096,9 +1130,9 @@ function showDetailPhoto(index){
 function openProduct(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const activeNav=document.querySelector(".bottom-nav button.nav-active")?.dataset.screen;
- detailReturnScreen=["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
+ detailReturnScreen=!document.getElementById("bouquetpicker").classList.contains("hidden")?"bouquetpicker":["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
  detailProductId=String(p.id);detailPhotos=[...new Set((p.images||[p.image]).filter(Boolean))];detailPhotoIndex=0;
- document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-description">${escapeHtml(p.description||"Расскажем о составе и деталях в чате.")}</p><p class="detail-category">${escapeHtml(p.category)}</p></div><div class="detail-action"><button class="primary" type="button" onclick="add(detailProductId)">Добавить в корзину</button></div>`;
+ document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-description">${escapeHtml(p.description||"Расскажем о составе и деталях в чате.")}</p><p class="detail-category">${escapeHtml(p.category)}</p></div><div class="detail-action"><button class="primary" type="button" onclick="add(detailProductId)">Добавить в корзину</button><button class="secondary quick-checkout" type="button" onclick="quickCheckout(detailProductId)">Купить сейчас</button></div>`;
  showDetailPhoto(0);syncDetailFavorite();
  const gallery=document.querySelector(".detail-gallery");let touchX=0,touchY=0;
  gallery.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
@@ -1126,7 +1160,7 @@ function renderCart(){
 document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntries().length||!window.confirm("Точно убираем все букеты?"))return;Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();toast("Корзина очищена")});
 document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
- const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about"];
+ const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker"];
  if(id==="resultscreen"&&!document.getElementById("ordertext").value.trim())id="checkout";
  if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
  if(id!=="home-shortcuts"&&!screens.includes(id))return;
@@ -1135,7 +1169,7 @@ function showSection(id){
  document.getElementById("home-shortcuts").classList.toggle("hidden",!isHome);
  document.querySelector("main").classList.toggle("hidden",isHome);
  screens.forEach(screen=>document.getElementById(screen).classList.toggle("hidden",screen!==id));
- const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:id==="about"?"profile":id;
+ const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:id==="about"?"profile":id==="bouquetpicker"?"home-shortcuts":id;
  document.querySelectorAll(".bottom-nav button").forEach(button=>{
   const selected=button.dataset.screen===activeScreen;
   button.classList.toggle("nav-active",selected);
@@ -1285,13 +1319,57 @@ function setupReferenceHome(){
   photo.appendChild(img);
  });
 }
+
+// Flowera picker: only published catalog items, strict budget, transparent heuristic ranking.
+const pickerHints={
+ who:{mother:["мам","нежн","хризантем","альстромер"],love:["любов","любим","поцелу","роз","романт"],friend:["ярк","солн","летн","радост"],colleague:["нейтрал","бел","стойк","хризантем"],self:["ярк","нежн","летн"],any:[]},
+ occasion:{birthday:["празд","ярк","солн","радост","день рожд"],date:["романт","поцелу","роз","нежн"],anniversary:["любов","роз","романт","сердц"],thanks:["спасибо","благодар","нежн","бел"],apology:["нежн","бел","роз"],any:[]}
+};
+function rankPicker(items,budget,who,occasion){
+ const cap=Number(budget);if(![0,2000,3500,5000,10000].includes(cap))return [];
+ const hints=[...(pickerHints.who[who]||[]),...(pickerHints.occasion[occasion]||[])];
+ return items.filter(p=>Number.isFinite(p.price)&&p.price>0&&(!cap||p.price<=cap)).map((p,i)=>{
+  const description=normalizeSearch([p.name,p.description,p.category].join(" "));
+  const score=hints.reduce((n,h)=>n+(description.includes(h)?1:0),0);
+  return {p,i,score};
+ }).sort((a,b)=>b.score-a.score||a.i-b.i);
+}
+let pickerSelection=null,pickerExpanded=false;
+function renderPicker(){
+ const status=document.getElementById("pickerstatus"),results=document.getElementById("pickerresults"),all=document.getElementById("pickerall");
+ all.classList.add("hidden");results.innerHTML="";
+ if(!pickerSelection){status.textContent="";return}
+ if(catalogState!=="ready"){status.textContent="";results.innerHTML=loadingMessage("букеты");return}
+ const {budget,who,occasion}=pickerSelection;
+ const ranked=rankPicker(products,budget,who,occasion);
+ const matched=ranked.filter(x=>x.score>0);
+ const choices=pickerExpanded?ranked:(matched.length?matched:ranked).slice(0,6);
+ status.textContent=!ranked.length?"В этом бюджете пока ничего не нашли. Можно изменить сумму или спросить флориста.":matched.length&&!pickerExpanded?"Варианты по описаниям букетов и вашему бюджету.": "Варианты в вашем бюджете. Точное соответствие поводу уточнит флорист.";
+ results.innerHTML=choices.map(x=>productCard(x.p)).join("");
+ all.classList.toggle("hidden",pickerExpanded||ranked.length<=choices.length);
+}
+document.getElementById("pickerform").addEventListener("submit",e=>{
+ e.preventDefault();
+ pickerSelection={budget:Number(document.getElementById("pickerbudget").value),who:document.getElementById("pickerwho").value,occasion:document.getElementById("pickeroccasion").value};
+ pickerExpanded=false;renderPicker();
+});
+document.getElementById("pickerform").addEventListener("change",()=>{pickerSelection=null;pickerExpanded=false;renderPicker()});
+document.getElementById("pickerall").addEventListener("click",()=>{pickerExpanded=true;renderPicker()});
+function quickCheckout(id){
+ id=String(id);
+ if(catalogState!=="ready"||!products.some(p=>String(p.id)===id))return;
+ if(cartEntries().some(x=>String(x.id)!==id)&&!window.confirm("В корзине есть другие букеты. Оформить их вместе с этим?"))return;
+ if(!cart[id])add(id);
+ showSection("checkout");
+}
+
 let catalogRequestRunning=false;
 function loadingMessage(section){
  return catalogState==="loading"?'<p class="note">Загружаем '+section+'…</p>':'<div class="catalog-empty"><p class="note">Не удалось загрузить '+section+'.</p><button class="secondary" type="button" onclick="loadCatalog()">Повторить</button></div>';
 }
 async function loadCatalog(){
  if(catalogRequestRunning)return;
- catalogRequestRunning=true;catalogState="loading";renderProducts();renderCart();renderFavorites();
+ catalogRequestRunning=true;catalogState="loading";renderProducts();renderCart();renderFavorites();renderPicker();
  try{
   const response=await fetch("./data/flowera-catalog-draft.json?v=20261205-2",{cache:"no-store"});
   if(!response.ok)throw new Error("catalog unavailable");
@@ -1309,9 +1387,9 @@ async function loadCatalog(){
   if(data.products.length>0&&!next.length)throw new Error("no valid active offers");
   next.sort((a,b)=>a.id==="78054940"?-1:b.id==="78054940"?1:0);
   products=next;catalogState="ready";
-  renderCategories();renderProducts();renderCart();renderFavorites();renderHomeShelves();setupReferenceHome();
+  renderCategories();renderProducts();renderCart();renderFavorites();renderPicker();renderHomeShelves();setupReferenceHome();
   if(next.length){const validIds=new Set(next.map(p=>p.id));Object.keys(cart).forEach(id=>{if(!validIds.has(id))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();}
- }catch(error){catalogState="error";renderProducts();renderCart();renderFavorites();for(const id of ["newarrivals","flowerapicks"])document.getElementById(id).innerHTML=loadingMessage("букеты");}
+ }catch(error){catalogState="error";renderProducts();renderCart();renderFavorites();renderPicker();for(const id of ["newarrivals","flowerapicks"])document.getElementById(id).innerHTML=loadingMessage("букеты");}
  finally{catalogRequestRunning=false;}
 }
 document.getElementById("catalogsearch").addEventListener("input",renderProducts);
