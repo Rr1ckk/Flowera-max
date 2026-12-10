@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-10 17:12">
+<yml_catalog date="2026-12-10 17:19">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -20,6 +20,14 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/04/1792934469_54532504.jpg</picture>
         <description>роза высота 70 см</description>
+      </offer>
+      <offer id="78128976">
+        <name>Белая снежинка</name>
+        <vendor>Flowera</vendor>
+        <price>2850</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796893944_75470774.jpg</picture>
       </offer>
       <offer id="76848082">
         <name>Белое золото</name>
@@ -263,6 +271,14 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/38/1787951870_79024238.jpg</picture>
         <description>Нежный букет из 3 кустовых хризантем</description>
       </offer>
+      <offer id="78130362">
+        <name>Новогодний амариллис</name>
+        <vendor>Flowera</vendor>
+        <price>3500</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/70/1796899663_81081470.jpg</picture>
+      </offer>
       <offer id="76324072">
         <name>Объятия цветов</name>
         <vendor>Flowera</vendor>
@@ -305,6 +321,14 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/41/1783752928_59031741.jpg</picture>
         <description>композиция в шляпной коробке - оригинальный и стойкий подарок!</description>
+      </offer>
+      <offer id="78126431">
+        <name>Романтичный нг</name>
+        <vendor>Flowera</vendor>
+        <price>1950</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg</picture>
       </offer>
       <offer id="75877970">
         <name>Ромашки</name>
@@ -421,6 +445,14 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/10/1786779467_54284510.jpg</picture>
         <description>букет из пионовидных кустовых роз сорта Павлова</description>
+      </offer>
+      <offer id="78126530">
+        <name>Снежный нобилис</name>
+        <vendor>Flowera</vendor>
+        <price>1950</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796882760_15234902.jpg</picture>
       </offer>
       <offer id="77767501">
         <name>Солнечные лучики</name>
