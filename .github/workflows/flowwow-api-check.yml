@@ -1,0 +1,45 @@
+name: Flowwow read-only API check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/flowwow-api-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read catalog without publishing or editing
+        env:
+          FLOWWOW_API_TOKEN: ${{ secrets.FLOWWOW_API_TOKEN }}
+        shell: python
+        run: |
+          import json, os, sys, urllib.request, urllib.error
+          token = os.environ.get("FLOWWOW_API_TOKEN", "").strip()
+          if not token:
+              sys.exit("Missing FLOWWOW_API_TOKEN")
+          req = urllib.request.Request(
+              "https://apis.flowwow.com/apiseller/products?shopId=385598",
+              data=json.dumps({"page": 0, "limit": 1000}).encode(),
+              headers={"Authorization": "Bearer " + token, "Content-Type": "application/json", "Accept": "application/json"},
+              method="POST")
+          try:
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  print("Flowwow HTTP " + str(response.status))
+                  payload = json.load(response)
+          except urllib.error.HTTPError as err:
+              sys.exit("Flowwow HTTP " + str(err.code))
+          except Exception:
+              sys.exit("Flowwow request failed")
+          if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+              sys.exit("Unexpected catalog response")
+          try:
+              total = int(payload["total"])
+          except (KeyError, ValueError, TypeError):
+              sys.exit("Unexpected catalog total")
+          print("Catalog total: " + str(total))
+          print("Items received: " + str(len(payload["items"])))
+          print("Active items received: " + str(sum(isinstance(p, dict) and p.get("isActive") is True for p in payload["items"])))
+          print("Read-only Flowwow API check passed.")
