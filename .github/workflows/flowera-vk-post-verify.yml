@@ -1,0 +1,48 @@
+name: Flowera — проверка опубликованного поста
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flowera-vk-post-verify.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public wall post
+        env:
+          VK_SERVICE_TOKEN: ${{ secrets.VK_SERVICE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse
+          token=os.environ.get("VK_SERVICE_TOKEN","")
+          if not token: raise SystemExit("Service token missing")
+          def call(method,**params):
+              req=urllib.request.Request("https://api.vk.com/method/"+method,data=urllib.parse.urlencode(dict(params,access_token=token,v="5.199")).encode(),method="POST")
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as res: body=json.load(res)
+              except Exception: raise SystemExit(method+": transport failure")
+              if "error" in body: raise SystemExit(method+": API error "+str(body["error"].get("error_code")))
+              return body.get("response")
+          gid=243301102
+          wall=call("wall.get",owner_id=-gid,count=20,filter="owner")
+          items=wall.get("items",[]) if isinstance(wall,dict) else []
+          p=next((x for x in items if x.get("owner_id")==-gid and x.get("id")==10),None)
+          if not p: raise SystemExit("Post 10 not found")
+          t=str(p.get("text",""))
+          link="https://rr1ckk.github.io/Flowera-max/?bouquet=78126530"
+          attachments=p.get("attachments",[])
+          print("Post ID:",p["id"])
+          print("Exact product URL in text:",link in t)
+          print("Catalog domain in text:","rr1ckk.github.io" in t)
+          print("Product title in text:","Снежный нобилис" in t)
+          print("Text length:",len(t))
+          print("Attachment types:",json.dumps([a.get("type") for a in attachments if isinstance(a,dict)]))
+          print("Exact product link attachment:",any(a.get("type")=="link" and a.get("link",{}).get("url")==link for a in attachments if isinstance(a,dict)))
+          print("Photo attachments:",sum(a.get("type")=="photo" for a in attachments if isinstance(a,dict)))
+          print("Latest public post IDs:",[x.get("id") for x in items[:5]])
+          print("Read-only verification complete.")
+          PY
