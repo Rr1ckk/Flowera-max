@@ -70,16 +70,19 @@ def settings(version):
     return {key: version[key] for key in KEYS if version.get(key) not in (None, {}, [])}
 
 
-def smoke(orders):
+def smoke(orders, closed=False):
     probes = [("/cabinet", "GET", {}, 200)]
     if orders:
         probes += [("/cabinet/orders", "GET", {}, 303), ("/api/orders", "POST", {}, 403),
                    ("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 204)]
+    if closed:
+        probes += [("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 404),
+                   ("/api/orders", "POST", {}, 404)]
     for path, method, headers, expected in probes:
         try:
             with opener.open(urllib.request.Request(ORIGIN + path, method=method, headers=headers), timeout=10) as response:
                 status = response.status
-                if method == "OPTIONS" and response.headers.get("Access-Control-Allow-Origin") != STOREFRONT:
+                if orders and method == "OPTIONS" and response.headers.get("Access-Control-Allow-Origin") != STOREFRONT:
                     return False
         except urllib.error.HTTPError as error:
             status = error.code
@@ -92,7 +95,7 @@ def smoke(orders):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "activate", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    require(mode in {"preflight", "stage", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
     if mode != "preflight":
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
@@ -134,6 +137,10 @@ def main():
     print("OIDC, current cabinet and immutable rollback source verified:", expected)
     if mode == "preflight":
         return
+    if mode == "verify":
+        require(smoke(True), "Public Gateway smoke checks failed. Restore the saved Gateway specification.")
+        print("Public routes verified after the signed-off control test.")
+        return
     if mode == "rollback":
         target = os.environ.get("ROLLBACK_VERSION", "")
         require(re.fullmatch(ID, target) and target != expected, "Provide the previous immutable version ID.")
@@ -144,10 +151,16 @@ def main():
         print("Rollback confirmed:", restored)
         return
 
+    require(smoke(False, closed=True), "Order routes must be closed before server staging.")
     secret_id, secret_version = os.environ["LOCKBOX_ID"], os.environ["LOCKBOX_VERSION"]
     digest = os.environ["BASELINE_SHA256"]
     require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Verified Lockbox IDs required.")
     archive = Path("reviewed-baseline/cabinet.zip")
+    if not os.environ.get("BASELINE_ARTIFACT_RUN"):
+        baseline = json.loads(Path("deploy/orders-baseline.json").read_text())
+        require(baseline["version"] == expected, "Active cabinet differs from the recorded baseline. Provide a verified archive.")
+        digest = baseline["sha256"]
+        subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
     require(re.fullmatch(r"[a-f0-9]{64}", digest) and hashlib.sha256(archive.read_bytes()).hexdigest() == digest,
             "Baseline ZIP differs from reviewed artifact.")
     lockbox = "https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets/"
@@ -170,8 +183,8 @@ def main():
     new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
     print("Created cabinet version:", new)
     for _ in range(5):
-        if smoke(True):
-            print("Gateway and anonymous cabinet smoke tests passed.")
+        if smoke(False, closed=True):
+            print("Server staged; public order routes remain closed. Run the private control test before exposing the Gateway route.")
             return
         time.sleep(4)
     require(latest().get("id") == new, "Smoke failed and latest changed. Inspect before rollback.")

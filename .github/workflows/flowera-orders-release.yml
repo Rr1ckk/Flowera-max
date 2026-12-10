@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, activate, rollback]
+        options: [preflight, stage, verify, rollback]
         default: preflight
       expected_version:
         description: Current cabinet version ID
@@ -13,11 +13,11 @@ on:
       rollback_version:
         description: Previous immutable version ID, required for rollback
       baseline_artifact_run:
-        description: Approved GitHub Actions run containing cabinet-baseline, required for activate
+        description: Approved GitHub Actions run containing cabinet-baseline, optional for staging the recorded baseline
       baseline_sha256:
-        description: Reviewed SHA256 of cabinet.zip, required for activate
+        description: Reviewed SHA256 of cabinet.zip, optional for staging the recorded baseline
       approval:
-        description: FLOWERA ORDERS APPROVED, required for activate and rollback
+        description: FLOWERA ORDERS APPROVED, required for stage, verify and rollback
 
 permissions: {}
 concurrency:
@@ -37,8 +37,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
-        if: inputs.mode == 'activate'
+        if: inputs.mode == 'stage' && inputs.baseline_artifact_run != ''
         with:
           name: cabinet-baseline
           path: reviewed-baseline
@@ -49,6 +50,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           EXPECTED_VERSION: ${{ inputs.expected_version }}
           ROLLBACK_VERSION: ${{ inputs.rollback_version }}
+          BASELINE_ARTIFACT_RUN: ${{ inputs.baseline_artifact_run }}
           BASELINE_SHA256: ${{ inputs.baseline_sha256 }}
           APPROVAL: ${{ inputs.approval }}
           LOCKBOX_ID: ${{ vars.FLOWERA_ORDER_LOCKBOX_ID }}
