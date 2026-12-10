@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-09T20:49:04.099Z",
-  "total": 80,
+  "syncedAt": "2026-12-10T14:24:35.572Z",
+  "total": 81,
   "products": [
     {
       "productId": 77515701,
@@ -29,6 +29,33 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78128976,
+      "name": "Белая снежинка",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4000.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796893944_75470774.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1796893946_63739791.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1796893942_50563867.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/belaya-snezhinka",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76848082,
@@ -510,33 +537,6 @@
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1900,
       "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78054888,
-      "name": "Марсала",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "4200.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1796326801_26080023.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1796326794_36740298.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/marsala-7366",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 3000,
-      "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
@@ -1262,6 +1262,33 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78126431,
+      "name": "Романтичный нг",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2700.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1796882071_40038038.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1796882067_54086891.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/romantichniy-ng",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75877970,

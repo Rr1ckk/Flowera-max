@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-09T20:49:04.099Z",
-  "total": 255,
+  "syncedAt": "2026-12-10T14:24:35.572Z",
+  "total": 260,
   "products": [
     {
       "productId": 77701685,
@@ -208,6 +208,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/18/1790413112_69824818.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/aromatnye-lilii-3642"
+    },
+    {
+      "productId": 78128976,
+      "name": "Белая снежинка",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4000.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796893944_75470774.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1796893946_63739791.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1796893942_50563867.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/belaya-snezhinka"
     },
     {
       "productId": 76848082,
@@ -991,7 +1013,7 @@
       "productId": 78106704,
       "name": "Ёлочка",
       "description": "",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -1838,7 +1860,7 @@
       "productId": 78054888,
       "name": "Марсала",
       "description": "",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -2677,6 +2699,50 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1787951867_70361127.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnyatinka-2309"
+    },
+    {
+      "productId": 78130362,
+      "name": "Новогодний амариллис",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "4900.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/70/1796899663_81081470.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796899666_82088751.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/43/1796899661_36723843.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/novogodniy-amarillis"
+    },
+    {
+      "productId": 78126581,
+      "name": "Новогодняя Лилия",
+      "description": "",
+      "isActive": false,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "4750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1796883227_47340348.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1796883229_16071825.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/75/1796883224_44274875.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/novogodnyaya-liliya"
     },
     {
       "productId": 77986874,
@@ -3679,6 +3745,28 @@
       "flowwowUrl": "https://flowwow.com/romantichniy-den-9736"
     },
     {
+      "productId": 78126431,
+      "name": "Романтичный нг",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2700.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1796882071_40038038.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1796882067_54086891.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/romantichniy-ng"
+    },
+    {
       "productId": 75877970,
       "name": "Ромашки",
       "description": "Нежный \"полевой\" букетик",
@@ -4390,6 +4478,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1784988609_56369192.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/slivochniy-krem-9782"
+    },
+    {
+      "productId": 78126530,
+      "name": "Снежный нобилис",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "2700.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796882760_15234902.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/35/1796882763_80471735.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1796882757_84482394.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/snezhniy-nobilis-2962"
     },
     {
       "productId": 77576784,
