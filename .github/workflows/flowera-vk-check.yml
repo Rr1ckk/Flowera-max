@@ -54,5 +54,9 @@ jobs:
           call("photos.getAlbums",owner_id=-gid,count=1)
           call("stories.get",owner_id=-gid)
           call("stats.get",group_id=gid,interval="day",intervals_count=1)
-          print("Read-only checks complete. Publishing and photo upload not tested.")
+          wall_upload = call("photos.getWallUploadServer",group_id=gid)
+          story_upload = call("stories.getPhotoUploadServer",group_id=gid,add_to_news=0)
+          for label, response in [("Wall",wall_upload),("Story",story_upload)]:
+              print(label+" upload URL available:",isinstance(response,dict) and isinstance(response.get("upload_url"),str) and response["upload_url"].startswith("https://"))
+          print("Checks complete. No images uploaded, no publications created.")
           PY
