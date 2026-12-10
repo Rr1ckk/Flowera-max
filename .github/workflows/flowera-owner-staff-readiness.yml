@@ -1,0 +1,371 @@
+name: Flowera — Owner staff readiness
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-owner-staff-readiness.yml'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    env:
+      YC_SERVICE_ACCOUNT_ID: ajeou16ip4l9s0eck3a0
+      OIDC_AUDIENCE: https://github.com/Rr1ckk
+      YC_CABINET_FUNCTION_ID: d4ebrvmkuoghtbka22dc
+      YC_COPY_CURRENT: 'true'
+    steps:
+      - name: Deploy owner-only staff names and schema readiness
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request, urllib.error
+          def stop(message):
+              print(message)
+              sys.exit(1)
+          account = os.environ.get("YC_SERVICE_ACCOUNT_ID", "")
+          if not re.fullmatch(r"[a-z0-9]{20}", account):
+              stop("Invalid service account ID.")
+          try:
+              url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience": os.environ["OIDC_AUDIENCE"]})
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  jwt = json.load(res)["value"]
+              if not isinstance(jwt, str) or not jwt:
+                  stop("GitHub OIDC token missing.")
+          except urllib.error.HTTPError as e:
+              stop("GitHub OIDC request failed: HTTP " + str(e.code))
+          except Exception:
+              stop("GitHub OIDC request failed.")
+          print("GitHub OIDC: OK")
+          # Decode only public identity claims for diagnostics; never log the JWT,
+          # signature, access token, request headers, or the full error body.
+          import base64
+          try:
+              segment = jwt.split(".")[1]
+              claims = json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
+              expected = {"iss": "https://token.actions.githubusercontent.com",
+                          "aud": os.environ["OIDC_AUDIENCE"],
+                          "sub": "repo:Rr1ckk@160657872/Flowera-max@1476055789:ref:refs/heads/main"}
+              mismatch = False
+              for key, value in expected.items():
+                  actual = claims.get(key)
+                  matches = actual == value or (key == "aud" and isinstance(actual, list) and value in actual)
+                  print("OIDC " + key + ": " + ("MATCH" if matches else "MISMATCH"))
+                  if not matches:
+                      mismatch = True
+                      if isinstance(actual, str) and re.fullmatch(r"[A-Za-z0-9@:/._%+-]{1,250}", actual):
+                          print("Actual public " + key + ": " + actual)
+              if mismatch:
+                  stop("OIDC claims differ from configured federation; no exchange attempted.")
+          except (ValueError, KeyError, IndexError, TypeError):
+              stop("Could not decode public OIDC claims.")
+          body = urllib.parse.urlencode({
+              "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+              "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+              "audience": account,
+              "subject_token": jwt,
+              "subject_token_type": "urn:ietf:params:oauth:token-type:id_token"
+          }).encode()
+          try:
+              req = urllib.request.Request("https://auth.yandex.cloud/oauth/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result = json.load(res)
+              if not isinstance(result.get("access_token"), str) or not result["access_token"]:
+                  stop("Yandex IAM token missing.")
+          except urllib.error.HTTPError as e:
+              print("Yandex token exchange failed: HTTP " + str(e.code))
+              try:
+                  error = json.loads(e.read(8192))
+                  kind = error.get("error")
+                  if kind in {"invalid_request", "invalid_client", "invalid_grant", "unauthorized_client", "invalid_target", "invalid_token", "access_denied", "unsupported_grant_type", "server_error", "temporarily_unavailable"}:
+                      print("OAuth error: " + kind)
+                  desc = error.get("error_description", "")
+                  if isinstance(desc, str):
+                      terms = {"subject": "subject", "audience": "audience", "issuer": "issuer", "signature": "signature", "jwks": "jwks", "federation": "federation", "credential": "credential", "service account": "service account", "expired": "expired", "not found": "not found", "disabled": "disabled", "permission": "permission"}
+                      hits = [label for term, label in terms.items() if term in desc.lower()]
+                      if hits:
+                          print("Diagnostic categories: " + ", ".join(hits))
+              except Exception:
+                  pass
+              stop("Check matching identity claims and service account ID.")
+          except Exception:
+              stop("Yandex token exchange failed.")
+          print("Yandex IAM: OK")
+          function_id = os.environ.get("YC_CABINET_FUNCTION_ID", "").strip()
+          copy_current = os.environ.get("YC_COPY_CURRENT") == "true"
+          if copy_current and not function_id:
+              stop("Cabinet function ID is required for copy.")
+          if function_id:
+              if not re.fullmatch(r"[a-z0-9]{20}", function_id):
+                  stop("Invalid cabinet function ID.")
+              try:
+                  req = urllib.request.Request(
+                      "https://serverless-functions.api.cloud.yandex.net/functions/v1/functions/" + function_id,
+                      headers={"Authorization": "Bearer " + result["access_token"]})
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      function = json.load(res)
+              except urllib.error.HTTPError as error:
+                  stop("Cloud Functions read access: HTTP " + str(error.code))
+              except Exception:
+                  stop("Cloud Functions read access check failed.")
+              if function.get("id") != function_id or function.get("name") != "flowera-cabinet" or function.get("status") != "ACTIVE":
+                  stop("Unexpected function identity or status.")
+              print("Cloud Functions read access: OK")
+              print("Cabinet function: ACTIVE")
+              import time
+              api = "https://serverless-functions.api.cloud.yandex.net/functions/v1"
+              def request(url, data=None):
+                  try:
+                      headers = {"Authorization": "Bearer " + result["access_token"]}
+                      payload = None
+                      if data is not None:
+                          headers["Content-Type"] = "application/json"
+                          payload = json.dumps(data).encode()
+                      req = urllib.request.Request(url, data=payload, headers=headers)
+                      with urllib.request.urlopen(req, timeout=30) as res:
+                          return json.load(res)
+                  except urllib.error.HTTPError as error:
+                      stop("Cloud API request failed: HTTP " + str(error.code))
+                  except Exception:
+                      stop("Cloud API request failed; check operation in console before retry.")
+              def version_by_tag(tag):
+                  return request(api + "/versions:byTag?" + urllib.parse.urlencode({"functionId":function_id,"tag":tag}))
+              def valid_id(value):
+                  return isinstance(value,str) and re.fullmatch(r"[a-z0-9]{20}",value)
+              def wait_operation(op, label):
+                  oid = op.get("id")
+                  if not valid_id(oid):
+                      stop(label + ": invalid operation ID")
+                  print(label + " operation: " + oid)
+                  for _ in range(90):
+                      if op.get("done") is True:
+                          if "error" in op:
+                              code = op["error"].get("code")
+                              stop(label + ": operation failed (code " + str(code if isinstance(code,int) else "unknown") + ")")
+                          return op.get("response", {})
+                      time.sleep(3)
+                      op = request("https://operation.api.cloud.yandex.net/operations/" + oid)
+                  stop(label + ": operation not confirmed; inspect console before retry.")
+              current = version_by_tag("$latest")
+              old = current.get("id")
+              if (not valid_id(old) or current.get("functionId") != function_id
+                  or current.get("status") != "ACTIVE" or current.get("runtime") != "nodejs22"
+                  or current.get("entrypoint") != "index.handler"
+                  or not valid_id(current.get("serviceAccountId"))):
+                  stop("Unexpected current version configuration; no changes made.")
+              env = current.get("environment", {})
+              if (not isinstance(env, dict) or set(env) - {"YDB_CONNECTION_STRING","CABINET_ORIGIN"}
+                  or not isinstance(env.get("YDB_CONNECTION_STRING"), str)
+                  or not env["YDB_CONNECTION_STRING"].startswith("grpcs://")
+                  or current.get("secrets") or current.get("namedServiceAccounts")
+                  or current.get("storageMounts") or current.get("mounts")
+                  or current.get("asyncInvocationConfig") or current.get("connectivity",{}).get("networkId")):
+                  stop("Unexpected environment or advanced settings; no changes made.")
+              if current.get("resources",{}).get("memory") != "268435456" or current.get("executionTimeout") != "30s":
+                  stop("Unexpected memory or timeout; no changes made.")
+              print("Current version: " + old)
+              print("Current settings: verified (values not logged)")
+              if env.get("CABINET_ORIGIN") != "https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net":
+                  stop("Unexpected cabinet origin; no changes made.")
+              try:
+                  with urllib.request.urlopen(env["CABINET_ORIGIN"] + "/cabinet", timeout=20) as response:
+                      policy = response.headers.get("Referrer-Policy")
+                      if response.status != 200 or policy != "same-origin":
+                          stop("Unexpected live cabinet response; no changes made.")
+                      if old != "d4ekch7ejvh9ftd14hhj":
+                          stop("Current version differs from verified package; no changes made.")
+              except Exception:
+                  stop("Live cabinet check failed; no changes made.")
+              if not copy_current:
+                  print("No cloud resources were modified.")
+              else:
+                  run = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
+                  if not re.fullmatch(r"[0-9]+-[0-9]+", run):
+                      stop("Invalid workflow run ID.")
+                  backup = "backup-" + run
+                  candidate = "staff-readiness-" + run
+                  print("Preserving existing version under tag: " + backup)
+                  wait_operation(request(api + "/versions/" + old + ":setTag", {"tag":backup}), "Backup")
+                  if version_by_tag(backup).get("id") != old or version_by_tag("$latest").get("id") != old:
+                      stop("Backup or concurrent version check failed; no version created.")
+                  # Copy the existing deployment package, not arbitrary source.
+                  # Retain version settings; the service will assign $latest automatically.
+                  keys = ("runtime","entrypoint","resources","executionTimeout","serviceAccountId",
+                          "environment","namedServiceAccounts","concurrency","connectivity","secrets",
+                          "logOptions","storageMounts","asyncInvocationConfig","tmpfsSize","mounts","metadataOptions")
+                  payload = {k:current[k] for k in keys if k in current and current[k] not in (None, {}, [])}
+                  import hashlib, zipfile, io
+                  package = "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"
+                  raw = base64.b64decode(package, validate=True)
+                  if hashlib.sha256(raw).hexdigest() != "af0a4e5e315e879c53e51b24f844bab0a1c0d40fa1be9c0ae4d55047505843e2":
+                      stop("Package integrity check failed.")
+                  with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                      if set(z.namelist()) != {"index.js","package.json"} or b"'Referrer-Policy':'same-origin'" not in z.read("index.js"):
+                          stop("Unexpected package content.")
+                      index = z.read("index.js")
+                      manifest = z.read("package.json")
+                  before = b"headers:{...security,Location:'/cabinet'},cookies:[c],body:''"
+                  after = b"headers:{...security,Location:'/cabinet','Set-Cookie':c},body:''"
+                  if index.count(before) != 1:
+                      stop("Unexpected redirect source; no version created.")
+                  index = index.replace(before, after)
+                  def replace_once(source, old_text, new_text):
+                      old_bytes, new_bytes = old_text.encode(), new_text.encode()
+                      if source.count(old_bytes) != 1:
+                          stop("Unexpected source match; no new version created.")
+                      return source.replace(old_bytes, new_bytes)
+                  index = replace_once(index,
+                      """function tokenOf(event){const entries=Array.isArray(event.cookies)?event.cookies:[];const matches=entries.filter(v=>typeof v==='string'&&v.startsWith('__Host-flowera='));if(matches.length!==1)return null;const t=matches[0].slice(15);return /^[A-Za-z0-9_-]{43}$/.test(t)?t:null}""",
+                      """function tokenOf(event){const parse=values=>values.filter(v=>typeof v==='string').flatMap(v=>v.split(';')).map(v=>v.trim()).filter(v=>v.startsWith('__Host-flowera='));const a=parse(Array.isArray(event.cookies)?event.cookies:[]);const b=parse(Object.entries(event.headers||{}).filter(([k])=>k.toLowerCase()==='cookie').map(([,v])=>v));if(a.length>1||b.length>1||(a.length&&b.length&&a[0]!==b[0]))return null;const t=(a[0]||b[0]||'').slice(15);return /^[A-Za-z0-9_-]{43}$/.test(t)?t:null}""")
+                  index = replace_once(index,
+                      """const redirect=c=>({statusCode:303,headers:{...security,Location:'/cabinet','Set-Cookie':c},body:'',isBase64Encoded:false});""",
+                      """const redirect=(c,location='/cabinet')=>({statusCode:303,headers:{...security,Location:location,'Set-Cookie':c},body:'',isBase64Encoded:false});
+          function afterLogin(event){return new URLSearchParams(event.rawQueryString||'').get('login')==='complete'}
+          function cabinetPage(event,t,ok){const msg=afterLogin(event)&&!ok?(t?'Сессия не найдена. Выполните вход повторно.':'Браузер не передал cookie сессии. Откройте кабинет в обычном браузере с разрешёнными cookie.'):'';const r=reply(200,page(ok,msg));return {...r,headers:{...r.headers,'X-Flowera-Session':ok?'active':t?'unrecognized':'missing'}}}""")
+                  index = replace_once(index,
+                      """if(method==='GET'&&path==='/cabinet'){const t=tokenOf(event);return reply(200,page(t?await store.session(digest(t)):false));}""",
+                      """if(method==='GET'&&path==='/cabinet'){const t=tokenOf(event);return cabinetPage(event,t,t?await store.session(digest(t)):false);}""")
+                  index = replace_once(index,
+                      """return redirect(cookie(token,28800));""",
+                      """return redirect(cookie(token,28800),'/cabinet?login=complete');""")
+                  index = replace_once(index,
+                      """if(event?.version==='2.0'&&event.rawPath==='/cabinet'&&event.requestContext?.http?.method==='GET'&&!tokenOf(event))return reply(200,page());""",
+                      """if(event?.version==='2.0'&&event.rawPath==='/cabinet'&&event.requestContext?.http?.method==='GET'&&!tokenOf(event))return cabinetPage(event,null,false);""")
+
+                  index = replace_once(index, "function page(auth=false,msg='')", "function page(auth=false,msg='',staff=null)")
+                  index = replace_once(index, "'<h2>Владелец</h2><p>Вход подтверждён. Рабочие разделы ещё подключаются.</p><form action=\"/cabinet/logout\" method=\"post\"><button>Выйти</button></form>'", "ownerWorkspace(staff)")
+                  index = replace_once(index, "<body><main>", "<body><main class=\"${auth?'workspace':'login'}\">")
+                  index = replace_once(index, "small{color:#4d604e}", "small{color:#4d604e}main.workspace{max-width:640px;margin:8px auto;background:transparent;padding:0}main.workspace>h1{font-size:28px;margin-bottom:2px}main.workspace>small{display:block;margin-bottom:22px}.welcome,.panel,.module{background:#fff;border:1px solid #d8d6c7;border-radius:16px;padding:18px;margin:12px 0}.welcome{background:#253326;color:#fff}.welcome h2{margin:8px 0}.eyebrow{font-size:11px;letter-spacing:1.5px;color:#c5d9c8;margin:0}.welcome .role{font-size:12px;color:#c5d9c8}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-heading h3{margin:0}.status,.pending{font-size:11px;border-radius:12px;padding:4px 8px;background:#EFE8D8;color:#253326}.metric{font-size:28px;font-weight:700;margin:14px 0}.metric span{font-size:14px;font-weight:400}.staff-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #e7e6dd}.staff-row small,.module small{display:block;margin-top:4px}.muted{font-size:13px;color:#4d604e}.modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modules h3{grid-column:1/-1;margin:10px 0 0}.module{margin:0;padding:14px}.pending{display:inline-block;margin-top:12px}.logout{margin-top:20px;background:transparent;color:#253326}@media(max-width:350px){.modules{grid-template-columns:1fr}}@media(prefers-color-scheme:dark){body{background:#191c19;color:#e6ece3}main,.panel,.module{background:#242824;color:#e6ece3;border-color:#3a443a}main.workspace{background:transparent}small,.muted{color:#b9c7b7}.staff-row{border-color:#3a443a}.welcome{border-color:#5E8C6A}.logout{color:#e6ece3}}")
+                  index = replace_once(index, "function tokenOf(event){", "\nfunction ownerWorkspace(staff){\n const roles=[['owner','Владелец',1],['manager','Старший менеджер',1],['florist','Флористы',2]];\n const summary=staff?roles.map(([role,label,limit])=>{\n   const rows=staff.filter(a=>a.role===role),active=rows.filter(a=>a.active===true).length;\n   return '<div class=\"staff-row\"><span>'+label+'<small>Активно: '+active+' · свободно: '+(limit-rows.length)+'</small></span><strong>'+rows.length+' / '+limit+'</strong></div>';\n }).join(''):'<p class=\"muted\">Сводка сотрудников временно недоступна. Обновите страницу.</p>';\n const total=staff?'<p class=\"metric\">'+staff.length+' <span>из 4 аккаунтов</span></p>':'';\n return '<section class=\"welcome\"><p class=\"eyebrow\">РАБОЧИЙ КАБИНЕТ</p><h2>Владелец</h2><p>Управление магазином Flowera</p><span class=\"role\">Полный доступ · вход подтверждён</span></section>'+\n '<section class=\"panel\" id=\"staff\"><div class=\"section-heading\"><h3>Сотрудники</h3><span class=\"status\">Просмотр</span></div>'+total+summary+\n '<p class=\"muted\">Создание и изменение аккаунтов — следующий этап. Заблокированные аккаунты занимают место.</p></section>'+\n '<section class=\"modules\"><h3>Рабочие разделы</h3>'+\n [['Заказы','Приём, сборка и доставка'],['Каталог','Букеты, композиции и цены'],['Аналитика','Выручка, расходы и прибыль'],['Настройки','Интеграции и безопасность']].map(([title,desc])=>'<article class=\"module\"><strong>'+title+'</strong><small>'+desc+'</small><span class=\"pending\">Не подключено</span></article>').join('')+\n '</section><form action=\"/cabinet/logout\" method=\"post\"><button class=\"logout\">Выйти</button></form>';\n}\nfunction validateStaff(rows){\n if(!Array.isArray(rows)||rows.length>4||rows.some(r=>!r||!['owner','manager','florist'].includes(r.role)||typeof r.active!=='boolean'))return null;\n if(rows.filter(r=>r.role==='owner').length!==1||!rows.some(r=>r.role==='owner'&&r.active)||rows.filter(r=>r.role==='manager').length>1||rows.filter(r=>r.role==='florist').length>2)return null;\n return rows.map(({role,active})=>({role,active}));\n}\nfunction tokenOf(event){")
+                  index = replace_once(index, "function cabinetPage(event,t,ok){", "function cabinetPage(event,t,ok,staff=null){")
+                  index = replace_once(index, "reply(200,page(ok,msg))", "reply(200,page(ok,msg,staff))")
+                  index = replace_once(index, "if(method==='GET'&&path==='/cabinet'){const t=tokenOf(event);return cabinetPage(event,t,t?await store.session(digest(t)):false);}", "if(method==='GET'&&path==='/cabinet'){const t=tokenOf(event),ok=t?await store.session(digest(t)):false;let staff=null;if(ok&&typeof store.staffSummary==='function'){try{staff=validateStaff(await store.staffSummary())}catch{}}return cabinetPage(event,t,ok,staff);}")
+                  index = replace_once(index, " async owner(){", " async staffSummary(){return read('SELECT role, active FROM staff_accounts LIMIT 5;');},\n async owner(){")
+                  index = replace_once(index, "function ownerWorkspace(staff){", "function escapeName(value){return String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c])}\nfunction schemaDetails(schema){\n if(!schema)return '<p class=\"muted\">Проверка структуры базы недоступна.</p>';\n return '<details><summary>Проверка структуры базы</summary>'+Object.entries(schema).map(([table,columns])=>'<p class=\"muted\">'+escapeName(table)+': '+columns.map(escapeName).join(', ')+'</p>').join('')+'</details>';\n}\nfunction ownerWorkspace(staff,schema){")
+                  index = replace_once(index, "+(limit-rows.length)+'</small></span>", "+(limit-rows.length)+'</small>'+rows.map(a=>'<small>'+escapeName(a.name||'Имя не задано')+' · '+(a.active?'Активен':'Заблокирован')+'</small>').join('')+'</span>")
+                  index = replace_once(index, "Заблокированные аккаунты занимают место.</p></section>'", "Заблокированные аккаунты занимают место.</p>'+schemaDetails(schema)+'</section>'")
+                  index = replace_once(index, "return rows.map(({role,active})=>({role,active}));", "return rows.map(({role,active,name})=>({role,active,name:typeof name==='string'&&name.length<=80?name:''}));")
+                  index = replace_once(index, "function page(auth=false,msg='',staff=null)", "function page(auth=false,msg='',staff=null,schema=null)")
+                  index = replace_once(index, "ownerWorkspace(staff)", "ownerWorkspace(staff,schema)")
+                  index = replace_once(index, "function cabinetPage(event,t,ok,staff=null){", "function cabinetPage(event,t,ok,staff=null,schema=null){")
+                  index = replace_once(index, "reply(200,page(ok,msg,staff))", "reply(200,page(ok,msg,staff,schema))")
+                  index = replace_once(index, "let staff=null;if(ok&&typeof store.staffSummary==='function'){try{staff=validateStaff(await store.staffSummary())}catch{}}return cabinetPage(event,t,ok,staff);", "let staff=null,schema=null;if(ok&&typeof store.staffSummary==='function'){try{staff=validateStaff(await store.staffSummary())}catch{}}if(ok&&typeof store.schemaSummary==='function'){try{schema=await store.schemaSummary()}catch{}}return cabinetPage(event,t,ok,staff,schema);")
+                  index = replace_once(index, "async staffSummary(){return read('SELECT role, active FROM staff_accounts LIMIT 5;');},", "async staffSummary(){return read('SELECT role, active, name FROM staff_accounts LIMIT 5;');},\n async schemaSummary(){const out={};for(const table of ['staff_accounts','staff_identities','staff_audit']){const result=await query('SELECT * FROM '+table+' LIMIT 0;');const rs=result.resultSets?.[0];if(!rs||!Array.isArray(rs.columns)||(rs.rows||[]).length||rs.columns.length>30||!rs.columns.every(c=>typeof c.name==='string'&&/^[a-z_][a-z0-9_]{0,63}$/.test(c.name)))throw Error('SCHEMA');out[table]=rs.columns.map(c=>c.name)}return out;},")
+                  import subprocess, tempfile
+                  with tempfile.TemporaryDirectory() as tmp:
+                      with open(tmp + "/index.js", "wb") as f:
+                          f.write(index)
+                      if subprocess.run(["node","--check",tmp+"/index.js"], capture_output=True).returncode != 0:
+                          stop("Patched JavaScript failed syntax check.")
+                      test = """
+          const assert=require('node:assert/strict'),{route}=require('./index.js');
+          const t='a'.repeat(43),c='__Host-flowera='+t;
+          const origin='https://example.apigw.yandexcloud.net';
+          const event={version:'2.0',rawPath:'/cabinet',rawQueryString:'login=complete',requestContext:{http:{method:'GET'}}};
+          const store={session:async()=>true};
+          (async()=>{
+            for(const extra of [{cookies:[c]},{headers:{Cookie:c}},{cookies:['other=x; '+c]},{cookies:[c],headers:{cookie:c}}]){
+              const r=await route({...event,...extra},store,origin);
+              assert.equal(r.headers['X-Flowera-Session'],'active');
+            }
+            for(const extra of [{},{cookies:[c,c]},{cookies:[c],headers:{cookie:'__Host-flowera='+'b'.repeat(43)}}]){
+              const r=await route({...event,...extra},store,origin);
+              assert.equal(r.headers['X-Flowera-Session'],'missing');
+              assert.match(r.body,/Браузер не передал/);
+            }
+            const r=await route({...event,cookies:[c]},{session:async()=>false},origin);
+            assert.equal(r.headers['X-Flowera-Session'],'unrecognized');
+            assert.match(r.body,/Сессия не найдена/);
+          })().catch(e=>{console.error(e.message);process.exitCode=1});
+          """
+                      with open(tmp + "/test.cjs","w") as f:
+                          f.write(test)
+                      if subprocess.run(["node",tmp+"/test.cjs"],capture_output=True).returncode != 0:
+                          stop("Synthetic session tests failed; no version created.")
+                      print("Synthetic session reception tests: OK")
+                      workspace_test = "\nconst assert=require('node:assert/strict'),{route,makeStore}=require('./index.js');\nconst token='a'.repeat(43),origin='https://example.apigw.yandexcloud.net';\nconst base={version:'2.0',rawPath:'/cabinet',requestContext:{http:{method:'GET'}}};\nconst logged={...base,cookies:['__Host-flowera='+token]};\nlet reads=0;\nconst staff=[{role:'owner',active:true},{role:'florist',active:false}];\nconst store={session:async()=>true,staffSummary:async()=>{reads++;return staff}};\n(async()=>{\n const guest=await route(base,store,origin);\n assert.equal(reads,0);assert.ok(!guest.body.includes('id=\"staff\"'));\n const rejected=await route(logged,{...store,session:async()=>false},origin);\n assert.equal(reads,0);assert.ok(!rejected.body.includes('id=\"staff\"'));\n const owner=await route(logged,store,origin);\n assert.equal(reads,1);assert.equal(owner.statusCode,200);\n assert.ok(owner.body.includes('id=\"staff\"'));assert.ok(owner.body.includes('2 <span>из 4 аккаунтов'));\n assert.ok(owner.body.includes('1 / 2'));assert.ok(owner.body.includes('Не подключено'));\n assert.ok(!owner.body.includes(token));\n for(const staffSummary of [async()=>{throw Error('db')},async()=>[{role:'<script>',active:true}]]){\n  const unavailable=await route(logged,{...store,staffSummary},origin);\n  assert.equal(unavailable.statusCode,200);\n  assert.ok(unavailable.body.includes('Сводка сотрудников временно недоступна'));\n  assert.ok(!unavailable.body.includes('<script>'));\n }\n let sql='';\n const db=makeStore(async q=>{sql=q;return {resultSets:[staff]}},x=>x);\n assert.deepEqual(await db.staffSummary(),staff);\n assert.equal(sql,'SELECT role, active, name FROM staff_accounts LIMIT 5;');\n})().catch(e=>{console.error(e.message);process.exitCode=1});\n"
+                      with open(tmp+"/workspace-test.cjs","w") as f:
+                          f.write(workspace_test)
+                      if subprocess.run(["node",tmp+"/workspace-test.cjs"],capture_output=True).returncode != 0:
+                          stop("Workspace access tests failed; no version created.")
+                      print("Workspace access and staff summary tests: OK")
+                      readiness_test = "const assert=require('node:assert/strict'),{route,makeStore}=require('./index.js');\nconst base={version:'2.0',rawPath:'/cabinet',requestContext:{http:{method:'GET'}}};\nconst logged={...base,cookies:['__Host-flowera='+'a'.repeat(43)]};let calls=0;\nconst origin='https://example.apigw.yandexcloud.net';\nconst store={session:async()=>true,staffSummary:async()=>[{role:'owner',active:true,name:'<img src=x>'}],schemaSummary:async()=>{calls++;return {staff_audit:['event_id']}}};\n(async()=>{assert.ok(!(await route(base,store,origin)).body.includes('staff_audit'));assert.equal(calls,0);\nconst p=await route(logged,store,origin);assert.equal(calls,1);assert.ok(p.body.includes('&lt;img src=x&gt;'));assert.ok(!p.body.includes('<img src=x>'));assert.ok(p.body.includes('staff_audit: event_id'));\nlet q=[];const db=makeStore(async sql=>{q.push(sql);return {resultSets:[{columns:[{name:'employee_id'}],rows:[]}]}},()=>{throw Error('must not decode rows')});\nassert.deepEqual(await db.schemaSummary(),{staff_accounts:['employee_id'],staff_identities:['employee_id'],staff_audit:['employee_id']});assert.equal(q.length,3);assert.ok(q.every(sql=>sql.endsWith(' LIMIT 0;')));\n})().catch(e=>{console.error(e.message);process.exitCode=1});"
+                      with open(tmp+"/readiness-test.cjs","w") as f:
+                          f.write(readiness_test)
+                      if subprocess.run(["node",tmp+"/readiness-test.cjs"],capture_output=True).returncode != 0:
+                          stop("Staff readiness tests failed; no version created.")
+                      print("Staff names and owner-only schema tests: OK")
+                  buf = io.BytesIO()
+                  with zipfile.ZipFile(buf,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                      z.writestr("index.js",index)
+                      z.writestr("package.json",manifest)
+                  package = base64.b64encode(buf.getvalue()).decode("ascii")
+                  payload.update({"functionId":function_id,"content":package,
+                                  "description":"Flowera owner staff names and schema readiness",
+                                  "tag":[candidate]})
+                  print("Creating version from verified owner login package")
+                  wait_operation(request(api + "/versions",payload), "Create version")
+                  created = version_by_tag(candidate)
+                  new = created.get("id")
+                  if not valid_id(new) or new == old or created.get("functionId") != function_id or created.get("status") != "ACTIVE":
+                      stop("New version not confirmed active; inspect console. Backup tag: " + backup)
+                  if version_by_tag("$latest").get("id") != new:
+                      stop("Latest tag differs; inspect console. Backup tag: " + backup)
+                  defaults = {"environment":{},"namedServiceAccounts":{},"concurrency":"1","connectivity":{},
+                              "secrets":[],"storageMounts":[],"mounts":[],"tmpfsSize":"0","metadataOptions":{}}
+                  if any(current.get(k,defaults.get(k)) != created.get(k,defaults.get(k)) for k in keys):
+                      stop("Version settings differ; inspect console. Backup tag: " + backup)
+                  print("New version: " + new)
+                  print("Cloud version creation: OK")
+                  print("Settings comparison: OK")
+                  print("Backup retained: " + backup)
+                  class NoRedirect(urllib.request.HTTPRedirectHandler):
+                      def redirect_request(self, req, fp, code, msg, headers, newurl):
+                          return None
+                  opener = urllib.request.build_opener(NoRedirect())
+                  origin = env["CABINET_ORIGIN"]
+                  for attempt in range(12):
+                      try:
+                          req = urllib.request.Request(origin + "/cabinet/logout", data=b"", method="POST",
+                              headers={"Origin":origin,"Referer":origin+"/cabinet","Content-Type":"application/x-www-form-urlencoded"})
+                          try:
+                              with opener.open(req,timeout=15) as res:
+                                  status, headers = res.status, res.headers
+                          except urllib.error.HTTPError as e:
+                              status, headers = e.code, e.headers
+                          cookies = headers.get_all("Set-Cookie") or []
+                          valid = any(v.startswith("__Host-flowera=") and "Max-Age=0" in v and "HttpOnly" in v and "Secure" in v and "SameSite=Strict" in v for v in cookies)
+                          if status == 303 and headers.get("Location") == "/cabinet" and valid:
+                              with urllib.request.urlopen(origin+"/cabinet",timeout=15) as res:
+                                  if res.status == 200 and res.headers.get("Referrer-Policy") == "same-origin":
+                                      print("Live cabinet GET: HTTP 200; Referrer-Policy: same-origin")
+                                      print("Live logout POST: HTTP 303; secure Set-Cookie delivered")
+                                      break
+                      except Exception:
+                          pass
+                      time.sleep(5)
+                  else:
+                      stop("Live cookie delivery not confirmed; inspect before retry. Backup tag: " + backup)
+                  import secrets
+                  for label, headers, expected in (
+                      ("missing", {}, "missing"),
+                      ("random", {"Cookie":"__Host-flowera="+secrets.token_urlsafe(32)}, "unrecognized")):
+                      req = urllib.request.Request(origin+"/cabinet?login=complete",headers=headers)
+                      with opener.open(req,timeout=20) as res:
+                          observed = res.headers.get("X-Flowera-Session")
+                          print("Live session "+label+": HTTP "+str(res.status)+"; state="+str(observed if observed in ("missing","unrecognized","active") else "unavailable"))
+                          if res.status != 200 or observed != expected or b'id="staff"' in res.read(262144):
+                              stop("Live session reception check failed; inspect backup and gateway.")
+                  print("No database writes or gateway changes performed.")
+          else:
+              print("Authentication verified. No cloud resources were accessed or changed.")
+          PY
