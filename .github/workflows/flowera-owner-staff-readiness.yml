@@ -191,12 +191,10 @@ jobs:
                   run = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
                   if not re.fullmatch(r"[0-9]+-[0-9]+", run):
                       stop("Invalid workflow run ID.")
-                  backup = "backup-" + run
-                  candidate = "staff-readiness-" + run
-                  print("Preserving existing version under tag: " + backup)
-                  wait_operation(request(api + "/versions/" + old + ":setTag", {"tag":backup}), "Backup")
+                  backup = "workspace-48454318299-1"
                   if version_by_tag(backup).get("id") != old or version_by_tag("$latest").get("id") != old:
-                      stop("Backup or concurrent version check failed; no version created.")
+                      stop("Existing backup or concurrent version check failed; no version created.")
+                  print("Existing rollback tag verified: " + backup)
                   # Copy the existing deployment package, not arbitrary source.
                   # Retain version settings; the service will assign $latest automatically.
                   keys = ("runtime","entrypoint","resources","executionTimeout","serviceAccountId",
@@ -310,11 +308,14 @@ jobs:
                       z.writestr("package.json",manifest)
                   package = base64.b64encode(buf.getvalue()).decode("ascii")
                   payload.update({"functionId":function_id,"content":package,
-                                  "description":"Flowera owner staff names and schema readiness",
-                                  "tag":[candidate]})
-                  print("Creating version from verified owner login package")
-                  wait_operation(request(api + "/versions",payload), "Create version")
-                  created = version_by_tag(candidate)
+                                  "description":"Flowera owner staff readiness "+run})
+                  if version_by_tag("$latest").get("id") != old or version_by_tag(backup).get("id") != old:
+                      stop("Concurrent change before deployment; no version created.")
+                  print("Creating version without additional custom tags")
+                  created_result = wait_operation(request(api + "/versions",payload), "Create version")
+                  created = version_by_tag("$latest")
+                  if created.get("id") != created_result.get("id"):
+                      stop("Created version not matched to latest; inspect before retry.")
                   new = created.get("id")
                   if not valid_id(new) or new == old or created.get("functionId") != function_id or created.get("status") != "ACTIVE":
                       stop("New version not confirmed active; inspect console. Backup tag: " + backup)
