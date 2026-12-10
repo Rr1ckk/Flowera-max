@@ -22,7 +22,7 @@ test("quick checkout preserves existing cart, does not duplicate selected item, 
  state.cartEntries=()=>Object.keys(state.cart).map(id=>({id}));
  state.add=id=>{state.added.push(id);state.cart[id]=1};
  state.showSection=id=>state.screens.push(id);
- vm.runInNewContext(slice("function quickCheckout(","let catalogRequestRunning=")+"\nthis.quick=quickCheckout;",state);
+ vm.runInNewContext(slice("function quickCheckout(","const PUBLIC_STOREFRONT=")+"\nthis.quick=quickCheckout;",state);
  state.quick("1");assert.deepEqual(state.added,[]);assert.deepEqual(state.screens,[]);
  state.window.confirm=()=>true;state.quick("1");state.quick("1");
  assert.deepEqual(state.added,["1"]);assert.deepEqual(state.cart,{"3":2,"1":1});assert.deepEqual(state.screens,["checkout","checkout"]);
@@ -34,4 +34,31 @@ test("picker uses current approved catalog, existing favorites and accessible co
  assert.match(script,/p\.reviewStatus!=="price_approved"/);
  assert.match(script,/renderFavorites\(\);renderPicker\(\);syncDetailFavorite\(\)/);
  assert.match(script,/catalogState="ready";[\s\S]*renderPicker\(\);renderHomeShelves/);
+});
+
+test("public links contain only bouquet ID, not session or cart details",()=>{
+ const f=vm.runInNewContext(slice("const PUBLIC_STOREFRONT=","let shareData=")+"\n({bouquetLink,bouquetMessage})",{URL});
+ assert.equal(f.bouquetLink("123"),"https://rr1ckk.github.io/Flowera-max/?bouquet=123");
+ assert.equal(f.bouquetLink("123&token=secret"),null);
+ const m=f.bouquetMessage({id:"123",name:"Белое солнце",price:2500,phone:"private"},"hint");
+ assert.match(m.full,/совершенно случайно/);assert.match(m.full,/Белое солнце/);assert.doesNotMatch(m.full,/private|2500/);assert.equal(m.url,f.bouquetLink("123"));
+});
+test("budget shelves use strict price bands and catalog agrees",()=>{
+ const b=vm.runInNewContext(slice("const budgetCollections=","function renderBudgetCollections(")+"\nbudgetMatches");
+ const filter=vm.runInNewContext(slice("const normalizeSearch=","function renderProducts(")+"\nfilterCatalog");
+ const items=[{id:"1",price:1500},{id:"2",price:2500},{id:"3",price:5000},{id:"4",price:5001},{id:"5",price:NaN}];
+ for(const key of ["1500","2500","5000","premium"]){
+  const shelf=Array.from(b(items,key),x=>x.id);
+  const filtered=Array.from(filter(items.filter(p=>Number.isFinite(p.price)),"Все","",key==="premium"?key:Number(key),"default"),x=>x.id);
+  assert.deepEqual(shelf,filtered);
+ }
+ assert.deepEqual(Array.from(b(items,"premium"),x=>x.id),["4"]);
+});
+test("shared bouquet opens after published catalog loads; missing bouquet falls back",()=>{
+ const seen=[];const state={URLSearchParams,catalogState:"loading",location:{search:"?bouquet=123"},products:[{id:"123"}],openProduct:id=>seen.push(id),showSection:id=>seen.push(id),toast:()=>seen.push("unavailable")};
+ vm.runInNewContext(slice("let initialBouquetHandled=","let catalogRequestRunning=")+"\nthis.openInitial=openInitialBouquet;",state);
+ state.openInitial();assert.deepEqual(seen,[]);state.catalogState="ready";state.openInitial();state.openInitial();assert.deepEqual(seen,["123"]);
+ const missing={...state,location:{search:"?bouquet=999"},products:[]};
+ vm.runInNewContext(slice("let initialBouquetHandled=","let catalogRequestRunning=")+"\nthis.openInitial=openInitialBouquet;",missing);
+ missing.openInitial();assert.deepEqual(seen,["123","catalog","unavailable"]);
 });
