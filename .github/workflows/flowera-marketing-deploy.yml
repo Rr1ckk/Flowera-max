@@ -1,0 +1,210 @@
+name: Flowera deploy marketing cabinet
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-marketing-deploy.yml'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      YC_SERVICE_ACCOUNT_ID: ajeou16ip4l9s0eck3a0
+      OIDC_AUDIENCE: https://github.com/Rr1ckk
+      YC_CABINET_FUNCTION_ID: d4ebrvmkuoghtbka22dc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Deploy reviewed package with existing Lockbox reference
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request, urllib.error
+          def stop(message):
+              print(message)
+              sys.exit(1)
+          account = os.environ.get("YC_SERVICE_ACCOUNT_ID", "")
+          if not re.fullmatch(r"[a-z0-9]{20}", account):
+              stop("Invalid service account ID.")
+          try:
+              url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience": os.environ["OIDC_AUDIENCE"]})
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  jwt = json.load(res)["value"]
+              if not isinstance(jwt, str) or not jwt:
+                  stop("GitHub OIDC token missing.")
+          except urllib.error.HTTPError as e:
+              stop("GitHub OIDC request failed: HTTP " + str(e.code))
+          except Exception:
+              stop("GitHub OIDC request failed.")
+          print("GitHub OIDC: OK")
+          # Decode only public identity claims for diagnostics; never log the JWT,
+          # signature, access token, request headers, or the full error body.
+          import base64
+          try:
+              segment = jwt.split(".")[1]
+              claims = json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
+              expected = {"iss": "https://token.actions.githubusercontent.com",
+                          "aud": os.environ["OIDC_AUDIENCE"],
+                          "sub": "repo:Rr1ckk@160657872/Flowera-max@1476055789:ref:refs/heads/main"}
+              mismatch = False
+              for key, value in expected.items():
+                  actual = claims.get(key)
+                  matches = actual == value or (key == "aud" and isinstance(actual, list) and value in actual)
+                  print("OIDC " + key + ": " + ("MATCH" if matches else "MISMATCH"))
+                  if not matches:
+                      mismatch = True
+                      if isinstance(actual, str) and re.fullmatch(r"[A-Za-z0-9@:/._%+-]{1,250}", actual):
+                          print("Actual public " + key + ": " + actual)
+              if mismatch:
+                  stop("OIDC claims differ from configured federation; no exchange attempted.")
+          except (ValueError, KeyError, IndexError, TypeError):
+              stop("Could not decode public OIDC claims.")
+          body = urllib.parse.urlencode({
+              "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+              "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+              "audience": account,
+              "subject_token": jwt,
+              "subject_token_type": "urn:ietf:params:oauth:token-type:id_token"
+          }).encode()
+          try:
+              req = urllib.request.Request("https://auth.yandex.cloud/oauth/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result = json.load(res)
+              if not isinstance(result.get("access_token"), str) or not result["access_token"]:
+                  stop("Yandex IAM token missing.")
+          except urllib.error.HTTPError as e:
+              print("Yandex token exchange failed: HTTP " + str(e.code))
+              try:
+                  error = json.loads(e.read(8192))
+                  kind = error.get("error")
+                  if kind in {"invalid_request", "invalid_client", "invalid_grant", "unauthorized_client", "invalid_target", "invalid_token", "access_denied", "unsupported_grant_type", "server_error", "temporarily_unavailable"}:
+                      print("OAuth error: " + kind)
+                  desc = error.get("error_description", "")
+                  if isinstance(desc, str):
+                      terms = {"subject": "subject", "audience": "audience", "issuer": "issuer", "signature": "signature", "jwks": "jwks", "federation": "federation", "credential": "credential", "service account": "service account", "expired": "expired", "not found": "not found", "disabled": "disabled", "permission": "permission"}
+                      hits = [label for term, label in terms.items() if term in desc.lower()]
+                      if hits:
+                          print("Diagnostic categories: " + ", ".join(hits))
+              except Exception:
+                  pass
+              stop("Check matching identity claims and service account ID.")
+          except Exception:
+              stop("Yandex token exchange failed.")
+          print("Yandex IAM: OK")
+          import time, runpy
+          api="https://serverless-functions.api.cloud.yandex.net/functions/v1"
+          lockbox="https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets"
+          fid=os.environ["YC_CABINET_FUNCTION_ID"]
+          old="d4eh1g5ri2ap0nt0pu2f"
+          folder="b1gjt1k44vium5o01gkh"
+          runtime_sa="aje7q4aeuj58p13srq4v"
+          origin="https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def request(url,data=None):
+              headers={"Authorization":"Bearer "+result["access_token"]}
+              if data is not None: headers["Content-Type"]="application/json"
+              try:
+                  req=urllib.request.Request(url,headers=headers,data=None if data is None else json.dumps(data).encode())
+                  with opener.open(req,timeout=25) as res: return json.load(res)
+              except urllib.error.HTTPError as e:
+                  stop("Cloud API: HTTP "+str(e.code)+"; operation stopped.")
+              except Exception:
+                  stop("Cloud API request not confirmed; inspect before retry.")
+          def bytag(tag="$latest"):
+              return request(api+"/versions:byTag?"+urllib.parse.urlencode({"functionId":fid,"tag":tag}))
+          def wait(op,label):
+              oid=op.get("id","")
+              if not re.fullmatch("[a-z0-9]{20}",oid): stop(label+": invalid operation ID")
+              for _ in range(45):
+                  if op.get("done") is True:
+                      if "error" in op:
+                          stop(label+": operation failed (code "+str(op["error"].get("code","unknown"))+")")
+                      return op.get("response",{})
+                  time.sleep(2)
+                  op=request("https://operation.api.cloud.yandex.net/operations/"+oid)
+              stop(label+": operation not confirmed; inspect console.")
+          function=request(api+"/functions/"+fid)
+          current=bytag()
+          if function.get("name")!="flowera-cabinet" or function.get("folderId")!=folder or current.get("id")!=old or current.get("functionId")!=fid or current.get("status")!="ACTIVE":
+              stop("Live baseline changed; no deployment.")
+          env=current.get("environment",{})
+          if current.get("runtime")!="nodejs22" or current.get("entrypoint")!="index.handler" or current.get("serviceAccountId")!=runtime_sa or current.get("resources",{}).get("memory")!="268435456" or current.get("executionTimeout")!="30s" or set(env)!={"YDB_CONNECTION_STRING","CABINET_ORIGIN"} or env.get("CABINET_ORIGIN")!=origin or current.get("secrets") or current.get("namedServiceAccounts") or current.get("mounts") or current.get("storageMounts") or current.get("asyncInvocationConfig"):
+              stop("Unexpected current settings; no deployment.")
+          listing=request(lockbox+"?"+urllib.parse.urlencode({"folderId":folder,"pageSize":100}))
+          if listing.get("nextPageToken"): stop("Secret listing incomplete.")
+          matches=[x for x in listing.get("secrets",[]) if x.get("name")=="flowera-marketing"]
+          if len(matches)!=1: stop("Marketing secret not unique.")
+          sid=matches[0].get("id","")
+          if not re.fullmatch("[a-z0-9]{20}",sid): stop("Invalid secret ID.")
+          meta=request(lockbox+"/"+sid)
+          version=meta.get("currentVersion",{})
+          vid=version.get("id","")
+          key="YANDEX_ANALYTICS_TOKEN"
+          if meta.get("folderId")!=folder or meta.get("status")!="ACTIVE" or version.get("status")!="ACTIVE" or key not in version.get("payloadEntryKeys",[]) or not re.fullmatch("[a-z0-9]{20}",vid):
+              stop("Marketing secret metadata not ready.")
+          acl=request(lockbox+"/"+sid+":listAccessBindings?pageSize=100")
+          if not any(b.get("roleId")=="lockbox.payloadViewer" and b.get("subject",{}).get("id")==runtime_sa for b in acl.get("accessBindings",[])):
+              stop("Runtime access binding not confirmed; no deployment.")
+          print("Lockbox metadata and cabinet read permission: OK")
+          # Build and test the exact reviewed candidate; no token values in the package.
+          built=runpy.run_path("scripts/build-marketing-cloud-candidate.py")
+          package=base64.b64encode(built["buf"].getvalue()).decode("ascii")
+          keys=("runtime","entrypoint","resources","executionTimeout","serviceAccountId","environment","namedServiceAccounts","concurrency","connectivity","secrets","logOptions","storageMounts","asyncInvocationConfig","tmpfsSize","mounts","metadataOptions")
+          settings={k:current[k] for k in keys if k in current and current[k] not in (None,{},[])}
+          backup="marketing-before-"+os.environ["GITHUB_RUN_ID"]
+          if bytag().get("id")!=old: stop("Concurrent deployment detected.")
+          wait(request(api+"/versions/"+old+":setTag",{"tag":backup}),"Backup tag")
+          if bytag(backup).get("id")!=old or bytag().get("id")!=old: stop("Rollback tag not confirmed.")
+          print("Previous version retained under "+backup)
+          payload={**settings,"functionId":fid,"description":"Flowera marketing "+os.environ["GITHUB_RUN_ID"],"content":package,"secrets":[{"id":sid,"versionId":vid,"key":key,"environmentVariable":key}]}
+          created=wait(request(api+"/versions",payload),"Create marketing version")
+          new=created.get("id","")
+          if not re.fullmatch("[a-z0-9]{20}",new) or new==old: stop("Creation not confirmed; inspect before retry.")
+          latest=bytag()
+          if latest.get("id")!=new: stop("Unexpected latest version; inspect before retry.")
+          print("New marketing version: "+new)
+          def smoke():
+              import secrets
+              for headers,state in [({},"missing"),({"Cookie":"__Host-flowera="+secrets.token_urlsafe(32)},"unrecognized")]:
+                  req=urllib.request.Request(origin+"/cabinet?marketing=7",headers=headers)
+                  try:
+                      with opener.open(req,timeout=15) as res:
+                          page=res.read(262144)
+                          if res.status!=200 or res.headers.get("X-Flowera-Session")!=state or b'id="staff"' in page or b'id="marketing"' in page: return False
+                  except Exception: return False
+              return True
+          expected=payload["secrets"]
+          defaults={"environment":{},"namedServiceAccounts":{},"concurrency":"1","connectivity":{},"storageMounts":[],"mounts":[],"tmpfsSize":"0","metadataOptions":{}}
+          consistent=latest.get("status")=="ACTIVE" and latest.get("secrets")==expected and all(current.get(k,defaults.get(k))==latest.get(k,defaults.get(k)) for k in keys if k!="secrets")
+          healthy=False
+          if consistent:
+              for _ in range(6):
+                  if smoke(): healthy=True;break
+                  time.sleep(4)
+          if not healthy:
+              if bytag().get("id")!=new: stop("Concurrent update; rollback not attempted.")
+              restored=wait(request(api+"/versions",{**settings,"functionId":fid,"versionId":old,"description":"Flowera marketing rollback "+os.environ["GITHUB_RUN_ID"]}),"Rollback")
+              if bytag().get("id")!=restored.get("id"): stop("Rollback not confirmed.")
+              print("Previous configuration restored as new latest version.")
+              stop("Marketing deployment reverted after verification failure.")
+          print("Live login and invalid-session access checks: OK")
+          print("Lockbox binding and existing settings: OK")
+          print("Deployment complete. Authenticated marketing data still requires owner check.")
+          PY
