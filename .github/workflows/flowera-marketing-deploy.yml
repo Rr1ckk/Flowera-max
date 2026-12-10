@@ -1,6 +1,10 @@
 name: Flowera deploy marketing cabinet
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/cabinet-release.json'
 permissions: {}
 concurrency:
   group: flowera-cabinet-cloud-update
@@ -106,7 +110,10 @@ jobs:
           api="https://serverless-functions.api.cloud.yandex.net/functions/v1"
           lockbox="https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets"
           fid=os.environ["YC_CABINET_FUNCTION_ID"]
-          old="d4eh1g5ri2ap0nt0pu2f"
+          release=json.load(open("deploy/cabinet-release.json",encoding="utf-8"))
+          if release!={"baselineVersion":"d4eohia42bknqet44ipl","baselineRun":48591073973,"change":"founder-administrator-titles"}:
+              stop("Unexpected release manifest; no deployment.")
+          old=release["baselineVersion"]
           folder="b1gjt1k44vium5o01gkh"
           runtime_sa="aje7q4aeuj58p13srq4v"
           origin="https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net"
@@ -141,20 +148,22 @@ jobs:
           if function.get("name")!="flowera-cabinet" or function.get("folderId")!=folder or current.get("id")!=old or current.get("functionId")!=fid or current.get("status")!="ACTIVE":
               stop("Live baseline changed; no deployment.")
           env=current.get("environment",{})
-          if current.get("runtime")!="nodejs22" or current.get("entrypoint")!="index.handler" or current.get("serviceAccountId")!=runtime_sa or current.get("resources",{}).get("memory")!="268435456" or current.get("executionTimeout")!="30s" or set(env)!={"YDB_CONNECTION_STRING","CABINET_ORIGIN"} or env.get("CABINET_ORIGIN")!=origin or current.get("secrets") or current.get("namedServiceAccounts") or current.get("mounts") or current.get("storageMounts") or current.get("asyncInvocationConfig"):
+          if current.get("runtime")!="nodejs22" or current.get("entrypoint")!="index.handler" or current.get("serviceAccountId")!=runtime_sa or current.get("resources",{}).get("memory")!="268435456" or current.get("executionTimeout")!="30s" or set(env)!={"YDB_CONNECTION_STRING","CABINET_ORIGIN"} or env.get("CABINET_ORIGIN")!=origin or current.get("namedServiceAccounts") or current.get("mounts") or current.get("storageMounts") or current.get("asyncInvocationConfig"):
               stop("Unexpected current settings; no deployment.")
-          listing=request(lockbox+"?"+urllib.parse.urlencode({"folderId":folder,"pageSize":100}))
-          if listing.get("nextPageToken"): stop("Secret listing incomplete.")
-          matches=[x for x in listing.get("secrets",[]) if x.get("name")=="flowera-marketing"]
-          if len(matches)!=1: stop("Marketing secret not unique.")
-          sid=matches[0].get("id","")
-          if not re.fullmatch("[a-z0-9]{20}",sid): stop("Invalid secret ID.")
-          meta=request(lockbox+"/"+sid)
-          version=meta.get("currentVersion",{})
-          vid=version.get("id","")
+          if current.get("description")!="Flowera marketing "+str(release["baselineRun"]):
+              stop("Live version provenance differs; no deployment.")
+          refs=current.get("secrets",[])
           key="YANDEX_ANALYTICS_TOKEN"
-          if meta.get("folderId")!=folder or meta.get("status")!="ACTIVE" or version.get("status")!="ACTIVE" or key not in version.get("payloadEntryKeys",[]) or not re.fullmatch("[a-z0-9]{20}",vid):
+          if not isinstance(refs,list) or len(refs)!=1 or refs[0].get("environmentVariable")!=key or refs[0].get("key")!=key:
+              stop("Unexpected existing secret reference.")
+          sid=refs[0].get("id","")
+          vid=refs[0].get("versionId","")
+          if not all(isinstance(x,str) and re.fullmatch("[a-z0-9]{20}",x) for x in (sid,vid)): stop("Invalid secret reference.")
+          meta=request(lockbox+"/"+sid)
+          if meta.get("name")!="flowera-marketing" or meta.get("folderId")!=folder or meta.get("status")!="ACTIVE":
               stop("Marketing secret metadata not ready.")
+          # Keep the exact deployed reference, never silently rotate to a different version.
+          print("Verified release provenance and existing secret reference: OK")
           acl=request(lockbox+"/"+sid+":listAccessBindings?pageSize=100")
           if not any(b.get("roleId")=="lockbox.payloadViewer" and b.get("subject",{}).get("id")==runtime_sa for b in acl.get("accessBindings",[])):
               stop("Runtime access binding not confirmed; no deployment.")
@@ -171,7 +180,7 @@ jobs:
               stop("Previous version not verified; no deployment.")
           if bytag().get("id")!=old: stop("Concurrent deployment detected.")
           print("Rollback source verified by version ID: "+old)
-          payload={**settings,"functionId":fid,"description":"Flowera marketing "+os.environ["GITHUB_RUN_ID"],"content":package,"secrets":[{"id":sid,"versionId":vid,"key":key,"environmentVariable":key}]}
+          payload={**settings,"functionId":fid,"description":"Flowera marketing "+os.environ["GITHUB_RUN_ID"],"content":package}
           created=wait(request(api+"/versions",payload),"Create marketing version")
           new=created.get("id","")
           if not re.fullmatch("[a-z0-9]{20}",new) or new==old: stop("Creation not confirmed; inspect before retry.")
@@ -188,7 +197,7 @@ jobs:
                           if res.status!=200 or res.headers.get("X-Flowera-Session")!=state or b'id="staff"' in page or b'id="marketing"' in page: return False
                   except Exception: return False
               return True
-          expected=payload["secrets"]
+          expected=current["secrets"]
           defaults={"environment":{},"namedServiceAccounts":{},"concurrency":"1","connectivity":{},"storageMounts":[],"mounts":[],"tmpfsSize":"0","metadataOptions":{}}
           consistent=latest.get("status")=="ACTIVE" and latest.get("secrets")==expected and all(current.get(k,defaults.get(k))==latest.get(k,defaults.get(k)) for k in keys if k!="secrets")
           healthy=False
