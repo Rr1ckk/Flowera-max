@@ -970,6 +970,19 @@ button{appearance:none;-webkit-appearance:none}
 #remember .date-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #remember .date-actions button{min-height:44px;flex:1 1 120px}
 </style>
+<style id="flowera-detail-extras">
+#productdetail .detail-facts{border-top:1px solid var(--line);padding-top:12px;margin:12px 0}
+#productdetail .detail-facts h3,#productdetail .detail-related h3{font-size:18px;margin:0 0 8px;line-height:1.3}
+#productdetail .detail-facts p{font-size:14px;line-height:1.55;margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
+#productdetail .detail-care{border:1px solid var(--line);border-radius:14px;padding:12px;margin:16px 0}
+#productdetail .detail-care summary{font-weight:750;font-size:16px;cursor:pointer;padding:5px 0}
+#productdetail .detail-care ol{padding-left:22px;font-size:14px;line-height:1.5}
+#productdetail .detail-care li{margin:8px 0}
+#productdetail .detail-care p{font-size:13px;line-height:1.5}
+#productdetail .detail-related{margin:18px 0 10px}
+#productdetail .detail-related .shelf-track{padding-bottom:12px}
+#productdetail .detail-related .note{margin:0 0 10px}
+</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -1139,7 +1152,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.5</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.6</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
@@ -1221,12 +1234,36 @@ function showDetailPhoto(index){
  const img=document.createElement("img");img.className="detail-image";img.alt="Фото букета "+(detailPhotoIndex+1);img.addEventListener("error",()=>{const fallback=document.createElement("div");fallback.className="detail-image-fallback";fallback.textContent="Фото пока не загрузилось";if(frame.contains(img))frame.replaceChildren(fallback)},{once:true});img.src=detailPhotos[detailPhotoIndex];frame.appendChild(img);
  document.querySelectorAll(".detail-dot").forEach((dot,i)=>{dot.classList.toggle("current",i===detailPhotoIndex);dot.setAttribute("aria-pressed",String(i===detailPhotoIndex))});
 }
+
+function relatedBouquets(items,current,limit=6){
+ if(!current||!Number.isFinite(current.price)||current.price<=0)return [];
+ return items.filter(p=>String(p.id)!==String(current.id)&&p.category===current.category&&Number.isFinite(p.price)&&p.price>0&&p.image)
+ .sort((a,b)=>Math.abs(a.price-current.price)-Math.abs(b.price-current.price)||a.price-b.price||String(a.id).localeCompare(String(b.id))).slice(0,limit);
+}
+function renderDetailFacts(p){
+ const description=typeof p.description==="string"?p.description.trim():"";
+ return '<section class="detail-facts"><h3>О букете</h3><p>'+escapeHtml(description||"Состав, размер и другие детали подскажет флорист.")+'</p><p class="note">Если важны точный размер, количество цветов или оттенок, уточните их перед заказом.</p></section>';
+}
+function careInstructions(category){
+ const common=["Берегите цветы от прямого солнца, батарей и сильных сквозняков.","Убирайте увядшие цветы и листья."];
+ if(category==="Композиции")return ["Если композиция собрана во флористической губке, проверяйте её влажность и осторожно доливайте немного чистой воды. Если устройство композиции другое, уточните уход у флориста.",...common];
+ return ["Поставьте цветы в чистую вазу с прохладной водой. Удалите листья, которые окажутся в воде.","Обновите срезы чистым острым инструментом.","Меняйте воду ежедневно, промывайте вазу.",...common];
+}
+function renderDetailCare(p){
+ return '<details class="detail-care"><summary>Как продлить жизнь цветам?</summary><ol>'+careInstructions(p.category).map(s=>'<li>'+escapeHtml(s)+'</li>').join("")+'</ol><p class="note">Это общие рекомендации. Для отдельных цветов и материалов флорист подскажет особый уход.</p></details>';
+}
+function renderDetailRelated(p){
+ const items=relatedBouquets(products,p);
+ if(!items.length)return "";
+ return '<section class="detail-related" aria-label="Похожие букеты"><h3>А ещё может понравиться</h3><p class="note">Из той же категории, близкие по цене.</p><div class="shelf-track">'+renderShelfCards(items)+'</div></section>';
+}
+
 function openProduct(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const activeNav=document.querySelector(".bottom-nav button.nav-active")?.dataset.screen;
- detailReturnScreen=!document.getElementById("bouquetpicker").classList.contains("hidden")?"bouquetpicker":["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
+ if(document.getElementById("productdetail").classList.contains("hidden"))detailReturnScreen=!document.getElementById("bouquetpicker").classList.contains("hidden")?"bouquetpicker":["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
  detailProductId=String(p.id);detailPhotos=[...new Set((p.images||[p.image]).filter(Boolean))];detailPhotoIndex=0;
- document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-description">${escapeHtml(p.description||"Расскажем о составе и деталях в чате.")}</p><p class="detail-category">${escapeHtml(p.category)}</p><div class="detail-share-actions"><button class="secondary" type="button" onclick="openSharePanel('hint')">♡ Намекнуть на подарок</button><button class="secondary" type="button" onclick="openSharePanel('share')">Поделиться букетом</button></div><section id="sharepanel" class="hidden" aria-label="Поделиться букетом"><p id="shareheading"></p><label for="sharetext">Сообщение со ссылкой</label><textarea id="sharetext" readonly></textarea><div class="share-controls"><button class="primary" type="button" onclick="shareBouquet()">Отправить</button><button class="secondary" type="button" onclick="copyBouquet()">Скопировать</button></div><button class="secondary" type="button" onclick="document.getElementById('sharepanel').classList.add('hidden')">Закрыть</button><p id="sharestatus" class="note" role="status"></p></section></div><div class="detail-action"><button class="primary" type="button" onclick="add(detailProductId)">Добавить в корзину</button><button class="secondary quick-checkout" type="button" onclick="quickCheckout(detailProductId)">Купить сейчас</button></div>`;
+ document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-category">${escapeHtml(p.category)}</p>${renderDetailFacts(p)}${renderDetailCare(p)}<div class="detail-share-actions"><button class="secondary" type="button" onclick="openSharePanel('hint')">♡ Намекнуть на подарок</button><button class="secondary" type="button" onclick="openSharePanel('share')">Поделиться букетом</button></div><section id="sharepanel" class="hidden" aria-label="Поделиться букетом"><p id="shareheading"></p><label for="sharetext">Сообщение со ссылкой</label><textarea id="sharetext" readonly></textarea><div class="share-controls"><button class="primary" type="button" onclick="shareBouquet()">Отправить</button><button class="secondary" type="button" onclick="copyBouquet()">Скопировать</button></div><button class="secondary" type="button" onclick="document.getElementById('sharepanel').classList.add('hidden')">Закрыть</button><p id="sharestatus" class="note" role="status"></p></section>${renderDetailRelated(p)}</div><div class="detail-action"><button class="primary" type="button" onclick="add(detailProductId)">Добавить в корзину</button><button class="secondary quick-checkout" type="button" onclick="quickCheckout(detailProductId)">Купить сейчас</button></div>`;
  showDetailPhoto(0);syncDetailFavorite();
  const gallery=document.querySelector(".detail-gallery");let touchX=0,touchY=0;
  gallery.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});

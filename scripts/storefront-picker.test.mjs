@@ -117,3 +117,24 @@ test("budget collections fill the final odd row without adding an empty category
  assert.match(html,/\.budget-card:last-child:nth-child\(odd\):has\(\.budget-photo\)/);
  assert.match(script,/const list=budgetMatches\(products,collection\.key\);if\(!list\.length\)continue/);
 });
+
+const detailTools=vm.runInNewContext(slice("function relatedBouquets(","function openProduct(")+"\n({relatedBouquets,careInstructions,renderDetailFacts,renderDetailCare})",{escapeHtml:v=>String(v).replace(/</g,"&lt;").replace(/>/g,"&gt;")});
+test("related bouquets exclude current, use same category and rank by price distance",()=>{
+ const p={id:"1",category:"Монобукеты",price:2500,image:"photo"};
+ const items=[p,{...p,id:"2",price:2600},{...p,id:"3",price:2400},{...p,id:"4",price:6000},{...p,id:"5",category:"Композиции",price:2500},{...p,id:"6",image:""}];
+ assert.deepEqual(Array.from(detailTools.relatedBouquets(items,p),x=>x.id),["3","2","4"]);
+ assert.deepEqual(Array.from(detailTools.relatedBouquets([p],p)),[]);
+ assert.equal(detailTools.relatedBouquets(items,p,1).length,1);
+});
+test("detail facts preserve catalog text and never invent composition or dimensions",()=>{
+ const h=detailTools.renderDetailFacts({description:"роза высота 70 см"});
+ assert.match(h,/роза высота 70 см/);
+ assert.match(detailTools.renderDetailFacts({description:""}),/подскажет флорист/);
+ assert.doesNotMatch(detailTools.renderDetailFacts({description:"<script>"}),/<script>/);
+});
+test("care differentiates compositions from cut bouquets without assuming floral foam",()=>{
+ assert.match(detailTools.careInstructions("Композиции")[0],/Если композиция собрана/);
+ assert.match(detailTools.careInstructions("Монобукеты")[0],/чистую вазу/);
+ assert.match(detailTools.renderDetailCare({category:"Композиции"}),/общие рекомендации/);
+ assert.match(script,/if\(document\.getElementById\("productdetail"\)\.classList\.contains\("hidden"\)\)detailReturnScreen=/);
+});
