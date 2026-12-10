@@ -933,6 +933,23 @@ button{appearance:none;-webkit-appearance:none}
 #sharepanel .share-controls button{min-height:44px}
 @media(prefers-color-scheme:dark){.budget-card{background:#252b26;color:#efe8d8;border-color:#505b51}.budget-card small{color:#cccfc4}}
 </style>
+<style id="flowera-special-orders">
+.special-order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.special-order{display:flex;flex-direction:column;gap:7px;text-align:left;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--white);color:var(--ink);min-width:0;min-height:105px}
+.special-order strong{font-size:15px;line-height:1.25}
+.special-order small{font-size:12px;line-height:1.4;color:var(--muted)}
+.special-order .special-icon{color:#9b6036;font-size:22px;line-height:1}
+#photoorder{max-width:760px;margin:0 auto;padding:16px}
+#photoorder .photo-order-intro{background:#253326;color:#efe8d8;border-radius:18px;padding:18px;margin:12px 0}
+#photoorder .photo-order-intro h3{font-size:22px;margin:0 0 8px}
+#photoorder .photo-order-intro p{font-size:14px;margin:0;color:#efe8d8}
+#photoorder .photo-order-chat{display:block;text-align:center;padding:14px;text-decoration:none;margin-top:12px;border-radius:12px}
+#photoorder .photo-order-copy{display:block;width:100%;margin-top:10px}
+#photoorder .photo-order-steps{padding-left:22px;font-size:14px}
+#photoorder .photo-order-steps li{margin:7px 0}
+#urgentnotice{border-left:3px solid #c88a58;padding:10px 12px;font-size:14px;margin:12px 0}
+@media(prefers-color-scheme:dark){.special-order{background:#252b26;color:#efe8d8;border-color:#505b51}.special-order small{color:#cccfc4}.special-order .special-icon{color:#d7a57e}}
+</style>
 <script defer src="assets/seasonal/season.js?v=4"></script>
 </head>
 <body>
@@ -954,7 +971,11 @@ button{appearance:none;-webkit-appearance:none}
   <button class="shortcut" type="button" onclick="setCategoryAndGo('Композиции')"><span class="shortcut-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 9c-5-7 5-7 0 0 8-4 9 5 2 4 6 6-3 10-4 2-4 7-11 0-4-3-7-3-1-10 4-5Z"/><circle cx="12" cy="12" r="2"/></svg></span><span class="shortcut-caption"><strong>Композиции</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></span></button>
   <button class="shortcut" type="button" onclick="resetCatalogFilters();showSection('catalog')"><span class="shortcut-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 9c-5-7 5-7 0 0 8-4 9 5 2 4 6 6-3 10-4 2-4 7-11 0-4-3-7-3-1-10 4-5Z"/><circle cx="12" cy="12" r="2"/></svg></span><span class="shortcut-caption"><strong>Все букеты</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></span></button>
  </div>
- <button class="help-choice" type="button" onclick="showSection('bouquetpicker')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 8a4 4 0 1 1 6 3.5c-1.5 1-2 2-2 3.5"/><path d="M12 19h.01"/><circle cx="12" cy="12" r="10"/></svg><span><strong>Цветочный ступор?</strong><small>Три вопроса — и есть варианты</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></button>
+ <button class="help-choice" type="button" onclick="openPickerMode(false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 8a4 4 0 1 1 6 3.5c-1.5 1-2 2-2 3.5"/><path d="M12 19h.01"/><circle cx="12" cy="12" r="10"/></svg><span><strong>Цветочный ступор?</strong><small>Три вопроса — и есть варианты</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></button>
+ <div class="special-order-grid" aria-label="Особые случаи">
+  <button class="special-order" type="button" onclick="openPickerMode(true)"><span class="special-icon" aria-hidden="true">↯</span><strong>Я опять забыл</strong><small>Цветы нужны срочно? Начнём с выбора.</small></button>
+  <button class="special-order" type="button" onclick="showSection('photoorder')"><span class="special-icon" aria-hidden="true">▧</span><strong>Хочу такой же</strong><small>Покажите флористу фото букета мечты.</small></button>
+ </div>
  <section class="budget-collections" aria-labelledby="budget-title">
   <h2 id="budget-title">Цветы на любую сумму</h2>
   <div id="budgetcollections" class="budget-grid"></div>
@@ -975,7 +996,8 @@ button{appearance:none;-webkit-appearance:none}
 <main class="hidden">
  <section id="bouquetpicker" class="panel hidden">
   <div class="screen-heading"><button class="secondary picker-back" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Подбор букета</h2><span></span></div>
-  <div class="picker-intro"><h3>Не разбираетесь в цветах?</h3><p>И не надо. Расскажите немного — подберём варианты из каталога.</p></div>
+  <div class="picker-intro"><h3 id="pickermodeheading">Не разбираетесь в цветах?</h3><p id="pickermodetext">И не надо. Расскажите немного — подберём варианты из каталога.</p></div>
+  <p id="urgentnotice" class="hidden" role="note">Это подборка из каталога, а не остатки в магазине. Перед заказом уточните наличие и ближайшее время доставки у флориста.</p>
   <form id="pickerform">
    <div class="picker-fields">
     <label>На какую сумму?<select id="pickerbudget"><option value="2000">До 2 000 ₽</option><option value="3500" selected>До 3 500 ₽</option><option value="5000">До 5 000 ₽</option><option value="10000">До 10 000 ₽</option><option value="0">Без ограничения</option></select></label>
@@ -987,8 +1009,21 @@ button{appearance:none;-webkit-appearance:none}
   <p id="pickerstatus" class="picker-note" role="status" aria-live="polite"></p>
   <div class="grid picker-results" id="pickerresults"></div>
   <button id="pickerall" class="secondary picker-primary hidden" type="button">Показать остальные в бюджете</button>
-  <a class="picker-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Лучше спрошу флориста</a>
+  <a id="pickerchat" class="picker-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Лучше спрошу флориста</a>
+  <a id="urgentcall" class="picker-chat hidden" href="tel:+79050351489">Позвонить в Flowera</a>
   <p class="price-notice">Подбор ориентировочный. Наличие и окончательную цену подтвердит менеджер.</p>
+ </section>
+ <section id="photoorder" class="panel hidden">
+  <div class="screen-heading"><button class="secondary" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Хочу такой же</h2><span></span></div>
+  <div class="photo-order-intro"><h3>Нашли букет мечты?</h3><p>Покажите его нам. Подберём похожий вариант и согласуем стоимость.</p></div>
+  <label for="photobudget">На какую сумму рассчитываете?</label>
+  <select id="photobudget"><option value="any">Обсудим с флористом</option><option value="2000">До 2 000 ₽</option><option value="3500">До 3 500 ₽</option><option value="5000">До 5 000 ₽</option><option value="10000">До 10 000 ₽</option></select>
+  <ol class="photo-order-steps"><li>Скопируйте сообщение ниже.</li><li>Откройте чат Flowera в MAX.</li><li>Вставьте сообщение и прикрепите фотографию в чате.</li></ol>
+  <label for="photomessage">Готовое сообщение</label><textarea id="photomessage" readonly></textarea>
+  <button class="secondary photo-order-copy" type="button" onclick="copyPhotoRequest()">Скопировать сообщение</button>
+  <p id="photostatus" class="note" role="status" aria-live="polite"></p>
+  <a class="primary photo-order-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera</a>
+  <p class="price-notice">Фотография прикрепляется в MAX, не загружается на сайт. Точное повторение не обещаем: состав, сроки и цену согласует флорист.</p>
  </section>
  <section id="catalog">
   <div class="screen-heading"><button class="screen-back" type="button" aria-label="На главную" onclick="showSection('home-shortcuts')"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="21.5" fill="#FFFAF2" stroke="#D8CBB8"/><g transform="translate(10 10)" fill="none" stroke="#253326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></g></svg></button><h2>Каталог</h2><span></span></div>
@@ -1067,7 +1102,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.2</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.3</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>
@@ -1182,16 +1217,17 @@ function renderCart(){
 document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntries().length||!window.confirm("Точно убираем все букеты?"))return;Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();toast("Корзина очищена")});
 document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
- const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker"];
+ const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker","photoorder"];
  if(id==="resultscreen"&&!document.getElementById("ordertext").value.trim())id="checkout";
  if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
  if(id!=="home-shortcuts"&&!screens.includes(id))return;
+ if(id==="photoorder")renderPhotoRequest();
  const isHome=id==="home-shortcuts";
  document.getElementById("homeheader").classList.toggle("hidden",!isHome);
  document.getElementById("home-shortcuts").classList.toggle("hidden",!isHome);
  document.querySelector("main").classList.toggle("hidden",isHome);
  screens.forEach(screen=>document.getElementById(screen).classList.toggle("hidden",screen!==id));
- const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:id==="about"?"profile":id==="bouquetpicker"?"home-shortcuts":id;
+ const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:id==="about"?"profile":(id==="bouquetpicker"||id==="photoorder")?"home-shortcuts":id;
  document.querySelectorAll(".bottom-nav button").forEach(button=>{
   const selected=button.dataset.screen===activeScreen;
   button.classList.toggle("nav-active",selected);
@@ -1340,6 +1376,36 @@ function setupReferenceHome(){
   img.addEventListener("error",()=>img.remove(),{once:true});
   photo.appendChild(img);
  });
+}
+
+
+function openPickerMode(urgent){
+ const mode=urgent===true;
+ document.getElementById("pickermodeheading").textContent=mode?"Я опять забыл. Бывает.":"Не разбираетесь в цветах?";
+ document.getElementById("pickermodetext").textContent=mode?"Посмотрите варианты в своём бюджете и уточните у нас, что можно собрать быстрее.":"И не надо. Расскажите немного — подберём варианты из каталога.";
+ document.getElementById("urgentnotice").classList.toggle("hidden",!mode);
+ document.getElementById("urgentcall").classList.toggle("hidden",!mode);
+ document.getElementById("pickerchat").textContent=mode?"Уточнить наличие в MAX":"Лучше спрошу флориста";
+ pickerSelection=null;pickerExpanded=false;
+ if(mode){document.getElementById("pickerwho").value="any";document.getElementById("pickeroccasion").value="any";pickerSelection={budget:Number(document.getElementById("pickerbudget").value),who:"any",occasion:"any"}}
+ renderPicker();showSection("bouquetpicker");
+}
+function photoRequestText(value){
+ const labels={"2000":"до 2 000 ₽","3500":"до 3 500 ₽","5000":"до 5 000 ₽","10000":"до 10 000 ₽"};
+ const budget=Object.prototype.hasOwnProperty.call(labels,value)?labels[value]:"обсудим с флористом";
+ return "Здравствуйте, Flowera! Хочу букет, похожий на фото, которое прикреплю к сообщению.\nБюджет: "+budget+".\nПодскажите, пожалуйста, возможный состав, стоимость и сроки.";
+}
+function renderPhotoRequest(){
+ document.getElementById("photomessage").value=photoRequestText(document.getElementById("photobudget").value);
+ document.getElementById("photostatus").textContent="";
+}
+document.getElementById("photobudget").addEventListener("change",renderPhotoRequest);
+async function copyPhotoRequest(){
+ const field=document.getElementById("photomessage"),status=document.getElementById("photostatus");
+ try{await navigator.clipboard.writeText(field.value);status.textContent="Сообщение скопировано. Откройте чат и прикрепите фото.";return}catch{}
+ field.focus();field.select();field.setSelectionRange(0,field.value.length);
+ let copied=false;try{copied=document.execCommand("copy")}catch{}
+ status.textContent=copied?"Сообщение скопировано. Откройте чат и прикрепите фото.":"Скопируйте выделенный текст вручную.";
 }
 
 // Flowera picker: only published catalog items, strict budget, transparent heuristic ranking.

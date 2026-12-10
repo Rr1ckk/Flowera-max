@@ -62,3 +62,25 @@ test("shared bouquet opens after published catalog loads; missing bouquet falls 
  vm.runInNewContext(slice("let initialBouquetHandled=","let catalogRequestRunning=")+"\nthis.openInitial=openInitialBouquet;",missing);
  missing.openInitial();assert.deepEqual(seen,["123","catalog","unavailable"]);
 });
+
+test("photo request is a plain message with only selected budget; no attachment claim or private data",()=>{
+ const f=vm.runInNewContext(slice("function photoRequestText(","function renderPhotoRequest(")+"\nphotoRequestText");
+ assert.match(f("3500"),/до 3 500 ₽/);
+ assert.match(f("any"),/обсудим с флористом/);
+ assert.match(f("__proto__"),/обсудим с флористом/);
+ assert.match(f("3500"),/которое прикреплю/);
+ assert.match(html,/Фотография прикрепляется в MAX, не загружается на сайт/);
+ assert.doesNotMatch(html.match(/<section id="photoorder"[\s\S]*?<\/section>/)[0],/type="file"/);
+});
+test("urgent mode reuses real catalog picker and keeps availability disclaimer",()=>{
+ const elements={};
+ const element=id=>elements[id]??(elements[id]={value:id==="pickerbudget"?"3500":"",textContent:"",hidden:false,classList:{toggle(_,hide){elements[id].hidden=hide}}});
+ const seen=[];
+ const state={document:{getElementById:element},pickerSelection:null,pickerExpanded:true,renderPicker:()=>seen.push("render"),showSection:id=>seen.push(id)};
+ const f=vm.runInNewContext(slice("function openPickerMode(","function photoRequestText(")+"\nopenPickerMode",state);
+ f(true);assert.equal(state.pickerSelection.budget,3500);assert.equal(state.pickerSelection.who,"any");assert.equal(element("urgentnotice").hidden,false);
+ assert.equal(element("urgentcall").hidden,false);assert.equal(state.pickerExpanded,false);
+ f(false);assert.equal(state.pickerSelection,null);assert.equal(element("urgentnotice").hidden,true);
+ assert.deepEqual(seen,["render","bouquetpicker","render","bouquetpicker"]);
+ assert.match(html,/Это подборка из каталога, а не остатки в магазине/);
+});
