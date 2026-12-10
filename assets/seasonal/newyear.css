@@ -14,3 +14,12 @@
  background-position:top center;
 }
 #homeheader[data-season="newyear"]>.top,#homeheader[data-season="newyear"]>.hero-copy{position:relative;z-index:1}
+
+/* Holiday shelf, independent of the decorative header. */
+#newyearcollection{margin:0 0 18px;padding:14px;border:1px solid #c88a58;border-radius:18px;background:var(--white);color:var(--ink)}
+#newyearcollection h2{font-size:21px;margin:0 0 6px}
+#newyearcollection .newyear-caption{font-size:13px;line-height:1.45;color:var(--muted);margin:0 0 12px}
+#newyearcollection .holiday-card{display:flex;flex-direction:column;gap:7px;text-align:left;text-decoration:none;color:var(--ink);padding:0 0 8px}
+#newyearcollection .holiday-card .shelf-card-name,#newyearcollection .holiday-card .shelf-card-price{padding:0 8px}
+#newyearcollection .holiday-card .shelf-card-price{font-size:13px!important}
+@media(prefers-color-scheme:dark){#newyearcollection{background:#252b26;color:#efe8d8}#newyearcollection .newyear-caption{color:#cccfc4}#newyearcollection .holiday-card{color:#efe8d8}}
