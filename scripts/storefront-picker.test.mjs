@@ -111,3 +111,9 @@ test("reminder screen separates local storage from calendar notifications",()=>{
  assert.match(script,/localStorage\.setItem\(REMEMBER_KEY,JSON\.stringify\(next\)\)/);
  assert.match(script,/renderRemember\(\);/);
 });
+
+test("budget collections fill the final odd row without adding an empty category",()=>{
+ assert.match(html,/\.budget-grid>\.budget-card:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/);
+ assert.match(html,/\.budget-card:last-child:nth-child\(odd\):has\(\.budget-photo\)/);
+ assert.match(script,/const list=budgetMatches\(products,collection\.key\);if\(!list\.length\)continue/);
+});
