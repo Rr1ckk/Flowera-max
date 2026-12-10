@@ -1,0 +1,58 @@
+name: Flowera — проверка VK API
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flowera-vk-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read-only API checks
+        env:
+          VK_COMMUNITY_TOKEN: ${{ secrets.VK_COMMUNITY_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse
+          token = os.environ.get("VK_COMMUNITY_TOKEN", "")
+          if not token:
+              raise SystemExit("VK secret missing")
+          def call(method, **params):
+              payload = urllib.parse.urlencode(dict(params, access_token=token, v="5.199")).encode()
+              req = urllib.request.Request("https://api.vk.com/method/"+method, data=payload, method="POST")
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      body = json.load(res)
+              except Exception:
+                  print(method+": transport failure")
+                  return None
+              if "error" in body:
+                  code = body["error"].get("error_code")
+                  print(method+": API error "+str(code if isinstance(code,int) else "unknown"))
+                  return None
+              print(method+": OK")
+              return body.get("response")
+          group = call("groups.getById", group_ids="flowera_ulsk")
+          rows = group.get("groups",[]) if isinstance(group,dict) else group
+          if not isinstance(rows,list) or len(rows)!=1 or not isinstance(rows[0].get("id"),int) or rows[0]["id"]<=0:
+              raise SystemExit("Community identity not verified")
+          row = rows[0]
+          if str(row.get("screen_name","")).lower()!="flowera_ulsk":
+              raise SystemExit("Community screen name mismatch")
+          gid=row["id"]
+          print("Verified public community ID:",gid)
+          perms=call("groups.getTokenPermissions")
+          if isinstance(perms,dict):
+              print("Granted known scopes:",", ".join(sorted(x["name"] for x in perms.get("permissions",[]) if isinstance(x,dict) and x.get("name") in {"manage","messages","photos","docs","stories","wall","market"})))
+          wall=call("wall.get",owner_id=-gid,count=5,filter="owner")
+          if isinstance(wall,dict):
+              print("Public wall post count:",wall.get("count") if isinstance(wall.get("count"),int) else "unknown")
+          call("photos.getAlbums",owner_id=-gid,count=1)
+          call("stories.get",owner_id=-gid)
+          call("stats.get",group_id=gid,interval="day",intervals_count=1)
+          print("Read-only checks complete. Publishing and photo upload not tested.")
+          PY
