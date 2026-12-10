@@ -1,0 +1,23 @@
+name: Flowera marketing cloud candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-marketing-candidate.yml'
+      - 'scripts/build-marketing-cloud-candidate.py'
+      - 'scripts/marketing-reader.mjs'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python3 scripts/build-marketing-cloud-candidate.py
