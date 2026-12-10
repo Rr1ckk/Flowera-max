@@ -1077,6 +1077,16 @@ button{appearance:none;-webkit-appearance:none}
  }
 }
 </style>
+<style id="flowera-category-contrast">
+#productdetail .detail-category{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important;border:1px solid #e1c6b3!important}
+@layer flowera-adaptive {
+ @media(prefers-color-scheme:dark){
+  #productdetail .detail-category{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important;border:1px solid #66584b!important}
+  #productdetail .detail-stock,#productdetail .detail-meta .stock-tag{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important;border-color:#66584b!important}
+  #products .stock-tag,#favoriteitems .stock-tag{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important;border-color:#66584b!important}
+ }
+}
+</style>
 <script defer src="assets/seasonal/season.js?v=6"></script>
 </head>
 <body>
@@ -1275,7 +1285,7 @@ button{appearance:none;-webkit-appearance:none}
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
- <p class="flowera-ui-build">Версия интерфейса 10.12.12</p>
+ <p class="flowera-ui-build">Версия интерфейса 10.12.13</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
 </main>

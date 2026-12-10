@@ -221,3 +221,15 @@ test("warm palette reduces dark green surfaces and preserves navigation and logo
  assert.match(html,/assets\/flowera-logo-horizontal\.svg/);
  assert.match(html,/font-family:"Nunito"/);
 });
+
+test("product category and availability use paired colors in dark and light themes",()=>{
+ const css=html.slice(html.indexOf('<style id="flowera-category-contrast">'),html.indexOf('<script defer src="assets/seasonal/season.js?v=6">'));
+ assert.match(css,/#productdetail \.detail-category\{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important/);
+ assert.match(css,/@layer flowera-adaptive\s*\{\s*@media\(prefers-color-scheme:dark\)/);
+ assert.match(css,/#productdetail \.detail-category\{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important/);
+ const lum=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+ for(const [bg,fg] of [["f0ded1","533c2d"],["39342f","f2ebdd"]]){
+  const pair=[lum(bg),lum(fg)].sort((a,b)=>b-a);
+  assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5);
+ }
+});
