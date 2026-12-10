@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createYdbStaff} from './ydb-staff.mjs';
+import {hashPassword} from './password-auth.mjs';
+const session='a'.repeat(64);
+const owner={id:'owner',name:'Test owner',role:'owner',active:true};
+const employee={id:'test-id',name:'Test employee',role:'florist',active:true};
+const input={name:"Test ' employee",role:'florist',login:'TEST.FLOWER',password:'synthetic-password-123'};
+const mock=(answers)=>{const calls=[];return {calls,adapter:createYdbStaff({attempt:async()=>true,run:async(q,p)=>{calls.push({q,p});if(!answers.length)throw Error('unexpected query');return answers.shift()}})}};
+test('bad session hash never queries DB',async()=>{const {adapter,calls}=mock([]);assert.equal(await adapter.session('bad'),null);assert.equal(calls.length,0)});
+test('session verifies role and owner identity',async()=>{const {adapter}=mock([[employee],[{...employee,role:'owner'}],[{...owner,active:false}]]);assert.deepEqual(await adapter.session(session),employee);assert.equal(await adapter.session(session),null);assert.equal(await adapter.session(session),null)});
+test('employee cannot create or read staff list',async()=>{const {adapter,calls}=mock([[employee],[]]);await assert.rejects(adapter.create(session,input),{code:'FORBIDDEN'});await assert.rejects(adapter.list(session),{code:'FORBIDDEN'});assert.equal(calls.length,2);assert.ok(!calls.some(x=>x.q.includes('INSERT INTO')))});
+test('owner cannot create another owner or inject role/fields',async()=>{const {adapter,calls}=mock([[owner],[owner],[owner]]);for(const x of [{...input,role:'owner'},{...input,role:"florist' OR true"},{...input,id:'owner'}])await assert.rejects(adapter.create(session,x),{code:'BAD_REQUEST'});assert.equal(calls.length,3)});
+test('create is parameterized and atomic with quota, identity and audit guard',async()=>{const {adapter,calls}=mock([[owner],[{n:1}]]);const out=await adapter.create(session,input);assert.equal(out.role,'florist');assert.equal(out.name,input.name);assert.equal(calls.length,2);const {q,p}=calls[1];assert.ok(q.includes('a.role=\'owner\'u'));assert.ok(q.includes('c.n<2ul'));assert.ok(q.includes('t.total<4ul'));for(const table of ['staff_accounts','staff_identities','staff_audit'])assert.ok(q.includes('INSERT INTO '+table));assert.equal(p.$login,'test.flower');assert.equal(p.$name,input.name);assert.ok(!q.includes(input.name));assert.ok(!JSON.stringify(p).includes(input.password));assert.match(p.$passwordHash,/^scrypt-v1:/);assert.ok(!Object.hasOwn(out,'passwordHash'))});
+test('failed transaction guard does not return account',async()=>{const {adapter}=mock([[owner],[{n:0}]]);await assert.rejects(adapter.create(session,input),{code:'CONFLICT'})});
+test('employee password login creates only a matching current session',async()=>{const passwordHash=await hashPassword(input.password);const {adapter,calls}=mock([[{...employee,passwordHash}],[{n:1}]]);const r=await adapter.login(input.login,input.password);assert.match(r.token,/^[A-Za-z0-9_-]{43}$/);assert.equal(calls[1].p.$role,'florist');assert.ok(calls[1].q.includes('a.password_hash=$passwordHash'));assert.ok(calls[1].q.includes('a.active=true'));assert.ok(!JSON.stringify(calls).includes(r.token))});
+test('wrong password never creates a session',async()=>{const {adapter,calls}=mock([[]]);await assert.rejects(adapter.login(input.login,input.password),{code:'UNAUTHORIZED'});assert.equal(calls.length,1)});
+test('rate limit is enforced before DB lookup',async()=>{const adapter=createYdbStaff({attempt:async()=>false,run:async()=>{throw Error('must not query')}});await assert.rejects(adapter.login(input.login,input.password),{code:'RATE_LIMIT'})});
