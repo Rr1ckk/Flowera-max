@@ -62,3 +62,5 @@ jobs:
           done
           echo "Could not save catalog after 3 attempts."
           exit 1
+
+# Refresh requested for the new seasonal assortment on 2026-12-10.
