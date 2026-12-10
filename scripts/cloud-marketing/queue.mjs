@@ -1,4 +1,5 @@
 import {createHash, randomUUID} from "node:crypto";
+import {maxJpeg} from "./media.mjs";
 import {legacyId} from "./vk.mjs";
 
 export const digestOf = data => createHash("sha256").update(data).digest("hex");
@@ -32,16 +33,33 @@ export function createMarketingQueue({store, catalog, convert, now = Date.now}) 
     throw conflict();
   }
 
-  async function assertOffer(product, rubles) {
+  async function offers() {
     const snapshot = await catalog();
     const age = now() - Date.parse(snapshot.syncedAt);
-    const matches = snapshot.products?.filter(row => String(row.productId) === product);
-    const offer = matches?.[0];
-    if (!(age >= 0 && age <= 8 * hour) || matches?.length !== 1 ||
-        snapshot.hiddenProductIds?.some(id => String(id) === product) ||
-        offer?.isActive !== true || offer.isArchived !== false || offer.reviewStatus !== "price_approved" ||
-        !Number.isInteger(offer.stock) || offer.stock <= 0 || Number(offer.floweraPrice) !== rubles)
+    if (!(age >= 0 && age <= 8 * hour) || !Array.isArray(snapshot.products))
+      throw failure(409, "Каталог старше 8 часов или время обновления не подтверждено.");
+    const hidden = new Set((snapshot.hiddenProductIds ?? []).map(String));
+    const counts = new Map();
+    for (const row of snapshot.products) {
+      const id = String(row.productId);
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return {
+      syncedAt: snapshot.syncedAt,
+      items: snapshot.products.filter(row => counts.get(String(row.productId)) === 1 &&
+        !hidden.has(String(row.productId)) && row.isActive === true && row.isArchived === false &&
+        row.reviewStatus === "price_approved" && Number.isInteger(row.stock) && row.stock > 0 &&
+        Number.isFinite(Number(row.floweraPrice)) && Number(row.floweraPrice) > 0)
+        .map(row => ({id:String(row.productId), name:row.name || String(row.productId),
+          rubles:Number(row.floweraPrice),stock:row.stock})),
+    };
+  }
+
+  async function assertOffer(product, expected = undefined) {
+    const offer = (await offers()).items.find(row => row.id === product);
+    if (!offer || expected !== undefined && offer.rubles !== expected)
       throw failure(409, "Свежий каталог не подтверждает цену и остаток товара.");
+    return offer.rubles;
   }
 
   function required(items, id) {
@@ -51,22 +69,20 @@ export function createMarketingQueue({store, catalog, convert, now = Date.now}) 
   }
 
   async function submit(session, input) {
-    const {image, sha256, product, rubles, scheduled, replaces = ""} = input;
-    const cents = typeof rubles === "number" ? Math.round(rubles * 100) : NaN;
+    const {image, sha256, product, scheduled, replaces = ""} = input;
     if (typeof image !== "string" || image.length > 1_400_000 ||
         typeof sha256 !== "string" || !/^[a-f0-9]{64}$/.test(sha256) ||
         typeof product !== "string" || !/^\d{1,20}$/.test(product) ||
-        !Number.isSafeInteger(cents) || cents <= 0 || cents / 100 !== rubles ||
         typeof replaces !== "string") throw failure(400, "Проверьте файл, товар и цену.");
     const original = Buffer.from(image, "base64");
     if (original.toString("base64") !== image || digestOf(original) !== sha256)
       throw failure(400, "SHA-256 файла не совпадает.");
     const due = scheduledTime(scheduled, now());
-    await assertOffer(product, rubles);
+    const rubles = await assertOffer(product);
     let jpeg;
     try { jpeg = await convert(original); }
     catch { throw failure(400, "Загрузите корректный JPEG или PNG размером до 1 МБ."); }
-    if (!Buffer.isBuffer(jpeg) || jpeg.length > 1_048_576) throw failure(400, "Предпросмотр превышает 1 МБ.");
+    if (!Buffer.isBuffer(jpeg) || jpeg.length > maxJpeg) throw failure(400, "Предпросмотр превышает 2 МиБ.");
     const digest = digestOf(jpeg);
     return apply(items => {
       if (items.some(item => !final.has(item.status) && (item.sourceSha === sha256 || item.digest === digest)))
@@ -78,18 +94,67 @@ export function createMarketingQueue({store, catalog, convert, now = Date.now}) 
             items.some(item => item.replaces === replaces && !final.has(item.status)))
           throw conflict();
       }
-      const row = {id: randomUUID(), digest, sourceSha: sha256, product, rubles, due, replaces, status: "draft", created: now()};
+      const row = {id: randomUUID(), digest, sourceSha: sha256, product, rubles, due, replaces, planVersion:randomUUID(), status: "draft", created: now()};
       items.push(row);
       return row;
     }, {session, media: {digest, jpeg: jpeg.toString("base64")}});
   }
 
-  async function approve(session, id, digest) {
+  async function importInbox(session, source, offset = 0) {
+    if (!Number.isInteger(offset) || offset < 0 || offset > 100) throw failure(400, "Некорректная позиция импорта.");
+    const inbox = await source();
+    const existing = new Set((await store.read()).items.map(item => item.sourceSha));
+    const imported = [], failed = [];
+    let next = offset;
+    while (next < inbox.items.length && imported.length + failed.length < 1) {
+      const item = inbox.items[next++];
+      if (existing.has(item.sha256)) continue;
+      let jpeg;
+      try {
+        jpeg = await convert(await inbox.download(item));
+        if (!Buffer.isBuffer(jpeg) || jpeg.length > maxJpeg) throw new Error("JPEG too large");
+      } catch (error) {
+        failed.push({file:item.file, reason:error.code === 409 ? error.message : "Файл недоступен или не удалось подготовить JPEG."});
+        continue;
+      }
+      const digest = digestOf(jpeg);
+      const record = await apply(items => {
+        if (items.some(row => row.sourceSha === item.sha256 || row.digest === digest)) return null;
+        const row = {id:randomUUID(),digest,sourceSha:item.sha256,title:item.title,sourceCommit:item.commit,
+          sourceFile:item.file,status:"draft",created:now(),replaces:""};
+        items.push(row);
+        return row;
+      }, {session, media:{digest,jpeg:jpeg.toString("base64")}});
+      if (record) imported.push(record);
+      else existing.add(item.sha256);
+    }
+    return {imported,failed,next:next < inbox.items.length ? next : null};
+  }
+
+  async function plan(session, id, {product, scheduled, replaces = ""}) {
+    const rubles = await assertOffer(product);
+    const due = scheduledTime(scheduled, now());
+    return apply(items => {
+      const row = required(items,id);
+      if (row.status !== "draft" || typeof replaces !== "string" || replaces === id) throw conflict();
+      if (replaces) {
+        const target = required(items,replaces);
+        if (target.status !== "published" || !target.storyId ||
+            ![undefined, null, "done", "expired"].includes(target.retirement) ||
+            items.some(item => item.id !== id && item.replaces === replaces && !final.has(item.status))) throw conflict();
+      }
+      Object.assign(row,{product,rubles,due,replaces,planVersion:randomUUID()});
+      return row;
+    }, {session});
+  }
+
+  async function approve(session, id, digest, planVersion) {
     const row = required((await store.read()).items, id);
+    if (!row.planVersion || row.planVersion !== planVersion) throw failure(409, "Сначала проверьте сохранённый план.");
     await assertOffer(row.product, row.rubles);
     return apply(items => {
       const current = required(items, id);
-      if (current.status !== "draft" || current.due <= now() || current.digest !== digest) throw conflict();
+      if (current.status !== "draft" || !(current.due > now()) || current.digest !== digest || current.planVersion !== planVersion) throw conflict();
       Object.assign(current, {status: "queued", approvedAt: now(), approvedBy: "owner"});
       return current;
     }, {session});
@@ -207,5 +272,5 @@ export function createMarketingQueue({store, catalog, convert, now = Date.now}) 
     }
   }
 
-  return {list: async () => (await store.read()).items, submit, approve, cancel, importLegacy, preview, tick};
+  return {list: async () => (await store.read()).items, offers, submit, importInbox, plan, approve, cancel, importLegacy, preview, tick};
 }

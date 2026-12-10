@@ -1,0 +1,72 @@
+name: Flowera marketing staging
+on:
+  push:
+    branches: [automation/flowera-marketing]
+    paths:
+      - '.github/workflows/flowera-marketing-staging.yml'
+      - 'scripts/build-marketing-cloud-candidate.py'
+      - 'scripts/cloud-marketing/**'
+      - 'scripts/marketing-reader.mjs'
+      - 'assets/flowera-logo-horizontal.svg'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/cloud-marketing/marketing.test.mjs
+      - run: python3 -B scripts/cloud-marketing/deploy-staging.test.py
+      - run: python3 scripts/build-marketing-cloud-candidate.py --staging-output flowera-staging.zip
+      - name: Verify packaged VK lock and 1080 × 1920 media
+        run: |
+          package_dir=$(mktemp -d)
+          unzip -q flowera-staging.zip -d "$package_dir"
+          npm install --prefix "$package_dir" --no-save --no-audit --no-fund
+          node scripts/cloud-marketing/package.test.mjs "$package_dir"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowera-marketing-staging
+          path: flowera-staging.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  staging:
+    needs: package
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/automation/flowera-marketing' && vars.FLOWERA_DEPLOY_STAGING == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: flowera-marketing-staging-deploy
+      cancel-in-progress: false
+    env:
+      FLOWERA_STAGING_ORIGIN: ${{ vars.FLOWERA_STAGING_ORIGIN }}
+      FLOWERA_STAGING_FUNCTION: ${{ vars.FLOWERA_STAGING_FUNCTION }}
+      FLOWERA_STAGING_FOLDER: ${{ vars.FLOWERA_STAGING_FOLDER }}
+      FLOWERA_STAGING_DEPLOY_ACCOUNT: ${{ vars.FLOWERA_STAGING_DEPLOY_ACCOUNT }}
+      FLOWERA_STAGING_DATABASE: ${{ vars.FLOWERA_STAGING_DATABASE }}
+      FLOWERA_PRODUCTION_DATABASE: ${{ vars.FLOWERA_PRODUCTION_DATABASE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: flowera-marketing-staging
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - run: python3 scripts/cloud-marketing/deploy-staging.py flowera-staging.zip

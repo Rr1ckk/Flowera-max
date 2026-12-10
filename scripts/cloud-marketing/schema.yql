@@ -1,15 +1,17 @@
-CREATE TABLE marketing_queue (
+CREATE TABLE IF NOT EXISTS marketing_queue (
     queue_key Utf8 NOT NULL,
     revision Utf8 NOT NULL,
     payload Utf8 NOT NULL,
     PRIMARY KEY (queue_key)
 );
 
-CREATE TABLE marketing_media (
+CREATE TABLE IF NOT EXISTS marketing_media (
     digest Utf8 NOT NULL,
     jpeg_base64 Utf8 NOT NULL,
     PRIMARY KEY (digest)
 );
 
+$seed = SELECT 'vk-stories'u AS queue_key, 'initial'u AS revision, '[]'u AS payload;
 INSERT INTO marketing_queue (queue_key, revision, payload)
-VALUES ('vk-stories'u, 'initial'u, '[]'u);
+SELECT seed.queue_key AS queue_key, seed.revision AS revision, seed.payload AS payload
+FROM $seed AS seed LEFT ONLY JOIN marketing_queue AS queue ON queue.queue_key=seed.queue_key;

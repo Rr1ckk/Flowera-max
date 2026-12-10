@@ -125,10 +125,12 @@ const store={session:async()=>true};
         # Default build remains the existing analytics candidate. The queue
         # candidate is only produced with an explicit local output argument.
         queue_output = None
+        staging_only = False
         if len(sys.argv) > 1:
-            if len(sys.argv) != 3 or sys.argv[1] != "--queue-output":
-                stop("Usage: build-marketing-cloud-candidate.py [--queue-output FILE]")
+            if len(sys.argv) != 3 or sys.argv[1] not in ("--queue-output", "--staging-output"):
+                stop("Usage: build-marketing-cloud-candidate.py [--queue-output FILE | --staging-output FILE]")
             queue_output = pathlib.Path(sys.argv[2])
+            staging_only = sys.argv[1] == "--staging-output"
             index = replace_once(index, "exports.handler=async(event,context)=>{let driver;try{",
                                  "async function invoke(event,context,timer=false){let driver;try{")
             index = replace_once(index,
@@ -172,8 +174,13 @@ const store={session:async()=>true};
             z.writestr("package.json",manifest)
             z.writestr("marketing-reader.mjs",reader)
             if queue_output is not None:
-                for name in ("cabinet.mjs", "queue.mjs", "store.mjs", "vk.mjs", "index.html", "client.mjs", "style.css"):
-                    z.write(pathlib.Path("scripts/cloud-marketing", name), "cloud-marketing/" + name)
+                for name in ("cabinet.mjs", "queue.mjs", "store.mjs", "vk.mjs", "sources.mjs",
+                             "media.mjs", "index.html", "client.mjs", "style.css"):
+                    data = pathlib.Path("scripts/cloud-marketing", name).read_bytes()
+                    if staging_only and name == "cabinet.mjs":
+                        data = replace_once(data, "export const stagingOnly = false;",
+                                            "export const stagingOnly = true;")
+                    z.writestr("cloud-marketing/" + name, data)
                 z.write("assets/flowera-logo-horizontal.svg", "cloud-marketing/logo.svg")
         if queue_output is not None:
             with queue_output.open("xb") as destination:

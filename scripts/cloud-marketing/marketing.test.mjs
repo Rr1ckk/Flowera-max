@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import {githubSources} from "./sources.mjs";
 import {createYdbMarketing} from "./store.mjs";
 import {createMarketingQueue, digestOf} from "./queue.mjs";
 import {marketingRoute, runScheduled} from "./cabinet.mjs";
@@ -43,7 +46,7 @@ function fixture() {
     return queue().submit(db.owner, {image:bytes.toString("base64"),sha256:digestOf(bytes),product:"10",
       rubles:1299.13,scheduled:"2026-12-10T14:10",replaces});
   };
-  const approval = row => queue().approve(db.owner,row.id,row.digest);
+  const approval = row => queue().approve(db.owner,row.id,row.digest,row.planVersion);
   return {db, queue, draft, approval, due:() => {now += 15*60_000}, changePrice:() => {price++}};
 }
 
@@ -52,7 +55,7 @@ test("draft, preview, approval and cancellation survive independent invocations"
   const row = await f.draft();
   assert.equal((await f.queue().preview(row.id)).toString(),"image");
   assert.equal((await f.queue().list())[0].status,"draft");
-  await assert.rejects(f.queue().approve(f.db.owner,row.id,"wrong"), {code:409});
+  await assert.rejects(f.queue().approve(f.db.owner,row.id,"wrong",row.planVersion), {code:409});
   await f.approval(row);
   await assert.rejects(f.draft(), {code:409});
   await f.queue().cancel(f.db.owner,row.id);
@@ -66,7 +69,7 @@ test("role and current session are checked on HTTP and when committing", async (
   const row = await f.draft();
   const event = {version:"2.0", rawPath:"/cabinet/marketing/api/" + row.id + "/approve",
     requestContext:{http:{method:"POST"}}, headers:{origin:"https://cabinet.test","content-type":"application/json"},
-    body:JSON.stringify({digest:row.digest, role:"owner"})};
+    body:JSON.stringify({digest:row.digest, planVersion:row.planVersion, role:"owner"})};
   const origin = "https://cabinet.test";
   const call = (auth, request = event) => marketingRoute(request,{origin,auth,queue:f.queue()});
   assert.equal((await call(async () => null)).statusCode,401);
@@ -158,4 +161,78 @@ test("recovery HTTP contract and ambiguous responses", async () => {
   await assert.rejects(vk.activeStory(456239028),/identity mismatch/);
   const malformed = createVkStories("synthetic",async () => new Response("not JSON"));
   await assert.rejects(malformed.save("receipt"));
+});
+
+test("GitHub manifest binds image and digest to one commit; imports are unplanned and idempotent", async () => {
+  const f = fixture();
+  const bytes = Buffer.from("synthetic-banner");
+  const commit = "a".repeat(40);
+  const image = {file:"banner.png",sha256:digestOf(bytes),title:"Новый баннер"};
+  const urls = [];
+  const sources = githubSources(async url => {
+    urls.push(String(url));
+    if (url.includes("/branches/")) return Response.json({commit:{sha:commit}});
+    if (url.endsWith("/index.json")) return Response.json({version:1,items:[image]});
+    return new Response(bytes);
+  });
+  const [first, second] = await Promise.all([
+    f.queue().importInbox(f.db.owner, sources.inbox),
+    f.queue().importInbox(f.db.owner, sources.inbox),
+  ]);
+  assert.equal(first.imported.length + second.imported.length, 1);
+  assert.ok(urls.every(url => url.includes("/branches/") || url.includes("/" + commit + "/assets/marketing-inbox/")));
+  const [draft] = await f.queue().list();
+  assert.equal(draft.status,"draft");
+  assert.equal(draft.product,undefined);
+  await assert.rejects(f.queue().approve(f.db.owner,draft.id,draft.digest),{code:409});
+  const plan = await f.queue().plan(f.db.owner,draft.id,{product:"10",scheduled:"2026-12-10T14:15",rubles:1});
+  assert.equal(plan.rubles,1299.13);
+  const revised = await f.queue().plan(f.db.owner,draft.id,{product:"10",scheduled:"2026-12-10T14:20"});
+  await assert.rejects(f.approval(plan),{code:409});
+  assert.equal((await f.approval(revised)).status,"queued");
+});
+
+test("catalog age fails closed while unplanned imports continue", async () => {
+  const now = Date.parse("2026-12-10T10:00:00Z");
+  const db = database();
+  const queue = createMarketingQueue({store:createYdbMarketing(db.run),now:()=>now,convert:async data=>data,
+    catalog:async()=>({syncedAt:new Date(now-8*3600000-1).toISOString(),products:[]})});
+  await assert.rejects(queue.offers(),{code:409});
+  const bytes = Buffer.from("fresh-banner");
+  const result = await queue.importInbox(db.owner,async()=>({
+    items:[{title:"Тест",file:"sample.jpg",sha256:digestOf(bytes),commit:"a".repeat(40)}],download:async()=>bytes,
+  }));
+  assert.equal(result.imported.length,1);
+});
+
+test("additive YDB migration preserves existing revision, and a schema mismatch stops it", async () => {
+  const require = createRequire(import.meta.url);
+  const {migrate} = require("./migrate.cjs");
+  const yql = readFileSync(new URL("schema.yql",import.meta.url),"utf8");
+  const tables = new Map();
+  let seed;
+  const session = {
+    async describeTable(name) {
+      if (!tables.has(name)) throw Error("missing");
+      return tables.get(name);
+    },
+    async executeQuery(sql) {
+      if (sql.includes("INSERT")) {
+        assert.match(sql,/LEFT ONLY JOIN/);
+        seed ??= {revision:"initial",payload:"[]"};
+        return {};
+      }
+      return {resultSets:[[seed]]};
+    },
+  };
+  const create = async (_session,name,fields,key) => tables.set(name,{primaryKey:[key],
+    columns:fields.map(field=>({name:field,type:{typeId:4608}}))});
+  const options = {create,native:x=>x,utf8:4608};
+  await migrate(session,yql,options);
+  seed = {revision:"kept",payload:'[{"id":"kept"}]'};
+  await migrate(session,yql,options);
+  await migrate(session,yql,{...options,create:null});
+  assert.equal(seed.revision,"kept");
+  tables.get("marketing_media").primaryKey = ["wrong"];
+  await assert.rejects(migrate(session,yql,options),/Unexpected table structure/);
 });

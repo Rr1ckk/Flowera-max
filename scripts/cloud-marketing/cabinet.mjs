@@ -2,6 +2,11 @@ import {readFileSync} from "node:fs";
 import {createMarketingQueue, failure} from "./queue.mjs";
 import {createYdbMarketing} from "./store.mjs";
 import {createVkStories} from "./vk.mjs";
+import {githubSources} from "./sources.mjs";
+import {prepareStory} from "./media.mjs";
+
+// Staging packages replace this constant at build time.
+export const stagingOnly = false;
 
 export const root = "/cabinet/marketing";
 const api = root + "/api";
@@ -37,7 +42,7 @@ function parse(event, limit) {
   } catch { throw failure(400, "Некорректные данные."); }
 }
 
-export async function marketingRoute(event, {origin, auth, queue, legacyReader, getAsset = readFileSync}) {
+export async function marketingRoute(event, {origin, auth, queue, legacyReader, inbox = githubSources().inbox, getAsset = readFileSync}) {
   try {
     const {rawPath: path} = event;
     const method = event.requestContext?.http?.method;
@@ -52,19 +57,27 @@ export async function marketingRoute(event, {origin, auth, queue, legacyReader, 
       const [file, contentType] = assets.get(path);
       return response(200, getAsset(new URL(file, import.meta.url)).toString("base64"), contentType, true);
     }
-    if (path === api && method === "GET") return json(200, {items: await queue.list()});
+    if (path === api && method === "GET") return json(200, {items: await queue.list(), staging: stagingOnly});
+    if (path === api + "/catalog" && method === "GET") return json(200, await queue.offers());
+    if (path === api + "/import" && method === "POST")
+      return json(200, await queue.importInbox(session, inbox, parse(event, 1024).offset));
     if (path === api && method === "POST") return json(201, await queue.submit(session, parse(event, 1_410_000)));
     if (path === api + "/import-nobilis" && method === "POST") {
+      if (stagingOnly) return json(403, {error:"VK отключён в тестовой версии."});
       if (parse(event, 1024).confirm !== true) throw failure(400, "Подтвердите подключение истории.");
       return json(201, await queue.importLegacy(session, legacyReader()));
     }
-    const match = new RegExp("^" + api + "/([a-z0-9-]{1,110})/(preview|approve|cancel)$").exec(path);
+    const match = new RegExp("^" + api + "/([a-z0-9-]{1,110})/(preview|plan|approve|cancel)$").exec(path);
     if (match) {
       const [, id, action] = match;
       if (method === "GET" && action === "preview")
         return response(200, (await queue.preview(id)).toString("base64"), "image/jpeg", true);
-      if (method === "POST" && action === "approve")
-        return json(200, await queue.approve(session, id, parse(event, 1024).digest));
+      if (method === "POST" && action === "plan")
+        return json(200, await queue.plan(session, id, parse(event, 4096)));
+      if (method === "POST" && action === "approve") {
+        const input = parse(event, 1024);
+        return json(200, await queue.approve(session, id, input.digest, input.planVersion));
+      }
       if (method === "POST" && action === "cancel") {
         parse(event, 1024);
         return json(200, await queue.cancel(session, id));
@@ -81,19 +94,8 @@ export async function marketingRoute(event, {origin, auth, queue, legacyReader, 
 export function createCloudQueue(run) {
   return createMarketingQueue({
     store: createYdbMarketing(run),
-    async catalog() {
-      const url = "https://raw.githubusercontent.com/Rr1ckk/Flowera-max/main/data/flowera-catalog-draft.json";
-      const result = await fetch(url, {redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000)});
-      if (!result.ok) throw new Error("Catalog unavailable");
-      return result.json();
-    },
-    async convert(data) {
-      const {default: sharp} = await import("sharp");
-      const image = sharp(data, {limitInputPixels: 20_000_000, failOn: "warning"});
-      const meta = await image.metadata();
-      if (!["jpeg", "png"].includes(meta.format) || (meta.pages ?? 1) !== 1) throw new Error("Bad image");
-      return image.rotate().flatten({background: "white"}).jpeg({quality: 90}).toBuffer();
-    },
+    catalog: githubSources().catalog,
+    convert: prepareStory,
   });
 }
 
@@ -101,7 +103,7 @@ export function createCloudQueue(run) {
 // HTTP entrypoint never calls it, including when presented with a timer payload.
 export async function runScheduled(queue, event, env = process.env) {
   const messages = event?.messages;
-  if (env.FLOWERA_MARKETING_LIVE !== "1" || !env.FLOWERA_MARKETING_TIMER_ID ||
+  if (stagingOnly || env.FLOWERA_MARKETING_LIVE !== "1" || !env.FLOWERA_MARKETING_TIMER_ID ||
       !Array.isArray(messages) || messages.length !== 1 ||
       messages[0]?.event_metadata?.event_type !== "yandex.cloud.events.serverless.triggers.TimerMessage" ||
       messages[0]?.details?.trigger_id !== env.FLOWERA_MARKETING_TIMER_ID)
