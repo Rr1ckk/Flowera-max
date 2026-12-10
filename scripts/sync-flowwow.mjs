@@ -79,9 +79,9 @@ const previousById = new Map(
     .map((p) => [String(p.productId), p])
 );
 
-// Draft excludes inactive items and bulb products (not part of Flowera's assortment).
+// Keep bulb products excluded except for the two specifically selected seasonal items.
 const draftProducts = normalized
-  .filter((p) => p.isActive && p.sourceCategoryId !== 41)
+  .filter((p) => p.isActive && (p.sourceCategoryId !== 41 || ["78130362","78126530"].includes(String(p.productId))))
   .map((p) => {
     const previous = previousById.get(String(p.productId)) ?? {};
     const hasApprovedPrice = previous.floweraPrice !== null
