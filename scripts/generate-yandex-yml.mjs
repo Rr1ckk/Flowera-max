@@ -5,6 +5,24 @@ const outputPath = "yandex.yml";
 const catalog = JSON.parse(await readFile(sourcePath, "utf8"));
 const hidden = new Set((Array.isArray(catalog.hiddenProductIds)?catalog.hiddenProductIds:[]).map(String));
 
+
+// Seasonal priority is a presentation hint, not a change to product availability or category.
+let seasonalPriority = [];
+try {
+  const settings = JSON.parse(await readFile("assets/seasonal/settings.json", "utf8"));
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Ulyanovsk", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date()).map(p => [p.type, p.value]));
+  const today = parts.year + "-" + parts.month + "-" + parts.day;
+  if (settings.mode === "newyear" || (settings.mode === "auto" && today >= settings.from && today <= settings.through)) {
+    seasonalPriority = ["78126530", "78126431", "78030466", "78128976", "78130362"];
+  }
+} catch { /* Missing seasonal settings must not interrupt normal catalog exports. */ }
+const seasonalRank = p => {
+  const rank = seasonalPriority.indexOf(String(p.productId));
+  return rank < 0 ? seasonalPriority.length : rank;
+};
+
 const categoryIds = new Map([
   ["Авторские букеты", 1],
   ["Монобукеты", 2],
@@ -33,6 +51,7 @@ const offers = (Array.isArray(catalog.products) ? catalog.products : [])
     Array.isArray(p.images) &&
     p.images.some((url) => typeof url === "string" && /^https:\/\//i.test(url))
   )
+  .sort((a,b) => seasonalRank(a) - seasonalRank(b))
   .map((p) => {
     const picture = p.images.find((url) => typeof url === "string" && /^https:\/\//i.test(url));
     const description = String(p.description ?? "").trim().slice(0, 3000);
@@ -51,6 +70,7 @@ const offers = (Array.isArray(catalog.products) ? catalog.products : [])
       `        <categoryId>${categoryIds.get(p.floweraCategory)}</categoryId>`,
       `        <picture>${escapeXml(picture)}</picture>`,
       description ? `        <description>${escapeXml(description)}</description>` : "",
+      /^\d{1,20}$/.test(String(p.productId)) ? `        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=${escapeXml(p.productId)}</url>` : "",
       "      </offer>"
     ].filter(Boolean).join("\n");
   });

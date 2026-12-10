@@ -25,3 +25,12 @@ test("stale second item aborts entire batch and leaves original file intact",()=
 test("same package cannot overwrite already updated catalog",()=>sandbox(async dir=>{edit(dir,"save");const before=await readCatalog(dir);edit(dir,"save",patch,false);assert.equal(await readCatalog(dir),before)}));
 test("season preview and save are separate and do not touch catalog",()=>sandbox(async dir=>{const before=await readSeason(dir),catalog=await readCatalog(dir);const p={before:settings,after:{...settings,mode:"off"}};season(dir,"preview",p);assert.equal(await readSeason(dir),before);season(dir,"save",p);assert.equal(JSON.parse(await readSeason(dir)).mode,"off");assert.equal(await readCatalog(dir),catalog)}));
 test("season rejects stale and invalid dates without writing",()=>sandbox(async dir=>{const before=await readSeason(dir);season(dir,"save",{before:{...settings,mode:"off"},after:settings},false);season(dir,"save",{before:settings,after:{...settings,from:"2026-02-30"}},false);assert.equal(await readSeason(dir),before)}));
+
+test("seasonal exports prioritize approved winter products without changing categories or prices",()=>sandbox(async dir=>{
+ const data=fixture();const base=data.products[0];data.products.push({...base,productId:78130362,name:"Амариллис"},{...base,productId:78126530,name:"Нобилис"},{...base,productId:78030466,name:"Зимнее утро",reviewStatus:"needs_review"});
+ await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(data));
+ for(const mode of ["newyear","off"]){
+  await writeFile(join(dir,"assets","seasonal","settings.json"),JSON.stringify({...settings,mode}));
+  for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530<\/url>/);}
+ }
+}));
