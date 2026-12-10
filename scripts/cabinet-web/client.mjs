@@ -16,7 +16,7 @@ function clearEditor(){
  if($("editor").open)$("editor").close();
 }
 function clearPrivate(){
- principal=null;accounts=[];clearEditor();$("accounts").replaceChildren();$("tasks").replaceChildren();$("role").textContent="";$("quota").textContent="";hide("workspace");hide("accountsPanel");hide("tasksPanel");hide("add");
+ principal=null;accounts=[];clearEditor();$("accounts").replaceChildren();$("tasks").replaceChildren();$("role").textContent="";$("quota").textContent="";hide("workspace");hide("accountsPanel");hide("tasksPanel");hide("add");hide("marketingPanel");$("marketingResult").replaceChildren();
 }
 function showLogin(){
  clearPrivate();hide("loginPanel",false);hide("maxLogin",!launchData);
@@ -62,7 +62,7 @@ async function showWorkspace(p){
  if(!Object.hasOwn(roles,p?.role)||p.active!==true)throw Error("Некорректная сессия.");
  clearPrivate();principal=p;hide("loginPanel");$("loginForm").reset();hide("workspace",false);$("role").textContent=roles[p.role];
  if(p.role==="owner"){hide("accountsPanel",false);await loadAccounts()}
- hide("tasksPanel",false);await loadTasks();
+ hide("marketingPanel",!["owner","manager"].includes(p.role));hide("tasksPanel",false);await loadTasks();
 }
 function field(name,label,{type="text",value="",required=false,options,maxlength,minlength,autocomplete}={}){
  const wrap=node("label",label),input=node(options?"select":"input");
@@ -97,6 +97,19 @@ $("loginForm").addEventListener("submit",e=>{e.preventDefault();run(async()=>{
 $("maxLogin").addEventListener("click",()=>run(async()=>{
  const raw=launchData;launchData="";hide("maxLogin");if(typeof raw!=="string"||!raw)throw Error("Откройте мини-приложение в MAX.");
  const {principal:p}=await api("/api/session",{initData:raw});await showWorkspace(p);message("Вход выполнен.");
+}));
+$("marketingLoad").addEventListener("click",()=>run(async()=>{
+ const list=$("marketingResult");list.replaceChildren();
+ try{
+  const d=await api("/api/marketing?days="+$("marketingDays").value);
+  list.append(node("p",d.current.from+" — "+d.current.to,"muted"));
+  for(const [key,label] of [["phone","Нажатия на телефон"],["route","Маршруты"],["site","Переходы на сайт / действие"],["vk","Переходы во ВКонтакте"]]){
+   const a=d.current.values[key],b=d.previous.values[key];
+   const card=node("article",null,"card");card.append(node("h3",label),node("p",a==null?"Нет данных":String(a)),node("p","Предыдущий период: "+(b==null?"нет данных":String(b)),"muted"));list.append(card);
+  }
+  if(d.current.sampled||d.previous.sampled)list.append(node("p","Часть данных рассчитана по выборке.","muted"));
+  list.append(node("p","Это действия в сервисах Яндекса, а не фактические продажи.","muted"));
+ }catch(e){if(e.status===401)throw e;list.append(node("p","Статистика пока недоступна.","muted"))}
 }));
 $("logout").addEventListener("click",()=>run(async()=>{await api("/api/logout",{});showLogin();message("Вы вышли из кабинета.")}));
 $("refresh").addEventListener("click",()=>run(async()=>{await loadAccounts();message("Список обновлён.")}));

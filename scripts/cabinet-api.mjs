@@ -24,7 +24,7 @@ async function body(request){
 // Store adapter MUST restrict task queries by principal, and atomically compare task
 // revision, assignment and current active account/role when committing updates + audit.
 // External ingress MUST enforce request limits and login rate limits before this handler.
-export function createCabinetApi({store,botToken,origin,passwordLogin=false,accountManagement=false,clock=()=>new Date()}){
+export function createCabinetApi({store,botToken,origin,passwordLogin=false,accountManagement=false,marketingReader=null,clock=()=>new Date()}){
  if(typeof botToken!=="string"||!botToken||!store||typeof origin!=="string"||new URL(origin).origin!==origin||!origin.startsWith("https://"))throw Error("Invalid private API configuration");
  for(const method of ["findAccountByMaxId","findAccountById","consumeLaunchAndCreateSession","findSession","deleteSession","listTasksFor","findTask","commitTaskUpdate"])if(typeof store[method]!=="function")throw Error("Missing private store method: "+method);
  if(passwordLogin)for(const method of ["consumePasswordAttempt","findAccountByLogin","createPasswordSession"])if(typeof store[method]!=="function")throw Error("Missing password store method: "+method);
@@ -51,8 +51,16 @@ export function createCabinetApi({store,botToken,origin,passwordLogin=false,acco
     await endSession({token,store});return json({ok:true},200,{"Set-Cookie":cookie("",0)});
    }
    const accountRoute=accountManagement&&((path==="/api/accounts"&&(method==="GET"||method==="POST"))||(method==="POST"&&/^\/api\/accounts\/[A-Za-z0-9_-]{1,80}$/.test(path)));
-   if(!accountRoute&&!((path==="/api/me"||path==="/api/tasks")&&method==="GET")&&!(method==="POST"&&/^\/api\/tasks\/[A-Za-z0-9_-]{1,80}\/status$/.test(path)))return json({error:"NOT_FOUND"},404);
+   const marketingRoute=path==="/api/marketing"&&method==="GET";
+   if(!marketingRoute&&!accountRoute&&!((path==="/api/me"||path==="/api/tasks")&&method==="GET")&&!(method==="POST"&&/^\/api\/tasks\/[A-Za-z0-9_-]{1,80}\/status$/.test(path)))return json({error:"NOT_FOUND"},404);
    const principal=await authenticateSession({token,store,now:seconds});
+   if(marketingRoute){
+    requirePermission(principal,"marketing.read");
+    const days=url.searchParams.get("days")??"7";
+    if(!["7","30","90"].includes(days))throw failure("BAD_REQUEST","Некорректный период.");
+    if(typeof marketingReader!=="function")throw failure("UNAVAILABLE","Маркетинг не подключён.");
+    return json(await marketingReader(Number(days)));
+   }
    if(accountRoute){
     requirePermission(principal,"accounts.manage");
     if(method==="GET")return json({accounts:await listAccounts(principal,store)});
@@ -74,7 +82,7 @@ export function createCabinetApi({store,botToken,origin,passwordLogin=false,acco
    if(saved!==true)throw failure("CONFLICT","Задача уже изменилась.");
    return json({task:floristTask(principal,changed.task)});
   }catch(e){
-   const code=e?.code;const statuses={UNAUTHORIZED:401,FORBIDDEN:403,BAD_REQUEST:400,NOT_FOUND:404,CONFLICT:409,TOO_LARGE:413,RATE_LIMIT:429};
+   const code=e?.code;const statuses={UNAUTHORIZED:401,FORBIDDEN:403,BAD_REQUEST:400,NOT_FOUND:404,CONFLICT:409,TOO_LARGE:413,RATE_LIMIT:429,UNAVAILABLE:503};
    return json({error:Object.hasOwn(statuses,code)?code:"SERVER_ERROR"},Object.hasOwn(statuses,code)?statuses[code]:500);
   }
  };

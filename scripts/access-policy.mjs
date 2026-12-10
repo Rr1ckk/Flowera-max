@@ -2,7 +2,7 @@
 // principal MUST come from a verified server-side session and trusted account store.
 // Never construct a principal from a role or ID supplied by the browser.
 const ownerOnly=new Set(["accounts.manage","integrations.manage","backups.manage","security.manage","ownership.transfer"]);
-const business=new Set(["orders.read","orders.manage","orders.assign","orders.customerContacts","catalog.read","catalog.edit","catalog.price","catalog.visibility","season.manage","finance.read","payroll.read","payroll.manage","history.read","history.restore"]);
+const business=new Set(["orders.read","orders.manage","orders.assign","orders.customerContacts","catalog.read","catalog.edit","catalog.price","catalog.visibility","season.manage","finance.read","marketing.read","payroll.read","payroll.manage","history.read","history.restore"]);
 const work=new Set(["tasks.read","tasks.photo","tasks.ready"]);
 export function can(principal,action,resource){
  if(!principal||typeof principal.id!=="string"||!principal.id.trim()||principal.active!==true||!["owner","manager","florist"].includes(principal.role))return false;

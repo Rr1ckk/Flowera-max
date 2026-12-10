@@ -3,6 +3,7 @@ import {resolve,relative,isAbsolute,sep} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {realpathSync} from "node:fs";
 import {openPrivateStore} from "./private-store.mjs";
+import {createMarketingReader} from "./marketing-reader.mjs";
 import {createCabinetWeb} from "./cabinet-web.mjs";
 
 const checkout=fileURLToPath(new URL("../",import.meta.url));
@@ -19,7 +20,7 @@ export function readRuntimeConfig(env=process.env){
  const port=Number(env.FLOWERA_PORT??"8787");
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error("Invalid FLOWERA_PORT");
  if(typeof env.FLOWERA_BOT_TOKEN!=="string"||!env.FLOWERA_BOT_TOKEN.trim()||/\s/.test(env.FLOWERA_BOT_TOKEN))throw Error("Set FLOWERA_BOT_TOKEN in protected environment");
- return {origin,port,botToken:env.FLOWERA_BOT_TOKEN,directory:privatePath(env.FLOWERA_PRIVATE_DIR)};
+ return {origin,port,botToken:env.FLOWERA_BOT_TOKEN,directory:privatePath(env.FLOWERA_PRIVATE_DIR),marketingToken:env.YANDEX_ANALYTICS_TOKEN||null};
 }
 const limit=32768;
 function reject(res,status){
@@ -76,7 +77,7 @@ export async function startRuntime(config=readRuntimeConfig()){
  let server;
  try{
   if(!store.hasOwner())throw Error("Create the owner locally before starting the cabinet");
-  const handler=createCabinetWeb({store,origin:config.origin,botToken:config.botToken,passwordLogin:true,accountManagement:true});
+  const handler=createCabinetWeb({store,origin:config.origin,botToken:config.botToken,passwordLogin:true,accountManagement:true,marketingReader:config.marketingToken?createMarketingReader({token:config.marketingToken}):null});
   server=createCabinetServer({handler,origin:config.origin});
   await new Promise((ok,fail)=>{server.once("error",fail);server.listen(config.port,"127.0.0.1",()=>{server.removeListener("error",fail);ok()})});
  }catch(e){store.close();throw e}

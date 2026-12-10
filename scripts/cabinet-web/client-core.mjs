@@ -25,7 +25,7 @@ export function buildChange(a,action,values){
 }
 export function createApi(fetcher=fetch){
  return async(path,data)=>{
-  if(!/^\/api\/(?:me|logout|session(?:\/password)?|accounts(?:\/[A-Za-z0-9_-]{1,80})?|tasks(?:\/[A-Za-z0-9_-]{1,80}\/status)?)$/.test(path))throw Error("Invalid API path");
+  if(!/^\/api\/(?:me|logout|session(?:\/password)?|accounts(?:\/[A-Za-z0-9_-]{1,80})?|tasks(?:\/[A-Za-z0-9_-]{1,80}\/status)?)$/.test(path)&&!/^\/api\/marketing\?days=(?:7|30|90)$/.test(path))throw Error("Invalid API path");
   const response=await fetcher(path,{method:data===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",redirect:"error",...(data===undefined?{}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})});
   if(!response.ok)throw Object.assign(Error(errors[response.status]||"Не удалось выполнить запрос."),{status:response.status});
   if(!response.headers.get("content-type")?.startsWith("application/json"))throw Error("Рабочий API не подключён.");
