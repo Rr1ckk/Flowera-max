@@ -153,3 +153,17 @@ test("wedding screen requires manual sending, and edits invalidate previous mess
  assert.match(script,/getElementById\("weddingform"\)\.addEventListener\("input",invalidateWedding\)/);
  assert.match(script,/if\(id==="wedding"\)document\.getElementById\("weddingdate"\)\.min=/);
 });
+
+test("holiday shelf selects four explicit active visible items and never invents prices",()=>{
+ const season=readFileSync(new URL("../assets/seasonal/season.js",import.meta.url),"utf8");
+ new vm.Script(season);
+ const a=season.indexOf("const holidayIds="),b=season.indexOf("async function mountHolidayCollection(");
+ assert.ok(a>=0&&b>a);
+ const select=vm.runInNewContext(season.slice(a,b)+"\nholidayItems");
+ const base={name:"Праздничный",isActive:true,isArchived:false,images:["https://example.invalid/photo.jpg"]};
+ const rows=[{...base,productId:78128976},{...base,productId:78126431},{...base,productId:78130362,isActive:false},{...base,productId:78126530,isArchived:true},{...base,productId:123}];
+ assert.deepEqual(Array.from(select(rows,new Set(["78126431"])),x=>x.productId),[78128976]);
+ assert.match(season,/home\.prepend\(section\)/);
+ assert.match(season,/p\.reviewStatus==="price_approved"/);
+ assert.match(season,/"Цена уточняется"/);
+});
