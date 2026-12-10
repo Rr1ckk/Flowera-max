@@ -17,16 +17,14 @@ test("strict budget, contextual ranking, honest empty result",()=>{
  assert.deepEqual(ids(ranking(data,100,"any","any")),[]);
  assert.deepEqual(ids(ranking([],3500,"any","any")),[]);
 });
-test("quick checkout preserves existing cart, does not duplicate selected item, respects cancellation",()=>{
- const state={catalogState:"ready",products:data,cart:{"3":2},added:[],screens:[],window:{confirm:()=>false}};
- state.cartEntries=()=>Object.keys(state.cart).map(id=>({id}));
- state.add=id=>{state.added.push(id);state.cart[id]=1};
+test("quick checkout orders only the selected bouquet and preserves the cart",()=>{
+ const state={catalogState:"ready",products:data,cart:{"3":2},screens:[],document:{querySelectorAll:()=>[]}};
  state.showSection=id=>state.screens.push(id);
- vm.runInNewContext(slice("function quickCheckout(","const PUBLIC_STOREFRONT=")+"\nthis.quick=quickCheckout;",state);
- state.quick("1");assert.deepEqual(state.added,[]);assert.deepEqual(state.screens,[]);
- state.window.confirm=()=>true;state.quick("1");state.quick("1");
- assert.deepEqual(state.added,["1"]);assert.deepEqual(state.cart,{"3":2,"1":1});assert.deepEqual(state.screens,["checkout","checkout"]);
- state.catalogState="error";state.quick("2");assert.deepEqual(state.added,["1"]);
+ vm.runInNewContext('let quickItems,checkoutReturn;'+slice("function quickCheckout(","const PUBLIC_STOREFRONT=")+"\nthis.quick=quickCheckout;this.selection=()=>quickItems;",state);
+ state.quick("1");state.quick("1");
+ assert.deepEqual(state.cart,{"3":2});assert.equal(state.selection()[0].p.id,"1");
+ assert.equal(state.selection()[0].q,1);assert.deepEqual(state.screens,["checkout","checkout"]);
+ state.catalogState="error";state.quick("2");assert.equal(state.selection()[0].p.id,"1");
 });
 test("picker uses current approved catalog, existing favorites and accessible controls",()=>{
  for(const id of ["bouquetpicker","pickerform","pickerbudget","pickerwho","pickeroccasion","pickerstatus","pickerresults","pickerall"])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
@@ -168,22 +166,18 @@ test("holiday shelf selects five explicit active visible items and never invents
  assert.match(season,/"Цена уточняется"/);
 });
 
-test("delivery requires recipient phone, pickup does not, and both validate supplied numbers",()=>{
+test("recipient phone is optional and a supplied number is validated",()=>{
  const check=vm.runInNewContext(slice("function isOrderPhone(","function validateOrder(")+"\nrecipientPhoneError");
- assert.notEqual(check("Доставка",""),"");
- assert.equal(check("Самовывоз",""),"");
- assert.equal(check("Доставка","+7 (900) 123-45-67"),"");
- assert.notEqual(check("Самовывоз","123"),"");
- assert.match(script,/field\("recipientphone"\)\.required=delivery/);
- assert.match(html,/id="recipientrequired"/);
+ assert.equal(check(""),"");
+ assert.equal(check("+7 (900) 123-45-67"),"");
+ assert.notEqual(check("123"),"");
+ assert.doesNotMatch(html,/id="recipientphone"[^>]* required/);
 });
-test("checkout keeps three clear stages and the manual MAX confirmation",()=>{
+test("checkout keeps the existing stages and explains when payment happens",()=>{
  const screen=html.slice(html.indexOf('<section id="checkout"'),html.indexOf('<section id="resultscreen"'));
  assert.equal((screen.match(/class="order-step"/g)||[]).length,3);
- assert.match(screen,/Заявка не является подтверждённым заказом/);
- assert.match(script,/recipientPhoneError\(field\("method"\)\.value,field\("recipientphone"\)\.value\)/);
+ assert.match(screen,/Оплата после подтверждения/);
 });
-
 test("rounded heading typography and holiday carousel affordance preserve existing logo",()=>{
  assert.match(html,/font-family:"Nunito";src:url\("assets\/nunito-variable\.ttf"\)/);
  assert.match(html,/<h1>Кому сегодня<br>цветы\?<\/h1>/);
@@ -251,11 +245,9 @@ test("empty cart keeps readable paired colors in both themes and holiday heading
  assert.match(holiday,/holiday-heading\{[^}]*background:#253326/);
 });
 
-test("browser order has combined copy and chat navigation, no false submission, and phone fallback",()=>{
- assert.match(html,/id="copyopenmax"/);
- assert.match(html,/href="tel:\+79050351489">Нет MAX/);
- assert.match(script,/if\(!await copyOrderText\(\)\)\{/);
- assert.match(script,/Заявка скопирована, но ещё не отправлена/);
- assert.match(script,/window\.location\.assign\("https:\/\/max\.ru\/id732811954585_bot"\)/);
- assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
+test("checkout submits to the order API and retains the pending submission on network failure",()=>{
+ assert.match(script,/localStorage.setItem\(PENDING_ORDER_KEY,JSON.stringify\(pendingOrder\)\)/);
+ assert.match(script,/fetch\(ORDER_API,/);
+ assert.match(script,/response.ok&&typeof result.number==="string"/);
+ assert.match(html,/id="ordernumber"/);
 });
