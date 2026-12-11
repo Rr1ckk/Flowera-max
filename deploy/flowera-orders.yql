@@ -1,0 +1,31 @@
+CREATE TABLE flowera_order_stock (
+    product_id Utf8 NOT NULL,
+    available Uint64 NOT NULL,
+    PRIMARY KEY (product_id)
+);
+
+CREATE TABLE flowera_orders (
+    order_id Utf8 NOT NULL,
+    fingerprint Utf8 NOT NULL,
+    details Utf8 NOT NULL,
+    florist_details Utf8 NOT NULL,
+    assigned_florist_id Utf8,
+    total Uint64 NOT NULL,
+    status Utf8 NOT NULL,
+    created_at Timestamp NOT NULL,
+    updated_at Timestamp NOT NULL,
+    updated_by Utf8,
+    notified Bool NOT NULL,
+    notify_after Timestamp NOT NULL,
+    notify_lease Utf8,
+    INDEX order_queue GLOBAL ON (status, created_at),
+    INDEX notification_queue GLOBAL ON (notified, notify_after),
+    PRIMARY KEY (order_id)
+);
+
+CREATE TABLE flowera_order_lines (
+    order_id Utf8 NOT NULL,
+    product_id Utf8 NOT NULL,
+    quantity Uint64 NOT NULL,
+    PRIMARY KEY (order_id, product_id)
+);

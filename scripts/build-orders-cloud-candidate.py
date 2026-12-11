@@ -1,0 +1,38 @@
+"""Add orders to an existing Flowera cabinet package. Offline build."""
+import argparse
+import pathlib
+import re
+import zipfile
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("baseline", type=pathlib.Path, help="Verified existing cabinet function ZIP")
+parser.add_argument("output", type=pathlib.Path, help="New ZIP path")
+args = parser.parse_args()
+
+root = pathlib.Path(__file__).resolve().parent.parent
+with zipfile.ZipFile(args.baseline) as archive:
+    files = {name: archive.read(name) for name in archive.namelist() if not name.endswith("/")}
+
+source = files["index.js"].decode()
+if not all(re.search(pattern, source) for pattern in (
+    r"function tokenOf\(", r"function makeStore\(", r"const redirect=",
+    r"async attempt\(", r"exports\.handler=async\(event,context\)",
+)):
+    raise SystemExit("Unrecognized cabinet package. No archive created.")
+
+old = "return await route(event,makeStore(q=>driver.tableClient.withSession(s=>s.executeQuery(q)),s=>TypedData.createNativeObjects(s)),origin);"
+if source.count(old) != 1:
+    raise SystemExit("Cabinet YDB entry point changed. No archive created.")
+
+source = source.replace(old, """const query=q=>driver.tableClient.withSession(s=>s.executeQuery(q));
+ const baseStore=makeStore(query,s=>TypedData.createNativeObjects(s));
+ const {routeOrders}=await import('./orders-entry.mjs');
+ return await routeOrders({event,driver,baseStore,origin,tokenOf,route,reply,redirect,cookie});""")
+files["index.js"] = source.encode()
+for name in ("orders-entry.mjs", "order-service.mjs", "cloud-orders.mjs", "ydb-orders.mjs",
+             "ydb-staff.mjs", "password-auth.mjs", "max-order-inbox.mjs"):
+    files[name] = (root / "scripts" / name).read_bytes()
+
+with zipfile.ZipFile(args.output, "x", zipfile.ZIP_DEFLATED) as archive:
+    for name, content in files.items():
+        archive.writestr(name, content)
