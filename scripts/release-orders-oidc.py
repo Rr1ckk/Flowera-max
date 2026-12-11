@@ -98,7 +98,7 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
     if mode not in {"preflight", "diagnose", "tls-diagnose", "tags-audit"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
@@ -267,7 +267,7 @@ def main():
         return
     if mode == "preflight":
         return
-    if mode in {"migrate", "stage-control", "control-existing"}:
+    if mode in {"migrate", "finance-schema", "stage-control", "control-existing"}:
         connection = current.get("environment", {}).get("YDB_CONNECTION_STRING", "")
         endpoint = urllib.parse.urlsplit(connection)
         path = urllib.parse.parse_qs(endpoint.query).get("database", [])
@@ -284,6 +284,11 @@ def main():
                      if key in os.environ}
         child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
+    if mode == "finance-schema":
+        result = subprocess.run(["node", "scripts/create-finance-schema.mjs"], env=child_env, timeout=100)
+        require(result.returncode == 0, "Closed finance schema could not be prepared.")
+        require(latest().get("id") == expected and smoke(False, closed=True), "Cabinet or closed routes changed.")
+        return
     if mode == "migrate":
         result = subprocess.run(["node", "scripts/migrate-orders-ydb.mjs"], env=child_env, timeout=180)
         require(result.returncode == 0, "Orders schema migration incomplete. Inspect the reported table and status.")
