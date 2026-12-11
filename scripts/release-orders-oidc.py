@@ -98,7 +98,7 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "diagnose", "tags-audit", "remove-tested-copy-tag", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    require(mode in {"preflight", "diagnose", "max-diagnose", "tags-audit", "remove-tested-copy-tag", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
     if mode not in {"preflight", "diagnose", "tags-audit"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
@@ -207,6 +207,11 @@ def main():
                 and item.get("subject", {}).get("id") == RUNTIME_ACCOUNT
                 for item in bindings.get("accessBindings", [])), "Existing runtime Lockbox access was not confirmed.")
     print("GitHub Variables, active Lockbox version, four key names and runtime binding verified.")
+    if mode == "max-diagnose":
+        from diagnose_max_delivery import diagnose
+
+        diagnose(token, secret_id, secret_version)
+        return
     if mode == "preflight":
         return
     if mode in {"migrate", "stage-control", "control-existing"}:

@@ -1,3 +1,4 @@
+import {MaxDeliveryError} from "./max-order-inbox.mjs";
 import {createHmac, randomBytes} from "node:crypto";
 import {isIP} from "node:net";
 import {createOrderService, digestOrder, orderKey} from "./order-service.mjs";
@@ -137,12 +138,22 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
     if (!pending) return false;
     const done = new Set((await store.noticeReceipts(pending.id)).map(row => row.recipient));
     const destinations = [...new Set([...notifications.owners, notifications.florists[pending.employee]].filter(Boolean))];
+    if (!destinations.length) {
+      console.warn("MAX notification failed: HTTP unavailable; code NO_RECIPIENTS");
+      throw Error("Pending delivery");
+    }
     const message = "Новый заказ Flowera FL-" + pending.id.toUpperCase() + "\n" + cabinetOrigin + "/cabinet/orders";
     const delivery = await Promise.allSettled(destinations.filter(id => !done.has(String(id))).map(async id => {
       await notifications.send(id, message);
       await store.recordNotice({id:pending.id, recipient:String(id)});
     }));
-    if (delivery.some(result => result.status === "rejected")) throw Error("Pending delivery");
+    const failures = delivery.filter(result => result.status === "rejected");
+    for (const {reason} of failures) {
+      if (reason instanceof MaxDeliveryError) {
+        console.warn("MAX notification failed: HTTP " + (reason.status ?? "unavailable") + "; code " + reason.code);
+      }
+    }
+    if (failures.length) throw Error("Pending delivery");
     await store.markNotified(pending);
     return true;
   }

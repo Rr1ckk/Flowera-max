@@ -87,15 +87,39 @@ export function createOrderDelivery({inbox, managerId, send}) {
   }finally{busy=false}
  };
 }
+const MAX_ERROR_CODES = new Set([
+ "auth.required", "auth.invalid", "access.denied", "chat.not.found", "chat.denied",
+ "user.not.found", "bot.not.found", "bot.blocked", "proto.payload", "request.invalid",
+ "rate.limit", "too.many.requests", "internal.error", "service.unavailable",
+ "TIMEOUT", "NETWORK_ERROR", "MISSING_RECEIPT", "UNRECOGNIZED_ERROR"
+]);
+
+export class MaxDeliveryError extends Error {
+ constructor(status, code) {
+  super("MAX delivery failed");
+  this.status = Number.isInteger(status) && status >= 100 && status <= 599 ? status : null;
+  this.code = MAX_ERROR_CODES.has(code) ? code : "UNRECOGNIZED_ERROR";
+ }
+}
 export function createMaxSender({token,fetchImpl=fetch}){
  if(typeof token!=="string"||!token.trim()||/\s/.test(token))throw Error("Set the private bot token");
  return async (userId,text)=>{
   if(!goodId(userId)||typeof text!=="string"||!text||text.length>4000)throw Error("Invalid MAX message");
   const url=new URL("https://platform-api2.max.ru/messages");
   url.searchParams.set("user_id",String(userId));url.searchParams.set("disable_link_preview","true");
-  const res=await fetchImpl(url,{method:"POST",headers:{Authorization:token,"Content-Type":"application/json"},body:JSON.stringify({text}),redirect:"error",signal:AbortSignal.timeout(10000)});
-  if(!res.ok)throw Error("MAX delivery failed");
-  const result=await res.json();
-  if(typeof result?.message?.body?.mid!=="string"||!result.message.body.mid)throw Error("MAX did not confirm delivery");
+  let response;
+  try {
+   response = await fetchImpl(url,{method:"POST",headers:{Authorization:token,"Content-Type":"application/json"},
+    body:JSON.stringify({text}),redirect:"error",signal:AbortSignal.timeout(10000)});
+  } catch (error) {
+   throw new MaxDeliveryError(null, ["TimeoutError","AbortError"].includes(error?.name) ? "TIMEOUT" : "NETWORK_ERROR");
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok) {
+   throw new MaxDeliveryError(response.status, MAX_ERROR_CODES.has(result?.code) ? result.code : "UNRECOGNIZED_ERROR");
+  }
+  if (typeof result?.message?.body?.mid !== "string" || !result.message.body.mid) {
+   throw new MaxDeliveryError(response.status, "MISSING_RECEIPT");
+  }
  };
 }
