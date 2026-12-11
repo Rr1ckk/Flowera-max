@@ -425,11 +425,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1796723677_65853277.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yolochka-5077",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2200,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77767458,
@@ -1279,11 +1279,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/75/1796883224_44274875.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/novogodnyaya-liliya",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 3400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76324072,
