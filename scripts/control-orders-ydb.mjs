@@ -36,16 +36,22 @@ INSERT INTO flowera_order_stock (product_id,available) SELECT product_id,availab
     console.log("Isolated synthetic stock row inserted. No duty or pending notices.");
   } else if (mode === "check") {
     const [state] = await run(declarations + `
-$o=SELECT order_id FROM flowera_orders WHERE order_id=$id AND notified=true AND assigned_florist_id IS NULL;
+$o=SELECT order_id,notified FROM flowera_orders WHERE order_id=$id AND assigned_florist_id IS NULL;
 $s=SELECT product_id FROM flowera_order_stock WHERE product_id=$product AND available=0ul;
 $l=SELECT order_id FROM flowera_order_lines WHERE order_id=$id AND product_id=$product AND quantity=1ul;
 $r=SELECT recipient FROM flowera_order_notice_receipts WHERE order_id=$id;
-SELECT o.n=1ul AND s.n=1ul AND l.n=1ul AND r.n>=1ul AS verified
+SELECT o.n=1ul AS stored, s.n=1ul AND l.n=1ul AS reserved, r.n>=1ul AS acknowledged, n.n=1ul AS notified
 FROM (SELECT COUNT(*) AS n FROM $o) AS o CROSS JOIN (SELECT COUNT(*) AS n FROM $s) AS s
-CROSS JOIN (SELECT COUNT(*) AS n FROM $l) AS l CROSS JOIN (SELECT COUNT(*) AS n FROM $r) AS r;
+CROSS JOIN (SELECT COUNT(*) AS n FROM $l) AS l CROSS JOIN (SELECT COUNT(*) AS n FROM $r) AS r
+CROSS JOIN (SELECT COUNT(*) AS n FROM $o WHERE notified=true) AS n;
 `, {id, product});
-    if (state?.verified !== true) throw Error("Control order or MAX acknowledgement not verified.");
-    console.log("Single reservation and owner MAX acknowledgement verified.");
+    console.log("Control order stored:", state?.stored === true);
+    console.log("Single reservation verified:", state?.reserved === true);
+    console.log("Owner MAX acknowledgement recorded:", state?.acknowledged === true);
+    console.log("Order marked notified:", state?.notified === true);
+    if (![state?.stored, state?.reserved, state?.acknowledged, state?.notified].every(value => value === true)) {
+      throw Error("Control order or MAX acknowledgement not verified.");
+    }
   } else {
     await run(declarations + `
 DELETE FROM flowera_order_notice_receipts WHERE order_id=$id;
