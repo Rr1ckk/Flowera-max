@@ -48,7 +48,8 @@ export function createYdbStaff({run,attempt}){
  AND i.identity_key=$identity AND a.password_hash=$passwordHash AND a.password_version>0ul;
  SELECT COUNT(*) AS n FROM $eligible;
  INSERT INTO staff_sessions (session_hash,employee_id,expires_at,auth_method,password_version)
- SELECT $session,employee_id,CurrentUtcTimestamp()+Interval('PT8H'),'password'u,password_version FROM $eligible;`,
+ SELECT $session AS session_hash,employee_id AS employee_id,CurrentUtcTimestamp()+Interval('PT8H') AS expires_at,
+ 'password'u AS auth_method,password_version AS password_version FROM $eligible;`,
  {id:a.id,login,identity:'login:'+login,passwordHash:a.passwordHash,role:a.role,session});
   if(Number(created?.[0]?.n)!==1)throw fail('UNAUTHORIZED');
   return {token};
@@ -90,7 +91,7 @@ export function createYdbStaff({run,attempt}){
  INSERT INTO staff_identities (identity_key,employee_id) SELECT $identity AS identity_key,$id AS employee_id FROM $allowed;
  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
  SELECT $event AS event_id,actor_id AS actor_id,$id AS employee_id,'create'u AS action,
- CurrentUtcTimestamp() AS created_at,'password account'u AS detail FROM $allowed;`,
+ CurrentUtcTimestamp() AS created_at,'{"message":"password account"}'j AS detail FROM $allowed;`,
  {session:sessionHash,role,id,name,login,identity,passwordHash,event});
   if(Number(rows?.[0]?.n)!==1)throw fail('CONFLICT');
   return {id,name,role,active:true};
@@ -113,7 +114,7 @@ export function createYdbStaff({run,attempt}){
  UPSERT INTO staff_identities (identity_key,employee_id) SELECT $identity AS identity_key,$id AS employee_id FROM $eligible;
  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
  SELECT $event AS event_id,actor_id AS actor_id,$id AS employee_id,'notification_link'u AS action,
- CurrentUtcTimestamp() AS created_at,'MAX destination updated'u AS detail FROM $eligible;`,
+ CurrentUtcTimestamp() AS created_at,'{"message":"MAX destination updated"}'j AS detail FROM $eligible;`,
  {session:sessionHash,id,identity,event});
   if(Number(rows?.[0]?.n)!==1)throw fail('CONFLICT');
  }
@@ -145,7 +146,7 @@ export function createYdbStaff({run,attempt}){
  SELECT $key AS identity_key,'founder'u AS employee_id FROM $ready;
  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
  SELECT $event AS event_id,'owner'u AS actor_id,'founder'u AS employee_id,'founder_invited'u AS action,
- CurrentUtcTimestamp() AS created_at,'first password pending'u AS detail FROM $ready;`,{key,event:randomUUID(),disabledHash:"!founder-password-unset"});
+ CurrentUtcTimestamp() AS created_at,'{"message":"first password pending"}'j AS detail FROM $ready;`,{key,event:randomUUID(),disabledHash:"!founder-password-unset"});
   } catch(error) {
    const status=error.constructor?.status;
    throw fail(Number.isInteger(status) ? "FOUNDER_DB_"+status : "FOUNDER_DB_UNKNOWN");
@@ -181,7 +182,7 @@ export function createYdbStaff({run,attempt}){
   INSERT INTO staff_identities (identity_key,employee_id) SELECT 'login:anna'u AS identity_key,'founder'u AS employee_id FROM $ready;
   DELETE FROM staff_identities ON SELECT $key AS identity_key FROM $ready;
   INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
-  SELECT $event AS event_id,id AS actor_id,id AS employee_id,'founder_activated'u AS action,CurrentUtcTimestamp() AS created_at,'first password set'u AS detail FROM $ready;`,{key,passwordHash,event:randomUUID()});
+  SELECT $event AS event_id,id AS actor_id,id AS employee_id,'founder_activated'u AS action,CurrentUtcTimestamp() AS created_at,'{"message":"first password set"}'j AS detail FROM $ready;`,{key,passwordHash,event:randomUUID()});
   if(Number(rows?.[0]?.n)!==1)throw fail('FORBIDDEN');
  }
  return {session,login,list,create,linkFlorist,floristRecipient,provisionFounder,activateFounder};
