@@ -9,17 +9,17 @@ const driver = new Driver({endpoint:url.protocol+"//"+url.host,database,
 try {
   if (!await driver.ready(10000)) throw Error("Database connection unavailable");
   await driver.tableClient.withSession(async session => {
-    const schema = await session.describeTable("staff_accounts");
-    const required = (schema.columns ?? []).filter(column => column.notNull === true)
-      .map(column => column.name).filter(name => /^[a-z_]{1,60}$/.test(name));
-    console.log("Required staff columns:", required.join(",") || "unreported");
-    const types = (schema.columns ?? []).filter(column => /^[a-z_]{1,60}$/.test(column.name)).map(column => {
-      const defined = column.type ?? {};
-      const optional = Boolean(defined.optionalType);
-      const primitive = (defined.optionalType?.item ?? defined).typeId;
-      return column.name + "=" + (optional ? "optional-" : "") + (typeof primitive === "number" ? primitive : "other");
-    });
-    console.log("Staff schema types:", types.join(","));
+    // Metadata only; do not read account rows for schema inspection.
+    for (const table of ["staff_accounts", "staff_identities", "staff_audit", "staff_sessions"]) {
+      const schema = await session.describeTable(table);
+      const types = (schema.columns ?? []).filter(column => /^[a-z_]{1,60}$/.test(column.name)).map(column => {
+        const defined = column.type ?? {};
+        const optional = Boolean(defined.optionalType);
+        const primitive = (defined.optionalType?.item ?? defined).typeId;
+        return column.name + "=" + (optional ? "optional-" : "") + (typeof primitive === "number" ? primitive : "other");
+      });
+      console.log("Staff schema types", table + ":", types.join(","));
+    }
     let statement;
     const collector = createYdbStaff({attempt:async () => false, run:async sql => {
       statement=sql;
@@ -33,8 +33,20 @@ try {
         console.log("Founder insert YQL explain: OK");
       } catch(error) {
         console.log("Founder insert YQL explain:", StatusCode[error.constructor?.status] ?? "UNCONFIRMED");
-        for (const issue of error.issues ?? []) {
+        // EXPLAIN receives only the fixed source query, never invitation/password
+        // values or account rows. Report the compiler's type diagnostics, with
+        // paths, endpoints and long opaque identifiers removed.
+        const pending = [...(error.issues ?? [])];
+        for (let count = 0; pending.length && count < 40; count++) {
+          const issue = pending.shift();
+          pending.push(...(issue.issues ?? []));
           const message = String(issue.message ?? "");
+          const safe = message
+            .replace(/(?:https?|grpcs?):\/\/[^\s"'<>]+/gi, "[endpoint]")
+            .replace(/\/ru-central1\/[^\s"'<>]+/gi, "[database]")
+            .replace(/\b[A-Za-z0-9_-]{24,}\b/g, "[redacted]")
+            .replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 1000);
+          console.log("Founder EXPLAIN compiler detail:", safe);
           const columns = ["employee_id","name","role","active","login","max_id","password_hash","password_version","version"]
             .filter(name => new RegExp("\\b"+name+"\\b","i").test(message));
           const kinds = [/not null|null or optional/i, /collision|duplicate/i, /type|cast/i, /denied|permission/i];
