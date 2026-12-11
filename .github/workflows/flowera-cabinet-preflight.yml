@@ -153,12 +153,13 @@ jobs:
           db=optional_get(ydb+"/databases/"+dbid,"YDB management")
           if db is not None:
               id_match=db.get("id")==dbid
-              folder_match=db.get("folderId")==dbfolder
+              actual_folder=db.get("folderId","")
+              folder_match=actual_folder==dbfolder
               name=db.get("name","")
               print("Database metadata matches configured ID: "+str(id_match))
               print("Database metadata matches configured folder: "+str(folder_match))
               print("Database name matches flowera-db: "+str(isinstance(name,str) and name.rsplit("/",1)[-1]=="flowera-db"))
-              if not (id_match and folder_match):
+              if not id_match or not isinstance(actual_folder,str) or not re.fullmatch("[a-z0-9]{20}",actual_folder):
                   stop("Unexpected database resource identity.")
               if not isinstance(name,str) or name.rsplit("/",1)[-1]!="flowera-db":
                   stop("Configured database name differs from the authorized flowera-db.")
@@ -171,7 +172,7 @@ jobs:
               latest_success=""
               page=""
               for _ in range(10):
-                  query={"folderId":dbfolder,"pageSize":100}
+                  query={"folderId":actual_folder,"pageSize":100}
                   if page: query["pageToken"]=page
                   backups=optional_get(ydb+"/backups?"+urllib.parse.urlencode(query),"YDB backup listing")
                   if backups is None: break
