@@ -98,7 +98,7 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "diagnose", "tags-audit", "migrate", "stage", "stage-control", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    require(mode in {"preflight", "diagnose", "tags-audit", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
     if mode not in {"preflight", "diagnose", "tags-audit"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
@@ -203,7 +203,7 @@ def main():
     print("GitHub Variables, active Lockbox version, four key names and runtime binding verified.")
     if mode == "preflight":
         return
-    if mode in {"migrate", "stage-control"}:
+    if mode in {"migrate", "stage-control", "control-existing"}:
         connection = current.get("environment", {}).get("YDB_CONNECTION_STRING", "")
         endpoint = urllib.parse.urlsplit(connection)
         path = urllib.parse.parse_qs(endpoint.query).get("database", [])
@@ -225,33 +225,35 @@ def main():
         require(result.returncode == 0, "Orders schema migration incomplete. Inspect the reported table and status.")
         require(smoke(False, closed=True), "Public order routes changed during migration.")
         return
-    digest = os.environ["BASELINE_SHA256"]
-    require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Verified Lockbox IDs required.")
-    archive = Path("reviewed-baseline/cabinet.zip")
-    if not os.environ.get("BASELINE_ARTIFACT_RUN"):
-        baseline = json.loads(Path("deploy/orders-baseline.json").read_text())
-        if baseline["version"] != expected:
-            source = os.environ.get("ROLLBACK_VERSION", "")
-            require(mode == "stage-control" and source == baseline["version"] and re.fullmatch(ID, source)
-                    and current.get("description") == "Flowera orders control rollback"
-                    and settings(current) == settings(version(source)),
-                    "Active cabinet differs from the recorded baseline or its verified restore.")
-        digest = baseline["sha256"]
-        subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
-    require(re.fullmatch(r"[a-f0-9]{64}", digest) and hashlib.sha256(archive.read_bytes()).hexdigest() == digest,
-            "Baseline ZIP differs from reviewed artifact.")
+    if mode != "control-existing":
+        digest = os.environ["BASELINE_SHA256"]
+        require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Verified Lockbox IDs required.")
+        archive = Path("reviewed-baseline/cabinet.zip")
+        if not os.environ.get("BASELINE_ARTIFACT_RUN"):
+            baseline = json.loads(Path("deploy/orders-baseline.json").read_text())
+            if baseline["version"] != expected:
+                source = os.environ.get("ROLLBACK_VERSION", "")
+                require(mode == "stage-control" and source == baseline["version"] and re.fullmatch(ID, source)
+                        and current.get("description") == "Flowera orders control rollback"
+                        and settings(current) == settings(version(source)),
+                        "Active cabinet differs from the recorded baseline or its verified restore.")
+            digest = baseline["sha256"]
+            subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
+        require(re.fullmatch(r"[a-f0-9]{64}", digest) and hashlib.sha256(archive.read_bytes()).hexdigest() == digest,
+                "Baseline ZIP differs from reviewed artifact.")
     candidate_settings = settings(current)
     names = ("FLOWERA_BOT_TOKEN", "FLOWERA_ORDER_OWNER_IDS", "FLOWERA_ORDER_FLORIST_IDS", "FLOWERA_ORDER_RATE_SECRET")
     candidate_settings["secrets"] = [ref for ref in current.get("secrets", []) if ref["environmentVariable"] not in names]
     candidate_settings["secrets"] += [
         {"id": secret_id, "versionId": secret_version, "key": name, "environmentVariable": name} for name in names
     ]
-    with tempfile.TemporaryDirectory() as work:
-        package = Path(work) / "orders.zip"
-        subprocess.run(["python3", "scripts/build-orders-cloud-candidate.py", str(archive), str(package)], check=True)
-        content = base64.b64encode(package.read_bytes()).decode()
+    if mode != "control-existing":
+        with tempfile.TemporaryDirectory() as work:
+            package = Path(work) / "orders.zip"
+            subprocess.run(["python3", "scripts/build-orders-cloud-candidate.py", str(archive), str(package)], check=True)
+            content = base64.b64encode(package.read_bytes()).decode()
     require(latest().get("id") == expected, "Concurrent release detected.")
-    if mode == "stage-control":
+    if mode in {"stage-control", "control-existing"}:
         invoke_url = "https://functions.yandexcloud.net/" + FID + "?integration=raw"
 
         def invoke(path, method="GET", body=None, tag=None):
@@ -288,6 +290,8 @@ def main():
             **candidate_settings["environment"], "FLOWERA_ORDER_CATALOG_URL":
             "data:application/json;base64," + base64.b64encode(json.dumps(catalog).encode()).decode()}}
         existing_control = os.environ.get("EXISTING_CONTROL_VERSION", "")
+        if mode == "control-existing":
+            require(existing_control == "d4e2egcp0meg5ljm6c14", "Only the reviewed private test version may be reused.")
         if existing_control:
             require(re.fullmatch(ID, existing_control) and existing_control != expected, "Invalid existing control version.")
             saved = version(existing_control)
@@ -300,11 +304,19 @@ def main():
             saved_catalog = json.loads(base64.b64decode(catalog_url[len(prefix):], validate=True))
             product = saved_catalog["products"][0]["productId"]
             catalog["products"][0]["productId"] = product
+            def secret_refs(value):
+                return {tuple(ref.get(key) for key in ("id", "versionId", "key", "environmentVariable"))
+                        for ref in value.get("secrets", [])}
+
+            require(saved.get("runtime") == current.get("runtime")
+                    and saved.get("entrypoint") == current.get("entrypoint")
+                    and secret_refs(saved) == secret_refs(candidate_settings),
+                    "Existing private version uses unexpected runtime or Lockbox references.")
             require(re.fullmatch(r"99[0-9]{18}", product) and saved_catalog == catalog,
                     "Existing control catalog does not match the synthetic fixture.")
         payload = {"key": order_id, "items": [{"id": product, "quantity": 1, "price": 100}],
                    "phone": "+70000000000", "method": "Самовывоз", "comment": "КОНТРОЛЬ — вымышленный заказ"}
-        control_tag = "orders-control-" + os.environ["GITHUB_RUN_ID"]
+        control_tag = "orders-control"
         control_version = None
         new = None
 
@@ -312,15 +324,27 @@ def main():
             return subprocess.run(["node", "scripts/control-orders-ydb.mjs", action, order_id, product],
                                   env=child_env, timeout=35, check=False).returncode == 0
 
+        if not existing_control or control_tag not in saved.get("tags", []):
+            try:
+                cloud("/versions:byTag?" + urllib.parse.urlencode({"functionId": FID, "tag": control_tag}))
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
+            else:
+                raise SystemExit("The reserved control tag already points to another version.")
+            if existing_control:
+                operation = cloud("/versions/" + existing_control + ":setTag", {"tag": control_tag})
+                require(re.fullmatch(ID, operation.get("id", "")), "Control tag operation was not confirmed.")
+                for _ in range(25):
+                    if operation.get("done"):
+                        break
+                    time.sleep(2)
+                    operation = request(OPERATIONS + "/" + operation["id"], token)
+                require(operation.get("done") and "error" not in operation, "Could not tag the existing private control version.")
         if existing_control:
-            operation = cloud("/versions/" + existing_control + ":setTag", {"tag": control_tag})
-            require(re.fullmatch(ID, operation.get("id", "")), "Control tag operation was not confirmed.")
-            for _ in range(25):
-                if operation.get("done"):
-                    break
-                time.sleep(2)
-                operation = request(OPERATIONS + "/" + operation["id"], token)
-            require(operation.get("done") and "error" not in operation, "Could not tag the existing private control version.")
+            tagged = cloud("/versions:byTag?" + urllib.parse.urlencode({"functionId": FID, "tag": control_tag}))
+            require(tagged.get("id") == existing_control and latest().get("id") == expected,
+                    "Control tag or working version changed unexpectedly.")
             require(wait_for_orders(control_tag), "Existing tagged version did not serve its private cabinet route.")
             print("Reusing existing private control version:", existing_control)
         require(control_db("prepare"), "Could not prepare an isolated control fixture.")
@@ -346,6 +370,10 @@ def main():
             print("Control order verified:", receipt["number"])
             require(control_db("clean"), "Synthetic fixture cleanup failed.")
             require(latest().get("id") == (control_version or expected), "Concurrent release detected after control order.")
+            if mode == "control-existing":
+                require(smoke(False, closed=True), "Public routes changed during private control.")
+                print("Private control completed on the existing version; working version preserved.")
+                return
             new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
             print("Final closed cabinet version:", new)
             require(smoke(False, closed=True) and wait_for_orders(),

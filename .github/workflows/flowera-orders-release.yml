@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, diagnose, tags-audit, migrate, stage, stage-control, verify, rollback]
+        options: [preflight, diagnose, tags-audit, migrate, stage, stage-control, control-existing, verify, rollback]
         default: preflight
       expected_version:
         description: Current cabinet version ID
@@ -19,7 +19,7 @@ on:
       baseline_sha256:
         description: Reviewed SHA256 of cabinet.zip, optional for staging the recorded baseline
       approval:
-        description: FLOWERA ORDERS APPROVED, required for migrate, stage, stage-control, verify and rollback
+        description: FLOWERA ORDERS APPROVED, required for migrate, stage, stage-control, control-existing, verify and rollback
 
 permissions: {}
 concurrency:
@@ -48,7 +48,7 @@ jobs:
           run-id: ${{ inputs.baseline_artifact_run }}
           github-token: ${{ github.token }}
       - name: Install pinned YDB SDK
-        if: inputs.mode == 'migrate' || inputs.mode == 'stage-control'
+        if: inputs.mode == 'migrate' || inputs.mode == 'stage-control' || inputs.mode == 'control-existing'
         run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
       - name: Install Cloud Logging client for read-only diagnosis
         if: inputs.mode == 'diagnose'
