@@ -98,8 +98,8 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "diagnose", "migrate", "stage", "stage-control", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
-    if mode not in {"preflight", "diagnose"}:
+    require(mode in {"preflight", "diagnose", "tags-audit", "migrate", "stage", "stage-control", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    if mode not in {"preflight", "diagnose", "tags-audit"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
 
@@ -180,6 +180,11 @@ def main():
         from diagnose_orders_release import diagnose
 
         diagnose(token, current, cloud, request)
+        return
+    if mode == "tags-audit":
+        from audit_orders_tags import audit
+
+        audit(token, current["id"], cloud, request)
         return
     secret_id, secret_version = os.environ["LOCKBOX_ID"], os.environ["LOCKBOX_VERSION"]
     require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Both GitHub Variables must contain valid Lockbox IDs.")

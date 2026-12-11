@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, diagnose, migrate, stage, stage-control, verify, rollback]
+        options: [preflight, diagnose, tags-audit, migrate, stage, stage-control, verify, rollback]
         default: preflight
       expected_version:
         description: Current cabinet version ID

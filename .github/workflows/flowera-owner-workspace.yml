@@ -1,10 +1,6 @@
 name: Flowera — Owner workspace and staff overview
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/flowera-owner-workspace.yml'
 permissions: {}
 concurrency:
   group: flowera-cabinet-cloud-update

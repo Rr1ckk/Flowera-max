@@ -1,10 +1,6 @@
 name: Flowera — Owner session reception fix
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/flowera-owner-session-diagnostics.yml'
 permissions: {}
 concurrency:
   group: flowera-cabinet-cloud-update
