@@ -1,0 +1,31 @@
+CREATE TABLE flowera_order_duty (
+    slot Utf8 NOT NULL,
+    employee_id Utf8,
+    shift_id Utf8,
+    changed_at Timestamp,
+    PRIMARY KEY (slot)
+);
+
+CREATE TABLE flowera_order_notice_receipts (
+    order_id Utf8 NOT NULL,
+    recipient Utf8 NOT NULL,
+    PRIMARY KEY (order_id, recipient)
+);
+
+CREATE TABLE flowera_order_rate (
+    bucket Utf8 NOT NULL,
+    hits Uint64 NOT NULL,
+    expires_at Timestamp NOT NULL,
+    PRIMARY KEY (bucket)
+) WITH (TTL = Interval("PT1H") ON expires_at);
+
+CREATE TABLE flowera_order_flowwow_sales (
+    sale_id Utf8 NOT NULL,
+    product_id Utf8 NOT NULL,
+    quantity Uint64 NOT NULL,
+    recorded_by Utf8 NOT NULL,
+    recorded_at Timestamp NOT NULL,
+    PRIMARY KEY (sale_id, product_id)
+);
+
+ALTER TABLE flowera_order_stock ADD COLUMN flowwow_debt Uint64;

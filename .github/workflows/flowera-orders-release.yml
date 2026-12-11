@@ -1,0 +1,57 @@
+name: Flowera orders OIDC release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preflight, stage, verify, rollback]
+        default: preflight
+      expected_version:
+        description: Current cabinet version ID
+        required: true
+      rollback_version:
+        description: Previous immutable version ID, required for rollback
+      baseline_artifact_run:
+        description: Approved GitHub Actions run containing cabinet-baseline, optional for staging the recorded baseline
+      baseline_sha256:
+        description: Reviewed SHA256 of cabinet.zip, optional for staging the recorded baseline
+      approval:
+        description: FLOWERA ORDERS APPROVED, required for stage, verify and rollback
+
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        if: inputs.mode == 'stage' && inputs.baseline_artifact_run != ''
+        with:
+          name: cabinet-baseline
+          path: reviewed-baseline
+          run-id: ${{ inputs.baseline_artifact_run }}
+          github-token: ${{ github.token }}
+      - run: python3 scripts/release-orders-oidc.py
+        env:
+          MODE: ${{ inputs.mode }}
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          ROLLBACK_VERSION: ${{ inputs.rollback_version }}
+          BASELINE_ARTIFACT_RUN: ${{ inputs.baseline_artifact_run }}
+          BASELINE_SHA256: ${{ inputs.baseline_sha256 }}
+          APPROVAL: ${{ inputs.approval }}
+          LOCKBOX_ID: ${{ vars.FLOWERA_ORDER_LOCKBOX_ID }}
+          LOCKBOX_VERSION: ${{ vars.FLOWERA_ORDER_LOCKBOX_VERSION }}
