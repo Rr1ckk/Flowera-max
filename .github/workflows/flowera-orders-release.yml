@@ -11,7 +11,7 @@ on:
         description: Current cabinet version ID
         required: true
       rollback_version:
-        description: Previous immutable version ID, required for rollback
+        description: Previous immutable version ID for rollback or source of the verified restore for a stage-control retry
       baseline_artifact_run:
         description: Approved GitHub Actions run containing cabinet-baseline, optional for staging the recorded baseline
       baseline_sha256:
