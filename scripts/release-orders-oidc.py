@@ -116,7 +116,21 @@ def main():
         return value
 
     def create(source_settings, content):
-        operation = cloud("/versions", {**source_settings, **content, "functionId": FID})
+        try:
+            operation = cloud("/versions", {**source_settings, **content, "functionId": FID})
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                try:
+                    details = json.load(error)
+                    message = str(details.get("message", "")).lower()
+                    if "quota" in message or "versions count" in message:
+                        print("Cloud Functions rejected version creation because a quota was reached.")
+                    elif "rate" in message or "too many requests" in message:
+                        print("Cloud Functions rate-limited version creation.")
+                except (ValueError, AttributeError):
+                    pass
+                print("Cloud Functions version creation returned HTTP 429.")
+            raise
         operation_id = operation.get("id", "")
         require(re.fullmatch(ID, operation_id), "Missing operation ID. Inspect current Cloud state.")
         for _ in range(45):
@@ -263,6 +277,21 @@ def main():
         control_settings = {**candidate_settings, "environment": {
             **candidate_settings["environment"], "FLOWERA_ORDER_CATALOG_URL":
             "data:application/json;base64," + base64.b64encode(json.dumps(catalog).encode()).decode()}}
+        existing_control = os.environ.get("EXISTING_CONTROL_VERSION", "")
+        if existing_control:
+            require(re.fullmatch(ID, existing_control) and existing_control != expected, "Invalid existing control version.")
+            saved = version(existing_control)
+            environment = dict(saved.get("environment", {}))
+            catalog_url = environment.pop("FLOWERA_ORDER_CATALOG_URL", "")
+            prefix = "data:application/json;base64,"
+            require(saved.get("description") == "Flowera private control"
+                    and saved.get("serviceAccountId") == RUNTIME_ACCOUNT and environment == candidate_settings["environment"]
+                    and catalog_url.startswith(prefix), "Existing version does not match the reviewed private control.")
+            saved_catalog = json.loads(base64.b64decode(catalog_url[len(prefix):], validate=True))
+            product = saved_catalog["products"][0]["productId"]
+            catalog["products"][0]["productId"] = product
+            require(re.fullmatch(r"99[0-9]{18}", product) and saved_catalog == catalog,
+                    "Existing control catalog does not match the synthetic fixture.")
         payload = {"key": order_id, "items": [{"id": product, "quantity": 1, "price": 100}],
                    "phone": "+70000000000", "method": "Самовывоз", "comment": "КОНТРОЛЬ — вымышленный заказ"}
         control_tag = "orders-control-" + os.environ["GITHUB_RUN_ID"]
@@ -273,15 +302,27 @@ def main():
             return subprocess.run(["node", "scripts/control-orders-ydb.mjs", action, order_id, product],
                                   env=child_env, timeout=35, check=False).returncode == 0
 
+        if existing_control:
+            operation = cloud("/versions/" + existing_control + ":setTag", {"tag": control_tag})
+            require(re.fullmatch(ID, operation.get("id", "")), "Control tag operation was not confirmed.")
+            for _ in range(25):
+                if operation.get("done"):
+                    break
+                time.sleep(2)
+                operation = request(OPERATIONS + "/" + operation["id"], token)
+            require(operation.get("done") and "error" not in operation, "Could not tag the existing private control version.")
+            require(wait_for_orders(control_tag), "Existing tagged version did not serve its private cabinet route.")
+            print("Reusing existing private control version:", existing_control)
         require(control_db("prepare"), "Could not prepare an isolated control fixture.")
         try:
             require(latest().get("id") == expected, "Concurrent release detected.")
-            control_version = create(control_settings, {"content": content, "description": "Flowera private control",
-                                                        "tag": [control_tag]})
-            print("Temporary control version:", control_version)
+            if not existing_control:
+                control_version = create(control_settings, {"content": content, "description": "Flowera private control",
+                                                            "tag": [control_tag]})
+                print("Temporary control version:", control_version)
             require(smoke(False, closed=True), "Cabinet or closed routes failed after control deployment.")
             require(wait_for_orders(control_tag), "Tagged control version did not serve its private cabinet route.")
-            require(latest().get("id") == control_version, "Concurrent release detected before control order.")
+            require(latest().get("id") == (control_version or expected), "Concurrent release detected before control order.")
             first = invoke("/api/orders", "POST", payload, tag=control_tag)
             require(first.get("statusCode") == 200,
                     "Private control submit failed with application status " + str(first.get("statusCode")))
@@ -294,7 +335,7 @@ def main():
             require(control_db("check"), "MAX acknowledgement or reservation was not verified.")
             print("Control order verified:", receipt["number"])
             require(control_db("clean"), "Synthetic fixture cleanup failed.")
-            require(latest().get("id") == control_version, "Concurrent release detected after control order.")
+            require(latest().get("id") == (control_version or expected), "Concurrent release detected after control order.")
             new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
             print("Final closed cabinet version:", new)
             require(smoke(False, closed=True) and wait_for_orders(),

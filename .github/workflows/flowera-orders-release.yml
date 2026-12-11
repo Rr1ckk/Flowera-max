@@ -12,6 +12,8 @@ on:
         required: true
       rollback_version:
         description: Previous immutable version ID for rollback or source of the verified restore for a stage-control retry
+      existing_control_version:
+        description: Immutable private test version to reuse after a Cloud Functions version limit
       baseline_artifact_run:
         description: Approved GitHub Actions run containing cabinet-baseline, optional for staging the recorded baseline
       baseline_sha256:
@@ -53,6 +55,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           EXPECTED_VERSION: ${{ inputs.expected_version }}
           ROLLBACK_VERSION: ${{ inputs.rollback_version }}
+          EXISTING_CONTROL_VERSION: ${{ inputs.existing_control_version }}
           BASELINE_ARTIFACT_RUN: ${{ inputs.baseline_artifact_run }}
           BASELINE_SHA256: ${{ inputs.baseline_sha256 }}
           APPROVAL: ${{ inputs.approval }}
