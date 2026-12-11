@@ -1,10 +1,6 @@
 name: Flowera — Owner session cookie fix
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/flowera-owner-cookie-fix.yml'
 permissions: {}
 concurrency:
   group: flowera-cabinet-cloud-update
