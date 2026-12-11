@@ -152,8 +152,16 @@ jobs:
           print("Database uses separate folder: "+str(dbfolder!=folder))
           db=optional_get(ydb+"/databases/"+dbid,"YDB management")
           if db is not None:
-              if db.get("id")!=dbid or db.get("folderId")!=dbfolder or db.get("name")!="flowera-db":
-                  stop("Unexpected database identity or name.")
+              id_match=db.get("id")==dbid
+              folder_match=db.get("folderId")==dbfolder
+              name=db.get("name","")
+              print("Database metadata matches configured ID: "+str(id_match))
+              print("Database metadata matches configured folder: "+str(folder_match))
+              print("Database name matches flowera-db: "+str(isinstance(name,str) and name.rsplit("/",1)[-1]=="flowera-db"))
+              if not (id_match and folder_match):
+                  stop("Unexpected database resource identity.")
+              if not isinstance(name,str) or name.rsplit("/",1)[-1]!="flowera-db":
+                  stop("Configured database name differs from the authorized flowera-db.")
               print("Database identity verified: flowera-db")
               status=db.get("status")
               print("Database status: "+(status if status in ("RUNNING","PROVISIONING","STOPPED","STARTING","STOPPING","ERROR","UPDATING","STATUS_UNSPECIFIED") else "other"))
@@ -198,7 +206,12 @@ jobs:
                 'flowera_order_notice_receipts','flowera_order_rate','flowera_order_flowwow_sales'];
               for (const table of tables) {
                 const state=await driver.tableClient.withSession(async session=>{
-                  try {await session.describeTable(database+'/'+table);return 'PRESENT'}
+                  try {
+                    const schema=await session.describeTable(database+'/'+table);
+                    const columns=(schema.columns??[]).map(column=>column.name);
+                    if (!columns.every(name=>/^[a-z_][a-z0-9_]{0,63}$/.test(name))) return 'PRESENT';
+                    return columns.length ? 'PRESENT columns='+columns.join(',') : 'PRESENT';
+                  }
                   catch(error) {
                     if (error.constructor?.status===400070) return 'ABSENT_OR_HIDDEN';
                     if (error.constructor?.status===400030 || error.constructor?.status===400020) return 'ACCESS_DENIED';
@@ -217,7 +230,7 @@ jobs:
               try:
                   child=subprocess.run(["node","-e",script],env=child_env,capture_output=True,text=True,timeout=65)
                   for line in child.stdout.splitlines():
-                      if re.fullmatch(r"YDB table [a-z_]+: (PRESENT|ABSENT_OR_HIDDEN|ACCESS_DENIED|READ_FAILED)|YDB schema metadata: connection unavailable",line):
+                      if re.fullmatch(r"YDB table [a-z_]+: (PRESENT( columns=[a-z0-9_,]+)?|ABSENT_OR_HIDDEN|ACCESS_DENIED|READ_FAILED)|YDB schema metadata: connection unavailable",line):
                           print(line)
               except subprocess.TimeoutExpired: print("YDB schema metadata: probe timed out")
           allowed_roles={"ydb.admin","ydb.editor","ydb.viewer","ydb.auditor","admin","editor","viewer","auditor","resource-manager.admin","resource-manager.editor","resource-manager.viewer"}
