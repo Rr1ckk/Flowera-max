@@ -206,7 +206,12 @@ def main():
     archive = Path("reviewed-baseline/cabinet.zip")
     if not os.environ.get("BASELINE_ARTIFACT_RUN"):
         baseline = json.loads(Path("deploy/orders-baseline.json").read_text())
-        require(baseline["version"] == expected, "Active cabinet differs from the recorded baseline. Provide a verified archive.")
+        if baseline["version"] != expected:
+            source = os.environ.get("ROLLBACK_VERSION", "")
+            require(mode == "stage-control" and source == baseline["version"] and re.fullmatch(ID, source)
+                    and current.get("description") == "Flowera orders control rollback"
+                    and settings(current) == settings(version(source)),
+                    "Active cabinet differs from the recorded baseline or its verified restore.")
         digest = baseline["sha256"]
         subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
     require(re.fullmatch(r"[a-f0-9]{64}", digest) and hashlib.sha256(archive.read_bytes()).hexdigest() == digest,
@@ -225,16 +230,28 @@ def main():
     if mode == "stage-control":
         invoke_url = "https://functions.yandexcloud.net/" + FID + "?integration=raw"
 
-        def invoke(path, method="GET", body=None):
+        def invoke(path, method="GET", body=None, tag=None):
             event = {"version": "2.0", "rawPath": path,
                      "requestContext": {"http": {"method": method, "sourceIp": "192.0.2.42"}}}
             if body is not None:
                 event.update(headers={"origin": STOREFRONT, "content-type": "application/json"},
                              body=json.dumps(body), isBase64Encoded=False)
             try:
-                return request(invoke_url, token, event)
+                url = invoke_url if tag is None else invoke_url + "&" + urllib.parse.urlencode({"tag": tag})
+                return request(url, token, event)
             except urllib.error.HTTPError as error:
                 raise SystemExit("Private IAM invocation failed: HTTP " + str(error.code)) from None
+
+        def wait_for_orders(tag=None):
+            for _ in range(12):
+                try:
+                    if invoke("/cabinet/orders", tag=tag).get("statusCode") == 303:
+                        return True
+                except SystemExit as error:
+                    if str(error) not in {"Private IAM invocation failed: HTTP 404", "Private IAM invocation failed: HTTP 503"}:
+                        raise
+                time.sleep(4)
+            return False
 
         require(invoke("/cabinet").get("statusCode") == 200, "Private baseline invocation returned an unexpected response.")
         print("Private invocation permission verified.")
@@ -248,6 +265,7 @@ def main():
             "data:application/json;base64," + base64.b64encode(json.dumps(catalog).encode()).decode()}}
         payload = {"key": order_id, "items": [{"id": product, "quantity": 1, "price": 100}],
                    "phone": "+70000000000", "method": "Самовывоз", "comment": "КОНТРОЛЬ — вымышленный заказ"}
+        control_tag = "orders-control-" + os.environ["GITHUB_RUN_ID"]
         control_version = None
         new = None
 
@@ -258,17 +276,19 @@ def main():
         require(control_db("prepare"), "Could not prepare an isolated control fixture.")
         try:
             require(latest().get("id") == expected, "Concurrent release detected.")
-            control_version = create(control_settings, {"content": content, "description": "Flowera private control"})
+            control_version = create(control_settings, {"content": content, "description": "Flowera private control",
+                                                        "tag": [control_tag]})
             print("Temporary control version:", control_version)
             require(smoke(False, closed=True), "Cabinet or closed routes failed after control deployment.")
+            require(wait_for_orders(control_tag), "Tagged control version did not serve its private cabinet route.")
             require(latest().get("id") == control_version, "Concurrent release detected before control order.")
-            first = invoke("/api/orders", "POST", payload)
+            first = invoke("/api/orders", "POST", payload, tag=control_tag)
             require(first.get("statusCode") == 200,
                     "Private control submit failed with application status " + str(first.get("statusCode")))
             receipt = json.loads(first["body"])
             require(receipt.get("number") == "FL-" + order_id.upper() and receipt.get("status") == "received"
                     and receipt.get("total") == 100, "Unexpected control order receipt.")
-            repeated = invoke("/api/orders", "POST", payload)
+            repeated = invoke("/api/orders", "POST", payload, tag=control_tag)
             require(repeated.get("statusCode") == 200 and json.loads(repeated["body"]) == receipt,
                     "Control order was not idempotent.")
             require(control_db("check"), "MAX acknowledgement or reservation was not verified.")
@@ -277,7 +297,7 @@ def main():
             require(latest().get("id") == control_version, "Concurrent release detected after control order.")
             new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
             print("Final closed cabinet version:", new)
-            require(smoke(False, closed=True) and invoke("/cabinet/orders").get("statusCode") == 303,
+            require(smoke(False, closed=True) and wait_for_orders(),
                     "Final cabinet or closed routes failed verification.")
             print("Closed release verified. The deployment identity no longer needs temporary YDB access.")
             return
