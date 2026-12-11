@@ -208,7 +208,7 @@ jobs:
               for (const table of tables) {
                 const state=await driver.tableClient.withSession(async session=>{
                   try {
-                    const schema=await session.describeTable(database+'/'+table);
+                    const schema=await session.describeTable(table);
                     const columns=(schema.columns??[]).map(column=>column.name);
                     if (!columns.every(name=>/^[a-z_][a-z0-9_]{0,63}$/.test(name))) return 'PRESENT';
                     return columns.length ? 'PRESENT columns='+columns.join(',') : 'PRESENT';
