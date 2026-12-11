@@ -24,7 +24,7 @@ export async function staffPage({method, incoming, origin, actor, session, staff
       '<form method="post" action="'+path+'"><input type="hidden" name="account" value="'+escape(account.id)+'">'+
       '<label>MAX ID для '+escape(account.name)+' <input name="maxId" inputmode="numeric" required></label>'+
       '<button>Сохранить получателя уведомлений</button></form>').join("");
-    return page(200, '<ul>'+accounts.map(account => '<li>'+escape(account.name)+' · '+roles[account.role]+'</li>').join("")+
+    return page(200, '<ul>'+accounts.map(account => '<li>'+escape(account.name)+' · '+(account.id === 'founder' ? 'Основатель' : roles[account.role])+'</li>').join("")+
       '</ul><h2>Добавить персональный вход</h2><form method="post" action="'+path+'">'+
       '<label>Имя <input name="name" maxlength="80" required></label>'+
       '<label>Роль <select name="role" required><option value="" selected disabled>Выберите роль</option>'+founderOption+'<option value="manager">Менеджер</option>'+

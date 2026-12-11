@@ -308,7 +308,10 @@ def main():
                 restored = not orders_release and (source == baseline["version"] and re.fullmatch(ID, source)
                             and current.get("description") == "Flowera orders control rollback"
                             and settings(current) == settings(version(source)))
-                require(mode == "stage-control" and (restored or orders_release),
+                founder_baseline = (mode == "founder-stage" and expected == "d4e745dni4ma5i9a93nh"
+                                    and current.get("description") == "Flowera orders 48820103052"
+                                    and source == baseline["version"])
+                require(founder_baseline or (mode == "stage-control" and (restored or orders_release)),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
             subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
@@ -326,6 +329,27 @@ def main():
             subprocess.run(["python3", "scripts/build-orders-cloud-candidate.py", str(archive), str(package)], check=True)
             content = base64.b64encode(package.read_bytes()).decode()
     require(latest().get("id") == expected, "Concurrent release detected.")
+    if mode == "founder-stage":
+        from release_founder_gateway import release_cabinet
+        dispatch = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("inputs", {})
+        recipient = dispatch.get("founder_recipient", "")
+        require(isinstance(recipient, str) and re.fullmatch(r"[1-9][0-9]{0,15}", recipient),
+                "A valid founder MAX destination is required.")
+        salt = secrets.token_hex(16)
+        pin = hashlib.sha256((salt + ":" + recipient).encode()).hexdigest()
+        original_settings = settings(current)
+        def comparable_refs(refs):
+            return {tuple(ref.get(field) for field in ("id", "versionId", "key", "environmentVariable")) for ref in refs}
+
+        require(comparable_refs(candidate_settings["secrets"]) == comparable_refs(original_settings.get("secrets", [])),
+                "Owner notification secret bindings unexpectedly changed.")
+        candidate_settings["environment"] = {**candidate_settings["environment"],
+                                              "FLOWERA_FOUNDER_RECIPIENT_PIN": salt + ":" + pin}
+        release_cabinet(token=token, origin=ORIGIN, recipient=recipient, current=current,
+                        original_settings=original_settings, settings=candidate_settings, create=create,
+                        content={"content":content, "description":"Flowera orders founder cabinet " + os.environ["GITHUB_RUN_ID"]},
+                        latest=latest, request=request, opener=opener)
+        return
     if mode in {"stage-control", "control-existing"}:
         dispatch = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("inputs", {})
         recipients = dispatch.get("control_owner_ids", "")

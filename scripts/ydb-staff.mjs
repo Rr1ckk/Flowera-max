@@ -123,5 +123,55 @@ export function createYdbStaff({run,attempt}){
   const value=Number(rows[0].identity.slice(noticePrefix.length));
   return Number.isSafeInteger(value)&&value>0?value:null;
  }
- return {session,login,list,create,linkFlorist,floristRecipient};
+ async function provisionFounder(invitation){
+  const expiration=Math.floor(Date.now()/1000)+86400;
+  const token=expiration+"."+randomBytes(32).toString('base64url');
+  const key='founder-invite:'+hash(token);
+  const rows=await execute(['key','event'],`
+ $occupied=SELECT COUNT(*) AS n FROM staff_accounts WHERE employee_id='founder'u OR login='anna'u;
+ $identity=SELECT COUNT(*) AS n FROM staff_identities WHERE identity_key='login:anna'u;
+ $primary=SELECT COUNT(*) AS n FROM staff_accounts WHERE employee_id='owner'u AND role='owner'u AND active=true;
+ $ready=SELECT 'founder'u AS id FROM $occupied AS a CROSS JOIN $identity AS i CROSS JOIN $primary AS p
+ WHERE a.n=0ul AND i.n=0ul AND p.n=1ul;
+ SELECT COUNT(*) AS n FROM $ready;
+ INSERT INTO staff_accounts (employee_id,name,role,active,login,password_version,version)
+ SELECT id,'Анна'u,'owner'u,false,'anna'u,0ul,0ul FROM $ready;
+ INSERT INTO staff_identities (identity_key,employee_id) SELECT $key,id FROM $ready;
+ INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
+ SELECT $event,'owner'u,id,'founder_invited'u,CurrentUtcTimestamp(),'first password pending'u FROM $ready;`,{key,event:randomUUID()});
+  if(Number(rows?.[0]?.n)!==1)throw fail('CONFLICT');
+  try{await invitation(token)}catch(error){
+   await execute(['key'],`
+   $pending=SELECT a.employee_id AS id FROM staff_accounts AS a INNER JOIN staff_identities AS i ON a.employee_id=i.employee_id
+   WHERE a.employee_id='founder'u AND a.active=false AND a.password_version=0ul AND i.identity_key=$key;
+   DELETE FROM staff_accounts ON SELECT id AS employee_id FROM $pending;
+   DELETE FROM staff_identities ON SELECT $key AS identity_key FROM $pending;`,{key});
+   throw error;
+  }
+ }
+ async function activateFounder(token,password){
+  const now=Math.floor(Date.now()/1000);
+  if(typeof token!=='string'||!/^\d{10}\.[A-Za-z0-9_-]{43}$/.test(token)||
+     typeof password!=='string'||Buffer.byteLength(password)<12||Buffer.byteLength(password)>256)throw fail('BAD_REQUEST');
+  const expiration=Number(token.split('.')[0]);
+  if(expiration<now||expiration>now+86400)throw fail('FORBIDDEN');
+  const key='founder-invite:'+hash(token);
+  const find=`SELECT a.employee_id AS id FROM staff_accounts AS a INNER JOIN staff_identities AS i ON a.employee_id=i.employee_id
+  WHERE a.employee_id='founder'u AND a.login='anna'u AND a.role='owner'u AND a.active=false AND a.password_version=0ul AND i.identity_key=$key`;
+  if((await execute(['key'],find+';',{key})).length!==1)throw fail('FORBIDDEN');
+  const passwordHash=await hashPassword(password);
+  const rows=await execute(['key','passwordHash','event'],`
+  $invite=${find};
+  $identity=SELECT COUNT(*) AS n FROM staff_identities WHERE identity_key='login:anna'u;
+  $ready=SELECT i.id AS id FROM $invite AS i CROSS JOIN $identity AS a WHERE a.n=0ul;
+  SELECT COUNT(*) AS n FROM $ready;
+  UPDATE staff_accounts ON SELECT id AS employee_id,true AS active,$passwordHash AS password_hash,1ul AS password_version FROM $ready;
+  INSERT INTO staff_identities (identity_key,employee_id) SELECT 'login:anna'u,id FROM $ready;
+  DELETE FROM staff_identities ON SELECT $key AS identity_key FROM $ready;
+  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
+  SELECT $event AS event_id,id AS actor_id,id AS employee_id,'founder_activated'u AS action,CurrentUtcTimestamp() AS created_at,'first password set'u AS detail FROM $ready;`,{key,passwordHash,event:randomUUID()});
+  if(Number(rows?.[0]?.n)!==1)throw fail('FORBIDDEN');
+ }
+ return {session,login,list,create,linkFlorist,floristRecipient,provisionFounder,activateFounder};
+
 }

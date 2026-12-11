@@ -1,5 +1,6 @@
 import {createRequire} from "node:module";
 import {createHash} from "node:crypto";
+import {founderSetup, founderSetupPath} from "./cloud-founder-setup.mjs";
 import {staffPage} from "./cloud-staff-page.mjs";
 import {createFinancePage} from "./finance-page.mjs";
 import {createYdbFinance} from "./ydb-finance.mjs";
@@ -84,6 +85,21 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     }
     return reply(200, "OK");
   }
+  if (!event.version && event.action === "flowera-provision-founder") {
+    const recipient = String(event.recipient ?? "");
+    const [salt, digest] = (process.env.FLOWERA_FOUNDER_RECIPIENT_PIN ?? "").split(":");
+    const hash = createHash("sha256").update(salt + ":" + recipient).digest("hex");
+    if (!notifications?.send || !/^[1-9][0-9]{0,15}$/.test(recipient) || digest !== hash ||
+        !owners.includes(Number(recipient))) return reply(403, "Founder invitation is not allowed.");
+    try {
+      await staff.provisionFounder(invite => notifications.send(Number(recipient),
+        "Анна, настройте личный пароль для кабинета Flowera. Ссылка действует один день. Не пересылайте её.\n"+
+        origin + founderSetupPath + "#" + invite));
+      return reply(200, "Founder invitation accepted by MAX.");
+    } catch(error) {
+      return reply(error.code === "CONFLICT" ? 409 : 503, "Founder invitation was not confirmed.");
+    }
+  }
   if (event.version !== "2.0") return route(event, baseStore, origin);
   const handled = await orders.route(event);
   if (handled) return handled;
@@ -91,6 +107,9 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   const method = event.requestContext?.http?.method;
   const path = event.rawPath;
   const incoming = Object.fromEntries(Object.entries(event.headers ?? {}).map(([key,value]) => [key.toLowerCase(),value]));
+  if (path === founderSetupPath) {
+    return founderSetup({method,incoming,origin,staff,body:method === "POST" ? bodyFor(event) : null});
+  }
   if (path === financePath || path === staffPath) {
     const session = hashToken(tokenOf(event));
     const actor = session && await staff.session(session);
@@ -135,7 +154,8 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     const actor = session && await staff.session(session);
     const links = cabinetLinks(actor);
     if (actor && actor.id !== "owner") {
-      return reply(200, '<main><h1>Рабочий кабинет Flowera</h1>'+links+
+      return reply(200, '<main><h1>Рабочий кабинет Flowera</h1>'+
+        (actor.id === "founder" ? '<p>Основатель</p>' : '')+links+
         '<form method="post" action="/cabinet/logout"><button>Выйти</button></form></main>');
     }
     const response = await route(event, baseStore, origin);

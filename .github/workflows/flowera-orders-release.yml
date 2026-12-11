@@ -7,6 +7,9 @@ on:
         type: choice
         options: [preflight, diagnose, tls-diagnose, max-diagnose, max-cloud-diagnose, tags-audit, remove-tested-copy-tag, migrate, stage, stage-control, control-existing, verify, rollback]
         default: preflight
+      founder_recipient:
+        description: Private MAX destination for the founder password invitation
+        type: string
       control_owner_ids:
         description: Expected recipients of the closed control order, comma-separated
         type: string
