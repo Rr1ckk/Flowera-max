@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, diagnose, max-diagnose, tags-audit, remove-tested-copy-tag, migrate, stage, stage-control, control-existing, verify, rollback]
+        options: [preflight, diagnose, tls-diagnose, max-diagnose, tags-audit, remove-tested-copy-tag, migrate, stage, stage-control, control-existing, verify, rollback]
         default: preflight
       diagnostic_recipient:
         description: Private destination for the single MAX diagnostic message
@@ -53,6 +53,10 @@ jobs:
       - name: Install pinned YDB SDK
         if: inputs.mode == 'migrate' || inputs.mode == 'stage-control' || inputs.mode == 'control-existing'
         run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - uses: actions/setup-node@v4
+        if: inputs.mode == 'tls-diagnose'
+        with:
+          node-version: '22'
       - name: Install Cloud Logging client for read-only diagnosis
         if: inputs.mode == 'diagnose'
         run: |

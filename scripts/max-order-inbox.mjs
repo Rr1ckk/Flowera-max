@@ -91,7 +91,10 @@ const MAX_ERROR_CODES = new Set([
  "auth.required", "auth.invalid", "access.denied", "chat.not.found", "chat.denied",
  "user.not.found", "bot.not.found", "bot.blocked", "proto.payload", "request.invalid",
  "rate.limit", "too.many.requests", "internal.error", "service.unavailable",
- "TIMEOUT", "NETWORK_ERROR", "MISSING_RECEIPT", "UNRECOGNIZED_ERROR"
+ "TIMEOUT", "NETWORK_ERROR", "MISSING_RECEIPT", "UNRECOGNIZED_ERROR",
+ "CERT_HAS_EXPIRED", "CERT_NOT_YET_VALID", "DEPTH_ZERO_SELF_SIGNED_CERT", "SELF_SIGNED_CERT_IN_CHAIN",
+ "UNABLE_TO_GET_ISSUER_CERT", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+ "ERR_TLS_CERT_ALTNAME_INVALID"
 ]);
 
 export class MaxDeliveryError extends Error {
@@ -112,7 +115,10 @@ export function createMaxSender({token,fetchImpl=fetch}){
    response = await fetchImpl(url,{method:"POST",headers:{Authorization:token,"Content-Type":"application/json"},
     body:JSON.stringify({text}),redirect:"error",signal:AbortSignal.timeout(10000)});
   } catch (error) {
-   throw new MaxDeliveryError(null, ["TimeoutError","AbortError"].includes(error?.name) ? "TIMEOUT" : "NETWORK_ERROR");
+   const cause = error?.cause?.code;
+   const code = MAX_ERROR_CODES.has(cause) ? cause :
+    ["TimeoutError","AbortError"].includes(error?.name) ? "TIMEOUT" : "NETWORK_ERROR";
+   throw new MaxDeliveryError(null, code);
   }
   const result = await response.json().catch(() => null);
   if (!response.ok) {

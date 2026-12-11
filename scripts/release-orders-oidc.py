@@ -98,8 +98,8 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "diagnose", "max-diagnose", "tags-audit", "remove-tested-copy-tag", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
-    if mode not in {"preflight", "diagnose", "tags-audit"}:
+    require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "tags-audit", "remove-tested-copy-tag", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    if mode not in {"preflight", "diagnose", "tls-diagnose", "tags-audit"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
 
@@ -176,6 +176,10 @@ def main():
     except urllib.error.HTTPError as error:
         require(error.code in (401, 403), "Anonymous direct invocation denial could not be verified.")
     print("Public order routes closed and anonymous direct invocation denied.")
+    if mode == "tls-diagnose":
+        probe = subprocess.run(["node", "scripts/diagnose-max-tls.mjs"], timeout=20, check=False)
+        require(probe.returncode == 0, "MAX TLS probe did not reach HTTP from the Node.js 22 runner.")
+        return
     if mode == "diagnose":
         from diagnose_orders_release import diagnose
 

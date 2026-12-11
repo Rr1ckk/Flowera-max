@@ -59,4 +59,8 @@ test("MAX sender uses current host, authorization header and confirmed message r
  const unknown=createMaxSender({token:"synthetic-token",fetchImpl:async()=>new Response(
   JSON.stringify({code:"SYNTHETIC_PRIVATE_CONTENT"}),{status:500})});
  await assert.rejects(unknown(42,text), {status:500, code:"UNRECOGNIZED_ERROR"});
+ const tlsFailure=createMaxSender({token:"synthetic-token",fetchImpl:async()=>{
+  throw new TypeError("private transport details", {cause:{code:"UNABLE_TO_GET_ISSUER_CERT_LOCALLY"}});
+ }});
+ await assert.rejects(tlsFailure(42,text), {message:"MAX delivery failed", code:"UNABLE_TO_GET_ISSUER_CERT_LOCALLY"});
 });
