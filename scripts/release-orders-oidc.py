@@ -300,8 +300,12 @@ def main():
                 restored = (source == baseline["version"] and re.fullmatch(ID, source)
                             and current.get("description") == "Flowera orders control rollback"
                             and settings(current) == settings(version(source)))
-                orders_release = (source == baseline["version"] and expected == "d4ecjoa9m30kubpini30"
-                                  and current.get("description") == "Flowera orders 48816028278")
+                deployed_orders = "d4ecjoa9m30kubpini30"
+                orders_release = source == baseline["version"] and (
+                    (expected == deployed_orders and current.get("description") == "Flowera orders 48816028278")
+                    or (expected == "d4eup5a5mdio8jcpr8r6"
+                        and current.get("description") == "Flowera orders control rollback"
+                        and settings(current) == settings(version(deployed_orders))))
                 require(mode == "stage-control" and (restored or orders_release),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
@@ -331,9 +335,11 @@ def main():
             child_env["FLOWERA_EXPECTED_CONTROL_OWNERS"] = recipients
         invoke_url = "https://functions.yandexcloud.net/" + FID + "?integration=raw"
 
-        def invoke(path, method="GET", body=None, tag=None):
+        def invoke(path, method="GET", body=None, tag=None, probe=None):
             event = {"version": "2.0", "rawPath": path,
                      "requestContext": {"http": {"method": method, "sourceIp": "192.0.2.42"}}}
+            if probe is not None:
+                event["headers"] = {"x-flowera-control-probe": probe}
             if body is not None:
                 event.update(headers={"origin": STOREFRONT, "content-type": "application/json"},
                              body=json.dumps(body), isBase64Encoded=False)
@@ -353,6 +359,17 @@ def main():
                         raise
                 time.sleep(4)
             return False
+
+        def wait_for_owner_control(salt):
+            for _ in range(15):
+                result = invoke("/api/orders", method="OPTIONS", probe=salt)
+                if result.get("statusCode") == 200 and result.get("body") == "Verified control recipients.":
+                    print("Verified both configured MAX recipients on the newly active control version.", flush=True)
+                    return
+                if result.get("statusCode") == 409 and result.get("body") == "Control recipients differ from Lockbox.":
+                    raise SystemExit("The active Lockbox version does not configure exactly the two requested owners.")
+                time.sleep(4)
+            raise SystemExit("Could not identify the new private owner-control version before sending.")
 
         require(invoke("/cabinet").get("statusCode") == 200, "Private baseline invocation returned an unexpected response.")
         print("Private invocation permission verified.")
@@ -435,11 +452,14 @@ def main():
             # current function privately and wait for its order route before sending a request.
             invocation_tag = control_tag if existing_control else None
             require(smoke(False, closed=True), "Cabinet or closed routes failed after control deployment.")
+            if recipients and not existing_control:
+                wait_for_owner_control(salt)
             require(wait_for_orders(invocation_tag), "The control version did not serve its private cabinet route.")
             require(latest().get("id") == (control_version or expected), "Concurrent release detected before control order.")
             first = invoke("/api/orders", "POST", payload, tag=invocation_tag)
             require(first.get("statusCode") == 200,
-                    "Private control submit failed with application status " + str(first.get("statusCode")))
+                    "Private control submit failed with application status " + str(first.get("statusCode")) +
+                    (" (recipient guard)" if first.get("body") == "Control notification recipients do not match." else ""))
             receipt = json.loads(first["body"])
             require(receipt.get("number") == "FL-" + order_id.upper() and receipt.get("status") == "received"
                     and receipt.get("total") == 100, "Unexpected control order receipt.")
