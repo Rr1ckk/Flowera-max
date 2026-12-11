@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-11 16:28">
+<yml_catalog date="2026-12-11 16:34">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -106,6 +106,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/64/1787830439_95753464.jpg</picture>
         <description>Яркая сумочка с гипсофилой</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76904053</url>
+      </offer>
+      <offer id="78106704">
+        <name>Ёлочка</name>
+        <vendor>Flowera</vendor>
+        <price>2200</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg</picture>
+        <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704</url>
       </offer>
       <offer id="77767458">
         <name>Желтое облачко</name>
@@ -327,6 +337,15 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/38/1787951870_79024238.jpg</picture>
         <description>Нежный букет из 3 кустовых хризантем</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922406</url>
+      </offer>
+      <offer id="78126581">
+        <name>Новогодняя Лилия</name>
+        <vendor>Flowera</vendor>
+        <price>3400</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/48/1796883227_47340348.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126581</url>
       </offer>
       <offer id="76324072">
         <name>Объятия цветов</name>
