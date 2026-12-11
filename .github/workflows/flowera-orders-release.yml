@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, migrate, stage, verify, rollback]
+        options: [preflight, migrate, stage, stage-control, verify, rollback]
         default: preflight
       expected_version:
         description: Current cabinet version ID
@@ -17,7 +17,7 @@ on:
       baseline_sha256:
         description: Reviewed SHA256 of cabinet.zip, optional for staging the recorded baseline
       approval:
-        description: FLOWERA ORDERS APPROVED, required for migrate, stage, verify and rollback
+        description: FLOWERA ORDERS APPROVED, required for migrate, stage, stage-control, verify and rollback
 
 permissions: {}
 concurrency:
@@ -39,14 +39,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/download-artifact@v4
-        if: inputs.mode == 'stage' && inputs.baseline_artifact_run != ''
+        if: (inputs.mode == 'stage' || inputs.mode == 'stage-control') && inputs.baseline_artifact_run != ''
         with:
           name: cabinet-baseline
           path: reviewed-baseline
           run-id: ${{ inputs.baseline_artifact_run }}
           github-token: ${{ github.token }}
       - name: Install pinned YDB SDK
-        if: inputs.mode == 'migrate'
+        if: inputs.mode == 'migrate' || inputs.mode == 'stage-control'
         run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
       - run: python3 scripts/release-orders-oidc.py
         env:

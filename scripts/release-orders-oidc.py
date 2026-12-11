@@ -4,12 +4,14 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import subprocess
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 FID = "d4ebrvmkuoghtbka22dc"
@@ -96,7 +98,7 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "migrate", "stage", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    require(mode in {"preflight", "migrate", "stage", "stage-control", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
     if mode != "preflight":
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
@@ -119,7 +121,10 @@ def main():
         require(re.fullmatch(ID, operation_id), "Missing operation ID. Inspect current Cloud state.")
         for _ in range(45):
             if operation.get("done"):
-                require("error" not in operation, "Cloud operation failed. Inspect its status before repeating.")
+                if "error" in operation:
+                    code = operation["error"].get("code")
+                    raise SystemExit("Cloud version operation failed (code " +
+                                     (str(code) if isinstance(code, int) else "unknown") + ").")
                 result = operation["response"]["id"]
                 require(re.fullmatch(ID, result) and latest().get("id") == result, "Latest version changed unexpectedly.")
                 return result
@@ -174,7 +179,7 @@ def main():
     print("GitHub Variables, active Lockbox version, four key names and runtime binding verified.")
     if mode == "preflight":
         return
-    if mode == "migrate":
+    if mode in {"migrate", "stage-control"}:
         connection = current.get("environment", {}).get("YDB_CONNECTION_STRING", "")
         endpoint = urllib.parse.urlsplit(connection)
         path = urllib.parse.parse_qs(endpoint.query).get("database", [])
@@ -191,6 +196,7 @@ def main():
                      if key in os.environ}
         child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
+    if mode == "migrate":
         result = subprocess.run(["node", "scripts/migrate-orders-ydb.mjs"], env=child_env, timeout=180)
         require(result.returncode == 0, "Orders schema migration incomplete. Inspect the reported table and status.")
         require(smoke(False, closed=True), "Public order routes changed during migration.")
@@ -216,6 +222,76 @@ def main():
         subprocess.run(["python3", "scripts/build-orders-cloud-candidate.py", str(archive), str(package)], check=True)
         content = base64.b64encode(package.read_bytes()).decode()
     require(latest().get("id") == expected, "Concurrent release detected.")
+    if mode == "stage-control":
+        invoke_url = "https://functions.yandexcloud.net/" + FID + "?integration=raw"
+
+        def invoke(path, method="GET", body=None):
+            event = {"version": "2.0", "rawPath": path,
+                     "requestContext": {"http": {"method": method, "sourceIp": "192.0.2.42"}}}
+            if body is not None:
+                event.update(headers={"origin": STOREFRONT, "content-type": "application/json"},
+                             body=json.dumps(body), isBase64Encoded=False)
+            try:
+                return request(invoke_url, token, event)
+            except urllib.error.HTTPError as error:
+                raise SystemExit("Private IAM invocation failed: HTTP " + str(error.code)) from None
+
+        require(invoke("/cabinet").get("statusCode") == 200, "Private baseline invocation returned an unexpected response.")
+        print("Private invocation permission verified.")
+        order_id = str(uuid.uuid4())
+        product = "99" + str(secrets.randbelow(10**18)).zfill(18)
+        catalog = {"products": [{"productId": product, "name": "КОНТРОЛЬ Flowera",
+                                "floweraPrice": 1, "isActive": True, "reviewStatus": "price_approved",
+                                "floweraCategory": "Букеты", "images": ["https://example.invalid/control"]}]}
+        control_settings = {**candidate_settings, "environment": {
+            **candidate_settings["environment"], "FLOWERA_ORDER_CATALOG_URL":
+            "data:application/json;base64," + base64.b64encode(json.dumps(catalog).encode()).decode()}}
+        payload = {"key": order_id, "items": [{"id": product, "quantity": 1, "price": 100}],
+                   "phone": "+70000000000", "method": "Самовывоз", "comment": "КОНТРОЛЬ — вымышленный заказ"}
+        control_version = None
+        new = None
+
+        def control_db(action):
+            return subprocess.run(["node", "scripts/control-orders-ydb.mjs", action, order_id, product],
+                                  env=child_env, timeout=35, check=False).returncode == 0
+
+        require(control_db("prepare"), "Could not prepare an isolated control fixture.")
+        try:
+            require(latest().get("id") == expected, "Concurrent release detected.")
+            control_version = create(control_settings, {"content": content, "description": "Flowera private control"})
+            print("Temporary control version:", control_version)
+            require(smoke(False, closed=True), "Cabinet or closed routes failed after control deployment.")
+            require(latest().get("id") == control_version, "Concurrent release detected before control order.")
+            first = invoke("/api/orders", "POST", payload)
+            require(first.get("statusCode") == 200,
+                    "Private control submit failed with application status " + str(first.get("statusCode")))
+            receipt = json.loads(first["body"])
+            require(receipt.get("number") == "FL-" + order_id.upper() and receipt.get("status") == "received"
+                    and receipt.get("total") == 100, "Unexpected control order receipt.")
+            repeated = invoke("/api/orders", "POST", payload)
+            require(repeated.get("statusCode") == 200 and json.loads(repeated["body"]) == receipt,
+                    "Control order was not idempotent.")
+            require(control_db("check"), "MAX acknowledgement or reservation was not verified.")
+            print("Control order verified:", receipt["number"])
+            require(control_db("clean"), "Synthetic fixture cleanup failed.")
+            require(latest().get("id") == control_version, "Concurrent release detected after control order.")
+            new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
+            print("Final closed cabinet version:", new)
+            require(smoke(False, closed=True) and invoke("/cabinet/orders").get("statusCode") == 303,
+                    "Final cabinet or closed routes failed verification.")
+            print("Closed release verified. The deployment identity no longer needs temporary YDB access.")
+            return
+        except (SystemExit, Exception):
+            live = latest().get("id")
+            if live in {control_version, new} and live:
+                restored = create(settings(current), {"versionId": expected, "description": "Flowera orders control rollback"})
+                require(smoke(False, closed=True), "Rollback created, cabinet health unconfirmed.")
+                print("Closed cabinet restored as:", restored)
+            if live == expected or live in {control_version, new}:
+                if not control_db("clean"):
+                    print("Synthetic fixture cleanup could not be confirmed.")
+            raise
+
     new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
     print("Created cabinet version:", new)
     for _ in range(5):
