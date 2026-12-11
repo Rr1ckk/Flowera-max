@@ -96,7 +96,7 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "stage", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    require(mode in {"preflight", "migrate", "stage", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
     if mode != "preflight":
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
@@ -173,6 +173,27 @@ def main():
                 for item in bindings.get("accessBindings", [])), "Existing runtime Lockbox access was not confirmed.")
     print("GitHub Variables, active Lockbox version, four key names and runtime binding verified.")
     if mode == "preflight":
+        return
+    if mode == "migrate":
+        connection = current.get("environment", {}).get("YDB_CONNECTION_STRING", "")
+        endpoint = urllib.parse.urlsplit(connection)
+        path = urllib.parse.parse_qs(endpoint.query).get("database", [])
+        require(endpoint.scheme == "grpcs" and endpoint.hostname and endpoint.hostname.endswith(".yandexcloud.net")
+                and not endpoint.username and not endpoint.password and len(path) == 1
+                and re.fullmatch(r"/ru-central1/[a-z0-9]{20}/[a-z0-9]{20}", path[0]),
+                "Unexpected cabinet YDB endpoint.")
+        database_id = path[0].rsplit("/", 1)[-1]
+        db = request("https://ydb.api.cloud.yandex.net/ydb/v1/databases/" + database_id, token)
+        require(db.get("id") == database_id and db.get("name", "").rsplit("/", 1)[-1] == "flowera-db"
+                and db.get("status") == "RUNNING", "Configured database is not the running flowera-db.")
+        require(latest().get("id") == expected, "Concurrent cloud release detected.")
+        child_env = {key: os.environ[key] for key in ("PATH", "HOME", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE")
+                     if key in os.environ}
+        child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
+                          "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
+        result = subprocess.run(["node", "scripts/migrate-orders-ydb.mjs"], env=child_env, timeout=180)
+        require(result.returncode == 0, "Orders schema migration incomplete. Inspect the reported table and status.")
+        require(smoke(False, closed=True), "Public order routes changed during migration.")
         return
     digest = os.environ["BASELINE_SHA256"]
     require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Verified Lockbox IDs required.")
