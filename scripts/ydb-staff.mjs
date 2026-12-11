@@ -85,10 +85,12 @@ export function createYdbStaff({run,attempt}){
  AND t.total<5ul AND d.n=0ul AND l.n=0ul;
  SELECT COUNT(*) AS n FROM $allowed;
  INSERT INTO staff_accounts (employee_id,name,role,active,login,password_hash,password_version,version)
- SELECT $id,$name,$role,true,$login,$passwordHash,1ul,0ul FROM $allowed;
- INSERT INTO staff_identities (identity_key,employee_id) SELECT $identity,$id FROM $allowed;
+ SELECT $id AS employee_id,$name AS name,$role AS role,true AS active,$login AS login,
+ $passwordHash AS password_hash,1ul AS password_version,0ul AS version FROM $allowed;
+ INSERT INTO staff_identities (identity_key,employee_id) SELECT $identity AS identity_key,$id AS employee_id FROM $allowed;
  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
- SELECT $event,actor_id,$id,'create'u,CurrentUtcTimestamp(),'password account'u FROM $allowed;`,
+ SELECT $event AS event_id,actor_id AS actor_id,$id AS employee_id,'create'u AS action,
+ CurrentUtcTimestamp() AS created_at,'password account'u AS detail FROM $allowed;`,
  {session:sessionHash,role,id,name,login,identity,passwordHash,event});
   if(Number(rows?.[0]?.n)!==1)throw fail('CONFLICT');
   return {id,name,role,active:true};
@@ -108,9 +110,10 @@ export function createYdbStaff({run,attempt}){
  SELECT COUNT(*) AS n FROM $eligible;
  DELETE FROM staff_identities ON SELECT i.identity_key AS identity_key FROM staff_identities AS i CROSS JOIN $eligible AS e
  WHERE i.employee_id=$id AND i.identity_key LIKE 'notice:max:%'u AND i.identity_key!=$identity;
- UPSERT INTO staff_identities (identity_key,employee_id) SELECT $identity,$id FROM $eligible;
+ UPSERT INTO staff_identities (identity_key,employee_id) SELECT $identity AS identity_key,$id AS employee_id FROM $eligible;
  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
- SELECT $event,actor_id,$id,'notification_link'u,CurrentUtcTimestamp(),'MAX destination updated'u FROM $eligible;`,
+ SELECT $event AS event_id,actor_id AS actor_id,$id AS employee_id,'notification_link'u AS action,
+ CurrentUtcTimestamp() AS created_at,'MAX destination updated'u AS detail FROM $eligible;`,
  {session:sessionHash,id,identity,event});
   if(Number(rows?.[0]?.n)!==1)throw fail('CONFLICT');
  }
@@ -136,10 +139,13 @@ export function createYdbStaff({run,attempt}){
  WHERE a.n=0ul AND i.n=0ul AND p.n=1ul;
  SELECT COUNT(*) AS n FROM $ready;
  INSERT INTO staff_accounts (employee_id,name,role,active,login,password_hash,password_version,version)
- SELECT id,'Анна'u,'owner'u,false,'anna'u,$disabledHash,0ul,0ul FROM $ready;
- INSERT INTO staff_identities (identity_key,employee_id) SELECT $key,id FROM $ready;
+ SELECT 'founder'u AS employee_id,'Анна'u AS name,'owner'u AS role,false AS active,'anna'u AS login,
+ $disabledHash AS password_hash,0ul AS password_version,0ul AS version FROM $ready;
+ INSERT INTO staff_identities (identity_key,employee_id)
+ SELECT $key AS identity_key,'founder'u AS employee_id FROM $ready;
  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
- SELECT $event,'owner'u,id,'founder_invited'u,CurrentUtcTimestamp(),'first password pending'u FROM $ready;`,{key,event:randomUUID(),disabledHash:"!founder-password-unset"});
+ SELECT $event AS event_id,'owner'u AS actor_id,'founder'u AS employee_id,'founder_invited'u AS action,
+ CurrentUtcTimestamp() AS created_at,'first password pending'u AS detail FROM $ready;`,{key,event:randomUUID(),disabledHash:"!founder-password-unset"});
   } catch(error) {
    const status=error.constructor?.status;
    throw fail(Number.isInteger(status) ? "FOUNDER_DB_"+status : "FOUNDER_DB_UNKNOWN");
@@ -172,7 +178,7 @@ export function createYdbStaff({run,attempt}){
   $ready=SELECT i.id AS id FROM $invite AS i CROSS JOIN $identity AS a WHERE a.n=0ul;
   SELECT COUNT(*) AS n FROM $ready;
   UPDATE staff_accounts ON SELECT id AS employee_id,true AS active,$passwordHash AS password_hash,1ul AS password_version FROM $ready;
-  INSERT INTO staff_identities (identity_key,employee_id) SELECT 'login:anna'u,id FROM $ready;
+  INSERT INTO staff_identities (identity_key,employee_id) SELECT 'login:anna'u AS identity_key,'founder'u AS employee_id FROM $ready;
   DELETE FROM staff_identities ON SELECT $key AS identity_key FROM $ready;
   INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
   SELECT $event AS event_id,id AS actor_id,id AS employee_id,'founder_activated'u AS action,CurrentUtcTimestamp() AS created_at,'first password set'u AS detail FROM $ready;`,{key,passwordHash,event:randomUUID()});
