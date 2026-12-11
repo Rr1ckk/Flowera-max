@@ -18,10 +18,10 @@ const run = createOrderQuery(driver, sdk);
 const query = (sql, params) => run(sql, params).catch(error => {console.error(error.issues ?? error); throw error;});
 try {
   const schema = ["flowera-orders.yql","flowera-orders-launch.yql"].map(name => readFileSync(new URL("../deploy/" + name, import.meta.url), "utf8")).join("\n") + `
-CREATE TABLE staff_accounts (employee_id Utf8, name Utf8, active Bool, role Utf8, password_version Uint64, login Utf8, password_hash Utf8, version Uint64, PRIMARY KEY(employee_id));
-CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));
-CREATE TABLE staff_identities (identity_key Utf8, employee_id Utf8, PRIMARY KEY(identity_key));
-CREATE TABLE staff_audit (event_id Utf8, actor_id Utf8, employee_id Utf8, action Utf8, created_at Timestamp, detail Utf8, PRIMARY KEY(event_id));
+CREATE TABLE staff_accounts (employee_id Utf8 NOT NULL, name Utf8, active Bool, role Utf8, password_version Uint64, login Utf8, password_hash Utf8, version Uint64, max_id Utf8, PRIMARY KEY(employee_id));
+CREATE TABLE staff_sessions (session_hash Utf8 NOT NULL, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));
+CREATE TABLE staff_identities (identity_key Utf8 NOT NULL, employee_id Utf8, PRIMARY KEY(identity_key));
+CREATE TABLE staff_audit (event_id Utf8 NOT NULL, actor_id Utf8, employee_id Utf8, action Utf8, created_at Timestamp, detail Json, PRIMARY KEY(event_id));
 ${financeSchema.join("\n")}`;
   for (const ddl of schema.split(";").map(sql => sql.trim()).filter(Boolean)) {
     await driver.queryClient.do({fn: async session => {

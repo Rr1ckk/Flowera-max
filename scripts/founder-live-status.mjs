@@ -1,5 +1,6 @@
 import {createRequire} from "node:module";
 import {createYdbStaff} from "./ydb-staff.mjs";
+import {hashPassword} from "./password-auth.mjs";
 
 const {Driver, TokenAuthService, StatusCode, TypedData} = createRequire(import.meta.url)("ydb-sdk");
 const url = new URL(process.env.YDB_CONNECTION_STRING);
@@ -20,19 +21,28 @@ try {
       });
       console.log("Staff schema types", table + ":", types.join(","));
     }
-    let statement;
-    const collector = createYdbStaff({attempt:async () => false, run:async sql => {
-      statement=sql;
-      // Capture the statement without executing it or generating an invitation.
-      throw Error("Read-only validation");
+    // Capture real adapter statements against synthetic fixtures, never execute
+    // them. EXPLAIN receives only SQL, not runtime parameter values.
+    const statements = [];
+    const capture = (label, answers) => createYdbStaff({attempt:async () => true, run:async sql => {
+      statements.push({label: label + "/" + (statements.filter(x=>x.label.startsWith(label+"/")).length+1), statement:sql});
+      if (!answers.length) throw Error("Unexpected captured query");
+      return answers.shift();
     }});
-    await collector.provisionFounder(async () => {}).catch(() => {});
-    if (statement) {
+    await capture("invite", [[{n:1}]]).provisionFounder(async () => {});
+    await capture("activate", [[{id:"founder"}],[{n:1}]]).activateFounder(
+      (Math.floor(Date.now()/1000)+3600) + "." + "A".repeat(43), "Synthetic fixture password 123");
+    const password = "Synthetic fixture password 123";
+    const passwordHash = await hashPassword(password);
+    await capture("login", [[{id:"founder",role:"owner",active:true,passwordHash}],[{n:1}]]).login("anna",password);
+    let invalid = false;
+    for (const {label, statement} of statements) {
       try {
         await session.explainQuery(statement);
-        console.log("Founder insert YQL explain: OK");
+        console.log("Founder YQL explain",label+": OK");
       } catch(error) {
-        console.log("Founder insert YQL explain:", StatusCode[error.constructor?.status] ?? "UNCONFIRMED");
+        invalid = true;
+        console.log("Founder YQL explain",label+":", StatusCode[error.constructor?.status] ?? "UNCONFIRMED");
         // EXPLAIN receives only the fixed source query, never invitation/password
         // values or account rows. Report the compiler's type diagnostics, with
         // paths, endpoints and long opaque identifiers removed.
@@ -67,6 +77,7 @@ CROSS JOIN (SELECT COUNT(*) AS n FROM $f WHERE active=true) AS x CROSS JOIN (SEL
     for (const name of ["primary_active","founder_present","founder_active","invitation_pending"]) {
       console.log("Account check",name,row?.[name] === true);
     }
+    if (invalid) process.exitCode = 1;
   });
 } catch(error) {
   console.error("Founder status query failed:", StatusCode[error.constructor?.status] ?? "UNCONFIRMED");
