@@ -169,7 +169,7 @@ def main():
         print("Rollback confirmed:", restored)
         return
 
-    if mode == "founder-status":
+    if mode == "founder-status" or (mode == "founder-stage" and expected == "d4e7eg7its8d6lk6ue26"):
         for method in ("GET", "POST", "OPTIONS"):
             try:
                 opener.open(urllib.request.Request(ORIGIN + "/api/orders", method=method), timeout=10).close()
@@ -328,7 +328,8 @@ def main():
                             and settings(current) == settings(version(source)))
                 founder_source = (
                     (expected == "d4e745dni4ma5i9a93nh" and current.get("description") == "Flowera orders 48820103052")
-                    or (expected == "d4ev96u3kag68mk5ludj" and current.get("description") == "Flowera orders cabinet rollback"))
+                    or (expected == "d4ev96u3kag68mk5ludj" and current.get("description") == "Flowera orders cabinet rollback")
+                    or (expected == "d4e7eg7its8d6lk6ue26" and current.get("description") == "Flowera orders founder cabinet 48824370475"))
                 founder_baseline = mode == "founder-stage" and founder_source and source == baseline["version"]
                 require(founder_baseline or (mode == "stage-control" and (restored or orders_release)),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
@@ -367,7 +368,7 @@ def main():
         release_cabinet(token=token, origin=ORIGIN, recipient=recipient, current=current,
                         original_settings=original_settings, settings=candidate_settings, create=create,
                         content={"content":content, "description":"Flowera orders founder cabinet " + os.environ["GITHUB_RUN_ID"]},
-                        latest=latest, request=request, opener=opener)
+                        latest=latest, request=request, opener=opener, routes_live=expected == "d4e7eg7its8d6lk6ue26")
         return
     if mode in {"stage-control", "control-existing"}:
         dispatch = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("inputs", {})

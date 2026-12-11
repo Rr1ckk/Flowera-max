@@ -7,7 +7,7 @@ import {createYdbFinance} from "./ydb-finance.mjs";
 import {createCloudOrders} from "./cloud-orders.mjs";
 import {createOrderQuery, createYdbOrders} from "./ydb-orders.mjs";
 import {createYdbStaff} from "./ydb-staff.mjs";
-import {createMaxSender} from "./max-order-inbox.mjs";
+import {createMaxSender, MaxDeliveryError} from "./max-order-inbox.mjs";
 
 const require = createRequire(import.meta.url);
 const staffPath = "/cabinet/staff";
@@ -97,7 +97,10 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
         origin + founderSetupPath + "#" + invite));
       return reply(200, "Founder invitation accepted by MAX.");
     } catch(error) {
-      return reply(error.code === "CONFLICT" ? 409 : 503, "Founder invitation was not confirmed.");
+      if (error.code === "CONFLICT") return reply(409, "FOUNDER_ALREADY_PRESENT");
+      if (/^FOUNDER_DB_(?:[0-9]{6}|UNKNOWN)$/.test(error.code ?? "")) return reply(503, error.code);
+      if (error instanceof MaxDeliveryError) return reply(503, "FOUNDER_MAX_" + (error.status ?? 0) + "_" + error.code);
+      return reply(503, "FOUNDER_INVITATION_UNCONFIRMED");
     }
   }
   if (event.version !== "2.0") return route(event, baseStore, origin);
@@ -108,6 +111,10 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   const path = event.rawPath;
   const incoming = Object.fromEntries(Object.entries(event.headers ?? {}).map(([key,value]) => [key.toLowerCase(),value]));
   if (path === founderSetupPath) {
+    const founderSalt = process.env.FLOWERA_FOUNDER_RECIPIENT_PIN?.split(":")[0];
+    if (method === "GET" && founderSalt && incoming["x-flowera-founder-probe"] === founderSalt) {
+      return reply(200, "Protected founder package verified.");
+    }
     return founderSetup({method,incoming,origin,staff,body:method === "POST" ? bodyFor(event) : null});
   }
   if (path === financePath || path === staffPath) {

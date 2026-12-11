@@ -92,10 +92,15 @@ def public_checks(origin, opener):
     return True
 
 
-def release_cabinet(*, token, origin, recipient, current, original_settings, settings, content, create, latest, request, opener):
+def release_cabinet(*, token, origin, recipient, current, original_settings, settings, content, create, latest, request, opener, routes_live=False):
     old = current["id"]
     original = gateway_spec(token, request)
-    next_spec = build_spec(original)
+    next_spec = original if routes_live else build_spec(original)
+    if routes_live:
+        require("/api/orders" not in original.get("paths", {}) and all(
+            path in original.get("paths", {}) for path in PRIVATE_PATHS), "Existing protected Gateway routes did not match.")
+    probe = raw_event("/cabinet/founder-setup")
+    probe["headers"] = {"x-flowera-founder-probe": settings["environment"]["FLOWERA_FOUNDER_RECIPIENT_PIN"].split(":")[0]}
     candidate_id = None
     invitation_started = False
     endpoint = "https://functions.yandexcloud.net/" + FUNCTION + "?integration=raw"
@@ -111,7 +116,9 @@ def release_cabinet(*, token, origin, recipient, current, original_settings, set
         candidate_id = create(settings, content)
         print("New protected cabinet version:", candidate_id, flush=True)
         for _ in range(15):
-            ready = all(invoke(raw_event(path)).get("statusCode") == status for path,status in PRIVATE_PATHS.items())
+            marker = invoke(probe)
+            ready = marker.get("statusCode") == 200 and marker.get("body") == "Protected founder package verified."
+            ready = ready and all(invoke(raw_event(path)).get("statusCode") == status for path,status in PRIVATE_PATHS.items())
             denied = ready and all(invoke(raw_event(path, "POST")).get("statusCode") == 401
                                    for path in ("/cabinet/finance", "/cabinet/staff"))
             if denied:
@@ -121,7 +128,8 @@ def release_cabinet(*, token, origin, recipient, current, original_settings, set
             raise SystemExit("Private route protection could not be verified.")
         require(latest().get("id") == candidate_id and gateway_spec(token, request) == original,
                 "Concurrent cabinet or Gateway update detected.")
-        apply_spec(token, request, opener, next_spec)
+        if not routes_live:
+            apply_spec(token, request, opener, next_spec)
         for _ in range(10):
             if public_checks(origin, opener):
                 break
@@ -132,14 +140,16 @@ def release_cabinet(*, token, origin, recipient, current, original_settings, set
         require(latest().get("id") == candidate_id, "Cabinet changed before founder invitation.")
         invitation_started = True
         invitation = invoke({"action": "flowera-provision-founder", "recipient": recipient})
-        require(invitation.get("statusCode") == 200 and invitation.get("body") == "Founder invitation accepted by MAX.",
-                "Founder invitation did not confirm: application HTTP " + str(invitation.get("statusCode")))
+        category = invitation.get("body", "")
+        reason = category if isinstance(category, str) and re.fullmatch(r"FOUNDER_[A-Z0-9a-z_.]{1,75}", category) else "UNKNOWN"
+        require(invitation.get("statusCode") == 200 and category == "Founder invitation accepted by MAX.",
+                "Founder invitation did not confirm: application HTTP " + str(invitation.get("statusCode")) + " " + reason)
         print("Anna's one-time setup invitation was accepted by MAX. Awaiting her own password setup.")
         print("Active cabinet version:", candidate_id, "rollback source:", old)
     except (SystemExit, Exception):
         if candidate_id and not invitation_started and latest().get("id") == candidate_id:
             active_spec = gateway_spec(token, request)
-            if active_spec == next_spec:
+            if not routes_live and active_spec == next_spec:
                 apply_spec(token, request, opener, original)
                 active_spec = gateway_spec(token, request)
             require(active_spec == original, "Gateway changed unexpectedly; automatic rollback stopped.")
