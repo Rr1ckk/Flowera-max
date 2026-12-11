@@ -1,4 +1,5 @@
 import {createRequire} from "node:module";
+import {createHash} from "node:crypto";
 import {createCloudOrders} from "./cloud-orders.mjs";
 import {createOrderQuery, createYdbOrders} from "./ydb-orders.mjs";
 import {createYdbStaff} from "./ydb-staff.mjs";
@@ -25,6 +26,12 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   const owners = (process.env.FLOWERA_ORDER_OWNER_IDS || "").split(",").map(value => value.trim()).filter(maxId).map(Number);
   const legacyManager = process.env.FLOWERA_ORDER_MANAGER_ID;
   if (maxId(legacyManager)) owners.push(Number(legacyManager));
+  const ownerPin = process.env.FLOWERA_ORDER_CONTROL_OWNER_PIN;
+  if (ownerPin && event.rawPath === "/api/orders" && event.requestContext?.http?.method === "POST") {
+    const [salt, expected] = ownerPin.split(":");
+    const actual = createHash("sha256").update(salt + ":" + [...new Set(owners)].map(String).sort().join(",")).digest("hex");
+    if (actual !== expected) return reply(503, "Control notification recipients do not match.");
+  }
   const florists = Object.create(null);
   for (const mapping of (process.env.FLOWERA_ORDER_FLORIST_IDS || "").split(",")) {
     const [account, recipient] = mapping.trim().split(":");

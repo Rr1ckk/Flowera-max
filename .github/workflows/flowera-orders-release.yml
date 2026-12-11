@@ -7,6 +7,9 @@ on:
         type: choice
         options: [preflight, diagnose, tls-diagnose, max-diagnose, max-cloud-diagnose, tags-audit, remove-tested-copy-tag, migrate, stage, stage-control, control-existing, verify, rollback]
         default: preflight
+      control_owner_ids:
+        description: Expected recipients of the closed control order, comma-separated
+        type: string
       diagnostic_recipient:
         description: Private destination for the single MAX diagnostic message
         type: string
