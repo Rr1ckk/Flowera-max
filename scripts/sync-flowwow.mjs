@@ -79,9 +79,10 @@ const previousById = new Map(
     .map((p) => [String(p.productId), p])
 );
 
-// Keep bulb products excluded except for the two specifically selected seasonal items.
+// Exclude individual wax-coated bulbs, not the entire seasonal category.
+const excludedBulbIds = new Set(["78013929", "78013956", "78013906"]);
 const draftProducts = normalized
-  .filter((p) => p.isActive && (p.sourceCategoryId !== 41 || ["78130362","78126530"].includes(String(p.productId))))
+  .filter((p) => p.isActive && !p.isArchived && !excludedBulbIds.has(String(p.productId)) && !(String(p.sourceCategoryId) === "41" && /луковиц/iu.test(p.name)))
   .map((p) => {
     const previous = previousById.get(String(p.productId)) ?? {};
     const hasApprovedPrice = previous.floweraPrice !== null
