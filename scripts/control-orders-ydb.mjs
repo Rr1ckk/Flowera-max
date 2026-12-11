@@ -35,6 +35,7 @@ INSERT INTO flowera_order_stock (product_id,available) SELECT product_id,availab
     if (state?.seeded !== true) throw Error("Control isolation conditions failed.");
     console.log("Isolated synthetic stock row inserted. No duty or pending notices.");
   } else if (mode === "check") {
+    const expected = (process.env.FLOWERA_EXPECTED_CONTROL_OWNERS ?? "").split(",").filter(Boolean);
     const [state] = await run(declarations + `
 $o=SELECT order_id,notified FROM flowera_orders WHERE order_id=$id AND assigned_florist_id IS NULL;
 $s=SELECT product_id FROM flowera_order_stock WHERE product_id=$product AND available=0ul;
@@ -47,9 +48,13 @@ CROSS JOIN (SELECT COUNT(*) AS n FROM $o WHERE notified=true) AS n;
 `, {id, product});
     console.log("Control order stored:", state?.stored === true);
     console.log("Single reservation verified:", state?.reserved === true);
-    console.log("Owner MAX acknowledgement recorded:", state?.acknowledged === true);
+    const delivered = expected.length ? (await run("DECLARE $id AS Utf8; SELECT recipient FROM flowera_order_notice_receipts WHERE order_id=$id;", {id}))
+      .map(row => row.recipient) : [];
+    const ownerReceipts = expected.length ? delivered.length === expected.length && expected.every(id => delivered.includes(id)) :
+      state?.acknowledged === true;
+    console.log("Expected owner MAX acknowledgements verified:", ownerReceipts);
     console.log("Order marked notified:", state?.notified === true);
-    if (![state?.stored, state?.reserved, state?.acknowledged, state?.notified].every(value => value === true)) {
+    if (![state?.stored, state?.reserved, ownerReceipts, state?.notified].every(value => value === true)) {
       throw Error("Control order or MAX acknowledgement not verified.");
     }
   } else {

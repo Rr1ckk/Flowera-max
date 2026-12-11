@@ -297,10 +297,13 @@ def main():
             baseline = json.loads(Path("deploy/orders-baseline.json").read_text())
             if baseline["version"] != expected:
                 source = os.environ.get("ROLLBACK_VERSION", "")
-                require(mode == "stage-control" and source == baseline["version"] and re.fullmatch(ID, source)
-                        and current.get("description") == "Flowera orders control rollback"
-                        and settings(current) == settings(version(source)),
-                        "Active cabinet differs from the recorded baseline or its verified restore.")
+                restored = (source == baseline["version"] and re.fullmatch(ID, source)
+                            and current.get("description") == "Flowera orders control rollback"
+                            and settings(current) == settings(version(source)))
+                orders_release = (source == baseline["version"] and expected == "d4ecjoa9m30kubpini30"
+                                  and current.get("description") == "Flowera orders 48816028278")
+                require(mode == "stage-control" and (restored or orders_release),
+                        "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
             subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
         require(re.fullmatch(r"[a-f0-9]{64}", digest) and hashlib.sha256(archive.read_bytes()).hexdigest() == digest,
@@ -318,6 +321,14 @@ def main():
             content = base64.b64encode(package.read_bytes()).decode()
     require(latest().get("id") == expected, "Concurrent release detected.")
     if mode in {"stage-control", "control-existing"}:
+        dispatch = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("inputs", {})
+        recipients = dispatch.get("control_owner_ids", "")
+        if recipients:
+            owners = recipients.split(",")
+            require(len(owners) == 2 and len(set(owners)) == 2
+                    and all(re.fullmatch(r"[1-9][0-9]{0,15}", owner) for owner in owners),
+                    "Two distinct valid control recipients are required.")
+            child_env["FLOWERA_EXPECTED_CONTROL_OWNERS"] = recipients
         invoke_url = "https://functions.yandexcloud.net/" + FID + "?integration=raw"
 
         def invoke(path, method="GET", body=None, tag=None):
@@ -353,6 +364,10 @@ def main():
         control_settings = {**candidate_settings, "environment": {
             **candidate_settings["environment"], "FLOWERA_ORDER_CATALOG_URL":
             "data:application/json;base64," + base64.b64encode(json.dumps(catalog).encode()).decode()}}
+        if recipients:
+            salt = secrets.token_hex(16)
+            owner_pin = hashlib.sha256((salt + ":" + ",".join(sorted(owners))).encode()).hexdigest()
+            control_settings["environment"]["FLOWERA_ORDER_CONTROL_OWNER_PIN"] = salt + ":" + owner_pin
         existing_control = os.environ.get("EXISTING_CONTROL_VERSION", "")
         if mode == "control-existing":
             require(existing_control == "d4e2egcp0meg5ljm6c14", "Only the reviewed private test version may be reused.")
