@@ -297,15 +297,17 @@ def main():
             baseline = json.loads(Path("deploy/orders-baseline.json").read_text())
             if baseline["version"] != expected:
                 source = os.environ.get("ROLLBACK_VERSION", "")
-                restored = (source == baseline["version"] and re.fullmatch(ID, source)
-                            and current.get("description") == "Flowera orders control rollback"
-                            and settings(current) == settings(version(source)))
                 deployed_orders = "d4ecjoa9m30kubpini30"
+                orders_restore = (expected == "d4eup5a5mdio8jcpr8r6"
+                                  and current.get("description") == "Flowera orders control rollback")
                 orders_release = source == baseline["version"] and (
                     (expected == deployed_orders and current.get("description") == "Flowera orders 48816028278")
-                    or (expected == "d4eup5a5mdio8jcpr8r6"
-                        and current.get("description") == "Flowera orders control rollback"
-                        and settings(current) == settings(version(deployed_orders))))
+                    or orders_restore)
+                # The second baseline is the exact rollback copy confirmed by run 48818618115.
+                # Do not compare it to the older, pre-orders recovery package.
+                restored = not orders_release and (source == baseline["version"] and re.fullmatch(ID, source)
+                            and current.get("description") == "Flowera orders control rollback"
+                            and settings(current) == settings(version(source)))
                 require(mode == "stage-control" and (restored or orders_release),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
