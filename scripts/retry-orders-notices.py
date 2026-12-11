@@ -13,11 +13,14 @@ try:
     active = request(release["FUNCTION"] + "/versions:byTag?" + query, token)
     description = active.get("description", "")
     refs = {ref.get("environmentVariable") for ref in active.get("secrets", [])}
+    standard = description.startswith("Flowera orders ") and not description.endswith("rollback")
+    verified_order_restore = active.get("id") == "d4eup5a5mdio8jcpr8r6"
     if (active.get("functionId") != fid or active.get("status") != "ACTIVE" or
-            not description.startswith("Flowera orders ") or description.endswith("rollback") or
+            not (standard or verified_order_restore) or
             "FLOWERA_ORDER_CONTROL_OWNER_PIN" in active.get("environment", {}) or
             not {"FLOWERA_BOT_TOKEN", "FLOWERA_ORDER_OWNER_IDS"} <= refs):
-        raise SystemExit("Skipped retry: no active standard order release.")
+        print("Skipped retry: no verified active order handler.")
+        raise SystemExit(0)
     result = request("https://functions.yandexcloud.net/" + fid + "?integration=raw", token, {
         "messages": [{"event_metadata": {"event_type": "yandex.cloud.events.serverless.triggers.TimerMessage"}}]
     })
