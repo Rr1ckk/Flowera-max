@@ -27,10 +27,16 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   const legacyManager = process.env.FLOWERA_ORDER_MANAGER_ID;
   if (maxId(legacyManager)) owners.push(Number(legacyManager));
   const ownerPin = process.env.FLOWERA_ORDER_CONTROL_OWNER_PIN;
-  if (ownerPin && event.rawPath === "/api/orders" && event.requestContext?.http?.method === "POST") {
+  if (ownerPin && event.rawPath === "/api/orders") {
     const [salt, expected] = ownerPin.split(":");
     const actual = createHash("sha256").update(salt + ":" + [...new Set(owners)].map(String).sort().join(",")).digest("hex");
-    if (actual !== expected) return reply(503, "Control notification recipients do not match.");
+    const method = event.requestContext?.http?.method;
+    const probe = Object.entries(event.headers ?? {}).find(([key]) => key.toLowerCase() === "x-flowera-control-probe")?.[1];
+    if (method === "OPTIONS" && probe === salt) {
+      return actual === expected ? reply(200, "Verified control recipients.") :
+        reply(409, "Control recipients differ from Lockbox.");
+    }
+    if (method === "POST" && actual !== expected) return reply(503, "Control notification recipients do not match.");
   }
   const florists = Object.create(null);
   for (const mapping of (process.env.FLOWERA_ORDER_FLORIST_IDS || "").split(",")) {
