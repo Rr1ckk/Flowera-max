@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-10T19:49:11.742Z",
-  "total": 83,
+  "syncedAt": "2026-12-11T09:12:35.754Z",
+  "total": 94,
   "products": [
     {
       "productId": 77515701,
@@ -29,6 +29,59 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76781283,
+      "name": "Ароматная лилия",
+      "description": "большой букет белых ароматных лилий в полуроспуске",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "3920.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1786808745_58167399.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1786808743_99350715.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/aromatnaya-liliya-1340",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 77513229,
+      "name": "Ароматное признание",
+      "description": "композиция из альстромерий и белой лилии с ароматным запахом, размер сумочки 22*13 см, ручка 20 см",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2450.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1792921593_27581866.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/44/1792921598_84704344.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1792921589_29221973.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/aromatnoe-priznanie-6732",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 78128976,
@@ -137,6 +190,32 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 77528849,
+      "name": "Восторг",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3570.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1793040455_86108656.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/vostorg-4300",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 77974966,
       "name": "Голубая мечта",
       "description": "",
@@ -184,6 +263,32 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1794639584_75208523.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/dlya-luchshey-mamy-na-svete",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 76677800,
+      "name": "Для любимой",
+      "description": "Большой букет в нежной цветовой гамме",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "7150.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1785922694_36300864.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1785922690_31831207.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/dlya-lyubimoy-2609",
       "floweraCategory": "",
       "floweraPrice": null,
       "priceMode": null,
@@ -539,6 +644,58 @@
       "priceMode": "manual",
       "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 77575744,
+      "name": "Любимые лилии",
+      "description": "большой букет с чудесным ароматом лилий",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4970.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1793282945_50403505.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1793282941_45014617.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/lyubimye-lilii-2111",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 76900397,
+      "name": "Милая лилия S",
+      "description": "Нежный букет с лилией и эвкалиптом",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "2390.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1787817384_95453599.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1787817381_25511336.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/perviy-zvonok-s-1833",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77863436,
@@ -968,6 +1125,32 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76677629,
+      "name": "Нежный персик",
+      "description": "большой букет для самой нежной",
+      "isActive": true,
+      "isArchived": false,
+      "available": 4,
+      "stock": 0,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1786006766_57740516.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1786006763_36445148.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/nezhniy-persik-5690",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75955171,
@@ -1794,6 +1977,32 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 77576784,
+      "name": "Снова 18",
+      "description": "большой букет с ароматом лилий",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "7420.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/01/1793287952_47540001.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/29/1793287948_90957729.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/snova-18-2011",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 77415695,
       "name": "Солнечное утро",
       "description": "",
@@ -2033,6 +2242,33 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 77420184,
+      "name": "Тиффани",
+      "description": "размер сумочки 13*22 см, высота ручки  22 см.",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1792218950_21859976.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1792218954_10430466.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/44/1792218947_65756044.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/tiffani-9646",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 77517422,
       "name": "Три желания",
       "description": "",
@@ -2195,6 +2431,33 @@
       "reviewStatus": "needs_review"
     },
     {
+      "productId": 77645234,
+      "name": "Японский сад",
+      "description": "композиция в шляпной коробке. размер самой коробки 10*10 см",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2850.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1793811901_68828576.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1793811905_89682757.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1793811896_53553071.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yaponskiy-sad-5201",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 75282409,
       "name": "Яркая весна",
       "description": "Яркий букет с множеством цветов",
@@ -2220,6 +2483,32 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76775679,
+      "name": "Яркий миг",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "4900.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1786779748_63646115.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1786779748_21530842.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yarkiy-mig-4468",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     }
   ]
 }
