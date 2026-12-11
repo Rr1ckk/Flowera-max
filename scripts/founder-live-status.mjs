@@ -1,4 +1,5 @@
 import {createRequire} from "node:module";
+import {createYdbStaff} from "./ydb-staff.mjs";
 
 const {Driver, TokenAuthService, StatusCode, TypedData} = createRequire(import.meta.url)("ydb-sdk");
 const url = new URL(process.env.YDB_CONNECTION_STRING);
@@ -12,6 +13,37 @@ try {
     const required = (schema.columns ?? []).filter(column => column.notNull === true)
       .map(column => column.name).filter(name => /^[a-z_]{1,60}$/.test(name));
     console.log("Required staff columns:", required.join(",") || "unreported");
+    const types = (schema.columns ?? []).filter(column => /^[a-z_]{1,60}$/.test(column.name)).map(column => {
+      const defined = column.type ?? {};
+      const optional = Boolean(defined.optionalType);
+      const primitive = (defined.optionalType?.item ?? defined).typeId;
+      return column.name + "=" + (optional ? "optional-" : "") + (typeof primitive === "number" ? primitive : "other");
+    });
+    console.log("Staff schema types:", types.join(","));
+    let statement;
+    const collector = createYdbStaff({attempt:async () => false, run:async sql => {
+      statement=sql;
+      // Capture the statement without executing it or generating an invitation.
+      throw Error("Read-only validation");
+    }});
+    await collector.provisionFounder(async () => {}).catch(() => {});
+    if (statement) {
+      try {
+        await session.explainQuery(statement);
+        console.log("Founder insert YQL explain: OK");
+      } catch(error) {
+        console.log("Founder insert YQL explain:", StatusCode[error.constructor?.status] ?? "UNCONFIRMED");
+        for (const issue of error.issues ?? []) {
+          const message = String(issue.message ?? "");
+          const columns = ["employee_id","name","role","active","login","max_id","password_hash","password_version","version"]
+            .filter(name => new RegExp("\\b"+name+"\\b","i").test(message));
+          const kinds = [/not null|null or optional/i, /collision|duplicate/i, /type|cast/i, /denied|permission/i];
+          const flags = kinds.map(pattern => pattern.test(message)).map(Number).join("");
+          console.log("Founder YQL issue",Number.isInteger(issue.issueCode)?issue.issueCode:0,
+                      "row",Number.isInteger(issue.position?.row)?issue.position.row:0,"columns",columns.join(",")||"-","flags",flags);
+        }
+      }
+    }
     const result = await session.executeQuery(`
 $a=SELECT active FROM staff_accounts WHERE employee_id='owner'u AND role='owner'u AND active=true;
 $f=SELECT active FROM staff_accounts WHERE employee_id='founder'u AND role='owner'u;
