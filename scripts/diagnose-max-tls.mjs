@@ -1,53 +1,60 @@
-// Metadata-only probe. No authorization header, redirects, or relaxed TLS options.
+// Metadata-only probe. No credentials, redirects, or relaxed TLS options.
 import {X509Certificate} from "node:crypto";
-import {get} from "node:https";
-import * as tls from "node:tls";
+import {getCACertificates} from "node:tls";
+import {MAX_ORIGIN, isMaxIssuerError, requestMax} from "./max-tls.mjs";
 
-const host = "platform-api2.max.ru";
-const tlsCodes = new Set([
+export const safeMaxCodes = new Set([
   "CERT_HAS_EXPIRED", "CERT_NOT_YET_VALID", "DEPTH_ZERO_SELF_SIGNED_CERT",
   "SELF_SIGNED_CERT_IN_CHAIN", "UNABLE_TO_GET_ISSUER_CERT", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
   "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "ERR_TLS_CERT_ALTNAME_INVALID", "ENOTFOUND", "EAI_AGAIN",
-  "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT"
+  "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ABORT_ERR", "MAX_CA_BUNDLE_INVALID",
+  "auth.required", "auth.invalid", "access.denied", "chat.not.found", "chat.denied",
+  "user.not.found", "bot.not.found", "bot.blocked", "proto.payload", "request.invalid",
+  "rate.limit", "too.many.requests", "internal.error", "service.unavailable"
 ]);
+export const safeMaxCode = (code, fallback) => safeMaxCodes.has(code) ? code : fallback;
 
-console.log("Node runtime:", process.version);
-console.log("NODE_EXTRA_CA_CERTS supplied at startup:", Boolean(process.env.NODE_EXTRA_CA_CERTS));
-if (typeof tls.getCACertificates === "function") {
-  for (const type of ["bundled", "system", "extra", "default"]) {
-    const certificates = tls.getCACertificates(type);
-    const russianRoots = certificates.map(pem => new X509Certificate(pem)).filter(certificate =>
-      /(?:^|\n)CN=Russian Trusted (?:Root|Sub) CA(?:\n|$)/i.test(certificate.subject));
-    console.log(type + " trust store:", certificates.length, "certificates;", russianRoots.length, "Russian Trusted CA");
-  }
-} else {
-  console.log("This Node build cannot enumerate separate trust stores.");
+function publicName(value) {
+  return typeof value === "string" && /^[\p{L}\p{N} ._()-]{1,100}$/u.test(value) ? value : null;
 }
 
-await new Promise(resolve => {
-  const request = get({hostname: host, path: "/me", timeout: 10000}, response => {
-    console.log("MAX GET /me without credentials: HTTP", response.statusCode);
-    response.resume();
-  });
-  request.once("socket", socket => {
-    socket.once("secureConnect", () => {
-      console.log("MAX hostname and certificate verification:", socket.authorized);
-      const seen = new Set();
-      let certificate = socket.getPeerCertificate(true);
-      while (certificate?.fingerprint256 && !seen.has(certificate.fingerprint256)) {
-        seen.add(certificate.fingerprint256);
-        const publicName = value => typeof value === "string" && /^[\p{L}\p{N} ._()-]{1,100}$/u.test(value) ? value : "[unavailable]";
-        console.log("Peer certificate:", publicName(certificate.subject?.CN),
-          "issuer:", publicName(certificate.issuer?.CN), "SHA256:", certificate.fingerprint256);
-        certificate = certificate.issuerCertificate;
-      }
-    });
-  });
-  request.once("timeout", () => request.destroy(Object.assign(new Error("MAX request timed out"), {code:"ETIMEDOUT"})));
-  request.once("error", error => {
-    console.log("MAX connection failed:", tlsCodes.has(error.code) ? error.code : "OTHER_NETWORK_ERROR");
-    process.exitCode = 1;
-    resolve();
-  });
-  request.once("close", resolve);
-});
+function readPeer(socket) {
+  const certificates = [];
+  let certificate = socket.getPeerCertificate(true);
+  while (certificate?.fingerprint256 && !certificates.some(item => item.sha256 === certificate.fingerprint256)) {
+    certificates.push({subject:publicName(certificate.subject?.CN), issuer:publicName(certificate.issuer?.CN),
+      sha256:certificate.fingerprint256});
+    certificate = certificate.issuerCertificate;
+  }
+  return {authorized:socket.authorized, certificates};
+}
+
+export function trustStoreInfo() {
+  return {
+    node:process.version, startupExtraCA:Boolean(process.env.NODE_EXTRA_CA_CERTS),
+    stores:Object.fromEntries(["bundled", "system", "extra", "default"].map(type => {
+      const certificates = getCACertificates(type);
+      const russianCA = certificates.map(pem => new X509Certificate(pem)).filter(certificate =>
+        /(?:^|\n)CN=Russian Trusted (?:Root|Sub) CA(?:\n|$)/i.test(certificate.subject)).length;
+      return [type, {count:certificates.length, russianCA}];
+    }))
+  };
+}
+
+export async function probeMaxTls() {
+  const attempts = [];
+  for (const trust of ["system", "official"]) {
+    try {
+      let peer;
+      const response = await requestMax(new URL("/me", MAX_ORIGIN), {
+        trust, signal:AbortSignal.timeout(6500), onPeer:socket => {peer = readPeer(socket);}
+      });
+      attempts.push({trust, status:response.status, peer});
+      return {trust, attempts};
+    } catch (error) {
+      attempts.push({trust, code:safeMaxCode(error.code, "OTHER_NETWORK_ERROR")});
+      if (!isMaxIssuerError(error.code)) break;
+    }
+  }
+  return {trust:null, attempts};
+}

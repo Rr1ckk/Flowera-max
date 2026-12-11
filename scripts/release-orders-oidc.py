@@ -177,7 +177,7 @@ def main():
         require(error.code in (401, 403), "Anonymous direct invocation denial could not be verified.")
     print("Public order routes closed and anonymous direct invocation denied.")
     if mode == "tls-diagnose":
-        probe = subprocess.run(["node", "scripts/diagnose-max-tls.mjs"], timeout=20, check=False)
+        probe = subprocess.run(["node", "scripts/run-max-tls-probe.mjs"], timeout=20, check=False)
         require(probe.returncode == 0, "MAX TLS probe did not reach HTTP from the Node.js 22 runner.")
         return
     if mode == "diagnose":

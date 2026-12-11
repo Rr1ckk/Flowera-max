@@ -1,4 +1,5 @@
 import {timingSafeEqual} from "node:crypto";
+import {isMaxIssuerError, requestMax} from "./max-tls.mjs";
 
 export const ACKNOWLEDGEMENT = "Заявка прилетела! 🌸 Менеджер свяжется с вами, уточнит детали и договорится об оплате.";
 const HEADER = "x-max-bot-api-secret";
@@ -94,7 +95,7 @@ const MAX_ERROR_CODES = new Set([
  "TIMEOUT", "NETWORK_ERROR", "MISSING_RECEIPT", "UNRECOGNIZED_ERROR",
  "CERT_HAS_EXPIRED", "CERT_NOT_YET_VALID", "DEPTH_ZERO_SELF_SIGNED_CERT", "SELF_SIGNED_CERT_IN_CHAIN",
  "UNABLE_TO_GET_ISSUER_CERT", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
- "ERR_TLS_CERT_ALTNAME_INVALID"
+ "ERR_TLS_CERT_ALTNAME_INVALID", "MAX_CA_BUNDLE_INVALID"
 ]);
 
 export class MaxDeliveryError extends Error {
@@ -110,12 +111,19 @@ export function createMaxSender({token,fetchImpl=fetch}){
   if(!goodId(userId)||typeof text!=="string"||!text||text.length>4000)throw Error("Invalid MAX message");
   const url=new URL("https://platform-api2.max.ru/messages");
   url.searchParams.set("user_id",String(userId));url.searchParams.set("disable_link_preview","true");
+  const options = {method:"POST",headers:{Authorization:token,"Content-Type":"application/json"},
+   body:JSON.stringify({text}),redirect:"error",signal:AbortSignal.timeout(10000)};
   let response;
   try {
-   response = await fetchImpl(url,{method:"POST",headers:{Authorization:token,"Content-Type":"application/json"},
-    body:JSON.stringify({text}),redirect:"error",signal:AbortSignal.timeout(10000)});
+   try {
+    response = await fetchImpl(url, options);
+   } catch (error) {
+    // Issuer verification errors occur before the HTTP request is sent.
+    if (fetchImpl !== fetch || !isMaxIssuerError(error?.cause?.code)) throw error;
+    response = await requestMax(url, {...options, trust:"official"});
+   }
   } catch (error) {
-   const cause = error?.cause?.code;
+   const cause = error?.cause?.code ?? error?.code;
    const code = MAX_ERROR_CODES.has(cause) ? cause :
     ["TimeoutError","AbortError"].includes(error?.name) ? "TIMEOUT" : "NETWORK_ERROR";
    throw new MaxDeliveryError(null, code);
