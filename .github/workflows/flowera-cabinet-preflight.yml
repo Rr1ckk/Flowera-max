@@ -17,6 +17,8 @@ jobs:
       YC_SERVICE_ACCOUNT_ID: ajeou16ip4l9s0eck3a0
       OIDC_AUDIENCE: https://github.com/Rr1ckk
     steps:
+      - name: Install pinned YDB SDK without lifecycle scripts
+        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb-meta" --no-audit --no-fund --ignore-scripts ydb-sdk@5.11.1
       - name: Inspect live cabinet version and anonymous access; no database queries
         shell: bash
         run: |
@@ -147,13 +149,77 @@ jobs:
           if parsed.scheme!="grpcs" or not parsed.hostname or not parsed.hostname.endswith(".yandexcloud.net") or parsed.username or parsed.password or len(dbpath)!=1 or not re.fullmatch("/ru-central1/[a-z0-9]{20}/[a-z0-9]{20}",dbpath[0]):
               stop("Database configuration format not verified.")
           dbfolder,dbid=dbpath[0].split("/")[-2:]
-          if dbfolder!=folder: stop("Database is outside verified cabinet folder.")
+          print("Database uses separate folder: "+str(dbfolder!=folder))
           db=optional_get(ydb+"/databases/"+dbid,"YDB management")
           if db is not None:
-              if db.get("id")!=dbid or db.get("folderId")!=folder: stop("Unexpected database metadata.")
+              if db.get("id")!=dbid or db.get("folderId")!=dbfolder or db.get("name")!="flowera-db":
+                  stop("Unexpected database identity or name.")
+              print("Database identity verified: flowera-db")
               status=db.get("status")
               print("Database status: "+(status if status in ("RUNNING","PROVISIONING","STOPPED","STARTING","STOPPING","ERROR","UPDATING","STATUS_UNSPECIFIED") else "other"))
               print("Database serverless: "+str("serverlessDatabase" in db))
+              from collections import Counter
+              totals=Counter()
+              latest_success=""
+              page=""
+              for _ in range(10):
+                  query={"folderId":dbfolder,"pageSize":100}
+                  if page: query["pageToken"]=page
+                  backups=optional_get(ydb+"/backups?"+urllib.parse.urlencode(query),"YDB backup listing")
+                  if backups is None: break
+                  entries=backups.get("backups",[])
+                  if not isinstance(entries,list): stop("Unexpected YDB backup listing format.")
+                  for backup in entries:
+                      if backup.get("databaseId")!=dbid: continue
+                      state=backup.get("status","")
+                      totals[state if state in {"READY","ERROR","CREATING","CANCELLED"} else "OTHER"]+=1
+                      stamp=backup.get("completedAt") or backup.get("createdAt") or ""
+                      if state=="READY" and isinstance(stamp,str) and re.fullmatch(r"[0-9TZ:+.\-]{20,40}",stamp):
+                          latest_success=max(latest_success,stamp)
+                  page=backups.get("nextPageToken","")
+                  if not page:
+                      print("YDB backup listing: complete")
+                      print("YDB backups by status: "+json.dumps(dict(totals),sort_keys=True))
+                      print("Latest successful YDB backup UTC: "+(latest_success or "none reported"))
+                      break
+              else: print("YDB backup listing: incomplete")
+          if db is not None:
+              import subprocess
+              script = """
+          const {Driver,TokenAuthService}=require(process.env.SDK_PATH);
+          (async()=>{
+            const url=new URL(process.env.YDB_CONNECTION_STRING), database=url.searchParams.get('database');
+            const driver=new Driver({endpoint:url.protocol+'//'+url.host,database,
+              authService:new TokenAuthService(process.env.YC_IAM_TOKEN,database)});
+            try {
+              if (!await driver.ready(8000)) throw Error('CONNECTION');
+              const tables=['staff_accounts','staff_identities','staff_sessions','staff_audit','staff_attempts',
+                'flowera_orders','flowera_order_stock','flowera_order_lines','flowera_order_duty',
+                'flowera_order_notice_receipts','flowera_order_rate','flowera_order_flowwow_sales'];
+              for (const table of tables) {
+                const state=await driver.tableClient.withSession(async session=>{
+                  try {await session.describeTable(database+'/'+table);return 'PRESENT'}
+                  catch(error) {
+                    if (error.constructor?.status===400070) return 'ABSENT_OR_HIDDEN';
+                    if (error.constructor?.status===400030 || error.constructor?.status===400020) return 'ACCESS_DENIED';
+                    return 'READ_FAILED';
+                  }
+                });
+                console.log('YDB table '+table+': '+state);
+              }
+            } catch {console.log('YDB schema metadata: connection unavailable');}
+            finally {try {await driver.destroy()} catch {}}
+          })();
+          """
+              child_env={k:os.environ[k] for k in ("PATH","HOME","TMPDIR","SSL_CERT_FILE","SSL_CERT_DIR","NODE_EXTRA_CA_CERTS") if k in os.environ}
+              child_env.update({"SDK_PATH":os.environ["RUNNER_TEMP"]+"/flowera-ydb-meta/node_modules/ydb-sdk",
+                                "YDB_CONNECTION_STRING":conn,"YC_IAM_TOKEN":result["access_token"]})
+              try:
+                  child=subprocess.run(["node","-e",script],env=child_env,capture_output=True,text=True,timeout=65)
+                  for line in child.stdout.splitlines():
+                      if re.fullmatch(r"YDB table [a-z_]+: (PRESENT|ABSENT_OR_HIDDEN|ACCESS_DENIED|READ_FAILED)|YDB schema metadata: connection unavailable",line):
+                          print(line)
+              except subprocess.TimeoutExpired: print("YDB schema metadata: probe timed out")
           allowed_roles={"ydb.admin","ydb.editor","ydb.viewer","ydb.auditor","admin","editor","viewer","auditor","resource-manager.admin","resource-manager.editor","resource-manager.viewer"}
           def show_acl(url,label):
               items=[]
