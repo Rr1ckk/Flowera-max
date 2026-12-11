@@ -1,0 +1,114 @@
+name: Flowera — три вертикальных новогодних баннера
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flowera-seasonal-three-banners.yml']
+permissions:
+  contents: read
+jobs:
+  banners:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet Pillow CairoSVG
+      - name: Build 1080x1920 artwork using exact catalog photos
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, io, urllib.request, urllib.parse, random, math
+          from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
+          import cairosvg
+          catalog=json.loads(pathlib.Path("data/flowera-catalog-draft.json").read_text())
+          source=Image.open("assets/Flowera_Snezhny_Nobilis_VK_1950.jpg").convert("RGB")
+          source=source.resize((1080,1080))
+          out=pathlib.Path("banners");out.mkdir(exist_ok=True)
+          plans=[("78130362",3500,"Новогодний","амариллис","Праздник с характером.","amarillis"),("78106704",2200,"Ёлочка","","Новый год в миниатюре.","yolochka"),("78126581",3400,"Новогодняя","Лилия","Зима тоже бывает нежной.","liliya")]
+          cream="#fff0cd";green="#143b23";red="#bd171a"
+          def font(size,italic=False):
+              return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold"+("Oblique" if italic else "")+".ttf",size)
+          def fit(text,w,size,italic=True):
+              f=font(size,italic)
+              while f.getlength(text)>w and size>15:
+                  size-=1;f=font(size,italic)
+              return f
+          def brush(draw,rect,color,seed):
+              x,y,X,Y=rect;r=random.Random(seed)
+              pts=[(i,y+r.randint(-7,7)) for i in range(x+25,X-20,8)]
+              pts += [(X+r.randint(-8,5),j) for j in range(y+22,Y-18,8)]
+              pts += [(i,Y+r.randint(-7,7)) for i in range(X-22,x+20,-8)]
+              pts += [(x+r.randint(-5,8),j) for j in range(Y-20,y+20,-8)]
+              draw.polygon(pts,fill=color)
+          def patch(canvas,box,pos,width):
+              im=source.crop(box);im=im.resize((width,round(im.height*width/im.width)),Image.Resampling.LANCZOS)
+              mask=Image.new("L",im.size);md=ImageDraw.Draw(mask)
+              md.rectangle((8,8,im.width-9,im.height-9),fill=255)
+              mask=mask.filter(ImageFilter.GaussianBlur(7));canvas.paste(im,pos,mask)
+          logo=Image.open(io.BytesIO(cairosvg.svg2png(url="assets/flowera-logo-horizontal.svg",output_width=365))).convert("RGBA")
+          for pid,price,line1,line2,tag,slug in plans:
+              p=next(x for x in catalog["products"] if str(x["productId"])==pid)
+              assert p["isActive"] and not p["isArchived"] and p["reviewStatus"]=="price_approved" and p["floweraPrice"]==price
+              url=p["images"][0]
+              assert urllib.parse.urlsplit(url).hostname=="content2.flowwow-images.com"
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"}),timeout=25) as res:
+                  assert urllib.parse.urlsplit(res.geturl()).hostname=="content2.flowwow-images.com"
+                  raw=res.read(12*1024*1024)
+              photo=ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
+              (out/(slug+"-original.jpg")).write_bytes(raw)
+              # Use a clean texture sampled from the established campaign, never a generated product.
+              tile=source.crop((372,278,427,345)).resize((1080,1920),Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(12))
+              canvas=Image.blend(Image.new("RGB",(1080,1920),"#103820"),tile,.30)
+              rng=random.Random(231)
+              noise=Image.effect_noise((1080,1920),15).convert("RGB")
+              canvas=Image.blend(canvas,noise,.035)
+              d=ImageDraw.Draw(canvas)
+              # Original festive details from the approved campaign asset, outside safe frame.
+              patch(canvas,(970,0,1080,143),(850,0),230)
+              patch(canvas,(0,841,420,945),(0,1765),630)
+              d.polygon([(0,1900),(150,1870),(280,1890),(430,1855),(650,1835),(810,1860),(1080,1790),(1080,1920),(0,1920)],fill="#b85e40")
+              # All actionable content inside x=108..972 and y=230..1660.
+              d.rounded_rectangle((320,230,760,374),radius=34,fill=cream)
+              logo.thumbnail((370,100),Image.Resampling.LANCZOS)
+              canvas.paste(logo,((1080-logo.width)//2,242),logo)
+              d.text((540,350),"НОВОГОДНЯЯ КОЛЛЕКЦИЯ",font=font(19),fill=green,anchor="mm")
+              # Exact handwritten heading from the prior campaign.
+              patch(canvas,(395,0,924,155),(220,383),640)
+              brush(d,(130,561,950,646),cream,3)
+              d.text((540,603),tag,font=fit(tag,760,49),fill=green,anchor="mm")
+              d.arc((265,616,815,646),185,353,fill=red,width=5)
+              # Small hand-drawn accents around the photo, not over the product.
+              for cx,cy in [(164,503),(916,500)]:
+                  for a in range(0,360,60):
+                      rad=math.radians(a);d.line((cx+17*math.cos(rad),cy+17*math.sin(rad),cx+36*math.cos(rad),cy+36*math.sin(rad)),fill=cream,width=5)
+              # Full original photograph, contained rather than cropped.
+              frame=(142,675,938,1377)
+              brush(d,frame,cream,5)
+              inner=(162,693,918,1359)
+              d.rectangle(inner,fill="#eee6d8")
+              photo.thumbnail((inner[2]-inner[0],inner[3]-inner[1]),Image.Resampling.LANCZOS)
+              canvas.paste(photo,((1080-photo.width)//2,inner[1]+(inner[3]-inner[1]-photo.height)//2))
+              brush(d,(108,1353,622,1510),cream,6)
+              if line2:
+                  d.text((365,1390),line1,font=fit(line1,466,48),fill=green,anchor="mm")
+                  d.text((365,1443),line2,font=fit(line2,466,55),fill=green,anchor="mm")
+              else:
+                  d.text((365,1418),line1,font=fit(line1,466,74),fill=green,anchor="mm")
+              d.text((365,1480),"Новогодняя композиция",font=font(23),fill=green,anchor="mm")
+              brush(d,(643,1368,972,1505),red,9)
+              amount=f"{price:,}".replace(","," ")+" ₽"
+              d.text((807,1435),amount,font=fit(amount,303,75),fill=cream,anchor="mm")
+              d.arc((696,1454,921,1491),190,350,fill=cream,width=6)
+              d.rounded_rectangle((196,1530,884,1619),radius=44,fill=cream)
+              d.text((540,1574),"Заказать сейчас →",font=font(43,True),fill=green,anchor="mm")
+              d.text((540,1650),"Ульяновск · доставка и самовывоз",font=font(25),fill=cream,anchor="mm")
+              canvas.save(out/(slug+"-1080x1920.jpg"),quality=95,subsampling=0)
+              print("Created",slug,price,"original source:",url)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowera-three-vertical-banners
+          path: banners/
+          if-no-files-found: error
+          retention-days: 14
