@@ -1,7 +1,7 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-11T09:12:35.754Z",
+  "syncedAt": "2026-12-11T16:28:49.639Z",
   "total": 260,
   "products": [
     {
@@ -1172,7 +1172,7 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
-      "flowwowPrice": "3950.00",
+      "flowwowPrice": "3150.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
