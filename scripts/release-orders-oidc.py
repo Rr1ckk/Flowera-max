@@ -200,6 +200,7 @@ def main():
     require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Both GitHub Variables must contain valid Lockbox IDs.")
     names = ("FLOWERA_BOT_TOKEN", "FLOWERA_ORDER_OWNER_IDS", "FLOWERA_ORDER_FLORIST_IDS", "FLOWERA_ORDER_RATE_SECRET")
     prior_control = {}
+    prior_ids, prior_versions = set(), set()
     if mode in {"preflight", "stage-control"}:
         try:
             prior_control = cloud("/versions/d4e2egcp0meg5ljm6c14")
@@ -207,8 +208,10 @@ def main():
             print("Previous private version metadata unavailable for comparison.")
     if prior_control.get("functionId") == FID:
         old_refs = [ref for ref in prior_control.get("secrets", []) if ref.get("environmentVariable") in names]
-        prior_ids = {ref.get("id") for ref in old_refs}
-        prior_versions = {ref.get("versionId") for ref in old_refs}
+        if {ref.get("environmentVariable") for ref in old_refs} == set(names):
+            prior_ids = {ref.get("id") for ref in old_refs}
+            prior_versions = {ref.get("versionId") for ref in old_refs}
+        print("Previous private version provides all four Lockbox references:", bool(prior_ids))
         print("Order secret reference matches the previous private version:", prior_ids == {secret_id})
         print("Order secret version differs from the previous private version:", bool(prior_versions and
               secret_version not in prior_versions))
@@ -216,7 +219,26 @@ def main():
     try:
         metadata = request(lockbox + secret_id, token)
     except urllib.error.HTTPError as error:
-        raise SystemExit(f"Order Lockbox secret metadata: HTTP {error.code}") from None
+        if error.code != 404 or len(prior_ids) != 1 or len(prior_versions) != 1 or secret_id in prior_ids:
+            raise SystemExit(f"Order Lockbox secret metadata: HTTP {error.code}") from None
+        anchor = next(iter(prior_ids))
+        require(isinstance(anchor, str) and re.fullmatch(ID, anchor), "Previous Lockbox reference was not usable.")
+        try:
+            metadata = request(lockbox + anchor, token)
+        except urllib.error.HTTPError as previous_error:
+            raise SystemExit(f"Configured order secret: HTTP 404; previous order secret: HTTP {previous_error.code}") from None
+        active_version = metadata.get("currentVersion", {}).get("id", "")
+        require(metadata.get("id") == anchor and metadata.get("name") == "flowera-orders"
+                and metadata.get("folderId") == FOLDER and metadata.get("status") == "ACTIVE",
+                "Previous reference does not resolve to the expected active order secret.")
+        version_in_id = active_version == secret_id and secret_version in prior_versions
+        version_in_version = active_version == secret_version
+        print("Configured secret ID is the active Lockbox version ID:", version_in_id)
+        print("Configured version matches the verified order secret's current version:", version_in_version)
+        require((version_in_id or version_in_version) and active_version not in prior_versions,
+                "GitHub Variables do not identify the verified new active order secret version.")
+        secret_id, secret_version = anchor, active_version
+        print("Resolved the verified new order secret version using the previous private version's secret ID.")
     try:
         bindings = request(lockbox + secret_id + ":listAccessBindings", token)
     except urllib.error.HTTPError as error:
@@ -230,7 +252,7 @@ def main():
     require(any(item.get("roleId") == "lockbox.payloadViewer"
                 and item.get("subject", {}).get("id") == RUNTIME_ACCOUNT
                 for item in bindings.get("accessBindings", [])), "Existing runtime Lockbox access was not confirmed.")
-    print("GitHub Variables, active Lockbox version, four key names and runtime binding verified.")
+    print("Active Lockbox version, four key names and runtime binding verified.")
     if mode == "max-cloud-diagnose":
         from max_cloud_diagnostic import run_diagnostic
 
