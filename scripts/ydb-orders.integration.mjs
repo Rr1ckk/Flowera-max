@@ -4,6 +4,8 @@ import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
 import {createOrderQuery, createYdbOrders} from "./ydb-orders.mjs";
 import {createYdbStaff} from "./ydb-staff.mjs";
+import {createYdbFinance, financeSchema} from "./ydb-finance.mjs";
+import {cityDay} from "./finance-core.mjs";
 import {createCloudOrders} from "./cloud-orders.mjs";
 
 // This script creates tables and a synthetic employee. It only targets local YDB.
@@ -16,8 +18,11 @@ const run = createOrderQuery(driver, sdk);
 const query = (sql, params) => run(sql, params).catch(error => {console.error(error.issues ?? error); throw error;});
 try {
   const schema = ["flowera-orders.yql","flowera-orders-launch.yql"].map(name => readFileSync(new URL("../deploy/" + name, import.meta.url), "utf8")).join("\n") + `
-CREATE TABLE staff_accounts (employee_id Utf8, name Utf8, active Bool, role Utf8, password_version Uint64, PRIMARY KEY(employee_id));
-CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));`;
+CREATE TABLE staff_accounts (employee_id Utf8, name Utf8, active Bool, role Utf8, password_version Uint64, login Utf8, password_hash Utf8, version Uint64, PRIMARY KEY(employee_id));
+CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));
+CREATE TABLE staff_identities (identity_key Utf8, employee_id Utf8, PRIMARY KEY(identity_key));
+CREATE TABLE staff_audit (event_id Utf8, actor_id Utf8, employee_id Utf8, action Utf8, created_at Timestamp, detail Utf8, PRIMARY KEY(event_id));
+${financeSchema.join("\n")}`;
   for (const ddl of schema.split(";").map(sql => sql.trim()).filter(Boolean)) {
     await driver.queryClient.do({fn: async session => {
       const result = await session.execute({text: ddl + ";"});
@@ -33,6 +38,25 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
     UPSERT INTO staff_sessions (session_hash,employee_id,expires_at,auth_method,password_version)
     VALUES ($session,'test-florist'u,CurrentUtcTimestamp()+Interval('PT1H'),'password'u,1ul),
     ($managerSession,'test-manager'u,CurrentUtcTimestamp()+Interval('PT1H'),'password'u,1ul);`, {session,managerSession});
+  const ownerSession = "c".repeat(64);
+  await query("UPSERT INTO staff_accounts (employee_id,name,active,role,password_version) VALUES ('owner'u,'Fixture owner'u,true,'owner'u,1ul);");
+  await query("DECLARE $session AS Utf8; UPSERT INTO staff_sessions (session_hash,employee_id,expires_at,auth_method,password_version) VALUES ($session,'owner'u,CurrentUtcTimestamp()+Interval('PT1H'),'password'u,1ul);", {session:ownerSession});
+  const staff = createYdbStaff({run:query, attempt:async () => true});
+  const founderCredentials = {name:"Fixture founder", role:"owner", login:"fixture.founder", password:"Synthetic password 123"};
+  const founder = await staff.create(ownerSession,founderCredentials,{founder:true});
+  const founderSession = digestOrder((await staff.login(founderCredentials.login,founderCredentials.password)).token);
+  assert.deepEqual(await staff.session(founderSession),founder);
+  assert.equal((await staff.session(ownerSession)).id,"owner");
+  const finance = createYdbFinance({run:createOrderQuery(driver,sdk,{allResults:true})});
+  const day = cityDay(new Date());
+  assert.equal((await finance.save(founderSession,{date:day},{expectedVersion:0})).version,1);
+  assert.equal((await finance.list(ownerSession,{from:day,to:day})).entries.length,1);
+  await assert.rejects(finance.list(session,{from:day,to:day}),{code:"FORBIDDEN"});
+  await assert.rejects(staff.linkFlorist(managerSession,{id:"test-florist",maxId:"3"}),{code:"FORBIDDEN"});
+  await staff.linkFlorist(founderSession,{id:"test-florist",maxId:"4"});
+  await staff.linkFlorist(ownerSession,{id:"test-florist",maxId:"3"});
+  assert.equal(await staff.floristRecipient("test-florist"),3);
+  console.log("Independent founder and primary owner sessions, finance policy and private florist routing verified.");
   const store = createYdbOrders(query);
   const cabinet = "https://cabinet.example.invalid", shop = "https://shop.example.invalid";
   let fail = true;
@@ -40,11 +64,11 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
   const notifications = [];
   const api = createCloudOrders({
     store,
-    staff:createYdbStaff({run:query, attempt:async () => true}),
+    staff,
     storefrontOrigin:shop, cabinetOrigin:cabinet,
     tokenOf:event => event.cookies?.[0],
     rateSecret:"synthetic-local-only-order-rate-secret",
-    notifications:{owners:[1,2],florists:{"test-florist":3},send:async (id,text) => {
+    notifications:{owners:[1,2],florists:{},forFlorist:id=>staff.floristRecipient(id),send:async (id,text) => {
       if (fail && id === 2) throw Error("synthetic delivery error");
       deliveredTo.push(id);notifications.push(text);
     }},

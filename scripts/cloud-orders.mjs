@@ -137,7 +137,9 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
     const pending = await store.claim();
     if (!pending) return false;
     const done = new Set((await store.noticeReceipts(pending.id)).map(row => row.recipient));
-    const destinations = [...new Set([...notifications.owners, notifications.florists[pending.employee]].filter(Boolean))];
+    const configuredFlorist = pending.employee && await notifications.forFlorist?.(pending.employee);
+    const destinations = [...new Set([...notifications.owners,
+      configuredFlorist ?? notifications.florists[pending.employee]].filter(Boolean))];
     if (!destinations.length) {
       console.warn("MAX notification failed: HTTP unavailable; code NO_RECIPIENTS");
       throw Error("Pending delivery");

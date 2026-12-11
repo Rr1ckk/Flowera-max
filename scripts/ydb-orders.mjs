@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {setTimeout as delay} from "node:timers/promises";
 
-export function createOrderQuery(driver, {StatusCode, TypedData, TypedValues}) {
+export function createOrderQuery(driver, {StatusCode, TypedData, TypedValues}, {allResults=false} = {}) {
   return async function run(sql, values = {}) {
     const params = Object.fromEntries(Object.entries(values).map(([key,value]) => [
       key.startsWith("$") ? key : "$" + key,
@@ -12,6 +12,7 @@ export function createOrderQuery(driver, {StatusCode, TypedData, TypedValues}) {
         const result = await driver.tableClient.withSessionRetry(session => session.executeQuery(sql, params, {
           beginTx: {serializableReadWrite: {}}, commitTx: true
         }));
+        if (allResults) return (result.resultSets ?? []).map(set => TypedData.createNativeObjects(set));
         return result.resultSets?.[0] ? TypedData.createNativeObjects(result.resultSets[0]) : [];
       } catch (error) {
         if (error?.constructor.status !== StatusCode.ABORTED || attempt >= 4) throw error;

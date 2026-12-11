@@ -1,11 +1,28 @@
 import {createRequire} from "node:module";
 import {createHash} from "node:crypto";
+import {staffPage} from "./cloud-staff-page.mjs";
+import {createFinancePage} from "./finance-page.mjs";
+import {createYdbFinance} from "./ydb-finance.mjs";
 import {createCloudOrders} from "./cloud-orders.mjs";
 import {createOrderQuery, createYdbOrders} from "./ydb-orders.mjs";
 import {createYdbStaff} from "./ydb-staff.mjs";
 import {createMaxSender} from "./max-order-inbox.mjs";
 
 const require = createRequire(import.meta.url);
+const staffPath = "/cabinet/staff";
+const financePath = "/cabinet/finance";
+const hashToken = value => value && createHash("sha256").update(value).digest("hex");
+function bodyFor(event) {
+  if (typeof event.body !== "string" || event.body.length > 22000) return null;
+  const bytes = Buffer.from(event.body, event.isBase64Encoded ? "base64" : "utf8");
+  if (bytes.length > 16384) return null;
+  return bytes.toString("utf8");
+}
+function cabinetLinks(actor) {
+  if (actor?.role === "florist") return '<p><a href="/cabinet/orders">Мои заказы</a></p>';
+  return '<p><a href="/cabinet/orders">Заказы</a> · <a href="/cabinet/finance">Финансы</a>'+
+    (actor?.role === "owner" ? ' · <a href="/cabinet/staff">Сотрудники</a>' : '')+'</p>';
+}
 async function loadCatalog() {
   const url = process.env.FLOWERA_ORDER_CATALOG_URL ||
     "https://rr1ckk.github.io/Flowera-max/data/flowera-catalog-draft.json";
@@ -18,7 +35,8 @@ async function loadCatalog() {
 let nextAlerts = 0;
 
 export async function routeOrders({event, driver, baseStore, origin, tokenOf, route, reply, redirect, cookie}) {
-  const run = createOrderQuery(driver, require("ydb-sdk"));
+  const sdk = require("ydb-sdk");
+  const run = createOrderQuery(driver, sdk);
   const store = createYdbOrders(run);
   const staff = createYdbStaff({run, attempt: () => baseStore.attempt()});
   const token = process.env.FLOWERA_BOT_TOKEN;
@@ -43,7 +61,8 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     const [account, recipient] = mapping.trim().split(":");
     if (/^[A-Za-z0-9_-]{1,80}$/.test(account) && maxId(recipient)) florists[account] = Number(recipient);
   }
-  const notifications = token ? {owners, florists, send:createMaxSender({token})} : null;
+  const notifications = token ? {owners, florists, send:createMaxSender({token}),
+    forFlorist:id => staff.floristRecipient(id)} : null;
   const rateSecret = process.env.FLOWERA_ORDER_RATE_SECRET;
   const orders = createCloudOrders({
     store, staff, loadCatalog, cabinetOrigin:origin,
@@ -70,6 +89,30 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   if (handled) return handled;
 
   const method = event.requestContext?.http?.method;
+  const path = event.rawPath;
+  const incoming = Object.fromEntries(Object.entries(event.headers ?? {}).map(([key,value]) => [key.toLowerCase(),value]));
+  if (path === financePath || path === staffPath) {
+    const session = hashToken(tokenOf(event));
+    const actor = session && await staff.session(session);
+    const body = method === "POST" ? bodyFor(event) : null;
+    if (path === staffPath) return staffPage({method,incoming,origin,actor,session,staff,body,owners});
+    if (actor?.role !== "owner" && actor?.role !== "manager") return reply(actor ? 403 : 401, "Доступ к финансам закрыт.");
+    if (method !== "GET" && method !== "POST") return reply(405, "Метод не поддерживается.");
+    if (method === "POST" && body === null) return reply(400, "Проверьте поля.");
+    const url = new URL(financePath, origin);
+    if (typeof event.rawQueryString === "string" && event.rawQueryString.length <= 2048) {
+      url.search = event.rawQueryString;
+    }
+    const finance = createYdbFinance({run:createOrderQuery(driver, sdk, {allResults:true})});
+    const response = await createFinancePage({store:finance,origin})(new Request(url,{
+      method, headers:{
+        ...(typeof incoming.origin === "string" ? {origin:incoming.origin} : {}),
+        ...(typeof incoming["content-type"] === "string" ? {"content-type":incoming["content-type"]} : {})
+      },
+      ...(method === "POST" ? {body} : {})
+    }), session);
+    return {statusCode:response.status, headers:Object.fromEntries(response.headers), body:await response.text()};
+  }
   if (method === "POST" && event.rawPath === "/cabinet/login") {
     const request = Object.fromEntries(Object.entries(event.headers ?? {}).map(([key,value]) => [key.toLowerCase(),value]));
     if (request.origin !== origin || request["content-type"]?.split(";")[0] !== "application/x-www-form-urlencoded" ||
@@ -80,18 +123,26 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     try {
       const session = await staff.login(form.get("login"), form.get("password"));
       const response = redirect(cookie(session.token, 28800));
-      response.headers.Location = "/cabinet/orders";
+      response.headers.Location = "/cabinet";
       return response;
     } catch (error) {
       const status = {UNAUTHORIZED:401, RATE_LIMIT:429}[error.code] ?? 503;
       return reply(status, 'Не удалось войти. <a href="/cabinet">Вернуться ко входу</a>');
     }
   }
-  const response = await route(event, baseStore, origin);
-  if (method === "GET" && event.rawPath === "/cabinet" && response.statusCode === 200 &&
-      response.body.includes('action="/cabinet/logout"')) {
-    response.body = response.body.replace(/<form[^>]+action="\/cabinet\/logout"/,
-      '<p><a href="/cabinet/orders">Заказы Flowera</a></p>$&');
+  if (method === "GET" && path === "/cabinet") {
+    const session = hashToken(tokenOf(event));
+    const actor = session && await staff.session(session);
+    const links = cabinetLinks(actor);
+    if (actor && actor.id !== "owner") {
+      return reply(200, '<main><h1>Рабочий кабинет Flowera</h1>'+links+
+        '<form method="post" action="/cabinet/logout"><button>Выйти</button></form></main>');
+    }
+    const response = await route(event, baseStore, origin);
+    if (actor?.id === "owner" && response.statusCode === 200 && response.body.includes('action="/cabinet/logout"')) {
+      response.body = response.body.replace(/<form[^>]+action="\/cabinet\/logout"/, links+"$&");
+    }
+    return response;
   }
-  return response;
+  return route(event, baseStore, origin);
 }

@@ -30,7 +30,7 @@ source = source.replace(old, """const query=q=>driver.tableClient.withSession(s=
  return await routeOrders({event,driver,baseStore,origin,tokenOf,route,reply,redirect,cookie});""")
 files["index.js"] = source.encode()
 for name in ("orders-entry.mjs", "order-service.mjs", "cloud-orders.mjs", "ydb-orders.mjs",
-             "ydb-staff.mjs", "password-auth.mjs", "max-order-inbox.mjs", "max-tls.mjs", "max-russiantrustedca.pem"):
+             "ydb-staff.mjs", "password-auth.mjs", "cloud-staff-page.mjs", "finance-page.mjs", "finance-core.mjs", "ydb-finance.mjs", "max-order-inbox.mjs", "max-tls.mjs", "max-russiantrustedca.pem"):
     files[name] = (root / "scripts" / name).read_bytes()
 
 with zipfile.ZipFile(args.output, "x", zipfile.ZIP_DEFLATED) as archive:
