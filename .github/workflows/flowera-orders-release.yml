@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, diagnose, tls-diagnose, max-diagnose, max-cloud-diagnose, tags-audit, remove-tested-copy-tag, finance-schema, founder-stage, migrate, stage, stage-control, control-existing, verify, rollback]
+        options: [preflight, diagnose, tls-diagnose, max-diagnose, max-cloud-diagnose, tags-audit, remove-tested-copy-tag, finance-schema, founder-status, founder-stage, migrate, stage, stage-control, control-existing, verify, rollback]
         default: preflight
       founder_recipient:
         description: Private MAX destination for the founder password invitation
@@ -57,7 +57,7 @@ jobs:
           run-id: ${{ inputs.baseline_artifact_run }}
           github-token: ${{ github.token }}
       - name: Install pinned YDB SDK
-        if: inputs.mode == 'migrate' || inputs.mode == 'finance-schema' || inputs.mode == 'stage-control' || inputs.mode == 'control-existing'
+        if: inputs.mode == 'migrate' || inputs.mode == 'finance-schema' || inputs.mode == 'founder-status' || inputs.mode == 'stage-control' || inputs.mode == 'control-existing'
         run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
       - uses: actions/setup-node@v4
         if: inputs.mode == 'tls-diagnose'
