@@ -5,8 +5,11 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, diagnose, tls-diagnose, max-diagnose, max-cloud-diagnose, tags-audit, remove-tested-copy-tag, finance-schema, migrate, stage, stage-control, control-existing, verify, rollback]
+        options: [preflight, diagnose, tls-diagnose, max-diagnose, max-cloud-diagnose, tags-audit, remove-tested-copy-tag, finance-schema, founder-stage, migrate, stage, stage-control, control-existing, verify, rollback]
         default: preflight
+      founder_recipient:
+        description: Private MAX destination for the founder password invitation
+        type: string
       control_owner_ids:
         description: Expected recipients of the closed control order, comma-separated
         type: string
@@ -25,7 +28,7 @@ on:
       baseline_sha256:
         description: Reviewed SHA256 of cabinet.zip, optional for staging the recorded baseline
       approval:
-        description: FLOWERA ORDERS APPROVED, required for max-diagnose, max-cloud-diagnose, remove-tested-copy-tag, finance-schema, migrate, stage, stage-control, control-existing, verify and rollback
+        description: FLOWERA ORDERS APPROVED, required for max-diagnose, max-cloud-diagnose, remove-tested-copy-tag, finance-schema, founder-stage, migrate, stage, stage-control, control-existing, verify and rollback
 
 permissions: {}
 concurrency:
