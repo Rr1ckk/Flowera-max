@@ -204,7 +204,7 @@ jobs:
               if (!await driver.ready(8000)) throw Error('CONNECTION');
               const tables=['staff_accounts','staff_identities','staff_sessions','staff_audit','staff_attempts',
                 'flowera_orders','flowera_order_stock','flowera_order_lines','flowera_order_duty',
-                'flowera_order_notice_receipts','flowera_order_rate','flowera_order_flowwow_sales'];
+                'flowera_order_notice_receipts','flowera_order_rate','flowera_order_flowwow_sales','finance_days','finance_audit'];
               for (const table of tables) {
                 const state=await driver.tableClient.withSession(async session=>{
                   try {
