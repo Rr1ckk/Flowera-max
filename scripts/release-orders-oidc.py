@@ -198,10 +198,30 @@ def main():
         return
     secret_id, secret_version = os.environ["LOCKBOX_ID"], os.environ["LOCKBOX_VERSION"]
     require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Both GitHub Variables must contain valid Lockbox IDs.")
-    lockbox = "https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets/"
-    metadata = request(lockbox + secret_id, token)
-    bindings = request(lockbox + secret_id + ":listAccessBindings", token)
     names = ("FLOWERA_BOT_TOKEN", "FLOWERA_ORDER_OWNER_IDS", "FLOWERA_ORDER_FLORIST_IDS", "FLOWERA_ORDER_RATE_SECRET")
+    prior_control = {}
+    if mode in {"preflight", "stage-control"}:
+        try:
+            prior_control = cloud("/versions/d4e2egcp0meg5ljm6c14")
+        except urllib.error.HTTPError:
+            print("Previous private version metadata unavailable for comparison.")
+    if prior_control.get("functionId") == FID:
+        old_refs = [ref for ref in prior_control.get("secrets", []) if ref.get("environmentVariable") in names]
+        prior_ids = {ref.get("id") for ref in old_refs}
+        prior_versions = {ref.get("versionId") for ref in old_refs}
+        print("Order secret reference matches the previous private version:", prior_ids == {secret_id})
+        print("Order secret version differs from the previous private version:", bool(prior_versions and
+              secret_version not in prior_versions))
+    lockbox = "https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets/"
+    try:
+        metadata = request(lockbox + secret_id, token)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"Order Lockbox secret metadata: HTTP {error.code}") from None
+    try:
+        bindings = request(lockbox + secret_id + ":listAccessBindings", token)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"Order Lockbox runtime access bindings: HTTP {error.code}") from None
+    print("Order Lockbox secret metadata and access bindings reachable.")
     selected = metadata.get("currentVersion", {})
     require(metadata.get("name") == "flowera-orders" and metadata.get("folderId") == FOLDER
             and metadata.get("status") == "ACTIVE" and selected.get("id") == secret_version
@@ -346,7 +366,7 @@ def main():
             return subprocess.run(["node", "scripts/control-orders-ydb.mjs", action, order_id, product],
                                   env=child_env, timeout=35, check=False).returncode == 0
 
-        if not existing_control or control_tag not in saved.get("tags", []):
+        if existing_control and control_tag not in saved.get("tags", []):
             try:
                 cloud("/versions:byTag?" + urllib.parse.urlencode({"functionId": FID, "tag": control_tag}))
             except urllib.error.HTTPError as error:
@@ -354,15 +374,14 @@ def main():
                     raise
             else:
                 raise SystemExit("The reserved control tag already points to another version.")
-            if existing_control:
-                operation = cloud("/versions/" + existing_control + ":setTag", {"tag": control_tag})
-                require(re.fullmatch(ID, operation.get("id", "")), "Control tag operation was not confirmed.")
-                for _ in range(25):
-                    if operation.get("done"):
-                        break
-                    time.sleep(2)
-                    operation = request(OPERATIONS + "/" + operation["id"], token)
-                require(operation.get("done") and "error" not in operation, "Could not tag the existing private control version.")
+            operation = cloud("/versions/" + existing_control + ":setTag", {"tag": control_tag})
+            require(re.fullmatch(ID, operation.get("id", "")), "Control tag operation was not confirmed.")
+            for _ in range(25):
+                if operation.get("done"):
+                    break
+                time.sleep(2)
+                operation = request(OPERATIONS + "/" + operation["id"], token)
+            require(operation.get("done") and "error" not in operation, "Could not tag the existing private control version.")
         if existing_control:
             tagged = cloud("/versions:byTag?" + urllib.parse.urlencode({"functionId": FID, "tag": control_tag}))
             require(tagged.get("id") == existing_control and latest().get("id") == expected,
@@ -373,21 +392,25 @@ def main():
         try:
             require(latest().get("id") == expected, "Concurrent release detected.")
             if not existing_control:
-                control_version = create(control_settings, {"content": content, "description": "Flowera private control",
-                                                            "tag": [control_tag]})
-                print("Temporary control version:", control_version)
+                control_version = create(control_settings, {"content": content, "description": "Flowera private control"})
+                print("Temporary control version without extra tags:", control_version)
+            # The existing tagged version may use stale credentials. New launches probe the
+            # current function privately and wait for its order route before sending a request.
+            invocation_tag = control_tag if existing_control else None
             require(smoke(False, closed=True), "Cabinet or closed routes failed after control deployment.")
-            require(wait_for_orders(control_tag), "Tagged control version did not serve its private cabinet route.")
+            require(wait_for_orders(invocation_tag), "The control version did not serve its private cabinet route.")
             require(latest().get("id") == (control_version or expected), "Concurrent release detected before control order.")
-            first = invoke("/api/orders", "POST", payload, tag=control_tag)
+            first = invoke("/api/orders", "POST", payload, tag=invocation_tag)
             require(first.get("statusCode") == 200,
                     "Private control submit failed with application status " + str(first.get("statusCode")))
             receipt = json.loads(first["body"])
             require(receipt.get("number") == "FL-" + order_id.upper() and receipt.get("status") == "received"
                     and receipt.get("total") == 100, "Unexpected control order receipt.")
-            repeated = invoke("/api/orders", "POST", payload, tag=control_tag)
+            print("Control order receipt returned:", receipt["number"], flush=True)
+            repeated = invoke("/api/orders", "POST", payload, tag=invocation_tag)
             require(repeated.get("statusCode") == 200 and json.loads(repeated["body"]) == receipt,
                     "Control order was not idempotent.")
+            print("Duplicate request returned the original control order receipt.", flush=True)
             require(control_db("check"), "MAX acknowledgement or reservation was not verified.")
             print("Control order verified:", receipt["number"])
             require(control_db("clean"), "Synthetic fixture cleanup failed.")
