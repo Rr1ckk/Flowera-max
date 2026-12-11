@@ -14,7 +14,7 @@ try:
     description = active.get("description", "")
     refs = {ref.get("environmentVariable") for ref in active.get("secrets", [])}
     standard = description.startswith("Flowera orders ") and not description.endswith("rollback")
-    verified_order_restore = active.get("id") == "d4eup5a5mdio8jcpr8r6"
+    verified_order_restore = active.get("id") in {"d4eup5a5mdio8jcpr8r6", "d4ev96u3kag68mk5ludj"}
     if (active.get("functionId") != fid or active.get("status") != "ACTIVE" or
             not (standard or verified_order_restore) or
             "FLOWERA_ORDER_CONTROL_OWNER_PIN" in active.get("environment", {}) or
