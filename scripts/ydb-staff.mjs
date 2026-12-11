@@ -127,18 +127,24 @@ export function createYdbStaff({run,attempt}){
   const expiration=Math.floor(Date.now()/1000)+86400;
   const token=expiration+"."+randomBytes(32).toString('base64url');
   const key='founder-invite:'+hash(token);
-  const rows=await execute(['key','event'],`
+  let rows;
+  try {rows=await execute(['key','event','disabledHash'],`
  $occupied=SELECT COUNT(*) AS n FROM staff_accounts WHERE employee_id='founder'u OR login='anna'u;
  $identity=SELECT COUNT(*) AS n FROM staff_identities WHERE identity_key='login:anna'u;
  $primary=SELECT COUNT(*) AS n FROM staff_accounts WHERE employee_id='owner'u AND role='owner'u AND active=true;
  $ready=SELECT 'founder'u AS id FROM $occupied AS a CROSS JOIN $identity AS i CROSS JOIN $primary AS p
  WHERE a.n=0ul AND i.n=0ul AND p.n=1ul;
  SELECT COUNT(*) AS n FROM $ready;
- INSERT INTO staff_accounts (employee_id,name,role,active,login,password_version,version)
- SELECT id,'Анна'u,'owner'u,false,'anna'u,0ul,0ul FROM $ready;
+ INSERT INTO staff_accounts (employee_id,name,role,active,login,password_hash,password_version,version)
+ SELECT id,'Анна'u,'owner'u,false,'anna'u,$disabledHash,0ul,0ul FROM $ready;
  INSERT INTO staff_identities (identity_key,employee_id) SELECT $key,id FROM $ready;
  INSERT INTO staff_audit (event_id,actor_id,employee_id,action,created_at,detail)
- SELECT $event,'owner'u,id,'founder_invited'u,CurrentUtcTimestamp(),'first password pending'u FROM $ready;`,{key,event:randomUUID()});
+ SELECT $event,'owner'u,id,'founder_invited'u,CurrentUtcTimestamp(),'first password pending'u FROM $ready;`,{key,event:randomUUID(),disabledHash:"!founder-password-unset"});
+  } catch(error) {
+   const status=error.constructor?.status;
+   throw fail(Number.isInteger(status) ? "FOUNDER_DB_"+status : "FOUNDER_DB_UNKNOWN");
+  }
+
   if(Number(rows?.[0]?.n)!==1)throw fail('CONFLICT');
   try{await invitation(token)}catch(error){
    await execute(['key'],`
