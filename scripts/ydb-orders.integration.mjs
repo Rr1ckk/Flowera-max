@@ -72,6 +72,11 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
   assert.equal(JSON.parse(duplicates[1].body).number, receipt.number);
   assert.equal(receipt.status,"received");
   assert.equal(receipt.total,123400);
+  assert.equal(Number((await query("SELECT available FROM flowera_order_stock WHERE product_id='42'u;"))[0].available),1);
+  assert.equal(Number((await query("DECLARE $id AS Utf8; SELECT quantity FROM flowera_order_lines WHERE order_id=$id;", {id:order.key}))[0].quantity),1);
+  assert.deepEqual((await store.noticeReceipts(order.key)).map(row => row.recipient).sort(),["1","3"]);
+  assert.equal((await query("DECLARE $id AS Utf8; SELECT notified FROM flowera_orders WHERE order_id=$id;", {id:order.key}))[0].notified,false);
+  console.log("Reservation verified independently of the failed MAX recipient.");
   assert.equal(JSON.parse((await post({...order,comment:"changed"})).body).error,"KEY_CONFLICT");
   const lastItem = await Promise.all([post({...order,key:randomUUID()}),post({...order,key:randomUUID()})]);
   assert.deepEqual(lastItem.map(result => result.statusCode).sort(),[200,409]);
@@ -84,6 +89,10 @@ CREATE TABLE staff_sessions (session_hash Utf8, employee_id Utf8, expires_at Tim
   assert.equal(await api.deliver(),true);
   assert.equal(await api.deliver(),true);
   assert.equal(await api.deliver(),false);
+  assert.deepEqual((await store.noticeReceipts(order.key)).map(row => row.recipient).sort(),["1","2","3"]);
+  assert.equal((await query("DECLARE $id AS Utf8; SELECT notified FROM flowera_orders WHERE order_id=$id;", {id:order.key}))[0].notified,true);
+  assert.deepEqual(deliveredTo.sort(),[1,1,2,2,3,3]);
+  console.log("Queued MAX retry added only the missing receipt and marked the order notified.");
   assert.ok(notifications.some(text => text.includes(receipt.number)));
   assert.ok(notifications.every(text => !text.includes(order.phone)));
   const openCabinet = token => api.route(event("/cabinet/orders","GET",{},undefined,token));

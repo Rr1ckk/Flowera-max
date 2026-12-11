@@ -51,5 +51,12 @@ test("MAX sender uses current host, authorization header and confirmed message r
  return new Response(JSON.stringify({message:{body:{mid:"sent"}}}),{status:200});
  }});await send(42,text);
  const fail=createMaxSender({token:"synthetic-token",fetchImpl:async()=>new Response("{}",{status:200})});
- await assert.rejects(fail(42,text));
+ await assert.rejects(fail(42,text), {status:200, code:"MISSING_RECEIPT"});
+ const rejected=createMaxSender({token:"synthetic-token",fetchImpl:async()=>new Response(
+  JSON.stringify({code:"chat.denied",message:"SYNTHETIC_PRIVATE_CONTENT"}),{status:403})});
+ await assert.rejects(rejected(42,text), error => error.status === 403 && error.code === "chat.denied" &&
+  !error.message.includes("SYNTHETIC_PRIVATE_CONTENT"));
+ const unknown=createMaxSender({token:"synthetic-token",fetchImpl:async()=>new Response(
+  JSON.stringify({code:"SYNTHETIC_PRIVATE_CONTENT"}),{status:500})});
+ await assert.rejects(unknown(42,text), {status:500, code:"UNRECOGNIZED_ERROR"});
 });
