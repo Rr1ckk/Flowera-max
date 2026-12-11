@@ -313,9 +313,10 @@ def main():
                 restored = not orders_release and (source == baseline["version"] and re.fullmatch(ID, source)
                             and current.get("description") == "Flowera orders control rollback"
                             and settings(current) == settings(version(source)))
-                founder_baseline = (mode == "founder-stage" and expected == "d4e745dni4ma5i9a93nh"
-                                    and current.get("description") == "Flowera orders 48820103052"
-                                    and source == baseline["version"])
+                founder_source = (
+                    (expected == "d4e745dni4ma5i9a93nh" and current.get("description") == "Flowera orders 48820103052")
+                    or (expected == "d4ev96u3kag68mk5ludj" and current.get("description") == "Flowera orders cabinet rollback"))
+                founder_baseline = mode == "founder-stage" and founder_source and source == baseline["version"]
                 require(founder_baseline or (mode == "stage-control" and (restored or orders_release)),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
