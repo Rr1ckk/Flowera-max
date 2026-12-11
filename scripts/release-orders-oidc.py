@@ -98,8 +98,8 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
-    if mode not in {"preflight", "diagnose", "tls-diagnose", "tags-audit"}:
+    require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    if mode not in {"preflight", "diagnose", "tls-diagnose", "tags-audit", "founder-status"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
 
@@ -169,7 +169,16 @@ def main():
         print("Rollback confirmed:", restored)
         return
 
-    require(smoke(False, closed=True), "Public order routes are not closed.")
+    if mode == "founder-status":
+        for method in ("GET", "POST", "OPTIONS"):
+            try:
+                opener.open(urllib.request.Request(ORIGIN + "/api/orders", method=method), timeout=10).close()
+            except urllib.error.HTTPError as error:
+                require(error.code == 404, "Public order status was unexpected.")
+            else:
+                raise SystemExit("Public order route was unexpectedly available.")
+    else:
+        require(smoke(False, closed=True), "Public order routes are not closed.")
     try:
         with opener.open("https://functions.yandexcloud.net/" + FID, timeout=10):
             raise SystemExit("Anonymous direct invocation was not denied.")
@@ -267,7 +276,7 @@ def main():
         return
     if mode == "preflight":
         return
-    if mode in {"migrate", "finance-schema", "stage-control", "control-existing"}:
+    if mode in {"migrate", "finance-schema", "founder-status", "stage-control", "control-existing"}:
         connection = current.get("environment", {}).get("YDB_CONNECTION_STRING", "")
         endpoint = urllib.parse.urlsplit(connection)
         path = urllib.parse.parse_qs(endpoint.query).get("database", [])
@@ -284,6 +293,10 @@ def main():
                      if key in os.environ}
         child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
+    if mode == "founder-status":
+        result = subprocess.run(["node", "scripts/founder-live-status.mjs"], env=child_env, timeout=60)
+        require(result.returncode == 0, "Founder account status could not be verified.")
+        return
     if mode == "finance-schema":
         result = subprocess.run(["node", "scripts/create-finance-schema.mjs"], env=child_env, timeout=100)
         require(result.returncode == 0, "Closed finance schema could not be prepared.")
