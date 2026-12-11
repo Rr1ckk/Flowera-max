@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, migrate, stage, stage-control, verify, rollback]
+        options: [preflight, diagnose, migrate, stage, stage-control, verify, rollback]
         default: preflight
       expected_version:
         description: Current cabinet version ID
@@ -50,7 +50,17 @@ jobs:
       - name: Install pinned YDB SDK
         if: inputs.mode == 'migrate' || inputs.mode == 'stage-control'
         run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
-      - run: python3 scripts/release-orders-oidc.py
+      - name: Install Cloud Logging client for read-only diagnosis
+        if: inputs.mode == 'diagnose'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/flowera-diagnostics"
+          "$RUNNER_TEMP/flowera-diagnostics/bin/python" -m pip install --disable-pip-version-check yandexcloud==0.419.0
+      - run: |
+          if [ "$MODE" = diagnose ]; then
+            "$RUNNER_TEMP/flowera-diagnostics/bin/python" scripts/release-orders-oidc.py
+          else
+            python3 scripts/release-orders-oidc.py
+          fi
         env:
           MODE: ${{ inputs.mode }}
           EXPECTED_VERSION: ${{ inputs.expected_version }}

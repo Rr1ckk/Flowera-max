@@ -98,8 +98,8 @@ def smoke(orders, closed=False):
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "migrate", "stage", "stage-control", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
-    if mode != "preflight":
+    require(mode in {"preflight", "diagnose", "migrate", "stage", "stage-control", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    if mode not in {"preflight", "diagnose"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
 
@@ -176,6 +176,11 @@ def main():
     except urllib.error.HTTPError as error:
         require(error.code in (401, 403), "Anonymous direct invocation denial could not be verified.")
     print("Public order routes closed and anonymous direct invocation denied.")
+    if mode == "diagnose":
+        from diagnose_orders_release import diagnose
+
+        diagnose(token, current, cloud, request)
+        return
     secret_id, secret_version = os.environ["LOCKBOX_ID"], os.environ["LOCKBOX_VERSION"]
     require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Both GitHub Variables must contain valid Lockbox IDs.")
     lockbox = "https://lockbox.api.cloud.yandex.net/lockbox/v1/secrets/"
