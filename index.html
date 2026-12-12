@@ -1606,7 +1606,7 @@ async function requestDirectOrder(payload,request=fetch){
  try{
   const response=await request(DIRECT_ORDER_ENDPOINT,{method:"POST",mode:"cors",credentials:"omit",redirect:"error",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
   const data=await response.json();
-  if(response.ok&&typeof data.number==="string"&&/^FL-[A-Z0-9-]{1,100}$/.test(data.number)&&typeof data.status==="string"&&Number.isSafeInteger(data.total)&&data.total>0)return {kind:"received",number:data.number};
+  if(response.ok&&typeof data.number==="string"&&/^FL-[A-Z0-9-]{1,100}$/.test(data.number)&&["received","confirmed","ready","courier","delivered","completed","cancelled"].includes(data.status)&&Number.isSafeInteger(data.total)&&data.total>0)return {kind:"received",number:data.number};
   if(response.status===409&&["PRICE_CHANGED","UNAVAILABLE_PRODUCT","OUT_OF_STOCK"].includes(data.error))return {kind:"rejected",code:data.error};
   return {kind:"unknown"};
  }catch{return {kind:"unknown"}}finally{clearTimeout(timer)}
@@ -1649,7 +1649,7 @@ async function submitDirectCheckout(entries){
  if(receipt){
   for(const {p,q} of entries){const id=String(p.id);if((cart[id]||0)<=q)delete cart[id];else cart[id]-=q;}
   saveCart();orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch{}
-  if(typeof syncPostcard==="function")syncPostcard();syncDelivery();validateOrder();renderCart();
+  cardLast=null;field("card-status").textContent="";field("card-generate").textContent="Подобрать слова ✳";field("checkout-extras").open=false;syncPostcard();syncDelivery();validateOrder();renderCart();
   field("receiptnumber").textContent="Номер заявки: "+receipt.number;
   showSection("orderreceipt");
  }
@@ -1733,7 +1733,7 @@ if(field("postcard").checked||field("surprise").checked||field("comment").value.
 syncPostcard();
 syncDelivery();
 validateOrder();
-function onDraftChange(){syncPostcard();syncDelivery();validateOrder();saveOrderDraft()}
+function onDraftChange(){if(directOrderBusy)return;syncPostcard();syncDelivery();validateOrder();saveOrderDraft()}
 field("useownphone").addEventListener("click",()=>{if(field("method").value!=="Доставка"||!isOrderPhone(field("phone").value))return;field("recipientphone").value=field("phone").value.trim();onDraftChange();});
 
 orderForm.addEventListener("input",onDraftChange);
@@ -1742,7 +1742,7 @@ orderForm.querySelector('button[type="submit"]').addEventListener("click",valida
 field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();cardLast=null;field("card-status").textContent="";field("card-generate").textContent="Подобрать слова ✳";try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncPostcard();syncDelivery();validateOrder();toast("Данные формы очищены")});
 field("editorder").addEventListener("click",()=>showSection("checkout"));
 orderForm.addEventListener("submit",async e=>{
- e.preventDefault();if(catalogState!=="ready"){toast("Сначала загрузите каталог");return;}syncDelivery();validateOrder();if(!orderForm.reportValidity())return;
+ e.preventDefault();if(directOrderBusy)return;if(catalogState!=="ready"){toast("Сначала загрузите каталог");return;}syncDelivery();validateOrder();if(!orderForm.reportValidity())return;
  const entries=Object.entries(cart).map(([id,q])=>({p:products.find(x=>String(x.id)===String(id)),q})).filter(x=>x.p&&x.q>0);
  if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
  if(DIRECT_ORDER_ENABLED){await submitDirectCheckout(entries);return;}
