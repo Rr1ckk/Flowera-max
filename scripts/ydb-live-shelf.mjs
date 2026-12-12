@@ -15,7 +15,8 @@ export function createYdbLiveShelf(run){
    const rows=await execute(`
 $actor=${principal};
 $old=SELECT product_id,publish_key,name,price,initial_quantity,photo_key,created_by FROM flowera_live_bouquets WHERE product_id=$id;
-$new=SELECT $id AS product_id,a.id AS created_by FROM $actor AS a
+$photo=SELECT created_by FROM flowera_live_photos WHERE photo_key=$photoKey AND session_hash=$session;
+$new=SELECT $id AS product_id,a.id AS created_by FROM $actor AS a INNER JOIN $photo AS p ON a.id=p.created_by
  WHERE NOT EXISTS(SELECT product_id FROM $old)
  AND NOT EXISTS(SELECT product_id FROM flowera_order_stock WHERE product_id=$id);
 $replay=SELECT o.product_id AS product_id FROM $old AS o CROSS JOIN $actor AS a
