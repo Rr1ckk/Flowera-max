@@ -5,7 +5,7 @@ export const orderError = code => Object.assign(new Error(code), {code});
 export const digestOrder = value => createHash("sha256").update(value).digest("hex");
 const phonePattern = /^\+?\d{10,15}$/;
 
-function catalogOffers(catalog) {
+export function catalogOffers(catalog) {
   const hidden = new Set((catalog.hiddenProductIds ?? []).map(String));
   const offers = new Map();
   for (const product of catalog.products) {
