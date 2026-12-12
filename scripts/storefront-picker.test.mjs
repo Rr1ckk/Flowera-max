@@ -289,3 +289,20 @@ test("direct transport requires a valid receipt; ambiguous failures do not signa
  assert.equal((await call(409,{error:"PRICE_CHANGED"})).kind,"rejected");
  assert.equal((await send(payload,async()=>{throw Error("offline")})).kind,"unknown");
 });
+
+test("pickup hides recipient fields and never sends old delivery contacts",()=>{
+ const build=vm.runInNewContext(slice("function buildDirectOrder(","async function requestDirectOrder(")+"\nbuildDirectOrder");
+ const values={method:"Самовывоз",address:"old",recipient:"old name",recipientphone:"+79000000000"};
+ const data=build([{p:{id:1,price:1000},q:1}],id=>values[id]||"",()=>false);
+ assert.equal(data.recipient,"");assert.equal(data.recipientphone,"");assert.equal(data.address,"");
+ assert.match(script,/field\("recipientwrap"\)\.classList\.toggle\("hidden",!delivery\)/);
+ assert.match(script,/field\("recipientphone"\)\.disabled=!delivery/);
+});
+test("own number shortcut copies validated phone and respects delivery",()=>{
+ assert.match(html,/id="useownphone"/);
+ assert.match(script,/field\("recipientphone"\)\.value=field\("phone"\)\.value\.trim\(\)/);
+ const isPhone=vm.runInNewContext(slice("function isOrderPhone(","function recipientPhoneError(")+"\nisOrderPhone");
+ assert.equal(isPhone("+7 (900) 000-00-00"),true);
+ assert.equal(isPhone("7+9000000000"),false);
+ assert.equal(isPhone("++79000000000"),false);
+});
