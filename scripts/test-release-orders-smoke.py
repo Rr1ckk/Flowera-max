@@ -1,0 +1,75 @@
+import importlib.util
+import unittest
+import urllib.error
+import urllib.parse
+from pathlib import Path
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("release_orders", Path(__file__).with_name("release-orders-oidc.py"))
+release = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(release)
+
+
+class Response:
+    def __init__(self, status):
+        self.status = status
+        self.headers = {}
+    def __enter__(self):
+        return self
+    def __exit__(self, *_):
+        return False
+
+
+class FakeGateway:
+    def __init__(self, statuses, cors=404):
+        self.statuses = statuses
+        self.cors = cors
+    def open(self, request, timeout=10):
+        path = urllib.parse.urlsplit(request.full_url).path
+        method = request.get_method()
+        code = self.cors if path == "/api/orders" and method == "OPTIONS" and request.get_header("Origin") else self.statuses.get((path, method), 404)
+        if code >= 300:
+            raise urllib.error.HTTPError(request.full_url, code, "test", {}, None)
+        return Response(code)
+
+
+class ClosedGatewayTests(unittest.TestCase):
+    def setUp(self):
+        self.legacy = {("/cabinet", "GET"): 200}
+        self.protected = {**self.legacy,
+                          ("/cabinet/orders", "GET"): 303,
+                          ("/cabinet/finance", "GET"): 401,
+                          ("/cabinet/staff", "GET"): 401,
+                          ("/cabinet/founder-setup", "GET"): 200,
+                          ("/cabinet/finance", "POST"): 401,
+                          ("/cabinet/staff", "POST"): 401}
+
+    def mode(self, statuses, cors=404):
+        with patch.object(release, "opener", FakeGateway(statuses, cors)):
+            return release.closed_gateway_mode()
+
+    def test_known_layouts(self):
+        self.assertEqual(self.mode(self.legacy), "legacy")
+        self.assertEqual(self.mode(self.protected), "protected")
+
+    def test_public_intake_must_be_closed(self):
+        for layout in (self.legacy, self.protected):
+            for method in ("GET", "POST", "OPTIONS"):
+                with self.subTest(method=method):
+                    self.assertIsNone(self.mode({**layout, ("/api/orders", method): 200}))
+            self.assertIsNone(self.mode(layout, cors=204))
+
+    def test_staff_and_finance_protection(self):
+        for path in ("/cabinet/finance", "/cabinet/staff"):
+            for method in ("GET", "POST"):
+                self.assertIsNone(self.mode({**self.protected, (path, method): 200}))
+
+    def test_cannot_switch_layout_after_selection(self):
+        with patch.object(release, "opener", FakeGateway(self.legacy)):
+            self.assertFalse(release.check_closed_gateway("protected"))
+        with patch.object(release, "opener", FakeGateway(self.protected)):
+            self.assertFalse(release.check_closed_gateway("legacy"))
+
+
+if __name__ == "__main__":
+    unittest.main()
