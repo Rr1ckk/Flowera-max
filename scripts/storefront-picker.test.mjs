@@ -355,7 +355,7 @@ test("pickup hides recipient fields and never sends old delivery contacts",()=>{
  const values={method:"Самовывоз",address:"old",recipient:"old name",recipientphone:"+79000000000"};
  const data=build([{p:{id:1,price:1000},q:1}],id=>values[id]||"",()=>false);
  assert.equal(data.recipient,"");assert.equal(data.recipientphone,"");assert.equal(data.address,"");
- assert.match(script,/field\("recipientwrap"\)\.classList\.toggle\("hidden",!delivery\)/);
+ assert.match(script,/field\("recipientwrap"\)\.classList\.toggle\("hidden",!delivery\|\|self\)/);
  assert.match(script,/field\("recipientphone"\)\.disabled=!delivery/);
 });
 test("own number shortcut copies validated phone and respects delivery",()=>{
@@ -386,4 +386,24 @@ test("ambiguous direct checkout retry reuses request key and blocks modified pay
  assert.equal(button.disabled,false);assert.ok(data.has("pending"));
  payload={...payload,phone:"+79000000001"};await state.submit([]);
  assert.equal(requests.length,2);assert.match(messages.at(-1),/Предыдущая заявка/);
+});
+
+test("self delivery uses buyer contacts without leaking a previous recipient",()=>{
+ const build=vm.runInNewContext(slice("function buildDirectOrder(","async function requestDirectOrder(")+"\nbuildDirectOrder");
+ const fields={method:"Доставка",phone:"+79000000000",customer:"Тест",recipient:"other",recipientphone:"+79000000001",address:"Адрес",date:"2026-12-15",time:"10:00"};
+ const data=build([],id=>fields[id]||"",id=>["recipientself","coordinateaddress","coordinatetime"].includes(id),true);
+ assert.equal(data.recipientphone,fields.phone);assert.equal(data.recipient,fields.customer);
+ assert.equal(data.address,fields.address);assert.equal(data.coordinateAddress,undefined);assert.equal(data.coordinateTime,undefined);
+});
+test("recipient coordination omits stale address and time only in compatible manual mode",()=>{
+ const build=vm.runInNewContext(slice("function buildDirectOrder(","async function requestDirectOrder(")+"\nbuildDirectOrder");
+ const fields={method:"Доставка",phone:"+79000000000",recipientphone:"+79000000001",address:"old",date:"2026-12-15",time:"10:00",postcardtext:"Тест открытки"};
+ const checked=id=>["coordinateaddress","coordinatetime","postcard"].includes(id);
+ const manual=build([],id=>fields[id]||"",checked,true),direct=build([],id=>fields[id]||"",checked);
+ assert.equal(manual.address,"");assert.equal(manual.date,"");assert.equal(manual.time,"");assert.equal(manual.coordinateAddress,true);assert.equal(manual.coordinateTime,true);assert.equal(manual.postcardText,"Тест открытки");
+ assert.equal(direct.address,"old");assert.equal(direct.date,fields.date);assert.equal(direct.coordinateAddress,undefined);
+ assert.match(script,/const canCoordinate=delivery&&!self&&!DIRECT_ORDER_ENABLED/);
+ assert.match(script,/Адрес: согласовать с получателем/);
+ assert.match(script,/Дата и время: согласовать с получателем/);
+ assert.match(html,/class="checkout-dock"/);
 });
