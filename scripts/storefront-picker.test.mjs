@@ -305,3 +305,17 @@ test("postcard is optional, editable and distinct from delivery note",()=>{
 });
 
 import "./postcard-words.test.mjs";
+
+test("order finish prioritizes one primary action and collapses fallback controls",()=>{
+ const result=html.slice(html.indexOf('<section id="resultscreen"'),html.indexOf('<section class="panel" id="about"'));
+ const details=result.slice(result.indexOf('<details class="result-preview"'),result.indexOf("</details>"));
+ assert.match(result,/Заявка готова, но ещё не отправлена/);
+ assert.match(result,/id="copyopenmax" type="button">Отправить через MAX/);
+ assert.match(result,/id="shareordermax" class="primary hidden" type="button">Отправить через MAX/);
+ assert.match(details,/id="copybtn"/);assert.match(details,/Открыть чат Flowera/);assert.match(details,/id="ordertext"/);
+ assert.doesNotMatch(details,/<details[^>]*\sopen(?:\s|>)/);
+ assert.match(result,/class="finish-call" href="tel:/);
+ assert.match(result,/class="finish-links"/);
+ assert.match(script,/field\("orderalternatives"\).open=true/);
+ assert.match(script,/field\("orderalternatives"\).open=false/);
+});
