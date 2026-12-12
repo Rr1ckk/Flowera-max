@@ -30,7 +30,9 @@ WHERE s.session_hash=$session AND s.expires_at>CurrentUtcTimestamp()
   AND a.role IN ('owner'u,'manager'u,'florist'u)`;
 
 // run executes the complete statement in one serializable read-write transaction.
-export function createYdbOrders(run) {
+export function createYdbOrders(run, {liveShelf=false}={}) {
+  const isLive = id => /^9[0-9]{18}$/.test(id);
+  const regularStock = "NOT (LENGTH(s.product_id)=19ul AND StartsWith(s.product_id,'9'u))";
   function execute(sql, values) {
     const declarations = Object.entries(values).map(([key, value]) =>
       `DECLARE $${key} AS ${typeof value === "number" ? "Uint64" : "Utf8"};`).join("\n");
@@ -52,8 +54,12 @@ export function createYdbOrders(run) {
       const requested = items.map((item, i) => {
         values["product" + i] = item.id;
         values["quantity" + i] = item.quantity;
+        if(liveShelf){values["price"+i]=item.price;return `AsStruct($product${i} AS product_id,$quantity${i} AS quantity,$price${i} AS price)`;}
         return `AsStruct($product${i} AS product_id,$quantity${i} AS quantity)`;
       }).join(",");
+      if(!liveShelf&&items.some(item=>isLive(item.id)))return undefined;
+      const liveJoin=liveShelf?"LEFT JOIN flowera_live_bouquets AS b ON r.product_id=b.product_id":"";
+      const liveGuard=liveShelf?`AND ((${regularStock}) OR (b.state=\'published\'u AND b.price=r.price))`:"";
       const rows = await execute(`
 $requested=AsList(${requested});
 $duty=SELECT d.employee_id AS employee_id,d.slot AS slot FROM flowera_order_duty AS d
@@ -62,7 +68,8 @@ $duty=SELECT d.employee_id AS employee_id,d.slot AS slot FROM flowera_order_duty
 $prior=SELECT order_id,fingerprint,status,total FROM flowera_orders WHERE order_id=$id;
 $stock=SELECT s.product_id AS product_id,s.available AS available,r.quantity AS quantity
   FROM AS_TABLE($requested) AS r INNER JOIN flowera_order_stock AS s ON r.product_id=s.product_id
-  WHERE s.available>=r.quantity;
+  ${liveJoin}
+  WHERE s.available>=r.quantity ${liveGuard};
 $ready=SELECT $id AS order_id,$fingerprint AS fingerprint,'received'u AS status,$total AS total
   FROM (SELECT COUNT(*) AS n FROM $stock) AS stock CROSS JOIN (SELECT COUNT(*) AS n FROM $prior) AS prior
   WHERE stock.n=$count AND prior.n=0ul;
@@ -135,6 +142,7 @@ UPSERT INTO flowera_order_rate (bucket,hits,expires_at)
       return Number(rows[0]?.n) === 2;
     },
     async recordFlowwowSale({session, sale, product, quantity}) {
+      if(isLive(product))return false;
       const rows = await execute(`
 $actor=${principal};
 $state=SELECT product_id,available,COALESCE(flowwow_debt,0ul) AS debt FROM flowera_order_stock WHERE product_id=$product;
@@ -152,6 +160,7 @@ UPDATE flowera_order_stock ON SELECT product_id,
       return Number(rows[0]?.quantity) === quantity;
     },
     async reconcileStock({session, product, expected, debt, available}) {
+      if(isLive(product))return false;
       const rows = await execute(`
 $actor=${principal};
 $eligible=SELECT s.product_id AS product_id FROM flowera_order_stock AS s CROSS JOIN $actor AS a
@@ -165,7 +174,7 @@ UPDATE flowera_order_stock ON SELECT product_id,$available AS available,0ul AS f
       return execute(`
 $actor=${principal};
 SELECT s.product_id AS product_id,s.available AS available,s.flowwow_debt AS flowwow_debt
- FROM flowera_order_stock AS s CROSS JOIN $actor AS a WHERE a.role!='florist'u
+ FROM flowera_order_stock AS s CROSS JOIN $actor AS a WHERE a.role!='florist'u AND ${regularStock}
  ORDER BY s.product_id LIMIT 200;`, {session});
     },
     florists(session) {
@@ -188,6 +197,8 @@ UPDATE flowera_orders ON SELECT order_id,$florist AS assigned_florist_id,
       return Number(rows[0]?.n) === 1;
     },
     async transition({session, id, from, to}) {
+      const liveJoin=liveShelf?"LEFT JOIN flowera_live_bouquets AS b ON s.product_id=b.product_id":"";
+      const liveGuard=liveShelf?`AND ((${regularStock}) OR b.state=\'published\'u)`:`AND ${regularStock}`;
       const rows = await execute(`
 $actor=${principal};
 $eligible=SELECT o.order_id AS order_id,a.id AS actor FROM flowera_orders AS o CROSS JOIN $actor AS a
@@ -202,7 +213,7 @@ UPDATE flowera_order_stock ON
     s.available+IF(l.quantity>=COALESCE(s.flowwow_debt,0ul),l.quantity-COALESCE(s.flowwow_debt,0ul),0ul) AS available,
     IF(l.quantity>=COALESCE(s.flowwow_debt,0ul),0ul,COALESCE(s.flowwow_debt,0ul)-l.quantity) AS flowwow_debt
   FROM flowera_order_lines AS l INNER JOIN flowera_order_stock AS s ON l.product_id=s.product_id
-  INNER JOIN $eligible AS o ON l.order_id=o.order_id WHERE $to='cancelled'u;
+  INNER JOIN $eligible AS o ON l.order_id=o.order_id ${liveJoin} WHERE $to='cancelled'u ${liveGuard};
 `, {session, id, from, to});
       return Number(rows[0]?.n) === 1;
     },
