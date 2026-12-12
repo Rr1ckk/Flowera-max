@@ -5,7 +5,7 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({
 const headers = {
   "Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store",
   "Content-Security-Policy":"default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-  "Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff", "X-Robots-Tag":"noindex"
+  "Referrer-Policy":"same-origin", "X-Content-Type-Options":"nosniff", "X-Robots-Tag":"noindex"
 };
 function page(statusCode, content) {
   return {statusCode, headers, body:'<!doctype html><html lang="ru"><meta charset="utf-8">'+
