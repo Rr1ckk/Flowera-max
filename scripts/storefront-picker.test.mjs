@@ -306,3 +306,9 @@ test("own number shortcut copies validated phone and respects delivery",()=>{
  assert.equal(isPhone("7+9000000000"),false);
  assert.equal(isPhone("++79000000000"),false);
 });
+
+test("direct checkout includes card text only when postcard selected",()=>{
+ const build=vm.runInNewContext(slice("function buildDirectOrder(","async function requestDirectOrder(")+"\nbuildDirectOrder");
+ const read=id=>({postcardtext:"С любовью!",method:"Самовывоз"}[id]||"");
+ assert.equal(build([],read,id=>id==="postcard").postcardText,"С любовью!");assert.equal(build([],read,()=>false).postcardText,undefined);
+});
