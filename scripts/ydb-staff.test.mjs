@@ -46,3 +46,27 @@ test('founder form preserves same-origin POST and rejects foreign or null origin
  assert.equal(response.headers.Location,'/cabinet');
  assert.equal(calls.length,1);
 });
+
+test('mobile cabinet uses role-specific links and preserves owner overview',async()=>{
+ const {homeResponse,cabinetCss,cabinetStyleHash}=await import('./cloud-cabinet-ui.mjs');
+ const founder=homeResponse({id:'founder',role:'owner',name:'<script>test</script>'});
+ assert.equal(founder.statusCode,200);
+ assert.match(founder.body,/Основатель/);
+ assert.ok(founder.body.includes('name="viewport"'));
+ assert.ok(founder.body.includes('prefers-color-scheme:dark'));
+ assert.ok(founder.body.includes('&lt;script&gt;test&lt;/script&gt;'));
+ assert.ok(!founder.body.includes('<script>test</script>'));
+ assert.ok(founder.body.includes('href="/cabinet/finance"'));
+ assert.ok(founder.body.includes('href="/cabinet/staff"'));
+ assert.ok(founder.body.includes('action="/cabinet/logout"'));
+ assert.ok(founder.headers['Content-Security-Policy'].includes('style-src '+cabinetStyleHash));
+ assert.ok(founder.body.includes('<style>'+cabinetCss+'</style>'));
+ assert.equal(founder.headers['Cache-Control'],'no-store');
+ assert.ok(!founder.body.includes('view=overview'));
+ const ownerHome=homeResponse(owner);
+ assert.ok(ownerHome.body.includes('href="/cabinet?view=overview"'));
+ const florist=homeResponse(employee);
+ assert.ok(florist.body.includes('href="/cabinet/orders"'));
+ assert.ok(!florist.body.includes('href="/cabinet/finance"'));
+ assert.ok(!florist.body.includes('href="/cabinet/staff"'));
+});
