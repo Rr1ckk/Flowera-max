@@ -1495,7 +1495,8 @@ function buildDirectOrder(entries,read,checked){
  const contact={};
  for(const id of ["customer","phone","method","address","recipient","recipientphone","date","time","comment"])contact[id]=read(id).trim();
  if(contact.method!=="Доставка"){contact.address="";contact.recipient="";contact.recipientphone="";}
- return {items:entries.map(({p,q})=>({id:String(p.id),quantity:q,price:Math.round(p.price*100)})).sort((a,b)=>a.id.localeCompare(b.id)),...contact,surprise:checked("surprise"),postcard:checked("postcard")};
+ const postcard=checked("postcard"),postcardText=postcard?String(read("postcardtext")??"").trim():"";
+ return {items:entries.map(({p,q})=>({id:String(p.id),quantity:q,price:Math.round(p.price*100)})).sort((a,b)=>a.id.localeCompare(b.id)),...contact,surprise:checked("surprise"),postcard,...(postcardText?{postcardText}:{})};
 }
 async function requestDirectOrder(payload,request=fetch){
  const controller=new AbortController();
@@ -1517,7 +1518,8 @@ async function submitDirectCheckout(entries){
  const button=orderForm.querySelector('button[type="submit"]');
  const inputs=[...orderForm.querySelectorAll("input,select,textarea,button")];
  const original=inputs.map(el=>el.disabled);
- const payload=buildDirectOrder(entries,id=>field(id).value,id=>field(id).checked);
+ const payload=buildDirectOrder(entries,id=>field(id)?.value??"",id=>field(id).checked);
+ if(payload.postcardText?.length>300){directOrderBusy=false;directOrderMessage("Текст открытки — не больше 300 символов.");return;}
  inputs.forEach(el=>el.disabled=true);button.textContent="Отправляем…";directOrderMessage("");
  let receipt=null;
  try{
@@ -1545,7 +1547,7 @@ async function submitDirectCheckout(entries){
  if(receipt){
   for(const {p,q} of entries){const id=String(p.id);if((cart[id]||0)<=q)delete cart[id];else cart[id]-=q;}
   saveCart();orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch{}
-  syncDelivery();validateOrder();renderCart();
+  if(typeof syncPostcard==="function")syncPostcard();syncDelivery();validateOrder();renderCart();
   field("receiptnumber").textContent="Номер заявки: "+receipt.number;
   showSection("orderreceipt");
  }
