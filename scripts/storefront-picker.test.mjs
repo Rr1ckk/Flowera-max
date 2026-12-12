@@ -262,3 +262,5 @@ test("browser order has combined copy and chat navigation, no false submission, 
 
 // Include live shelf domain regressions in the existing editor CI suite.
 import "./live-shelf.test.mjs";
+
+import "./live-photos.test.mjs";
