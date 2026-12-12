@@ -1777,7 +1777,7 @@ orderForm.addEventListener("submit",async e=>{
  if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
  if(DIRECT_ORDER_ENABLED){await submitDirectCheckout(entries);return;}
  const payload=buildDirectOrder(entries,id=>field(id)?.value??"",id=>!!field(id)?.checked,true);
- const value=id=>String(payload[id]??"").trim();
+ const value=id=>String(payload[id==="postcardtext"?"postcardText":id]??"").trim();
  if(field("postcard").checked&&value("postcardtext").length>300){toast("Текст открытки — не больше 300 символов.");return;}
  const method=value("method");
  const date=value("date").split("-").reverse().join(".");
