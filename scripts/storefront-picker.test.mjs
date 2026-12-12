@@ -303,3 +303,5 @@ test("postcard is optional, editable and distinct from delivery note",()=>{
  assert.match(script,/if\(field\("postcard"\).checked&&value\("postcardtext"\)\)lines.push\("Текст открытки: "/);
  assert.match(script,/lines.join\("\\n"\).length>4000/);
 });
+
+import "./postcard-words.test.mjs";
