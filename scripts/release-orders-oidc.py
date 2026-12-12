@@ -138,6 +138,21 @@ def reviewed_founder_control(current, expected, source, baseline_version, gatewa
             and "FLOWERA_ORDER_CATALOG_URL" not in environment)
 
 
+MIXED_RELEASES = {
+    "d4ej74tbmjpjrritunep": "Flowera orders 49033084571",
+    "d4eqseflc16255ut4gtc": "Flowera orders 49040254529",
+}
+
+
+def reviewed_mixed_control(current, expected, source, baseline_version, gateway_mode):
+    return (expected in MIXED_RELEASES and current.get("id") == expected
+            and current.get("description") == MIXED_RELEASES[expected]
+            and source == baseline_version == "d4e7s3e25j3tutrjcq6b"
+            and gateway_mode == "protected"
+            and not any(k in current.get("environment", {}) for k in
+                        ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
+
+
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
     require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "launch-audit", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
@@ -361,6 +376,9 @@ def main():
         digest = os.environ["BASELINE_SHA256"]
         require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Verified Lockbox IDs required.")
         archive = Path("reviewed-baseline/cabinet.zip")
+        if expected == "d4eqseflc16255ut4gtc":
+            require(mode == "stage-control" and not os.environ.get("BASELINE_ARTIFACT_RUN"),
+                    "Cabinet integration requires the recorded baseline and mixed private control.")
         if not os.environ.get("BASELINE_ARTIFACT_RUN"):
             baseline = json.loads(Path("deploy/orders-baseline.json").read_text())
             if baseline["version"] != expected:
@@ -389,10 +407,8 @@ def main():
                 # this immutable version and its protected Gateway.
                 founder_control = mode == "stage-control" and reviewed_founder_control(
                     current, expected, source, baseline["version"], gateway_mode)
-                workshop_control = (mode == "stage-control" and expected == "d4ej74tbmjpjrritunep"
-                                    and current.get("description") == "Flowera orders 49033084571"
-                                    and source == baseline["version"] and gateway_mode == "protected"
-                                    and not any(k in current.get("environment", {}) for k in ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
+                workshop_control = mode == "stage-control" and reviewed_mixed_control(
+                    current, expected, source, baseline["version"], gateway_mode)
                 require(founder_baseline or founder_control or workshop_control or (mode == "stage-control" and (restored or orders_release)),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
@@ -405,7 +421,7 @@ def main():
     candidate_settings["secrets"] += [
         {"id": secret_id, "versionId": secret_version, "key": name, "environmentVariable": name} for name in names
     ]
-    if mode == "stage-control" and expected in {"d4e2tq41cqj7gj7suqr3", "d4ej74tbmjpjrritunep"}:
+    if mode == "stage-control" and (expected == "d4e2tq41cqj7gj7suqr3" or expected in MIXED_RELEASES):
         def refs(value):
             return {tuple(ref.get(key) for key in ("id", "versionId", "key", "environmentVariable"))
                     for ref in value.get("secrets", [])}
@@ -495,7 +511,7 @@ def main():
                                 "floweraPrice": 1, "isActive": True, "reviewStatus": "price_approved",
                                 "floweraCategory": "Букеты", "images": ["https://example.invalid/control"]}]}
         workshop = ""
-        if mode == "stage-control" and expected == "d4ej74tbmjpjrritunep":
+        if mode == "stage-control" and expected in MIXED_RELEASES:
             require(recipients and not os.environ.get("EXISTING_CONTROL_VERSION"), "Mixed control requires both verified owners and a new private test version.")
             workshop = "98" + str(secrets.randbelow(10**18)).zfill(18)
             catalog["products"].append({**catalog["products"][0], "productId": workshop, "name": "КОНТРОЛЬ — сборка под заказ"})

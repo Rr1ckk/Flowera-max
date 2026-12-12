@@ -165,6 +165,35 @@ ${financeSchema.join("\n")}`;
   assert.equal((await cabinetPost({id:delivery.key,from:"ready",to:"courier"},managerToken)).statusCode,303);
   assert.equal((await cabinetPost({id:delivery.key,from:"courier",to:"delivered"},managerToken)).statusCode,303);
   assert.equal((await query("SELECT order_id FROM flowera_orders;")).length,3);
+  const history = token => api.route({...event("/cabinet/orders","GET",{},undefined,token),
+    queryStringParameters:{view:"history"}});
+  for (const token of [staffToken, managerToken]) {
+    const archived = (await history(token)).body;
+    assert.match(archived,/Отменён/);
+    assert.match(archived,/Доставлен/);
+    assert.doesNotMatch(archived,/name="to"|name="florist"/);
+    assert.doesNotMatch((await openCabinet(token)).body,/Отменён|Доставлен/);
+  }
+  assert.doesNotMatch((await history(staffToken)).body,/Вымышленный адрес|70000000001/);
+  assert.equal((await store.list(managerSession,{history:true,limit:1,offset:1})).length,1);
+  assert.equal((await store.list(managerSession,{history:true,limit:1,offset:2})).length,0);
+  const otherToken = "d".repeat(43);
+  await query("UPSERT INTO staff_accounts (employee_id,name,active,role,password_version,max_id) VALUES ('other'u,'Другой флорист'u,true,'florist'u,1ul,'5'u);");
+  await query("DECLARE $session AS Utf8; UPSERT INTO staff_sessions (session_hash,employee_id,expires_at,auth_method,password_version) VALUES ($session,'other'u,CurrentUtcTimestamp()+Interval('PT1H'),'password'u,1ul);",{session:digestOrder(otherToken)});
+  assert.doesNotMatch((await history(otherToken)).body,/Тестовый букет/);
+  const [current] = await store.list(managerSession);
+  const assignment = {id:current.order_id,florist:"other"};
+  assert.equal((await cabinetPost(assignment,staffToken)).statusCode,403);
+  await staff.linkFlorist(ownerSession,{id:"other",maxId:"5"});
+  const before = deliveredTo.length;
+  assert.equal((await cabinetPost(assignment,managerToken)).statusCode,303);
+  assert.deepEqual(deliveredTo.slice(before),[5]);
+  assert.doesNotMatch((await openCabinet(staffToken)).body,/Тестовый букет/);
+  assert.match((await openCabinet(otherToken)).body,/Тестовый букет/);
+  const confirm = {id:current.order_id,from:"received",to:"confirmed"};
+  assert.equal((await cabinetPost(confirm,staffToken)).statusCode,409);
+  assert.equal((await cabinetPost({...confirm,to:"cancelled"},otherToken)).statusCode,409);
+  assert.equal((await cabinetPost(confirm,otherToken)).statusCode,303);
   console.log("YDB integration passed with synthetic orders.");
 } finally {
   await driver.destroy();

@@ -83,16 +83,17 @@ UPDATE flowera_order_stock ON
 `, values);
       return rows[0];
     },
-    list(session) {
+    list(session, {history = false, offset = 0, limit = 100} = {}) {
       return execute(`
 $actor=${principal};
 SELECT o.order_id AS order_id,IF(a.role='florist'u,o.florist_details,o.details) AS details,
   IF(a.role='florist'u,NULL,o.total) AS total,o.status AS status,o.notified AS notified,
-  o.assigned_florist_id AS assigned_florist_id
+  o.assigned_florist_id AS assigned_florist_id,o.created_at AS created_at,o.updated_at AS updated_at
 FROM flowera_orders AS o CROSS JOIN $actor AS a
-WHERE a.role!='florist'u OR o.assigned_florist_id=a.id
-ORDER BY o.status IN ('delivered'u,'completed'u,'cancelled'u), o.status != 'received'u,
-  IF(o.status='received'u,o.created_at,NULL), o.updated_at DESC, o.order_id LIMIT 100;`, {session});
+WHERE (a.role!='florist'u OR o.assigned_florist_id=a.id)
+  AND (o.status IN ('delivered'u,'completed'u,'cancelled'u)) = ${history ? "true" : "false"}
+ORDER BY o.status != 'received'u, IF(o.status='received'u,o.created_at,NULL), o.updated_at DESC, o.order_id
+LIMIT $limit OFFSET $offset;`, {session, limit, offset});
     },
     async duty(session) {
       const rows = await execute(`
@@ -210,17 +211,17 @@ UPDATE flowera_order_stock ON
 `, {session, id, from, to});
       return Number(rows[0]?.n) === 1;
     },
-    async claim() {
+    async claim(orderId) {
       const lease = randomUUID();
       const rows = await execute(`
 $pending=SELECT order_id,assigned_florist_id FROM flowera_orders VIEW notification_queue
-  WHERE notified=false AND notify_after<=CurrentUtcTimestamp() ORDER BY notify_after LIMIT 1;
+  WHERE notified=false ${orderId ? "AND order_id=$orderId" : ""} AND notify_after<=CurrentUtcTimestamp() ORDER BY notify_after LIMIT 1;
 SELECT p.order_id AS order_id,a.employee_id AS assigned_florist_id FROM $pending AS p
  LEFT JOIN (SELECT employee_id FROM staff_accounts WHERE active=true AND role='florist'u) AS a
  ON p.assigned_florist_id=a.employee_id;
 UPDATE flowera_orders ON SELECT order_id,$lease AS notify_lease,
   Unwrap(CurrentUtcTimestamp()+Interval('PT2M')) AS notify_after FROM $pending;
-`, {lease});
+`, orderId ? {lease, orderId} : {lease});
       return rows[0] && {id: rows[0].order_id, employee: rows[0].assigned_florist_id, lease};
     },
     noticeReceipts(id) {

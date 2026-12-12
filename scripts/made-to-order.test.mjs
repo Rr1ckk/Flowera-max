@@ -86,3 +86,24 @@ test("mixed control replay retries only the missing MAX receipt and never reserv
     assert.equal(message, "Новый заказ Flowera FL-" + key.toUpperCase() + "\nhttps://cabinet.example.invalid/cabinet/orders");
   }
 });
+
+test("missing florist routing leaves delivery pending without repeating owner notices", async () => {
+  const receipts = [], sends = [];
+  let florist, marked = false;
+  const {deliver} = createCloudOrders({
+    catalog:{products:[]}, cabinetOrigin:"https://cabinet.example.invalid",
+    store:{
+      claim:async () => ({id:key,employee:"test"}),
+      noticeReceipts:async () => receipts,
+      recordNotice:async receipt => receipts.push(receipt),
+      markNotified:async () => {marked=true;}
+    },
+    notifications:{owners:[1,2],forFlorist:async () => florist,send:async id => sends.push(id)}
+  });
+  await assert.rejects(deliver(),/Pending delivery/);
+  assert.equal(marked,false);
+  florist = 3;
+  assert.equal(await deliver(),true);
+  assert.deepEqual(sends,[1,2,3]);
+  assert.equal(marked,true);
+});
