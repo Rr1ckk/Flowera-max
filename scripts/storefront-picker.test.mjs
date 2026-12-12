@@ -264,3 +264,13 @@ test("browser order has combined copy and chat navigation, no false submission, 
 import "./live-shelf.test.mjs";
 
 import "./live-photos.test.mjs";
+
+import "./live-order-integration.test.mjs";
+test("live shelf accepts only published endpoint image and bounded integer stock",()=>{
+ const parse=vm.runInNewContext(slice("const LIVE_SHELF_ENABLED=","async function fetchLiveShelf(")+"\nnormalizeLiveShelfItems",{URL});
+ const row={id:"9123456789012345678",name:"Готовый",price:250000,available:1,image:"https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net/live/"+"a".repeat(64)+".jpg"};
+ const result=parse([row,row,{...row,id:"1"},{...row,id:"9123456789012345679",image:"https://evil.invalid/p.jpg"}]);
+ assert.equal(result.length,1);assert.equal(result[0].price,2500);assert.equal(result[0].available,1);
+ assert.equal(parse([{...row,available:0}]).length,0);
+ assert.match(script,/const LIVE_SHELF_ENABLED=false/);assert.match(script,/typeof DIRECT_ORDER_ENABLED==="undefined"/);
+});
