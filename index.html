@@ -1156,6 +1156,11 @@ button{appearance:none;-webkit-appearance:none}
   <div id="budgetcollections" class="budget-grid"></div>
  </section>
  <div class="home-shelves">
+  <section class="home-shelf hidden" id="live-shelf" aria-labelledby="live-shelf-title">
+   <div class="shelf-heading"><div><span class="shelf-kicker">ГОТОВЫЕ БУКЕТЫ</span><h2 id="live-shelf-title">Прямо сейчас</h2></div><span class="shelf-hint">Листайте →</span></div>
+   <p>Уже собрали. Осталось кого-нибудь порадовать.</p>
+   <div class="shelf-track" id="live-shelf-items" aria-label="Готовые букеты"></div>
+  </section>
   <section class="home-shelf" aria-labelledby="new-arrivals-title">
    <div class="shelf-heading"><div><span class="shelf-kicker">ТОЛЬКО ПОЯВИЛИСЬ</span><h2 id="new-arrivals-title">Свежие знакомства</h2></div><span class="shelf-hint">Листайте →</span></div>
    <div class="shelf-track" id="newarrivals" aria-label="Новые букеты"></div>
@@ -1342,6 +1347,26 @@ function readSavedFavorites(){try{const raw=localStorage.getItem(FAVORITES_STORA
 function saveFavorites(){try{localStorage.setItem(FAVORITES_STORAGE_KEY,JSON.stringify([...favorites]))}catch(error){/* Избранное продолжит работать до закрытия страницы */}}
 function readSavedCart(){try{const raw=localStorage.getItem(CART_STORAGE_KEY);const parsed=raw?JSON.parse(raw):{};if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))return {};return Object.fromEntries(Object.entries(parsed).filter(([id,q])=>id&&Number.isInteger(q)&&q>0&&q<=99))}catch(error){return {}}}
 function saveCart(){try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart))}catch(error){/* Корзина продолжит работать до закрытия страницы */}}
+const LIVE_SHELF_ENABLED=false;
+const LIVE_SHELF_ORIGIN="https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net";
+const isLiveProductId=id=>/^9[0-9]{18}$/.test(String(id));
+function normalizeLiveShelfItems(items){
+ if(!Array.isArray(items))return [];
+ const seen=new Set();const result=[];
+ for(const p of items.slice(0,50)){
+  if(!p||typeof p.id!=="string"||!isLiveProductId(p.id)||seen.has(p.id)||typeof p.name!=="string"||!p.name.trim()||p.name.length>100||!Number.isSafeInteger(p.price)||p.price<100||p.price>10000000||!Number.isInteger(p.available)||p.available<1||p.available>30||typeof p.image!=="string")continue;
+  let image;try{const u=new URL(p.image);if(u.origin!==LIVE_SHELF_ORIGIN||u.username||u.password||u.search||u.hash||!/^\/live\/[a-f0-9]{64}\.jpg$/.test(u.pathname))continue;image=u.href;}catch{continue;}
+  seen.add(p.id);result.push({id:p.id,name:p.name.trim(),price:p.price/100,category:"Готовые букеты",description:"Букет уже собран. Наличие подтвердим при оформлении.",composition:"",image,images:[image],live:true,available:p.available});
+ }return result;
+}
+async function fetchLiveShelf(){
+ if(!LIVE_SHELF_ENABLED||typeof DIRECT_ORDER_ENABLED==="undefined"||!DIRECT_ORDER_ENABLED)return [];
+ try{const r=await fetch(LIVE_SHELF_ORIGIN+"/api/live-shelf",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(4000)});if(!r.ok)return [];return normalizeLiveShelfItems((await r.json()).items);}catch{return [];}
+}
+function renderLiveShelf(){
+ const items=products.filter(p=>p.live);const el=document.getElementById("live-shelf");el.classList.toggle("hidden",!items.length);
+ document.getElementById("live-shelf-items").innerHTML=items.map(p=>`<div class="shelf-card"><button class="shelf-card" type="button" onclick="openProduct(\'${escapeHtml(p.id)}\')"><span class="shelf-photo"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"></span><span class="shelf-card-name">${escapeHtml(p.name)}</span><strong class="shelf-card-price">${money(p.price)}</strong><small>Готов · ${p.available} шт.</small></button><button class="primary" type="button" onclick="quickCheckout(\'${escapeHtml(p.id)}\')">Заказать</button></div>`).join("");
+}
 let products=[];
 let catalogState="loading";
 let categories=["Все"];
@@ -1443,8 +1468,8 @@ function openProduct(id){
 }
 function setCategoryAndGo(cat){resetCatalogFilters();let found=categories.find(x=>x.toLowerCase()===cat.toLowerCase());setCategory(found||"Все");showSection("catalog")}
 function setCategory(c){active=c;renderCategories();renderProducts()}
-function add(id){if(catalogState!=="ready"||!products.some(p=>String(p.id)===String(id)))return;const current=cart[id]||0;if(current>=99){toast("Максимум 99 букетов одного вида");return}cart[id]=current+1;saveCart();renderCart();toast("Букет в корзине. Хороший выбор!")}
-function change(id,d){if(catalogState!=="ready"||!Object.prototype.hasOwnProperty.call(cart,id)||![1,-1].includes(d))return;const current=cart[id]||0;const next=current+d;if(next>99){toast("Максимум 99 букетов одного вида");return}if(next<=0)delete cart[id];else cart[id]=next;saveCart();renderCart()}
+function add(id){if(catalogState!=="ready"||!products.some(p=>String(p.id)===String(id)))return;const current=cart[id]||0;const p=products.find(p=>String(p.id)===String(id));const limit=p?.live?p.available:99;if(current>=limit){toast(p?.live?"Больше готовых букетов пока нет":"Максимум 99 букетов одного вида");return}cart[id]=current+1;saveCart();renderCart();toast("Букет в корзине. Хороший выбор!")}
+function change(id,d){if(catalogState!=="ready"||!Object.prototype.hasOwnProperty.call(cart,id)||![1,-1].includes(d))return;const current=cart[id]||0;const next=current+d;const p=products.find(p=>String(p.id)===String(id));const limit=p?.live?p.available:99;if(next>limit){toast(p?.live?"Больше готовых букетов пока нет":"Максимум 99 букетов одного вида");return}if(next<=0)delete cart[id];else cart[id]=next;saveCart();renderCart()}
 function cartEntries(){return Object.entries(cart).map(([id,q])=>({id,q,p:products.find(x=>String(x.id)===String(id))})).filter(x=>x.p&&x.q>0)}
 function removeCartItem(id){if(!Object.prototype.hasOwnProperty.call(cart,id))return;delete cart[id];saveCart();renderCart();toast("Букет убрали из корзины")}
 function renderCart(){
@@ -1615,7 +1640,7 @@ function renderShelfCards(list){
 }
 function renderHomeShelves(){
  const featured=products.find(p=>String(p.id)==="78054940");
- const fresh=[...products].filter(p=>p.image&&String(p.id)!=="78054940").sort((a,b)=>imageUploadTimestamp(b.image)-imageUploadTimestamp(a.image)).slice(0,9);
+ const fresh=[...products].filter(p=>!p.live&&p.image&&String(p.id)!=="78054940").sort((a,b)=>imageUploadTimestamp(b.image)-imageUploadTimestamp(a.image)).slice(0,9);
  if(featured?.image)fresh.unshift(featured);
  const picks=FLOWERA_PICK_IDS.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
  const freshTrack=document.getElementById("newarrivals");
@@ -1924,7 +1949,7 @@ async function loadCatalog(){
   for(const p of data.products){
    if(!p||!/^\d+$/.test(String(p.productId))||typeof p.name!=="string"||!p.name.trim()||p.isActive!==true||p.isArchived===true||hidden.has(String(p.productId))||p.reviewStatus!=="price_approved"||!Number.isFinite(Number(p.floweraPrice))||Number(p.floweraPrice)<=0||typeof p.floweraCategory!=="string"||!p.floweraCategory||!Array.isArray(p.images))continue;
    const images=p.images.filter(u=>typeof u==="string"&&u.startsWith("https://"));
-   const id=String(p.productId);if(!images.length||seen.has(id))continue;seen.add(id);
+   const id=String(p.productId);if(!images.length||seen.has(id)||isLiveProductId(id))continue;seen.add(id);
    const description=typeof p.description==="string"?p.description:"";
    next.push({id,name:p.name,price:Number(p.floweraPrice),composition:description,category:p.floweraCategory,description,images,image:images[0]});
   }
@@ -1947,7 +1972,14 @@ async function loadCatalog(){
   const priority=holidayActive?["78126530","78126431","78030466","78128976","78130362","78054940"]:["78054940"];
   const rank=id=>{const i=priority.indexOf(id);return i<0?priority.length:i;};
   next.sort((a,b)=>rank(a.id)-rank(b.id));
+  const live=await fetchLiveShelf();next.push(...live);
   products=next;catalogState="ready";
+  const unavailableLive=Object.keys(cart).filter(id=>isLiveProductId(id)&&!live.some(p=>p.id===id));
+  const reducedLive=live.filter(p=>(cart[p.id]||0)>p.available);
+  for(const id of unavailableLive)delete cart[id];
+  for(const p of reducedLive)cart[p.id]=p.available;
+  if(unavailableLive.length||reducedLive.length){saveCart();toast("Наличие готовых букетов изменилось. Проверьте корзину.");}
+  renderLiveShelf();
   renderCategories();renderProducts();renderCart();renderFavorites();renderPicker();renderHomeShelves();setupReferenceHome();renderBudgetCollections();openInitialBouquet();
   if(next.length){const validIds=new Set(next.map(p=>p.id));Object.keys(cart).forEach(id=>{if(!validIds.has(id))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();}
  }catch(error){catalogState="error";renderProducts();renderCart();renderFavorites();renderPicker();renderBudgetCollections();for(const id of ["newarrivals","flowerapicks"])document.getElementById(id).innerHTML=loadingMessage("букеты");}

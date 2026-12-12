@@ -7,6 +7,8 @@ import {createFinancePage} from "./finance-page.mjs";
 import {createYdbFinance} from "./ydb-finance.mjs";
 import {createCloudOrders} from "./cloud-orders.mjs";
 import {createOrderQuery, createYdbOrders} from "./ydb-orders.mjs";
+import {createYdbLiveShelf} from "./ydb-live-shelf.mjs";
+import {publicReadyBouquet} from "./live-shelf.mjs";
 import {createYdbStaff} from "./ydb-staff.mjs";
 import {createMaxSender, MaxDeliveryError} from "./max-order-inbox.mjs";
 
@@ -39,7 +41,8 @@ let nextAlerts = 0;
 export async function routeOrders({event, driver, baseStore, origin, tokenOf, route, reply, redirect, cookie}) {
   const sdk = require("ydb-sdk");
   const run = createOrderQuery(driver, sdk);
-  const store = createYdbOrders(run);
+  const liveShelf = process.env.FLOWERA_LIVE_SHELF_ORDERS === "true";
+  const store = createYdbOrders(run,{liveShelf});
   const staff = createYdbStaff({run, attempt: () => baseStore.attempt()});
   const token = process.env.FLOWERA_BOT_TOKEN;
   const maxId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
@@ -68,6 +71,7 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   const rateSecret = process.env.FLOWERA_ORDER_RATE_SECRET;
   const orders = createCloudOrders({
     store, staff, loadCatalog, cabinetOrigin:origin,
+    loadLiveOffers:liveShelf ? async()=> (await createYdbLiveShelf(run).list()).map(row=>publicReadyBouquet(row,origin)).filter(Boolean) : undefined,
     storefrontOrigin:process.env.FLOWERA_STOREFRONT_ORIGIN || "https://rr1ckk.github.io", tokenOf, notifications,
     rateSecret:rateSecret?.length >= 32 ? rateSecret : null
   });

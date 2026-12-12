@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createOrderService} from "./order-service.mjs";
+import {createYdbOrders} from "./ydb-orders.mjs";
+const id="9123456789012345678";
+const key="8adf7c90-0f31-4e48-8e94-0a7a9d20a100";
+const input={key,phone:"+79000000000",method:"Самовывоз",items:[{id,quantity:1,price:250000}]};
+const catalog={products:[{productId:"1",name:"Обычный",floweraPrice:1000,isActive:true,reviewStatus:"price_approved",floweraCategory:"Букеты",images:["https://example.invalid/a.jpg"]},{productId:id,name:"Подмена",floweraPrice:2500,isActive:true,reviewStatus:"price_approved",floweraCategory:"Букеты",images:["https://example.invalid/a.jpg"]}]};
+test("live IDs are reserved, actual offer controls price, repeat returns previous receipt",async()=>{
+ let prior,available=1,writes=0;
+ const store={find:async()=>prior,create:async ({key,fingerprint,items,total})=>{writes++;assert.equal(items[0].name,"Готовый");prior={order_id:key,fingerprint,status:"received",total};return prior;}};
+ const loadLiveOffers=async()=>available?[{id,name:"Готовый",price:250000,available}]:[];
+ await assert.rejects(createOrderService({catalog,store})(input),{code:"UNAVAILABLE_PRODUCT"});
+ const submit=createOrderService({catalog,store,loadLiveOffers});
+ await assert.rejects(submit({...input,items:[{id,quantity:1,price:1}]}),{code:"PRICE_CHANGED"});
+ const first=await submit(input);available=0;assert.deepEqual(await submit(input),first);assert.equal(writes,1);
+});
+test("live stock query checks price and publication, ordinary disabled path never queries live table",async()=>{
+ const queries=[];
+ const run=async(sql,values)=>{queries.push({sql,values});return []};
+ const order={key,fingerprint:"test",items:[{id,name:"Готовый",price:250000,quantity:1}],contact:{},total:250000};
+ const disabled=createYdbOrders(run);
+ assert.equal(await disabled.create(order),undefined);assert.equal(queries.length,0);
+ await disabled.create({...order,items:[{id:"1",name:"Обычный",price:100000,quantity:1}]});
+ assert.doesNotMatch(queries[0].sql,/flowera_live_bouquets/);
+ const enabled=createYdbOrders(run,{liveShelf:true});
+ await enabled.create(order);assert.match(queries[1].sql,/b.state='published'u AND b.price=r.price/);assert.match(queries[1].sql,/s.available>=r.quantity/);assert.equal(queries[1].values.price0,250000);
+ await enabled.transition({session:"s",id:key,from:"received",to:"cancelled"});assert.match(queries[2].sql,/b.state='published'u/);
+ const count=queries.length;assert.equal(await enabled.recordFlowwowSale({session:"s",product:id,sale:key,quantity:1}),false);assert.equal(await enabled.reconcileStock({session:"s",product:id,expected:1,debt:0,available:2}),false);assert.equal(queries.length,count);
+});
