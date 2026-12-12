@@ -39,7 +39,7 @@ let nextAlerts = 0;
 export async function routeOrders({event, driver, baseStore, origin, tokenOf, route, reply, redirect, cookie}) {
   const sdk = require("ydb-sdk");
   const run = createOrderQuery(driver, sdk);
-  const store = createYdbOrders(run);
+  const store = createYdbOrders(run, {madeToOrder:true});
   const staff = createYdbStaff({run, attempt: () => baseStore.attempt()});
   const token = process.env.FLOWERA_BOT_TOKEN;
   const maxId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
