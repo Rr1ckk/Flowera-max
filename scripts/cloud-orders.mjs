@@ -1,3 +1,4 @@
+import {cabinetBrand, cabinetNav, cabinetCss} from "./cloud-cabinet-ui.mjs";
 import {MaxDeliveryError} from "./max-order-inbox.mjs";
 import {createHmac, randomBytes} from "node:crypto";
 import {isIP} from "node:net";
@@ -81,10 +82,8 @@ function orderPage(rows, florists, actor, duty, stock, nonce) {
   }).join("");
   return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Заказы Flowera</title><style>
-body{margin:0;padding:20px;background:#EFE8D8;color:#253326;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto}
-article{margin:14px 0;padding:16px;background:#FFFCF6;border:1px solid #D8D0C1;border-radius:16px;overflow-wrap:anywhere}
-h2{font-size:1rem}dd{margin:0 0 8px;white-space:pre-wrap}dt{font-weight:700}button{background:#42694d;color:white;border:0;border-radius:10px;margin:4px;padding:10px;font:inherit}a{color:inherit}
-</style></head><body><main><h1>Заказы Flowera</h1><form action="/cabinet/logout" method="post"><button>Выйти</button></form>
+${cabinetCss}
+</style></head><body class="fl-page"><main class="fl-shell">${cabinetBrand()}${cabinetNav(role,"/cabinet/orders")}<h1>Заказы Flowera</h1><form action="/cabinet/logout" method="post"><button>Выйти</button></form>
 <section><h2>Дежурство</h2>${duty ? "<p>Смена открыта.</p>" : ""}${shiftControls}</section>
 <button id="browser-notices" type="button" hidden>Включить оповещения браузера</button>
 <p id="browser-notice-status" role="status"></p>
