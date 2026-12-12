@@ -333,8 +333,8 @@ def main():
         child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
     if mode == "launch-audit":
-        require(expected == "d4ej74tbmjpjrritunep" and current.get("description") == "Flowera orders 49033084571"
-                and gateway_mode == "protected", "Only the closed version verified by control run 49033084571 may be audited.")
+        require(expected == "d4eqseflc16255ut4gtc" and current.get("description") == "Flowera orders 49040254529"
+                and gateway_mode == "protected", "Only the closed version verified by control run 49040254529 may be audited.")
         environment = current.get("environment", {})
         require("FLOWERA_ORDER_CONTROL_OWNER_PIN" not in environment and "FLOWERA_ORDER_CATALOG_URL" not in environment,
                 "Unexpected control overrides in final version.")
