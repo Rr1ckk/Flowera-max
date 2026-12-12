@@ -29,7 +29,7 @@ source = source.replace(old, """const query=q=>driver.tableClient.withSession(s=
  const {routeOrders}=await import('./orders-entry.mjs');
  return await routeOrders({event,driver,baseStore,origin,tokenOf,route,reply,redirect,cookie});""")
 files["index.js"] = source.encode()
-for name in ("orders-entry.mjs", "order-service.mjs", "cloud-orders.mjs", "ydb-orders.mjs",
+for name in ("orders-entry.mjs", "cloud-cabinet-ui.mjs", "order-service.mjs", "cloud-orders.mjs", "ydb-orders.mjs",
              "ydb-staff.mjs", "password-auth.mjs", "cloud-staff-page.mjs", "cloud-founder-setup.mjs", "finance-page.mjs", "finance-core.mjs", "access-policy.mjs", "ydb-finance.mjs", "max-order-inbox.mjs", "max-tls.mjs", "max-russiantrustedca.pem"):
     files[name] = (root / "scripts" / name).read_bytes()
 
