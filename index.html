@@ -1606,7 +1606,7 @@ async function requestDirectOrder(payload,request=fetch){
  try{
   const response=await request(DIRECT_ORDER_ENDPOINT,{method:"POST",mode:"cors",credentials:"omit",redirect:"error",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
   const data=await response.json();
-  if(response.ok&&typeof data.number==="string"&&/^FL-[A-Z0-9-]{1,100}$/.test(data.number)&&["received","confirmed","ready","courier","delivered","completed","cancelled"].includes(data.status)&&Number.isSafeInteger(data.total)&&data.total>0)return {kind:"received",number:data.number};
+  if(response.ok&&typeof data.number==="string"&&/^FL-[A-Z0-9-]{1,100}$/.test(data.number)&&["received","confirmed","ready","courier","delivered","completed"].includes(data.status)&&Number.isSafeInteger(data.total)&&data.total>0)return {kind:"received",number:data.number};
   if(response.status===409&&["PRICE_CHANGED","UNAVAILABLE_PRODUCT","OUT_OF_STOCK"].includes(data.error))return {kind:"rejected",code:data.error};
   return {kind:"unknown"};
  }catch{return {kind:"unknown"}}finally{clearTimeout(timer)}
