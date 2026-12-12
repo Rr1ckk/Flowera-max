@@ -372,3 +372,18 @@ test("direct checkout includes card text only when postcard selected",()=>{
  const read=id=>({postcardtext:"С любовью!",method:"Самовывоз"}[id]||"");
  assert.equal(build([],read,id=>id==="postcard").postcardText,"С любовью!");assert.equal(build([],read,()=>false).postcardText,undefined);
 });
+
+test("ambiguous direct checkout retry reuses request key and blocks modified payload",async()=>{
+ const {webcrypto}=await import("node:crypto");
+ const {TextEncoder}=await import("node:util");
+ const data=new Map(),requests=[],messages=[];
+ let payload={items:[{id:"1",quantity:1,price:200000}],phone:"+79000000000"};
+ const button={disabled:false,textContent:"Отправить заявку"};
+ const state={crypto:webcrypto,TextEncoder,sessionStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},DIRECT_PENDING_KEY:"pending",directOrderBusy:false,orderForm:{querySelector:()=>button,querySelectorAll:()=>[button]},buildDirectOrder:()=>payload,directOrderMessage:s=>messages.push(s),saveOrderDraft:()=>{},requestDirectOrder:async p=>{requests.push(p);return {kind:"unknown"}}};
+ vm.runInNewContext(slice("async function submitDirectCheckout(","const ORDER_DRAFT_STORAGE_KEY=")+"\nthis.submit=submitDirectCheckout",state);
+ await state.submit([]);await state.submit([]);
+ assert.equal(requests.length,2);assert.equal(requests[0].key,requests[1].key);
+ assert.equal(button.disabled,false);assert.ok(data.has("pending"));
+ payload={...payload,phone:"+79000000001"};await state.submit([]);
+ assert.equal(requests.length,2);assert.match(messages.at(-1),/Предыдущая заявка/);
+});
