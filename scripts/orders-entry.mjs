@@ -131,7 +131,7 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
       url.search = event.rawQueryString;
     }
     const finance = createYdbFinance({run:createOrderQuery(driver, sdk, {allResults:true})});
-    const response = await createFinancePage({store:finance,origin})(new Request(url,{
+    const response = await createFinancePage({store:finance,origin,role:actor.role})(new Request(url,{
       method, headers:{
         ...(typeof incoming.origin === "string" ? {origin:incoming.origin} : {}),
         ...(typeof incoming["content-type"] === "string" ? {"content-type":incoming["content-type"]} : {})
