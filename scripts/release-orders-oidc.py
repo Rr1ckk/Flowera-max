@@ -126,6 +126,18 @@ def closed_gateway_mode():
     return None
 
 
+def reviewed_founder_control(current, expected, source, baseline_version, gateway_mode):
+    environment = current.get("environment", {})
+    return (expected == "d4e2tq41cqj7gj7suqr3"
+            and current.get("id") == expected
+            and current.get("description") == "Flowera orders founder cabinet 48982440775"
+            and source == baseline_version == "d4e7s3e25j3tutrjcq6b"
+            and gateway_mode == "protected"
+            and bool(re.fullmatch(r"[a-f0-9]{32}:[a-f0-9]{64}", environment.get("FLOWERA_FOUNDER_RECIPIENT_PIN", "")))
+            and "FLOWERA_ORDER_CONTROL_OWNER_PIN" not in environment
+            and "FLOWERA_ORDER_CATALOG_URL" not in environment)
+
+
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
     require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
@@ -361,7 +373,12 @@ def main():
                     or (expected == "d4ehr7btc5ao8l3s255s" and current.get("description") == "Flowera orders founder cabinet 48857547436")
                     or (expected == "d4ec0r5e5c06ohr67i26" and current.get("description") == "Flowera orders founder cabinet 48981234993"))
                 founder_baseline = mode == "founder-stage" and founder_source and source == baseline["version"]
-                require(founder_baseline or (mode == "stage-control" and (restored or orders_release)),
+                # Run 48982440775 rebuilt the exact reviewed baseline and preserved
+                # the existing founder invitation. Preflight 49032336696 confirmed
+                # this immutable version and its protected Gateway.
+                founder_control = mode == "stage-control" and reviewed_founder_control(
+                    current, expected, source, baseline["version"], gateway_mode)
+                require(founder_baseline or founder_control or (mode == "stage-control" and (restored or orders_release)),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
             subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
@@ -373,6 +390,13 @@ def main():
     candidate_settings["secrets"] += [
         {"id": secret_id, "versionId": secret_version, "key": name, "environmentVariable": name} for name in names
     ]
+    if mode == "stage-control" and expected == "d4e2tq41cqj7gj7suqr3":
+        def refs(value):
+            return {tuple(ref.get(key) for key in ("id", "versionId", "key", "environmentVariable"))
+                    for ref in value.get("secrets", [])}
+        require(refs(candidate_settings) == refs(current), "Current founder secret bindings differ; stop for review.")
+        require(candidate_settings.get("environment") == current.get("environment"),
+                "Current founder environment changed; stop for review.")
     if mode != "control-existing":
         with tempfile.TemporaryDirectory() as work:
             package = Path(work) / "orders.zip"
