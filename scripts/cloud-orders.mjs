@@ -129,8 +129,8 @@ function readBody(event, limit) {
   return Buffer.byteLength(body) <= limit ? body : null;
 }
 
-export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOrigin, storefrontOrigin, tokenOf, notifications, rateSecret}) {
-  const submit = createOrderService({catalog, loadCatalog, store});
+export function createCloudOrders({store, staff, catalog, loadCatalog, loadLiveOffers, cabinetOrigin, storefrontOrigin, tokenOf, notifications, rateSecret}) {
+  const submit = createOrderService({catalog, loadCatalog, loadLiveOffers, store});
   async function deliver() {
     if (!notifications?.send) return false;
     const pending = await store.claim();
