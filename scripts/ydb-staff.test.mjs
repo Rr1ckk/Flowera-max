@@ -26,3 +26,23 @@ test('only primary owner can provision separate founder account',async()=>{
  assert.ok(calls[1].q.includes("actor.id='owner'u"));
  await assert.rejects(adapter.create(session,{...input,role:'owner'},{founder:true}),{code:'FORBIDDEN'});
 });
+
+test('founder form preserves same-origin POST and rejects foreign or null origin',async()=>{
+ const {founderSetup}=await import('./cloud-founder-setup.mjs');
+ const origin='https://cabinet.example.invalid';
+ const calls=[];
+ const staff={activateFounder:async(...args)=>calls.push(args)};
+ const get=await founderSetup({method:'GET',origin,incoming:{},staff});
+ assert.equal(get.headers['Referrer-Policy'],'same-origin');
+ assert.match(get.headers['Content-Security-Policy'],/form-action 'self'/);
+ const body=new URLSearchParams({token:'synthetic-fixture',password:'synthetic-password',confirm:'synthetic-password'}).toString();
+ for(const source of ['null','https://other.example.invalid',undefined]){
+   const response=await founderSetup({method:'POST',origin,incoming:{origin:source,'content-type':'application/x-www-form-urlencoded'},body,staff});
+   assert.equal(response.statusCode,403);
+ }
+ assert.equal(calls.length,0);
+ const response=await founderSetup({method:'POST',origin,incoming:{origin,'content-type':'application/x-www-form-urlencoded'},body,staff});
+ assert.equal(response.statusCode,303);
+ assert.equal(response.headers.Location,'/cabinet');
+ assert.equal(calls.length,1);
+});
