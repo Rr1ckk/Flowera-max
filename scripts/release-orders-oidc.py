@@ -78,7 +78,8 @@ def smoke(orders, closed=False):
         probes += [("/cabinet/orders", "GET", {}, 303), ("/api/orders", "POST", {}, 403),
                    ("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 204)]
     if closed:
-        probes += [("/api/orders", "GET", {}, 404), ("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 404),
+        probes += [("/api/orders", "GET", {}, 404), ("/api/orders", "OPTIONS", {}, 404),
+                   ("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 404),
                    ("/api/orders", "POST", {}, 404), ("/cabinet/orders", "GET", {}, 404),
                    ("/cabinet/orders", "POST", {}, 404)]
     for path, method, headers, expected in probes:
