@@ -68,12 +68,12 @@ function orderPage(rows, florists, actor, duty, stock, nonce) {
       ["Телефон", contact.phone], ["Имя", contact.customer], ["Получение", contact.method],
       ["Адрес", contact.address], ["Получатель", contact.recipient], ["Телефон получателя", contact.recipientphone],
       ["Пожелания по времени", [contact.date, contact.time].filter(Boolean).join(" ")],
-      ["Комментарий", contact.comment], ["Сюрприз", contact.surprise ? "Да" : ""], ["Открытка", contact.postcard ? "Да" : ""]
+      ["Комментарий", contact.comment], ["Сюрприз", contact.surprise ? "Да" : ""], ["Открытка", contact.postcard ? "Да" : ""], ["Текст открытки", contact.postcardText]
     ];
     return `<article><h2>FL-${escape(row.order_id.toUpperCase())}</h2>
       <p>${escape(statuses[row.status])}${isFlorist ? "" : " · " + escape(money(row.total))}${isFlorist || row.notified ? "" : " · Уведомление ожидает отправки"}</p>
       <ul>${items.map(item => `<li>${escape(item.name)} × ${item.quantity}${isFlorist ? "" : " · " + escape(money(item.price * item.quantity))}</li>`).join("")}</ul>
-      <dl>${fields.filter(([label,value]) => value && (!isFlorist || label === "Пожелания по времени")).map(([label,value]) => `<dt>${label}</dt><dd>${escape(value)}</dd>`).join("")}</dl>
+      <dl>${fields.filter(([label,value]) => value && (!isFlorist || label === "Пожелания по времени" || label === "Текст открытки")).map(([label,value]) => `<dt>${label}</dt><dd>${escape(value)}</dd>`).join("")}</dl>
       <p>${row.status === "received" ? "Оплата после подтверждения." : row.status === "confirmed" && !isFlorist ? "Свяжитесь с покупателем и согласуйте оплату." : ""}</p>
       ${assignment}
       ${buttons ? `<form method="post" action="/cabinet/orders">
