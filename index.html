@@ -1188,6 +1188,33 @@ button{appearance:none;-webkit-appearance:none}
 #postcard-tools #card-status:empty{display:none}
 @media(prefers-color-scheme:dark){#postcard-tools{background:#2d3630!important;color:#efe8d8!important;border-color:#586d5b}#postcard-tools .postcard-intro small{color:#c9d5c5}#postcard-tools #card-generate{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}}
 </style>
+<style id="flowera-finish-compact">
+#resultscreen #sendresult{max-width:440px;margin:0 auto!important;padding:12px 8px 16px!important;text-align:center;background:transparent!important}
+#resultscreen #sendresult .result-flower{width:56px;height:60px;margin:0 auto 9px;color:#5e8c6a!important}
+#resultscreen #sendresult h2{font-size:26px!important;line-height:1.15!important;margin:0 0 8px;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#resultscreen #sendresult .result-lead{font-size:15px!important;line-height:1.45!important;margin:0 0 18px;color:#526354!important;-webkit-text-fill-color:#526354!important}
+#resultscreen #sendresult .primary{min-height:52px!important;width:100%;border:0!important;background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important;box-shadow:none!important;margin:0!important;font-size:16px!important}
+#resultscreen #sendresult .hidden{display:none!important}
+#resultscreen #maxorderhint{margin:9px 0 12px!important;font-size:13px!important;line-height:1.45!important}
+#resultscreen #maxorderstatus:not(.hidden){padding:10px;border-radius:12px;background:#efe8d8;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#resultscreen #sendresult .finish-call{display:block;padding:12px 0;color:#526354!important;-webkit-text-fill-color:#526354!important;font-size:14px!important;font-weight:650;text-decoration:underline}
+#resultscreen #sendresult .result-preview{padding:0 12px;margin:9px 0 6px;text-align:left;background:transparent!important;border:1px solid #d8cbb8!important;border-radius:12px!important;color:#253326!important}
+#resultscreen #sendresult .result-preview summary{padding:12px 0;font-size:14px!important;cursor:pointer}
+#resultscreen #sendresult .result-preview label{font-size:12px!important}
+#resultscreen #sendresult .result-preview textarea{min-height:120px!important;font-size:13px!important}
+#resultscreen #sendresult .result-preview .secondary,#resultscreen #sendresult .result-preview .result-chat{font-size:13px!important;min-height:44px!important;border-radius:12px!important}
+#resultscreen #sendresult .finish-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 20px;margin-top:9px}
+#resultscreen #sendresult .finish-links button{min-height:44px;padding:6px 0;background:transparent!important;border:0!important;color:#526354!important;-webkit-text-fill-color:#526354!important;box-shadow:none!important;text-decoration:underline;font-size:13px!important}
+#resultscreen #sendresult .finish-caption{font-size:12px!important;line-height:1.45;color:#526354!important;-webkit-text-fill-color:#526354!important;margin:5px 0 0}
+@media(prefers-color-scheme:dark){
+#resultscreen #sendresult h2{color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}
+#resultscreen #sendresult .result-flower{color:#a4bba2!important}
+#resultscreen #sendresult .result-lead,#resultscreen #sendresult .finish-call,#resultscreen #sendresult .finish-links button,#resultscreen #sendresult .finish-caption{color:#c9d5c5!important;-webkit-text-fill-color:#c9d5c5!important}
+#resultscreen #sendresult .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#resultscreen #sendresult .result-preview{color:#e3ebdf!important;border-color:#586d5b!important}
+#resultscreen #maxorderstatus:not(.hidden){background:#2d3630;color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}
+}
+</style>
 </head>
 <body>
 <header id="homeheader">
@@ -1351,20 +1378,16 @@ button{appearance:none;-webkit-appearance:none}
   <div class="screen-heading"><button class="screen-back" type="button" aria-label="Изменить заявку" onclick="showSection('checkout')"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="21.5" fill="#FFFAF2" stroke="#D8CBB8"/><g transform="translate(10 10)" fill="none" stroke="#253326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></g></svg></button><h2>Ваша заявка</h2><span></span></div>
   <div id="sendresult" class="hidden">
    <div class="result-flower"><svg viewBox="0 0 94 98" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M45 37C18 40 14 12 33 12c12 0 15 13 12 25 6-29 31-31 34-13 3 14-13 19-28 15 24 4 29 28 11 31-13 3-17-12-17-27-1 23-25 34-32 19-6-13 12-23 32-19Z"/><path d="M46 47c-6 14-7 29-1 44m-4-13c-11-3-18-13-24-11 0 8 12 15 24 11Zm2 9c10-1 16-11 22-10-1 8-10 13-22 10Z"/><circle cx="46" cy="40" r="5"/></svg></div>
-   <h2>До цветов — один шаг!</h2>
-   <p class="result-lead">Заявка готова.</p>
-   <p class="note">Отправьте её нам в MAX, а дальше — наша забота. Менеджер подтвердит наличие, цену и детали заказа.</p>
-   <p id="maxorderhint" class="note">Скопируйте заявку и отправьте её в чат Flowera в MAX.</p>
-   <button id="shareordermax" class="primary hidden" type="button">Передать заявку в MAX</button>
+   <h2>Остался один шаг</h2>
+   <p class="result-lead">Заявка готова, но ещё не отправлена.</p>
+   <button class="primary" id="copyopenmax" type="button">Отправить через MAX</button>
+   <button id="shareordermax" class="primary hidden" type="button">Отправить через MAX</button>
+   <p id="maxorderhint" class="note">Скопируем заявку и откроем чат Flowera. Вставьте её и нажмите «Отправить».</p>
    <p id="maxorderstatus" class="note hidden" role="status" aria-live="polite"></p>
-   <details class="result-preview"><summary>Посмотреть текст заявки</summary><textarea id="ordertext" readonly aria-label="Текст подготовленной заявки"></textarea></details>
-   <button class="primary" id="copyopenmax" type="button">Скопировать и открыть MAX</button>
-   <button class="secondary" id="copybtn" type="button">Только скопировать заявку</button>
-   <a class="result-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera в MAX</a>
-   <a class="result-chat" href="tel:+79050351489">Нет MAX? Позвонить в Flowera</a>
-   <button id="editorder" class="secondary" type="button">Изменить данные заявки</button>
-   <button class="secondary" type="button" onclick="showSection('catalog')">Вернуться к букетам</button>
-   <p class="note">Корзина сохранится. Можно выбрать ещё букеты, а затем снова открыть корзину.</p>
+   <a class="finish-call" href="tel:+79050351489">Нет MAX? Позвонить в Flowera</a>
+   <details class="result-preview" id="orderalternatives"><summary>Другие способы отправки</summary><label for="ordertext">Текст заявки</label><textarea id="ordertext" readonly aria-label="Текст подготовленной заявки"></textarea><button class="secondary" id="copybtn" type="button">Скопировать текст</button><a class="result-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera</a></details>
+   <div class="finish-links"><button id="editorder" type="button">Изменить данные</button><button type="button" onclick="showSection('catalog')">К букетам</button></div>
+   <p class="finish-caption">Менеджер подтвердит наличие и цену. Оплата пока не нужна.</p>
   </div>
  </section>
  <section class="panel" id="about">
@@ -1654,7 +1677,7 @@ orderForm.addEventListener("submit",e=>{
  if(field("postcard").checked&&value("postcardtext"))lines.push("Текст открытки: "+value("postcardtext"));
  if(value("comment"))lines.push("Комментарий: "+value("comment"));
  if(lines.join("\n").length>4000){toast("Заявка слишком длинная для MAX. Сократите комментарий или разделите заказ.");return;}
- saveOrderDraft();field("ordertext").value=lines.join("\n");setMaxOrderStatus("");syncMaxOrderActions();orderForm.classList.add("hidden");field("sendresult").classList.remove("hidden");showSection("resultscreen");
+ saveOrderDraft();field("ordertext").value=lines.join("\n");field("orderalternatives").open=false;setMaxOrderStatus("");syncMaxOrderActions();orderForm.classList.add("hidden");field("sendresult").classList.remove("hidden");showSection("resultscreen");
 });
 async function copyOrderText(){
  const t=field("ordertext");if(!t.value)return false;
@@ -1684,7 +1707,7 @@ function syncMaxOrderActions(){
  const enabled=canShareOrderInMax(window.WebApp);
  field("shareordermax").classList.toggle("hidden",!enabled);
  field("copyopenmax").classList.toggle("hidden",enabled);
- field("maxorderhint").textContent=enabled?"Нажмите «Передать заявку в MAX», выберите только чат Flowera и подтвердите отправку. В заявке есть персональные данные.":"Нажмите «Скопировать и открыть MAX», вставьте заявку в чат Flowera и отправьте. Без MAX можно позвонить.";
+ field("maxorderhint").textContent=enabled?"Выберите только чат Flowera и подтвердите отправку. В заявке есть ваши контактные данные.":"Скопируем заявку и откроем чат Flowera. Вставьте её и нажмите «Отправить».";
 }
 function setMaxOrderStatus(message){
  const status=field("maxorderstatus");status.textContent=message;status.classList.toggle("hidden",!message);
@@ -1697,6 +1720,7 @@ field("shareordermax").addEventListener("click",async()=>{
  const bridge=window.WebApp;
  if(!text.trim()||button.disabled)return;
  if(!canShareOrderInMax(bridge)){
+  field("orderalternatives").open=true;
   setMaxOrderStatus("Не удалось передать заявку. Скопируйте её и откройте чат Flowera.");
   return;
  }
@@ -1706,8 +1730,9 @@ field("shareordermax").addEventListener("click",async()=>{
   const result=await bridge.shareMaxContent({text});
   if(result?.status==="shared")setMaxOrderStatus("Текст передан в выбранный чат. Проверьте, что это чат Flowera. Подтверждение заказа даст менеджер.");
   else if(result?.status==="cancelled")setMaxOrderStatus("Ничего страшного. Заявка и корзина сохранены.");
-  else setMaxOrderStatus("Проверьте результат в MAX. При необходимости воспользуйтесь копированием заявки.");
+  else {field("orderalternatives").open=true;setMaxOrderStatus("Проверьте результат в MAX. При необходимости воспользуйтесь копированием заявки.");}
  }catch(error){
+  field("orderalternatives").open=true;
   const code=error?.error?.code??error?.code;
   const diagnostic=typeof code==="string"&&/^client\.[a-z0-9_.-]{1,100}$/i.test(code)?" (код: "+code+")":"";
   if(code==="client.web_app_max_share.too_large_text"){
