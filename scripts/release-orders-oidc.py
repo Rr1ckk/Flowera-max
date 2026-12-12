@@ -96,6 +96,24 @@ def smoke(orders, closed=False):
     return True
 
 
+def check_closed_gateway(layout):
+    if layout == "legacy":
+        return smoke(False, closed=True)
+    if layout == "protected":
+        from release_founder_gateway import public_checks
+        return public_checks(ORIGIN, opener)
+    return False
+
+
+def closed_gateway_mode():
+    # Accept only complete, known closed-intake layouts. Keep the same
+    # layout for all post-mutation checks, never fall back to a weaker one.
+    for layout in ("protected", "legacy"):
+        if check_closed_gateway(layout):
+            return layout
+    return None
+
+
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
     require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
@@ -169,16 +187,13 @@ def main():
         print("Rollback confirmed:", restored)
         return
 
-    if mode == "founder-status" or (mode == "founder-stage" and expected in {"d4e7eg7its8d6lk6ue26", "d4efi9bf197djrga5eqk", "d4ehr7btc5ao8l3s255s", "d4ec0r5e5c06ohr67i26"}):
-        for method in ("GET", "POST", "OPTIONS"):
-            try:
-                opener.open(urllib.request.Request(ORIGIN + "/api/orders", method=method), timeout=10).close()
-            except urllib.error.HTTPError as error:
-                require(error.code == 404, "Public order status was unexpected.")
-            else:
-                raise SystemExit("Public order route was unexpectedly available.")
-    else:
-        require(smoke(False, closed=True), "Public order routes are not closed.")
+    gateway_mode = closed_gateway_mode()
+    require(gateway_mode is not None, "Public order intake or protected cabinet routes did not match.")
+    print("Closed intake; Gateway layout:", gateway_mode)
+
+    def closed_smoke():
+        return check_closed_gateway(gateway_mode)
+
     try:
         with opener.open("https://functions.yandexcloud.net/" + FID, timeout=10):
             raise SystemExit("Anonymous direct invocation was not denied.")
@@ -203,7 +218,7 @@ def main():
         from audit_orders_tags import remove_test_copy_tag
 
         remove_test_copy_tag(token, expected, cloud, request, latest)
-        require(smoke(False, closed=True), "Public route verification failed after test tag removal.")
+        require(closed_smoke(), "Public route verification failed after test tag removal.")
         return
     secret_id, secret_version = os.environ["LOCKBOX_ID"], os.environ["LOCKBOX_VERSION"]
     require(all(re.fullmatch(ID, value) for value in (secret_id, secret_version)), "Both GitHub Variables must contain valid Lockbox IDs.")
@@ -266,7 +281,7 @@ def main():
         from max_cloud_diagnostic import run_diagnostic
 
         run_diagnostic(token, secret_id, secret_version, request, opener)
-        require(latest().get("id") == expected and smoke(False, closed=True),
+        require(latest().get("id") == expected and closed_smoke(),
                 "Working cabinet post-check did not match its baseline.")
         return
     if mode == "max-diagnose":
@@ -300,12 +315,12 @@ def main():
     if mode == "finance-schema":
         result = subprocess.run(["node", "scripts/create-finance-schema.mjs"], env=child_env, timeout=100)
         require(result.returncode == 0, "Closed finance schema could not be prepared.")
-        require(latest().get("id") == expected and smoke(False, closed=True), "Cabinet or closed routes changed.")
+        require(latest().get("id") == expected and closed_smoke(), "Cabinet or closed routes changed.")
         return
     if mode == "migrate":
         result = subprocess.run(["node", "scripts/migrate-orders-ydb.mjs"], env=child_env, timeout=180)
         require(result.returncode == 0, "Orders schema migration incomplete. Inspect the reported table and status.")
-        require(smoke(False, closed=True), "Public order routes changed during migration.")
+        require(closed_smoke(), "Public order routes changed during migration.")
         return
     if mode != "control-existing":
         digest = os.environ["BASELINE_SHA256"]
@@ -501,7 +516,7 @@ def main():
             # The existing tagged version may use stale credentials. New launches probe the
             # current function privately and wait for its order route before sending a request.
             invocation_tag = control_tag if existing_control else None
-            require(smoke(False, closed=True), "Cabinet or closed routes failed after control deployment.")
+            require(closed_smoke(), "Cabinet or closed routes failed after control deployment.")
             if recipients and not existing_control:
                 wait_for_owner_control(salt)
             require(wait_for_orders(invocation_tag), "The control version did not serve its private cabinet route.")
@@ -523,12 +538,12 @@ def main():
             require(control_db("clean"), "Synthetic fixture cleanup failed.")
             require(latest().get("id") == (control_version or expected), "Concurrent release detected after control order.")
             if mode == "control-existing":
-                require(smoke(False, closed=True), "Public routes changed during private control.")
+                require(closed_smoke(), "Public routes changed during private control.")
                 print("Private control completed on the existing version; working version preserved.")
                 return
             new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
             print("Final closed cabinet version:", new)
-            require(smoke(False, closed=True) and wait_for_orders(),
+            require(closed_smoke() and wait_for_orders(),
                     "Final cabinet or closed routes failed verification.")
             print("Closed release verified. The deployment identity no longer needs temporary YDB access.")
             return
@@ -536,7 +551,7 @@ def main():
             live = latest().get("id")
             if live in {control_version, new} and live:
                 restored = create(settings(current), {"versionId": expected, "description": "Flowera orders control rollback"})
-                require(smoke(False, closed=True), "Rollback created, cabinet health unconfirmed.")
+                require(closed_smoke(), "Rollback created, cabinet health unconfirmed.")
                 print("Closed cabinet restored as:", restored)
             if live == expected or live in {control_version, new}:
                 if not control_db("clean"):
@@ -546,7 +561,7 @@ def main():
     new = create(candidate_settings, {"content": content, "description": "Flowera orders " + os.environ["GITHUB_RUN_ID"]})
     print("Created cabinet version:", new)
     for _ in range(5):
-        if smoke(False, closed=True):
+        if closed_smoke():
             print("Server staged; public order routes remain closed. Run the private control test before exposing the Gateway route.")
             return
         time.sleep(4)
