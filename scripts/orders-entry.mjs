@@ -68,6 +68,7 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   const rateSecret = process.env.FLOWERA_ORDER_RATE_SECRET;
   const orders = createCloudOrders({
     store, staff, loadCatalog, cabinetOrigin:origin,
+    trustFlorist:process.env.FLOWERA_TRUST_FLORIST === "true",
     storefrontOrigin:process.env.FLOWERA_STOREFRONT_ORIGIN || "https://rr1ckk.github.io", tokenOf, notifications,
     rateSecret:rateSecret?.length >= 32 ? rateSecret : null
   });
