@@ -45,7 +45,7 @@ export function createYdbOrders(run) {
     },
     async create({key: id, fingerprint, contact, items, total}) {
       const floristDetails = JSON.stringify({
-        contact: {date: contact.date, time: contact.time},
+        contact: {date: contact.date, time: contact.time, ...(contact.postcardText?{postcardText:contact.postcardText}:{})},
         items: items.map(({id, name, quantity}) => ({id, name, quantity}))
       });
       const values = {id, fingerprint, details: JSON.stringify({contact, items}), floristDetails, total, count: items.length};

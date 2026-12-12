@@ -285,3 +285,23 @@ test("randomizer remains inside picker and does not invent availability",()=>{
  assert.match(script,/Из каталога, в пределах вашего бюджета\. Наличие уточним/);
  assert.match(script,/fateSeen=\[\];fateId=null;renderPicker\(\)/);
 });
+
+test("postcard options use local phrases and keep sensitive occasions respectful",()=>{
+ const options=vm.runInNewContext(slice("const CARD_LINES=","let cardLast=")+"\npostcardOptions");
+ const combinations=new Set();
+ for(const who of ["any","love","mother","friend","colleague"])for(const event of ["any","birthday","love","thanks","sorry"])for(const tone of ["soft","fun"]){
+  const pool=options(who,event,tone);assert.ok(pool.length>0);for(const text of pool){assert.ok(text.length<=300);combinations.add(text);}
+ }
+ assert.ok(combinations.size>=300);
+ assert.deepEqual(Array.from(options("love","sorry","fun")),Array.from(options("love","sorry","soft")));
+ assert.deepEqual(Array.from(options("colleague","birthday","fun")),Array.from(options("colleague","birthday","soft")));
+ assert.equal(options("unknown","any","soft").length,0);
+});
+test("postcard is optional, editable and distinct from delivery note",()=>{
+ assert.match(html,/id="postcard-tools" class="hidden"/);
+ assert.match(html,/id="postcardtext" maxlength="300"/);
+ assert.match(script,/if\(field\("postcard"\).checked&&value\("postcardtext"\)\)lines.push\("Текст открытки: "/);
+ assert.match(script,/lines.join\("\\n"\).length>4000/);
+});
+
+import "./postcard-words.test.mjs";

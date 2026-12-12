@@ -61,6 +61,7 @@ export function createOrderService({catalog, loadCatalog, store, clock = () => n
       recipientphone: phone("recipientphone"), date: text("date", 10), time: text("time", 5),
       comment: text("comment", 1000), surprise: input.surprise === true, postcard: input.postcard === true
     };
+    if(input.postcardText!==undefined){const card=text("postcardText",300);if(card&&!contact.postcard)throw orderError("BAD_REQUEST");if(card)contact.postcardText=card;}
     if (!contact.phone || !["Доставка", "Самовывоз"].includes(method) ||
         (method === "Доставка" && (!contact.address || !contact.recipientphone)) ||
         (contact.date && !/^\d{4}-\d{2}-\d{2}$/.test(contact.date)) ||

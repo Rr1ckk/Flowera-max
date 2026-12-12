@@ -1174,6 +1174,20 @@ button{appearance:none;-webkit-appearance:none}
 #bouquetpicker .fate-card .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
 }
 </style>
+<style id="flowera-postcard-words">
+#postcard-tools{margin:12px 0;padding:14px;background:#fffaf2!important;color:#253326!important;border:1px solid #d8cbb8;border-radius:18px}
+#postcard-tools.hidden{display:none!important}
+#postcard-tools .postcard-intro{display:grid;gap:5px;margin-bottom:12px}
+#postcard-tools .postcard-intro strong{font-family:var(--font-accent);font-size:18px;line-height:1.3}
+#postcard-tools .postcard-intro small{color:#526354}
+#postcard-tools .postcard-picks{display:grid;gap:5px}
+#postcard-tools label{font-size:13px!important}
+#postcard-tools select{min-height:44px!important;margin-bottom:5px}
+#postcard-tools #card-generate{width:100%;min-height:44px!important;margin:8px 0 12px;border-radius:14px!important;background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
+#postcard-tools #postcardtext{min-height:98px;resize:vertical}
+#postcard-tools #card-status:empty{display:none}
+@media(prefers-color-scheme:dark){#postcard-tools{background:#2d3630!important;color:#efe8d8!important;border-color:#586d5b}#postcard-tools .postcard-intro small{color:#c9d5c5}#postcard-tools #card-generate{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}}
+</style>
 </head>
 <body>
 <header id="homeheader">
@@ -1326,7 +1340,8 @@ button{appearance:none;-webkit-appearance:none}
     <label class="toggle-line"><span><strong>Это сюрприз</strong><small>Интригу сохраним</small></span><input id="surprise" type="checkbox"></label>
     <label class="toggle-line"><span><strong>Нужна открытка</strong><small>Цветы скажут многое. Но можно и словами.</small></span><input id="postcard" type="checkbox"></label>
    </div>
-   <label for="comment">Что передать вместе с цветами?</label><textarea id="comment" placeholder="Что написать на открытке или учесть при доставке?"></textarea>
+   <div id="postcard-tools" class="hidden"><div class="postcard-intro"><strong>Цветы вместо тысячи слов.</strong><small>Когда чувства есть, а слова разбежались.</small></div><div class="postcard-picks"><label for="card-who">Для кого?</label><select id="card-who"><option value="any">Близкому человеку</option><option value="love">Любимым</option><option value="mother">Маме</option><option value="friend">Другу / подруге</option><option value="colleague">Коллеге</option></select><label for="card-event">Повод</label><select id="card-event"><option value="any">Просто так</option><option value="birthday">День рождения</option><option value="love">Любовь</option><option value="thanks">Благодарность</option><option value="sorry">Извинение</option></select><label for="card-tone">Стиль</label><select id="card-tone"><option value="soft">Душевно</option><option value="fun">С характером</option></select></div><button type="button" id="card-generate" class="secondary">Подобрать слова ✳</button><label for="postcardtext">Текст открытки (можно изменить)</label><textarea id="postcardtext" maxlength="300" placeholder="Напишите сами или подберите слова выше"></textarea><p class="note" id="card-status" role="status" aria-live="polite"></p></div>
+   <label for="comment">Комментарий к заказу</label><textarea id="comment" placeholder="Что учесть при доставке?"></textarea>
    <p class="note">Дата и время указаны по Ульяновску. Заявка не является подтверждённым заказом: наличие и стоимость согласует менеджер.</p>
    <p class="note">Черновик сохраняется только на этом устройстве. <button id="cleardraft" class="draft-clear" type="button">Очистить данные формы</button></p>
    <div class="checkout-summary"><span>Итого за букеты</span><strong id="checkouttotal">0 ₽</strong></div><button class="primary" type="submit">Подготовить заявку</button>
@@ -1541,9 +1556,47 @@ function toast(s){const t=document.getElementById("toast");t.textContent=s;t.sty
 const ORDER_DRAFT_STORAGE_KEY="flowera_order_draft_v1";
 const orderForm=document.getElementById("orderform");
 const field=id=>document.getElementById(id);
-const orderDraftFields=["customer","phone","method","address","recipient","recipientphone","date","time","surprise","postcard","comment"];
+const orderDraftFields=["customer","phone","method","address","recipient","recipientphone","date","time","surprise","postcard","postcardtext","comment"];
 function saveOrderDraft(){try{const draft={};orderDraftFields.forEach(id=>{const el=field(id);draft[id]=el.type==="checkbox"?el.checked:el.value});localStorage.setItem(ORDER_DRAFT_STORAGE_KEY,JSON.stringify(draft))}catch(error){}}
 function restoreOrderDraft(){try{const raw=localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object"||Array.isArray(draft))return;orderDraftFields.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(draft,id))return;const el=field(id);if(el.type==="checkbox")el.checked=draft[id]===true;else if(typeof draft[id]==="string")el.value=draft[id]})}catch(error){}}
+const CARD_LINES={
+ any:{soft:["Пусть сегодня будет чуть больше радости.","Пусть этот день запомнится чем-то красивым.","Немного красоты для обычного дня.","Пусть эти цветы подарят улыбку.","Пусть хорошее случается чаще."],fun:["У красоты сегодня нет повода. И это прекрасно.","Цветочная терапия. Рецепт не требуется.","Просто так. Повод придумывать не будем.","Официальное уведомление: день стал красивее.","Немного цветов для баланса вселенной."]},
+ birthday:{soft:["С днём рождения! Пусть впереди будет много светлых дней.","С днём рождения! Желаю тепла, радости и вдохновения.","Пусть новый год жизни принесёт приятные перемены.","С днём рождения! Пусть мечты становятся планами.","Желаю моментов, которые хочется запомнить."],fun:["С днём рождения! Пусть сбывается даже то, что пока не придумано.","С днём рождения! Возраст — цифра, красота — факт.","Сегодня можно всё. Даже второй кусочек торта.","Новый год жизни — отличный повод для цветов.","С днём рождения! Пусть счастье не помещается в календарь."]},
+ love:{soft:["Пусть эти цветы скажут о чувствах лучше слов.","Как хорошо, что в жизни есть любовь.","Любовь — в маленьких заботливых деталях.","Пусть тепла и нежности будет ещё больше.","Самые красивые чувства не требуют громких слов."],fun:["Любовь — уже достаточный повод для цветов.","Вместо тысячи сообщений. И ни одного непрочитанного.","У меня тут передозировка нежности. Делюсь.","Цветы — это мой способ сказать: всё серьёзно.","Романтика доставлена. Без лишних объяснений."]},
+ thanks:{soft:["Спасибо за всё хорошее, что есть между нами.","От души благодарю за поддержку и внимание.","Спасибо за доброту, которую так важно замечать.","Пусть тепло возвращается сторицей.","Спасибо за то, что рядом в нужные моменты."],fun:["Спасибо! Слов оказалось мало, пришлось добавить цветы.","Благодарность в цветочном эквиваленте.","Это не просто букет. Это большое спасибо.","Когда обычного «спасибо» недостаточно.","Премия за доброту. Цветами."]},
+ sorry:{soft:["Мне жаль, что так получилось. Хочу извиниться.","Прости меня. Хочу внимательно выслушать и понять.","Мне важно признать свою ошибку. Прости.","Хочу попросить прощения. Без оправданий.","Мне очень жаль. Давай поговорим, когда тебе будет удобно."]}
+};
+const CARD_ENDINGS={
+ any:["С теплом.","С самыми добрыми пожеланиями.","Пусть всё будет хорошо."],
+ love:["Люблю.","Обнимаю сердцем.","С нежностью к тебе."],
+ mother:["Мамочка, обнимаю.","Мам, с любовью.","Спасибо, что ты есть, мам."],
+ friend:["Обнимаю!","Радуюсь нашей дружбе.","С теплом и улыбкой."],
+ colleague:["С уважением.","С наилучшими пожеланиями.","От всей души."]
+};
+function postcardOptions(who,event,tone){
+ if(!Object.hasOwn(CARD_ENDINGS,who)||!Object.hasOwn(CARD_LINES,event))return [];
+ if(event==="love"&&who!=="love")event="any";
+ if(event==="sorry")return CARD_LINES.sorry.soft.slice();
+ const group=CARD_LINES[event],style=tone==="fun"&&who!=="colleague"&&group.fun?"fun":"soft";
+ return [...new Set(group[style].flatMap(line=>CARD_ENDINGS[who].map(end=>line+" "+end)))].filter(s=>s.length<=300);
+}
+let cardLast=null;
+function syncPostcard(){
+ const enabled=field("postcard").checked;field("postcard-tools").classList.toggle("hidden",!enabled);
+ field("postcardtext").disabled=!enabled;
+ const tone=field("card-tone"),sensitive=field("card-event").value==="sorry"||field("card-who").value==="colleague";
+ tone.querySelector('option[value="fun"]').disabled=sensitive;if(sensitive)tone.value="soft";
+ const love=field("card-event").querySelector('option[value="love"]');love.disabled=field("card-who").value!=="love";if(love.disabled&&field("card-event").value==="love")field("card-event").value="any";
+}
+field("card-generate").addEventListener("click",()=>{
+ if(!field("postcard").checked)return;
+ const pool=postcardOptions(field("card-who").value,field("card-event").value,field("card-tone").value);
+ const candidates=pool.filter(s=>s!==cardLast);if(!candidates.length)return;
+ const text=candidates[Math.floor(Math.random()*candidates.length)],target=field("postcardtext");
+ if(target.value.trim()&&target.value!==cardLast&&!window.confirm("Заменить ваш текст новым вариантом?"))return;
+ target.value=text;cardLast=text;field("card-status").textContent="Текст можно изменить. Он попадёт в заявку.";
+ field("card-generate").textContent="Ещё вариант ↻";saveOrderDraft();
+});
 function syncDelivery(){const delivery=field("method").value==="Доставка";field("addresswrap").classList.toggle("hidden",!delivery);field("addresswrap").setAttribute("aria-hidden",String(!delivery));field("address").required=delivery;field("address").disabled=!delivery;field("recipientphone").required=delivery;field("recipientrequired").classList.toggle("hidden",!delivery);field("recipienthelp").classList.toggle("hidden",!delivery);}
 function cityClock(now){
  const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Ulyanovsk",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
@@ -1572,19 +1625,21 @@ function validateOrder(){
 field("address").setAttribute("autocomplete","street-address");
 field("method").setAttribute("aria-controls","addresswrap");
 restoreOrderDraft();
+syncPostcard();
 syncDelivery();
 validateOrder();
-function onDraftChange(){syncDelivery();validateOrder();saveOrderDraft()}
+function onDraftChange(){syncPostcard();syncDelivery();validateOrder();saveOrderDraft()}
 orderForm.addEventListener("input",onDraftChange);
 orderForm.addEventListener("change",onDraftChange);
 orderForm.querySelector('button[type="submit"]').addEventListener("click",validateOrder);
-field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncDelivery();validateOrder();toast("Данные формы очищены")});
+field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();cardLast=null;field("card-status").textContent="";field("card-generate").textContent="Подобрать слова ✳";try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncPostcard();syncDelivery();validateOrder();toast("Данные формы очищены")});
 field("editorder").addEventListener("click",()=>showSection("checkout"));
 orderForm.addEventListener("submit",e=>{
  e.preventDefault();if(catalogState!=="ready"){toast("Сначала загрузите каталог");return;}syncDelivery();validateOrder();if(!orderForm.reportValidity())return;
  const entries=Object.entries(cart).map(([id,q])=>({p:products.find(x=>String(x.id)===String(id)),q})).filter(x=>x.p&&x.q>0);
  if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
  const value=id=>field(id).value.trim();
+ if(field("postcard").checked&&value("postcardtext").length>300){toast("Текст открытки — не больше 300 символов.");return;}
  const method=value("method");
  const date=value("date").split("-").reverse().join(".");
  // Compact, lossless order message: omit redundant prose, never truncate customer data.
@@ -1596,7 +1651,9 @@ orderForm.addEventListener("submit",e=>{
  if(value("recipientphone"))lines.push("Тел. получателя: "+value("recipientphone"));
  if(method==="Доставка")lines.push("Адрес: "+value("address"));
  lines.push("Сюрприз: "+(field("surprise").checked?"да":"нет")+"; открытка: "+(field("postcard").checked?"да":"нет"));
+ if(field("postcard").checked&&value("postcardtext"))lines.push("Текст открытки: "+value("postcardtext"));
  if(value("comment"))lines.push("Комментарий: "+value("comment"));
+ if(lines.join("\n").length>4000){toast("Заявка слишком длинная для MAX. Сократите комментарий или разделите заказ.");return;}
  saveOrderDraft();field("ordertext").value=lines.join("\n");setMaxOrderStatus("");syncMaxOrderActions();orderForm.classList.add("hidden");field("sendresult").classList.remove("hidden");showSection("resultscreen");
 });
 async function copyOrderText(){
