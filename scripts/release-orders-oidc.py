@@ -78,7 +78,7 @@ def smoke(orders, closed=False):
         probes += [("/cabinet/orders", "GET", {}, 303), ("/api/orders", "POST", {}, 403),
                    ("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 204)]
     if closed:
-        probes += [("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 404),
+        probes += [("/api/orders", "GET", {}, 404), ("/api/orders", "OPTIONS", {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}, 404),
                    ("/api/orders", "POST", {}, 404), ("/cabinet/orders", "GET", {}, 404),
                    ("/cabinet/orders", "POST", {}, 404)]
     for path, method, headers, expected in probes:
@@ -101,8 +101,19 @@ def check_closed_gateway(layout):
         return smoke(False, closed=True)
     if layout == "protected":
         from release_founder_gateway import public_checks
-        return public_checks(ORIGIN, opener)
+        return public_checks(ORIGIN, opener) and closed_cors_probe()
     return False
+
+
+def closed_cors_probe():
+    headers = {"Origin": STOREFRONT, "Access-Control-Request-Method": "POST"}
+    try:
+        with opener.open(urllib.request.Request(ORIGIN + "/api/orders", method="OPTIONS", headers=headers), timeout=10):
+            return False
+    except urllib.error.HTTPError as error:
+        return error.code == 404
+    except OSError:
+        return False
 
 
 def closed_gateway_mode():
