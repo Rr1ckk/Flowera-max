@@ -70,7 +70,7 @@ CROSS JOIN (SELECT COUNT(*) AS n FROM $w) AS w CROSS JOIN (SELECT COUNT(*) AS n 
   } else {
     await run(declarations + `
 DELETE FROM flowera_order_notice_receipts WHERE order_id=$id;
-DELETE FROM flowera_order_lines WHERE order_id=$id AND product_id=$product;
+DELETE FROM flowera_order_lines WHERE order_id=$id AND (product_id=$product OR product_id=$workshop);
 DELETE FROM flowera_orders WHERE order_id=$id;
 DELETE FROM flowera_order_stock WHERE product_id=$product;
 `, {id, product, workshop});
