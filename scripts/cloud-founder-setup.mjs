@@ -1,3 +1,4 @@
+import {cabinetDocument,cabinetStyleHash} from "./cloud-cabinet-ui.mjs";
 import {createHash} from "node:crypto";
 
 export const founderSetupPath = "/cabinet/founder-setup";
@@ -7,12 +8,10 @@ const headers = {
   "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"same-origin",
   "X-Robots-Tag":"noindex", "X-Content-Type-Options":"nosniff",
   "Content-Security-Policy":"default-src 'none'; script-src 'sha256-"+scriptHash+
-    "'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    "'; style-src "+cabinetStyleHash+"; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 };
 function page(statusCode,message) {
-  return {statusCode,headers,body:'<!doctype html><html lang="ru"><meta charset="utf-8">'+
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Flowera · первый вход</title>'+
-    '<main><h1>Первый вход в Flowera</h1>'+message+'</main></html>'};
+  return {statusCode,headers,body:cabinetDocument("Первый вход",'<h1>Первый вход в Flowera</h1>'+message)};
 }
 
 export async function founderSetup({method,incoming,origin,body,staff}) {
