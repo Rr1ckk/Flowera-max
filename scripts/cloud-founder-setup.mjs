@@ -4,7 +4,7 @@ export const founderSetupPath = "/cabinet/founder-setup";
 const script = 'const token=location.hash.slice(1);history.replaceState(null,"",location.pathname);if(/^\\d{10}\\.[A-Za-z0-9_-]{43}$/.test(token)){document.querySelector("[name=token]").value=token;document.querySelector("button").disabled=false;}';
 const scriptHash = createHash("sha256").update(script).digest("base64");
 const headers = {
-  "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer",
+  "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"same-origin",
   "X-Robots-Tag":"noindex", "X-Content-Type-Options":"nosniff",
   "Content-Security-Policy":"default-src 'none'; script-src 'sha256-"+scriptHash+
     "'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
