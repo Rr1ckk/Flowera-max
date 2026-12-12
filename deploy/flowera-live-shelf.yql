@@ -22,3 +22,13 @@ CREATE TABLE flowera_live_sales (
     recorded_at Timestamp NOT NULL,
     PRIMARY KEY (sale_id)
 );
+
+-- Bounded base64 JPEG in private YDB; no public bucket or GitHub photo storage.
+CREATE TABLE flowera_live_photos (
+    photo_key Utf8 NOT NULL,
+    session_hash Utf8 NOT NULL,
+    created_by Utf8 NOT NULL,
+    body Utf8 NOT NULL,
+    created_at Timestamp NOT NULL,
+    PRIMARY KEY (photo_key)
+);
