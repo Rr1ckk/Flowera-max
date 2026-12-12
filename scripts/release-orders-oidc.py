@@ -141,6 +141,7 @@ def reviewed_founder_control(current, expected, source, baseline_version, gatewa
 MIXED_RELEASES = {
     "d4ej74tbmjpjrritunep": "Flowera orders 49033084571",
     "d4eqseflc16255ut4gtc": "Flowera orders 49040254529",
+    "d4efofdoa5i6b9phhvue": "Flowera orders 49041889829",
 }
 
 
