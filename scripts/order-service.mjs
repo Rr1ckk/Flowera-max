@@ -34,7 +34,7 @@ export function createOrderService({catalog, loadCatalog, store, trustFlorist=fa
     }
     let trust=null;
     if(input.trust!==undefined){
-      if(!trustFlorist||input.items.length||!input.trust||!trustBudgets.includes(input.trust.budget)||!Object.hasOwn(trustMoods,input.trust.mood))throw orderError("BAD_REQUEST");
+      if(!trustFlorist||input.items.length||!input.trust||typeof input.trust!=="object"||Array.isArray(input.trust)||!trustBudgets.includes(input.trust.budget)||typeof input.trust.mood!=="string"||!Object.hasOwn(trustMoods,input.trust.mood))throw orderError("BAD_REQUEST");
       trust={budget:input.trust.budget,mood:trustMoods[input.trust.mood]};
     }else if(!input.items.length)throw orderError("BAD_REQUEST");
     const ids = new Set();
