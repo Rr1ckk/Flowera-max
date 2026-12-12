@@ -30,7 +30,9 @@ WHERE s.session_hash=$session AND s.expires_at>CurrentUtcTimestamp()
   AND a.role IN ('owner'u,'manager'u,'florist'u)`;
 
 // run executes the complete statement in one serializable read-write transaction.
-export function createYdbOrders(run) {
+// Ready shelf IDs and isolated control IDs are server-reserved namespaces.
+export const requiresReadyStock = id => /^(?:9[0-9]{18}|99[0-9]{18})$/.test(String(id));
+export function createYdbOrders(run, {madeToOrder=false} = {}) {
   function execute(sql, values) {
     const declarations = Object.entries(values).map(([key, value]) =>
       `DECLARE $${key} AS ${typeof value === "number" ? "Uint64" : "Utf8"};`).join("\n");
@@ -48,11 +50,13 @@ export function createYdbOrders(run) {
         contact: {date: contact.date, time: contact.time, ...(contact.postcardText?{postcardText:contact.postcardText}:{})},
         items: items.map(({id, name, quantity}) => ({id, name, quantity}))
       });
-      const values = {id, fingerprint, details: JSON.stringify({contact, items}), floristDetails, total, count: items.length};
+      const reservationCount = items.filter(item => !madeToOrder || requiresReadyStock(item.id)).length;
+      const values = {id, fingerprint, details: JSON.stringify({contact, items}), floristDetails, total, count: reservationCount};
       const requested = items.map((item, i) => {
         values["product" + i] = item.id;
         values["quantity" + i] = item.quantity;
-        return `AsStruct($product${i} AS product_id,$quantity${i} AS quantity)`;
+        values["reserve" + i] = !madeToOrder || requiresReadyStock(item.id) ? 1 : 0;
+        return `AsStruct($product${i} AS product_id,$quantity${i} AS quantity,$reserve${i} AS reserve)`;
       }).join(",");
       const rows = await execute(`
 $requested=AsList(${requested});
@@ -62,7 +66,7 @@ $duty=SELECT d.employee_id AS employee_id,d.slot AS slot FROM flowera_order_duty
 $prior=SELECT order_id,fingerprint,status,total FROM flowera_orders WHERE order_id=$id;
 $stock=SELECT s.product_id AS product_id,s.available AS available,r.quantity AS quantity
   FROM AS_TABLE($requested) AS r INNER JOIN flowera_order_stock AS s ON r.product_id=s.product_id
-  WHERE s.available>=r.quantity;
+  WHERE r.reserve=1ul AND s.available>=r.quantity;
 $ready=SELECT $id AS order_id,$fingerprint AS fingerprint,'received'u AS status,$total AS total
   FROM (SELECT COUNT(*) AS n FROM $stock) AS stock CROSS JOIN (SELECT COUNT(*) AS n FROM $prior) AS prior
   WHERE stock.n=$count AND prior.n=0ul;
