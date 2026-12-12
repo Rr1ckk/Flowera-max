@@ -3,6 +3,7 @@ import {createHash} from "node:crypto";
 export const orderKey = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const orderError = code => Object.assign(new Error(code), {code});
 export const digestOrder = value => createHash("sha256").update(value).digest("hex");
+const liveId = /^9[0-9]{18}$/;
 const phonePattern = /^\+?\d{10,15}$/;
 
 function catalogOffers(catalog) {
@@ -11,7 +12,7 @@ function catalogOffers(catalog) {
   for (const product of catalog.products) {
     const id = String(product?.productId);
     const price = Math.round(Number(product?.floweraPrice) * 100);
-    if (/^\d{1,20}$/.test(id) && !offers.has(id) && !hidden.has(id) &&
+    if (/^\d{1,20}$/.test(id) && !liveId.test(id) && !offers.has(id) && !hidden.has(id) &&
         product.isActive === true && product.isArchived !== true &&
         product.reviewStatus === "price_approved" && typeof product.name === "string" &&
         product.name.trim() && Number.isSafeInteger(price) && price > 0 &&
@@ -23,7 +24,7 @@ function catalogOffers(catalog) {
   return offers;
 }
 
-export function createOrderService({catalog, loadCatalog, store, clock = () => new Date()}) {
+export function createOrderService({catalog, loadCatalog, loadLiveOffers, store, clock = () => new Date()}) {
   const fixedOffers = catalog && catalogOffers(catalog);
   return async function submit(input) {
     if (!input || typeof input.key !== "string" || !orderKey.test(input.key) ||
@@ -80,7 +81,12 @@ export function createOrderService({catalog, loadCatalog, store, clock = () => n
         throw orderError("BAD_REQUEST");
       }
     }
-    const offers = fixedOffers ?? catalogOffers(await loadCatalog());
+    const offers = new Map(fixedOffers ?? catalogOffers(await loadCatalog()));
+    if(requested.some(line=>liveId.test(line.id))&&loadLiveOffers){
+      for(const offer of await loadLiveOffers()){
+        if(typeof offer.id==="string"&&liveId.test(offer.id)&&typeof offer.name==="string"&&offer.name.trim()&&Number.isSafeInteger(offer.price)&&offer.price>0&&Number(offer.available)>0)offers.set(offer.id,{id:offer.id,name:offer.name,price:offer.price});
+      }
+    }
     const items = requested.map(line => {
       const product = offers.get(line.id);
       if (!product) throw orderError("UNAVAILABLE_PRODUCT");
