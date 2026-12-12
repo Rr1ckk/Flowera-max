@@ -1,0 +1,24 @@
+-- Candidate migration: apply only after review in a closed test environment.
+-- The existing flowera_order_stock is the sole quantity source.
+CREATE TABLE flowera_live_bouquets (
+    product_id Utf8 NOT NULL,
+    publish_key Utf8 NOT NULL,
+    name Utf8 NOT NULL,
+    price Uint64 NOT NULL,
+    initial_quantity Uint64 NOT NULL,
+    photo_key Utf8 NOT NULL,
+    state Utf8 NOT NULL,
+    created_by Utf8 NOT NULL,
+    created_at Timestamp NOT NULL,
+    updated_at Timestamp NOT NULL,
+    PRIMARY KEY (product_id)
+);
+
+CREATE TABLE flowera_live_sales (
+    sale_id Utf8 NOT NULL,
+    product_id Utf8 NOT NULL,
+    quantity Uint64 NOT NULL,
+    recorded_by Utf8 NOT NULL,
+    recorded_at Timestamp NOT NULL,
+    PRIMARY KEY (sale_id)
+);
