@@ -259,3 +259,50 @@ test("browser order has combined copy and chat navigation, no false submission, 
  assert.match(script,/window\.location\.assign\("https:\/\/max\.ru\/id732811954585_bot"\)/);
  assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
 });
+
+test("checkout makes direct order primary, and leaves nonessential details optional",()=>{
+ const screen=html.slice(html.indexOf('<section id="checkout"'),html.indexOf('<section id="resultscreen"'));
+ assert.match(script,/onclick="quickCheckout\(detailProductId\)">Заказать/);
+ assert.match(screen,/id="customer"[^>]*autocomplete="name" placeholder=/);
+ assert.match(screen,/id="date" type="date"><\/div>/);
+ assert.match(screen,/id="time" type="time"><\/div>/);
+ assert.match(screen,/<details class="checkout-extras">/);
+ assert.match(script,/const DIRECT_ORDER_ENABLED=false/);
+});
+test("direct order payload sends integer kopecks, sorted IDs and only relevant address",()=>{
+ const build=vm.runInNewContext(slice("function buildDirectOrder(","async function requestDirectOrder(")+"\nbuildDirectOrder");
+ const data=build([{p:{id:2,price:1234.56},q:2},{p:{id:1,price:2000},q:1}],id=>({method:"Самовывоз",address:"private address",phone:" +79000000000 "}[id]||""),id=>id==="postcard");
+ assert.deepEqual(JSON.parse(JSON.stringify(data.items)),[{id:"1",quantity:1,price:200000},{id:"2",quantity:2,price:123456}]);
+ assert.equal(data.address,"");assert.equal(data.phone,"+79000000000");assert.equal(data.postcard,true);
+});
+test("direct transport requires a valid receipt; ambiguous failures do not signal acceptance",async()=>{
+ const send=vm.runInNewContext(slice("const DIRECT_ORDER_ENDPOINT=","function directOrderMessage(")+"\nrequestDirectOrder",{AbortController,setTimeout,clearTimeout});
+ const payload={key:"same-key"};
+ const call=(status,data)=>send(payload,async(url,options)=>{
+  assert.match(url,/\/api\/orders$/);assert.equal(options.credentials,"omit");assert.equal(JSON.parse(options.body).key,"same-key");
+  return {status,ok:status===200,json:async()=>data};
+ });
+ assert.equal((await call(200,{number:"FL-ABC",status:"received",total:10000})).kind,"received");
+ assert.equal((await call(200,{status:"received"})).kind,"unknown");
+ assert.equal((await call(503,{})).kind,"unknown");
+ assert.equal((await call(409,{error:"KEY_CONFLICT"})).kind,"unknown");
+ assert.equal((await call(409,{error:"PRICE_CHANGED"})).kind,"rejected");
+ assert.equal((await send(payload,async()=>{throw Error("offline")})).kind,"unknown");
+});
+
+test("pickup hides recipient fields and never sends old delivery contacts",()=>{
+ const build=vm.runInNewContext(slice("function buildDirectOrder(","async function requestDirectOrder(")+"\nbuildDirectOrder");
+ const values={method:"Самовывоз",address:"old",recipient:"old name",recipientphone:"+79000000000"};
+ const data=build([{p:{id:1,price:1000},q:1}],id=>values[id]||"",()=>false);
+ assert.equal(data.recipient,"");assert.equal(data.recipientphone,"");assert.equal(data.address,"");
+ assert.match(script,/field\("recipientwrap"\)\.classList\.toggle\("hidden",!delivery\)/);
+ assert.match(script,/field\("recipientphone"\)\.disabled=!delivery/);
+});
+test("own number shortcut copies validated phone and respects delivery",()=>{
+ assert.match(html,/id="useownphone"/);
+ assert.match(script,/field\("recipientphone"\)\.value=field\("phone"\)\.value\.trim\(\)/);
+ const isPhone=vm.runInNewContext(slice("function isOrderPhone(","function recipientPhoneError(")+"\nisOrderPhone");
+ assert.equal(isPhone("+7 (900) 000-00-00"),true);
+ assert.equal(isPhone("7+9000000000"),false);
+ assert.equal(isPhone("++79000000000"),false);
+});
