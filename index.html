@@ -1260,7 +1260,7 @@ button{appearance:none;-webkit-appearance:none}
   <div class="screen-heading"><button class="screen-back" type="button" aria-label="В корзину" onclick="showSection('cart')"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="21.5" fill="#FFFAF2" stroke="#D8CBB8"/><g transform="translate(10 10)" fill="none" stroke="#253326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></g></svg></button><h2 id="orderheading">Оформление заказа</h2><span></span></div>
   <form id="orderform" class="hidden"><div class="checkout-intro"><strong>Пара деталей —</strong><span>и цветы почти на месте.</span></div>
    <h3 class="order-step"><span aria-hidden="true">1</span>Ваши контакты</h3>
-   <div class="order-field"><label for="customer">Как вас зовут? *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg><input id="customer" name="name" autocomplete="name" required placeholder="Как к вам обращаться"></div></div>
+   <div class="order-field"><label for="customer">Как вас зовут?</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg><input id="customer" name="name" autocomplete="name" placeholder="Как к вам обращаться"></div></div>
    <div class="order-field"><label for="phone">Ваш телефон *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><input id="phone" name="tel" autocomplete="tel" inputmode="tel" required type="tel" placeholder="+7"></div></div>
    <h3 class="order-step"><span aria-hidden="true">2</span>Получение цветов</h3>
    <div class="order-field"><label for="method">Доставить или заберёте сами? *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10h4l3 4v4h-7"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg><select id="method" required><option value="">Выберите вариант</option><option>Доставка</option><option>Самовывоз</option></select></div></div>
@@ -1268,16 +1268,16 @@ button{appearance:none;-webkit-appearance:none}
    <div class="order-field"><label for="recipient">Кого радуем?</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg><input id="recipient" placeholder="Имя получателя"></div></div>
    <div class="order-field"><label for="recipientphone">Телефон получателя<span id="recipientrequired" class="hidden"> *</span></label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><input id="recipientphone" aria-describedby="recipienthelp" autocomplete="tel" inputmode="tel" type="tel" placeholder="+7"></div></div>
    <p id="recipienthelp" class="recipient-help">Для доставки нужен номер получателя. Если цветы для вас, укажите свой номер.</p>
-   <div class="date-time-fields"><div><div class="order-field"><label for="date">Дата *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><input id="date" type="date" required></div></div></div><div><div class="order-field"><label for="time">Время *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="time" type="time" required></div></div></div></div>
-   <h3 class="order-step"><span aria-hidden="true">3</span>Последние штрихи</h3>
+   <div class="date-time-fields"><div><div class="order-field"><label for="date">Дата (по желанию)</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><input id="date" type="date"></div></div></div><div><div class="order-field"><label for="time">Время (по желанию)</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="time" type="time"></div></div></div></div>
+   <details class="checkout-extras"><summary><h3 class="order-step"><span aria-hidden="true">3</span>Открытка, сюрприз и комментарий</h3></summary>
    <div class="order-options">
     <label class="toggle-line"><span><strong>Это сюрприз</strong><small>Интригу сохраним</small></span><input id="surprise" type="checkbox"></label>
     <label class="toggle-line"><span><strong>Нужна открытка</strong><small>Цветы скажут многое. Но можно и словами.</small></span><input id="postcard" type="checkbox"></label>
    </div>
    <label for="comment">Что передать вместе с цветами?</label><textarea id="comment" placeholder="Что написать на открытке или учесть при доставке?"></textarea>
-   <p class="note">Дата и время указаны по Ульяновску. Заявка не является подтверждённым заказом: наличие и стоимость согласует менеджер.</p>
+   </details><p class="note">Дата и время указаны по Ульяновску. Заявка не является подтверждённым заказом: наличие и стоимость согласует менеджер.</p>
    <p class="note">Черновик сохраняется только на этом устройстве. <button id="cleardraft" class="draft-clear" type="button">Очистить данные формы</button></p>
-   <div class="checkout-summary"><span>Итого за букеты</span><strong id="checkouttotal">0 ₽</strong></div><button class="primary" type="submit">Подготовить заявку</button>
+   <div class="checkout-summary"><span>Итого за букеты</span><strong id="checkouttotal">0 ₽</strong></div><button class="primary" type="submit">Продолжить</button><p id="directorderstatus" class="note hidden" role="status" aria-live="polite"></p>
   </form>
   </section>
  <section id="resultscreen" class="panel hidden">
@@ -1292,14 +1292,15 @@ button{appearance:none;-webkit-appearance:none}
    <p id="maxorderstatus" class="note hidden" role="status" aria-live="polite"></p>
    <details class="result-preview"><summary>Посмотреть текст заявки</summary><textarea id="ordertext" readonly aria-label="Текст подготовленной заявки"></textarea></details>
    <button class="primary" id="copyopenmax" type="button">Скопировать и открыть MAX</button>
-   <button class="secondary" id="copybtn" type="button">Только скопировать заявку</button>
+   <details><summary>Другие способы связи</summary><button class="secondary" id="copybtn" type="button">Только скопировать заявку</button>
    <a class="result-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera в MAX</a>
    <a class="result-chat" href="tel:+79050351489">Нет MAX? Позвонить в Flowera</a>
-   <button id="editorder" class="secondary" type="button">Изменить данные заявки</button>
+   </details><button id="editorder" class="secondary" type="button">Изменить данные заявки</button>
    <button class="secondary" type="button" onclick="showSection('catalog')">Вернуться к букетам</button>
    <p class="note">Корзина сохранится. Можно выбрать ещё букеты, а затем снова открыть корзину.</p>
   </div>
  </section>
+ <section id="orderreceipt" class="panel hidden"><h2>Заявка принята!</h2><p id="receiptnumber" role="status"></p><p>Свяжемся с вами, чтобы подтвердить наличие, цену и детали. Оплата пока не требуется.</p><button class="primary" type="button" onclick="showSection('catalog')">К букетам</button></section>
  <section class="panel" id="about">
   <h2 style="margin-top:0">Flowera — цветы рядом</h2>
   <p>Подскажем с выбором, проверим наличие и согласуем финальную стоимость до подтверждения заказа.</p>
@@ -1434,7 +1435,7 @@ function openProduct(id){
  const activeNav=document.querySelector(".bottom-nav button.nav-active")?.dataset.screen;
  if(document.getElementById("productdetail").classList.contains("hidden"))detailReturnScreen=!document.getElementById("bouquetpicker").classList.contains("hidden")?"bouquetpicker":["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
  detailProductId=String(p.id);detailPhotos=[...new Set((p.images||[p.image]).filter(Boolean))];detailPhotoIndex=0;
- document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-category">${escapeHtml(p.category)}</p><p class="note">Хотите заказать без заполнения формы? <a href="tel:+79050351489">Позвонить в Flowera</a> · <a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Написать в MAX</a></p><div class="detail-share-actions"><button class="secondary hint-action" type="button" onclick="openSharePanel('hint')" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg><span><strong>Намекнуть на подарок</strong><small>Отправить намёк близкому человеку</small></span></button><button class="secondary bouquet-share-action" type="button" onclick="openSharePanel('share')" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span>Поделиться букетом</span></button></div><section id="sharepanel" class="hidden" aria-label="Поделиться букетом"><p id="shareheading"></p><label for="sharetext">Сообщение со ссылкой</label><textarea id="sharetext" readonly></textarea><div class="share-controls"><button class="primary" type="button" onclick="shareBouquet()">Отправить</button><button class="secondary" type="button" onclick="copyBouquet()">Скопировать</button></div><button class="secondary" type="button" onclick="closeSharePanel()">Закрыть</button><p id="sharestatus" class="note" role="status"></p></section>${renderDetailFacts(p)}${renderDetailCare(p)}${renderDetailRelated(p)}</div><div class="detail-action"><button class="primary" type="button" onclick="add(detailProductId)">Добавить в корзину</button><button class="secondary quick-checkout" type="button" onclick="quickCheckout(detailProductId)">Купить сейчас</button></div>`;
+ document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-category">${escapeHtml(p.category)}</p><p class="note">Хотите заказать без заполнения формы? <a href="tel:+79050351489">Позвонить в Flowera</a> · <a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Написать в MAX</a></p><div class="detail-share-actions"><button class="secondary hint-action" type="button" onclick="openSharePanel('hint')" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg><span><strong>Намекнуть на подарок</strong><small>Отправить намёк близкому человеку</small></span></button><button class="secondary bouquet-share-action" type="button" onclick="openSharePanel('share')" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span>Поделиться букетом</span></button></div><section id="sharepanel" class="hidden" aria-label="Поделиться букетом"><p id="shareheading"></p><label for="sharetext">Сообщение со ссылкой</label><textarea id="sharetext" readonly></textarea><div class="share-controls"><button class="primary" type="button" onclick="shareBouquet()">Отправить</button><button class="secondary" type="button" onclick="copyBouquet()">Скопировать</button></div><button class="secondary" type="button" onclick="closeSharePanel()">Закрыть</button><p id="sharestatus" class="note" role="status"></p></section>${renderDetailFacts(p)}${renderDetailCare(p)}${renderDetailRelated(p)}</div><div class="detail-action"><button class="primary" type="button" onclick="quickCheckout(detailProductId)">Заказать</button><button class="secondary quick-checkout" type="button" onclick="add(detailProductId)">В корзину</button></div>`;
  showDetailPhoto(0);syncDetailFavorite();
  const gallery=document.querySelector(".detail-gallery");let touchX=0,touchY=0;
  gallery.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
@@ -1462,7 +1463,8 @@ function renderCart(){
 document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntries().length||!window.confirm("Точно убираем все букеты?"))return;Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();toast("Корзина очищена")});
 document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
- const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember","wedding"];
+ if(directOrderBusy)return;
+ const screens=["catalog","cart","checkout","resultscreen","orderreceipt","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember","wedding"];
  if(id==="resultscreen"&&!document.getElementById("ordertext").value.trim())id="checkout";
  if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
  if(id!=="home-shortcuts"&&!screens.includes(id))return;
@@ -1484,8 +1486,74 @@ function showSection(id){
 }
 let toastTimer;
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2200)}
+// Keep disabled until the public gateway and end-to-end receipt/notification checks pass.
+const DIRECT_ORDER_ENABLED=false;
+const DIRECT_ORDER_ENDPOINT="https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net/api/orders";
+const DIRECT_PENDING_KEY="flowera_direct_order_pending_v1";
+var directOrderBusy=false;
+function buildDirectOrder(entries,read,checked){
+ const contact={};
+ for(const id of ["customer","phone","method","address","recipient","recipientphone","date","time","comment"])contact[id]=read(id).trim();
+ if(contact.method!=="Доставка")contact.address="";
+ return {items:entries.map(({p,q})=>({id:String(p.id),quantity:q,price:Math.round(p.price*100)})).sort((a,b)=>a.id.localeCompare(b.id)),...contact,surprise:checked("surprise"),postcard:checked("postcard")};
+}
+async function requestDirectOrder(payload,request=fetch){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await request(DIRECT_ORDER_ENDPOINT,{method:"POST",mode:"cors",credentials:"omit",redirect:"error",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
+  const data=await response.json();
+  if(response.ok&&typeof data.number==="string"&&/^FL-[A-Z0-9-]{1,100}$/.test(data.number)&&typeof data.status==="string"&&Number.isSafeInteger(data.total)&&data.total>0)return {kind:"received",number:data.number};
+  if(response.status===409&&["PRICE_CHANGED","UNAVAILABLE_PRODUCT","OUT_OF_STOCK"].includes(data.error))return {kind:"rejected",code:data.error};
+  return {kind:"unknown"};
+ }catch{return {kind:"unknown"}}finally{clearTimeout(timer)}
+}
+function directOrderMessage(message){
+ const el=field("directorderstatus");el.textContent=message;el.classList.toggle("hidden",!message);
+}
+async function submitDirectCheckout(entries){
+ if(directOrderBusy)return;
+ directOrderBusy=true;
+ const button=orderForm.querySelector('button[type="submit"]');
+ const inputs=[...orderForm.querySelectorAll("input,select,textarea,button")];
+ const original=inputs.map(el=>el.disabled);
+ const payload=buildDirectOrder(entries,id=>field(id).value,id=>field(id).checked);
+ inputs.forEach(el=>el.disabled=true);button.textContent="Отправляем…";directOrderMessage("");
+ let receipt=null;
+ try{
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
+  const hash=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("");
+  const stored=JSON.parse(sessionStorage.getItem(DIRECT_PENDING_KEY)||"null");
+  if(stored&&stored.hash!==hash){
+   directOrderMessage("Предыдущая заявка ещё не подтверждена. Восстановите её данные или свяжитесь с Flowera, прежде чем отправлять новую.");return;
+  }
+  const key=stored?.key||crypto.randomUUID();
+  sessionStorage.setItem(DIRECT_PENDING_KEY,JSON.stringify({hash,key}));
+  saveOrderDraft();
+  const result=await requestDirectOrder({...payload,key});
+  if(result.kind==="received"){
+   receipt=result;
+   try{sessionStorage.removeItem(DIRECT_PENDING_KEY)}catch{}
+  }else if(result.kind==="rejected"){
+   sessionStorage.removeItem(DIRECT_PENDING_KEY);
+   directOrderMessage("Наличие или цена изменились. Обновите каталог и проверьте выбранные букеты.");
+  }else directOrderMessage("Пока не получили подтверждение. Нажмите «Отправить заявку» повторно с теми же данными — повторный запрос не создаст второй заказ. Или уточните статус по телефону Flowera.");
+ }catch{directOrderMessage("Не удалось подтвердить отправку. Проверьте связь и повторите с теми же данными либо позвоните в Flowera.")}
+ finally{
+  directOrderBusy=false;inputs.forEach((el,i)=>el.disabled=original[i]);button.textContent="Отправить заявку";
+ }
+ if(receipt){
+  for(const {p,q} of entries){const id=String(p.id);if((cart[id]||0)<=q)delete cart[id];else cart[id]-=q;}
+  saveCart();orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch{}
+  syncDelivery();validateOrder();renderCart();
+  field("receiptnumber").textContent="Номер заявки: "+receipt.number;
+  showSection("orderreceipt");
+ }
+}
+
 const ORDER_DRAFT_STORAGE_KEY="flowera_order_draft_v1";
 const orderForm=document.getElementById("orderform");
+if(DIRECT_ORDER_ENABLED)orderForm.querySelector('button[type="submit"]').textContent="Отправить заявку";
 const field=id=>document.getElementById(id);
 const orderDraftFields=["customer","phone","method","address","recipient","recipientphone","date","time","surprise","postcard","comment"];
 function saveOrderDraft(){try{const draft={};orderDraftFields.forEach(id=>{const el=field(id);draft[id]=el.type==="checkbox"?el.checked:el.value});localStorage.setItem(ORDER_DRAFT_STORAGE_KEY,JSON.stringify(draft))}catch(error){}}
@@ -1510,7 +1578,8 @@ function validateOrder(){
  date.min=cityClock(now).date;
  const errors=dateTimeErrors(date.value,time.value,now);
  date.setCustomValidity(errors.date);time.setCustomValidity(errors.time);
- field("customer").setCustomValidity(field("customer").value.trim()?"":"Введите имя.");
+ field("customer").setCustomValidity("");
+ if(time.value&&!date.value)date.setCustomValidity("Укажите дату, если выбрали время.");
  field("address").setCustomValidity(field("method").value==="Доставка"&&!field("address").value.trim()?"Введите адрес доставки.":"");
  field("phone").setCustomValidity(isOrderPhone(field("phone").value)?"":"Проверьте номер телефона: от 10 до 15 цифр.");
  field("recipientphone").setCustomValidity(recipientPhoneError(field("method").value,field("recipientphone").value));
@@ -1526,17 +1595,18 @@ orderForm.addEventListener("change",onDraftChange);
 orderForm.querySelector('button[type="submit"]').addEventListener("click",validateOrder);
 field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncDelivery();validateOrder();toast("Данные формы очищены")});
 field("editorder").addEventListener("click",()=>showSection("checkout"));
-orderForm.addEventListener("submit",e=>{
+orderForm.addEventListener("submit",async e=>{
  e.preventDefault();if(catalogState!=="ready"){toast("Сначала загрузите каталог");return;}syncDelivery();validateOrder();if(!orderForm.reportValidity())return;
  const entries=Object.entries(cart).map(([id,q])=>({p:products.find(x=>String(x.id)===String(id)),q})).filter(x=>x.p&&x.q>0);
  if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
+ if(DIRECT_ORDER_ENABLED){await submitDirectCheckout(entries);return;}
  const value=id=>field(id).value.trim();
  const method=value("method");
  const date=value("date").split("-").reverse().join(".");
  // Compact, lossless order message: omit redundant prose, never truncate customer data.
  const lines=["Заявка Flowera",...entries.map(({p,q})=>p.name+" ×"+q+" — "+money(p.price*q)),
   "Итого: "+money(entries.reduce((sum,{p,q})=>sum+p.price*q,0)),
-  method+" · "+date+" "+value("time")+" (Ульяновск)",
+  method+(date?" · "+date+(value("time")?" "+value("time"):"")+" (Ульяновск)":" · время согласуем"),
   "Заказчик: "+value("customer")+", "+value("phone")];
  if(value("recipient"))lines.push("Кому: "+value("recipient"));
  if(value("recipientphone"))lines.push("Тел. получателя: "+value("recipientphone"));
