@@ -40,13 +40,13 @@ function orderPage(rows, florists, actor, duty, stock, nonce, history, page) {
   const shiftControls = duty ? (role !== "florist" || duty.employee_id === id
     ? shiftForm(duty.employee_id, "close", "Завершить дежурство") : "<p>Сейчас дежурит другой флорист.</p>")
     : (role === "florist" ? shiftForm(id, "open", "Начать дежурство")
-      : florists.map(employee => shiftForm(employee.id, "open", "Назначить дежурным: " + escape(employee.name))).join(""));
+      : florists.length ? florists.map(employee => shiftForm(employee.id, "open", "Назначить дежурным: " + escape(employee.name))).join("") : '<p class="fl-status-line">Нет активных флористов для назначения.</p>' + (role === "owner" ? '<a class="fl-text-link" href="/cabinet/staff">Управление сотрудниками →</a>' : ""));
   const stockOptions = useSnapshot => stock.map(item => {
     const debt = Number(item.flowwow_debt ?? 0);
     const value = useSnapshot ? [item.product_id,item.available,debt].join(":") : item.product_id;
     return `<option value="${escape(value)}">${escape(item.product_id)} · в наличии ${Number(item.available)}${debt ? " · недостача " + debt : ""}</option>`;
   }).join("");
-  const stockControls = role === "florist" ? "" : `<details><summary>Продажи Flowwow и остатки</summary>
+  const stockControls = role === "florist" ? "" : !stock.length ? '<details><summary>Готовые букеты и остатки</summary><p class="fl-status-line">Готовых букетов с учётом остатка пока нет. Обычные букеты собираются под заказ.</p></details>' : `<details><summary>Продажи Flowwow и остатки</summary>
     <form method="post" action="/cabinet/orders">
       <label>Номер заказа Flowwow <input name="sale" required maxlength="80"></label>
       <label>Позиция <select name="product" required>${stockOptions(false)}</select></label>
@@ -93,26 +93,26 @@ function orderPage(rows, florists, actor, duty, stock, nonce, history, page) {
         <input type="hidden" name="id" value="${escape(row.order_id)}">
         <input type="hidden" name="from" value="${escape(row.status)}">${buttons}</form>` : ""}</article>`;
   }).join("");
-  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>Заказы Flowera</title><style>
 ${cabinetCss}
 .order-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .order-tabs a{display:grid;place-items:center;flex:1;min-height:46px;border:1px solid var(--fl-line);border-radius:12px;text-decoration:none;font-weight:650}
 .order-tabs a[aria-current]{background:var(--fl-soft);border-color:var(--fl-green)}
 .fl-shell article button{width:100%}
-</style></head><body class="fl-page"><main class="fl-shell">${cabinetBrand()}${cabinetNav(role,"/cabinet/orders")}<h1>Заказы Flowera</h1><form action="/cabinet/logout" method="post"><button>Выйти</button></form>
+</style></head><body class="fl-page"><main class="fl-shell">${cabinetBrand()}${cabinetNav(role,"/cabinet/orders")}<h1>Заказы</h1><p class="fl-subtitle">Заявки, сборка и доставка</p>
 <nav class="order-tabs" aria-label="Список заказов">
 <a href="/cabinet/orders" ${history ? "" : 'aria-current="page"'}>Текущие</a>
 <a href="/cabinet/orders?view=history" ${history ? 'aria-current="page"' : ""}>История</a></nav>
-${history ? "" : `<section><h2>Дежурство</h2>${duty && !isFlorist ? "<p>На смене · " + escape(floristName(duty.employee_id)) + "</p>" : ""}${shiftControls}</section>
-<button id="browser-notices" type="button" hidden>Включить оповещения браузера</button>
+${history ? "" : `<section><h2>Дежурство</h2>${duty && !isFlorist ? "<p>На смене · " + escape(floristName(duty.employee_id)) + "</p>" : !duty ? '<p class="fl-status-line">Смена не открыта</p>' : ""}${shiftControls}</section>
+<button id="browser-notices" class="fl-secondary-action" type="button" hidden>Включить оповещения браузера</button>
 <p id="browser-notice-status" role="status"></p>
 ${stockControls}`}
 <h2>${history ? "Выполненные и отменённые" : "Текущие заказы"}</h2>
-${cards || "<p>Заказов пока нет.</p>"}
+${cards || '<div class="fl-empty"><strong>Заказов пока нет.</strong><p>'+(history ? "Завершённые и отменённые заказы появятся здесь." : "Новые заявки появятся здесь после поступления.")+'</p></div>'}
 <nav class="order-tabs" aria-label="Страницы">
 ${page > 1 ? `<a href="${pageLink(page-1)}">Назад</a>` : ""}
-${more ? `<a href="${pageLink(page+1)}">Далее</a>` : ""}</nav></main>
+${more ? `<a href="${pageLink(page+1)}">Далее</a>` : ""}</nav><form action="/cabinet/logout" method="post"><button class="fl-logout">Выйти из кабинета</button></form></main>
 <script nonce="${nonce}">
  if (${!history && page === 1}) {
  const enable = document.getElementById("browser-notices");
