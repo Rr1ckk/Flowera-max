@@ -269,3 +269,19 @@ test("browser order has combined copy and chat navigation, no false submission, 
  assert.match(script,/window\.location\.assign\("https:\/\/max\.ru\/id732811954585_bot"\)/);
  assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
 });
+
+test("flower fate obeys budget and avoids repeating the last bouquet when alternatives exist",()=>{
+ const choose=vm.runInNewContext(slice("function chooseFlowerFate(","let pickerSelection=")+"\nchooseFlowerFate");
+ const items=[{id:"1",name:"Маме",description:"Нежные розы",price:2000,image:"https://example.invalid/a.jpg"},{id:"2",name:"Нежный",price:3000,image:"https://example.invalid/b.jpg"},{id:"3",name:"Маме",price:6000,image:"https://example.invalid/c.jpg"},{id:"4",name:"Яркий",price:2000,image:"https://example.invalid/d.jpg"}];
+ const ranked=ranking(items,3500,"mother","any");
+ let first=choose(ranked,[],()=>0),second=choose(ranked,first.seen,()=>0),third=choose(ranked,second.seen,()=>0);
+ assert.equal(first.choice.id,"1");assert.equal(second.choice.id,"2");assert.equal(third.choice.id,"1");
+ assert.ok([first,second,third].every(x=>x.choice.price<=3500));
+ assert.equal(choose([],[],()=>0).choice,null);
+ assert.equal(choose(ranking([items[3]],3500,"mother","any"),[],()=>0).choice.id,"4");
+});
+test("randomizer remains inside picker and does not invent availability",()=>{
+ assert.match(html,/id="fate-trigger" type="button"/);
+ assert.match(script,/Из каталога, в пределах вашего бюджета\. Наличие уточним/);
+ assert.match(script,/fateSeen=\[\];fateId=null;renderPicker\(\)/);
+});
