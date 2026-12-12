@@ -306,3 +306,10 @@ test("own number shortcut copies validated phone and respects delivery",()=>{
  assert.equal(isPhone("7+9000000000"),false);
  assert.equal(isPhone("++79000000000"),false);
 });
+
+import "./trust-florist.test.mjs";
+test("florist choice stays gated and omits pickup delivery details",()=>{
+ const payload=vm.runInNewContext(slice("function trustPayload(","trustForm.addEventListener(\"submit\"")+"\ntrustPayload");
+ const fields={budget:"3000",mood:"soft",phone:"+79000000000",method:"Самовывоз",address:"private",recipientphone:"private",comment:""};
+ const result=payload(id=>fields[id]);assert.equal(result.trust.budget,300000);assert.equal(result.items.length,0);assert.equal(result.address,"");assert.equal(result.recipientphone,"");assert.match(script,/const TRUST_FLORIST_ENABLED=false/);
+});
