@@ -92,7 +92,7 @@ def public_checks(origin, opener):
     return True
 
 
-def release_cabinet(*, token, origin, recipient, current, original_settings, settings, content, create, latest, request, opener, routes_live=False):
+def release_cabinet(*, token, origin, recipient, current, original_settings, settings, content, create, latest, request, opener, routes_live=False, preserve_invitation=False):
     old = current["id"]
     original = gateway_spec(token, request)
     next_spec = original if routes_live else build_spec(original)
@@ -138,6 +138,26 @@ def release_cabinet(*, token, origin, recipient, current, original_settings, set
             raise SystemExit("Gateway did not confirm the protected cabinet routes and closed intake.")
         print("Cabinet routes verified; unauthorized financial and staff access denied.", flush=True)
         require(latest().get("id") == candidate_id, "Cabinet changed before founder invitation.")
+        # Check real Gateway form headers and origin handling without credentials
+        # or invitation values. An empty same-origin form is invalid, while an
+        # external-origin request must still be forbidden.
+        setup_url = origin + "/cabinet/founder-setup"
+        with opener.open(setup_url, timeout=10) as response:
+            require(response.headers.get("Referrer-Policy") == "same-origin",
+                    "Founder form referrer policy did not match.")
+        for source, expected_status in ((origin, 400), ("https://example.invalid", 403)):
+            try:
+                with opener.open(urllib.request.Request(setup_url, data=b"", method="POST",
+                        headers={"Origin": source, "Content-Type": "application/x-www-form-urlencoded"}), timeout=10) as response:
+                    status = response.status
+            except urllib.error.HTTPError as error:
+                status = error.code
+            require(status == expected_status, "Founder form origin smoke check failed.")
+        print("Founder form origin policy verified through Gateway.", flush=True)
+        if preserve_invitation:
+            print("Existing founder invitation preserved; no new account or invitation created.")
+            print("Active cabinet version:", candidate_id, "rollback source:", old)
+            return
         invitation_started = True
         invitation = invoke({"action": "flowera-provision-founder", "recipient": recipient})
         category = invitation.get("body", "")
