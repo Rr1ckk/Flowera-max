@@ -72,6 +72,19 @@ class ClosedGatewayTests(unittest.TestCase):
 
 
 class FounderControlTests(unittest.TestCase):
+    def test_mixed_release_requires_exact_version_and_protected_routes(self):
+        expected = "d4eqseflc16255ut4gtc"
+        baseline = "d4e7s3e25j3tutrjcq6b"
+        current = {"id": expected, "description": "Flowera orders 49040254529"}
+        allowed = release.reviewed_mixed_control
+        self.assertTrue(allowed(current, expected, baseline, baseline, "protected"))
+        self.assertFalse(allowed(current, expected, baseline, baseline, "legacy"))
+        self.assertFalse(allowed(current, expected, expected, baseline, "protected"))
+        for changes in ({"id": baseline}, {"description": "Flowera orders 49033084571"},
+                        {"environment": {"FLOWERA_ORDER_CATALOG_URL": "test"}},
+                        {"environment": {"FLOWERA_ORDER_CONTROL_OWNER_PIN": "test"}}):
+            self.assertFalse(allowed({**current, **changes}, expected, baseline, baseline, "protected"))
+
     def test_only_reviewed_founder_version_is_accepted(self):
         expected = "d4e2tq41cqj7gj7suqr3"
         baseline = "d4e7s3e25j3tutrjcq6b"

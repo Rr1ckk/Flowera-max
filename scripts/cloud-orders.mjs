@@ -22,7 +22,16 @@ const statuses = {received:"Принят", confirmed:"Подтверждён", r
 const transitions = {received:["confirmed", "cancelled"], confirmed:["ready", "cancelled"], ready:["courier", "delivered", "cancelled"], courier:["delivered", "cancelled"]};
 const actions = {confirmed:"Подтвердить", cancelled:"Отменить", ready:"Отметить готовность", courier:"Передать курьеру", delivered:"Завершить выдачу или доставку"};
 
-function orderPage(rows, florists, actor, duty, stock, nonce) {
+const pageSize = 25;
+const orderDate = new Intl.DateTimeFormat("ru-RU", {
+  timeZone:"Europe/Ulyanovsk", dateStyle:"short", timeStyle:"short"
+});
+
+function orderPage(rows, florists, actor, duty, stock, nonce, history, page) {
+  const more = rows.length > pageSize;
+  rows = rows.slice(0, pageSize);
+  const pageLink = n => "/cabinet/orders?view=" + (history ? "history" : "active") + "&amp;page=" + n;
+  const floristName = id => florists.find(person => person.id === id)?.name || (id ? "Сотрудник недоступен" : "Не назначен");
   const {role, id} = actor;
   const shiftForm = (employee, action, label) => `<form method="post" action="/cabinet/orders">
     <input type="hidden" name="employee" value="${escape(employee)}">
@@ -70,8 +79,12 @@ function orderPage(rows, florists, actor, duty, stock, nonce) {
       ["Пожелания по времени", [contact.date, contact.time].filter(Boolean).join(" ")],
       ["Комментарий", contact.comment], ["Сюрприз", contact.surprise ? "Да" : ""], ["Открытка", contact.postcard ? "Да" : ""], ["Текст открытки", contact.postcardText]
     ];
+    const date = history ? row.updated_at : row.created_at;
+    const status = row.status === "delivered" && contact.method === "Самовывоз" ? "Выдан" : statuses[row.status];
     return `<article><h2>FL-${escape(row.order_id.toUpperCase())}</h2>
-      <p>${escape(statuses[row.status])}${isFlorist ? "" : " · " + escape(money(row.total))}${isFlorist || row.notified ? "" : " · Уведомление ожидает отправки"}</p>
+      ${date ? `<p>${history ? "Закрыт" : "Создан"} · ${orderDate.format(new Date(date))}</p>` : ""}
+      ${isFlorist ? "" : `<p>Флорист · ${escape(floristName(row.assigned_florist_id))}</p>`}
+      <p><strong>${escape(status)}</strong>${isFlorist ? "" : " · " + escape(money(row.total))}${isFlorist || row.notified ? "" : " · Уведомление ожидает отправки"}</p>
       <ul>${items.map(item => `<li>${escape(item.name)} × ${item.quantity}${isFlorist ? "" : " · " + escape(money(item.price * item.quantity))}</li>`).join("")}</ul>
       <dl>${fields.filter(([label,value]) => value && (!isFlorist || label === "Пожелания по времени" || label === "Текст открытки")).map(([label,value]) => `<dt>${label}</dt><dd>${escape(value)}</dd>`).join("")}</dl>
       <p>${row.status === "received" ? "Оплата после подтверждения." : row.status === "confirmed" && !isFlorist ? "Свяжитесь с покупателем и согласуйте оплату." : ""}</p>
@@ -83,13 +96,25 @@ function orderPage(rows, florists, actor, duty, stock, nonce) {
   return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Заказы Flowera</title><style>
 ${cabinetCss}
+.order-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.order-tabs a{display:grid;place-items:center;flex:1;min-height:46px;border:1px solid var(--fl-line);border-radius:12px;text-decoration:none;font-weight:650}
+.order-tabs a[aria-current]{background:var(--fl-soft);border-color:var(--fl-green)}
+.fl-shell article button{width:100%}
 </style></head><body class="fl-page"><main class="fl-shell">${cabinetBrand()}${cabinetNav(role,"/cabinet/orders")}<h1>Заказы Flowera</h1><form action="/cabinet/logout" method="post"><button>Выйти</button></form>
-<section><h2>Дежурство</h2>${duty ? "<p>Смена открыта.</p>" : ""}${shiftControls}</section>
+<nav class="order-tabs" aria-label="Список заказов">
+<a href="/cabinet/orders" ${history ? "" : 'aria-current="page"'}>Текущие</a>
+<a href="/cabinet/orders?view=history" ${history ? 'aria-current="page"' : ""}>История</a></nav>
+${history ? "" : `<section><h2>Дежурство</h2>${duty && !isFlorist ? "<p>На смене · " + escape(floristName(duty.employee_id)) + "</p>" : ""}${shiftControls}</section>
 <button id="browser-notices" type="button" hidden>Включить оповещения браузера</button>
 <p id="browser-notice-status" role="status"></p>
-${stockControls}
-${cards || "<p>Заказов пока нет.</p>"}</main>
+${stockControls}`}
+<h2>${history ? "Выполненные и отменённые" : "Текущие заказы"}</h2>
+${cards || "<p>Заказов пока нет.</p>"}
+<nav class="order-tabs" aria-label="Страницы">
+${page > 1 ? `<a href="${pageLink(page-1)}">Назад</a>` : ""}
+${more ? `<a href="${pageLink(page+1)}">Далее</a>` : ""}</nav></main>
 <script nonce="${nonce}">
+ if (${!history && page === 1}) {
  const enable = document.getElementById("browser-notices");
  const status = document.getElementById("browser-notice-status");
  const ids = ${JSON.stringify(newIds)};
@@ -120,6 +145,7 @@ ${cards || "<p>Заказов пока нет.</p>"}</main>
    const active = document.activeElement;
    if (!active?.matches("input,select,textarea")) location.reload();
  }, 30000);
+ }
 </script></body></html>`;
 }
 
@@ -131,14 +157,14 @@ function readBody(event, limit) {
 
 export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOrigin, storefrontOrigin, tokenOf, notifications, rateSecret}) {
   const submit = createOrderService({catalog, loadCatalog, store});
-  async function deliver() {
+  async function deliver(orderId) {
     if (!notifications?.send) return false;
-    const pending = await store.claim();
+    const pending = await store.claim(orderId);
     if (!pending) return false;
     const done = new Set((await store.noticeReceipts(pending.id)).map(row => row.recipient));
     const configuredFlorist = pending.employee && await notifications.forFlorist?.(pending.employee);
-    const destinations = [...new Set([...notifications.owners,
-      configuredFlorist ?? notifications.florists[pending.employee]].filter(Boolean))];
+    const florist = configuredFlorist ?? notifications.florists?.[pending.employee];
+    const destinations = [...new Set([...notifications.owners, florist].filter(Boolean))];
     if (!destinations.length) {
       console.warn("MAX notification failed: HTTP unavailable; code NO_RECIPIENTS");
       throw Error("Pending delivery");
@@ -154,9 +180,13 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
         console.warn("MAX notification failed: HTTP " + (reason.status ?? "unavailable") + "; code " + reason.code);
       }
     }
-    if (failures.length) throw Error("Pending delivery");
+    if (failures.length || (pending.employee && !florist) || new Set(notifications.owners.filter(Boolean)).size < 2) throw Error("Pending delivery");
     await store.markNotified(pending);
     return true;
+  }
+
+  async function notifyPending(id) {
+    try {await deliver(id)} catch { /* The durable queue will retry missing receipts. */ }
   }
 
   async function route(event) {
@@ -183,7 +213,7 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
         }
         const receipt = await submit(input);
         // The committed outbox remains available to the retry worker if MAX is down.
-        try {await deliver()} catch {}
+        await notifyPending(input.key);
         return json(200, receipt, cors);
       } catch (error) {
         const conflicts = ["KEY_CONFLICT", "PRICE_CHANGED", "OUT_OF_STOCK", "UNAVAILABLE_PRODUCT"];
@@ -199,12 +229,15 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
     const actor = session && await staff.session(session);
     if (!actor) return reply(303, "", {Location:"/cabinet"});
     if (method === "GET") {
+      const query = event.queryStringParameters ?? {};
+      const history = query.view === "history";
+      const page = /^[1-9][0-9]{0,5}$/.test(query.page ?? "") ? Number(query.page) : 1;
       const [rows, florists, duty, stock] = await Promise.all([
-        store.list(session), actor.role === "florist" ? [] : store.florists(session), store.duty(session),
-        actor.role === "florist" ? [] : store.stock(session)
+        store.list(session, {history, offset:(page-1)*pageSize, limit:pageSize+1}), actor.role === "florist" ? [] : store.florists(session), history ? null : store.duty(session),
+        history || actor.role === "florist" ? [] : store.stock(session)
       ]);
       const nonce = randomBytes(18).toString("base64");
-      return reply(200, orderPage(rows, florists, actor, duty, stock, nonce), {
+      return reply(200, orderPage(rows, florists, actor, duty, stock, nonce, history, page), {
         "Content-Type":"text/html; charset=utf-8",
         "Content-Security-Policy":headers["Content-Security-Policy"] + "; script-src 'nonce-" + nonce + "'"
       });
@@ -218,6 +251,7 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
           (action === "close" && !orderKey.test(shift))) return html(400, "Проверьте данные смены.");
       if (actor.role === "florist" && actor.id !== employee) return html(403, "Доступ закрыт.");
       if (!await store.changeDuty({session, employee, shift, action})) return html(409, "Смена уже изменилась. Обновите кабинет.");
+      if (action === "open") await notifyPending();
       return reply(303, "", {Location:"/cabinet/orders"});
     }
     if (form.has("reconcile")) {
@@ -246,6 +280,7 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
       if (actor.role === "florist") return html(403, "Доступ закрыт.");
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(florist)) return html(400, "Выберите флориста.");
       if (!await store.assign({session,id,florist})) return html(409, "Заказ или аккаунт сотрудника уже изменился.");
+      await notifyPending(id);
       return reply(303, "", {Location:"/cabinet/orders"});
     }
     if (!Object.hasOwn(transitions, from) || !transitions[from].includes(to)) return html(400, "Недопустимый статус.");
