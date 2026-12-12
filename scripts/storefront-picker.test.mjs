@@ -259,3 +259,6 @@ test("browser order has combined copy and chat navigation, no false submission, 
  assert.match(script,/window\.location\.assign\("https:\/\/max\.ru\/id732811954585_bot"\)/);
  assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
 });
+
+// Include live shelf domain regressions in the existing editor CI suite.
+import "./live-shelf.test.mjs";
