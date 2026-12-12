@@ -3,6 +3,8 @@ import {createHash} from "node:crypto";
 export const orderKey = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const orderError = code => Object.assign(new Error(code), {code});
 export const digestOrder = value => createHash("sha256").update(value).digest("hex");
+export const trustMoods=Object.freeze({any:"На усмотрение флориста",soft:"Нежный",bright:"Яркий",calm:"Спокойный"});
+export const trustBudgets=Object.freeze([200000,300000,400000,500000,700000]);
 const phonePattern = /^\+?\d{10,15}$/;
 
 function catalogOffers(catalog) {
@@ -23,13 +25,18 @@ function catalogOffers(catalog) {
   return offers;
 }
 
-export function createOrderService({catalog, loadCatalog, store, clock = () => new Date()}) {
+export function createOrderService({catalog, loadCatalog, store, trustFlorist=false, clock = () => new Date()}) {
   const fixedOffers = catalog && catalogOffers(catalog);
   return async function submit(input) {
     if (!input || typeof input.key !== "string" || !orderKey.test(input.key) ||
-        !Array.isArray(input.items) || !input.items.length || input.items.length > 30) {
+        !Array.isArray(input.items) || input.items.length > 30) {
       throw orderError("BAD_REQUEST");
     }
+    let trust=null;
+    if(input.trust!==undefined){
+      if(!trustFlorist||input.items.length||!input.trust||typeof input.trust!=="object"||Array.isArray(input.trust)||!trustBudgets.includes(input.trust.budget)||typeof input.trust.mood!=="string"||!Object.hasOwn(trustMoods,input.trust.mood))throw orderError("BAD_REQUEST");
+      trust={budget:input.trust.budget,mood:trustMoods[input.trust.mood]};
+    }else if(!input.items.length)throw orderError("BAD_REQUEST");
     const ids = new Set();
     const requested = input.items.map(item => {
       if (typeof item?.id !== "string" || !/^\d{1,20}$/.test(item.id) ||
@@ -67,7 +74,7 @@ export function createOrderService({catalog, loadCatalog, store, clock = () => n
         (contact.time && (!contact.date || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(contact.time)))) {
       throw orderError("BAD_REQUEST");
     }
-    const fingerprint = digestOrder(JSON.stringify({requested, contact}));
+    const fingerprint = digestOrder(JSON.stringify(trust?{requested,contact,trust}:{requested,contact}));
     const prior = await store.find(input.key);
     if (prior) return receipt(prior, fingerprint);
     if (contact.date) {
@@ -80,6 +87,7 @@ export function createOrderService({catalog, loadCatalog, store, clock = () => n
         throw orderError("BAD_REQUEST");
       }
     }
+    if(trust)return receipt(await store.createTrust({key:input.key,fingerprint,contact,trust,total:trust.budget}),fingerprint);
     const offers = fixedOffers ?? catalogOffers(await loadCatalog());
     const items = requested.map(line => {
       const product = offers.get(line.id);

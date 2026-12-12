@@ -53,7 +53,7 @@ function orderPage(rows, florists, actor, duty, stock, nonce) {
   const newIds = rows.filter(row => row.status === "received" && orderKey.test(row.order_id)).map(row => row.order_id);
   const isFlorist = role === "florist";
   const cards = rows.map(row => {
-    const {contact, items} = JSON.parse(row.details);
+    const {contact, items, trust} = JSON.parse(row.details);
     const buttons = (transitions[row.status] ?? []).filter(next => (!isFlorist || ["confirmed", "ready"].includes(next))
       && (row.status !== "ready" || next === "cancelled" || (contact.method === "Самовывоз" ? next === "delivered" : next === "courier"))).map(next => `
       <button name="to" value="${next}">${actions[next]}</button>`).join("");
@@ -71,7 +71,8 @@ function orderPage(rows, florists, actor, duty, stock, nonce) {
       ["Комментарий", contact.comment], ["Сюрприз", contact.surprise ? "Да" : ""], ["Открытка", contact.postcard ? "Да" : ""]
     ];
     return `<article><h2>FL-${escape(row.order_id.toUpperCase())}</h2>
-      <p>${escape(statuses[row.status])}${isFlorist ? "" : " · " + escape(money(row.total))}${isFlorist || row.notified ? "" : " · Уведомление ожидает отправки"}</p>
+      <p>${escape(statuses[row.status])}${isFlorist || trust ? "" : " · " + escape(money(row.total))}${isFlorist || row.notified ? "" : " · Уведомление ожидает отправки"}</p>
+      ${trust ? `<p><strong>Доверяю флористу</strong> · бюджет букета ${escape(money(trust.budget))} · ${escape(trust.mood)}. Стоимость согласовать до подтверждения.</p>` : ""}
       <ul>${items.map(item => `<li>${escape(item.name)} × ${item.quantity}${isFlorist ? "" : " · " + escape(money(item.price * item.quantity))}</li>`).join("")}</ul>
       <dl>${fields.filter(([label,value]) => value && (!isFlorist || label === "Пожелания по времени")).map(([label,value]) => `<dt>${label}</dt><dd>${escape(value)}</dd>`).join("")}</dl>
       <p>${row.status === "received" ? "Оплата после подтверждения." : row.status === "confirmed" && !isFlorist ? "Свяжитесь с покупателем и согласуйте оплату." : ""}</p>
@@ -129,8 +130,8 @@ function readBody(event, limit) {
   return Buffer.byteLength(body) <= limit ? body : null;
 }
 
-export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOrigin, storefrontOrigin, tokenOf, notifications, rateSecret}) {
-  const submit = createOrderService({catalog, loadCatalog, store});
+export function createCloudOrders({store, staff, catalog, loadCatalog, trustFlorist=false, cabinetOrigin, storefrontOrigin, tokenOf, notifications, rateSecret}) {
+  const submit = createOrderService({catalog, loadCatalog, store, trustFlorist});
   async function deliver() {
     if (!notifications?.send) return false;
     const pending = await store.claim();

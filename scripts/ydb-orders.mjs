@@ -79,6 +79,24 @@ UPDATE flowera_order_stock ON
 `, values);
       return rows[0];
     },
+    async createTrust({key:id,fingerprint,contact,trust,total}){
+      const details=JSON.stringify({contact,items:[],trust});
+      const floristDetails=JSON.stringify({contact:{date:contact.date,time:contact.time},items:[],trust});
+      const rows=await execute(`
+$duty=SELECT d.employee_id AS employee_id,d.slot AS slot FROM flowera_order_duty AS d
+ INNER JOIN staff_accounts AS a ON d.employee_id=a.employee_id WHERE d.slot='current'u AND a.active=true AND a.role='florist'u;
+$prior=SELECT order_id,fingerprint,status,total FROM flowera_orders WHERE order_id=$id;
+$ready=SELECT $id AS order_id,$fingerprint AS fingerprint,'received'u AS status,$total AS total
+ FROM (SELECT COUNT(*) AS n FROM $prior) AS p WHERE p.n=0ul;
+SELECT * FROM $prior UNION ALL SELECT * FROM $ready;
+INSERT INTO flowera_orders (order_id,fingerprint,details,florist_details,total,status,created_at,updated_at,notified,notify_after,assigned_florist_id)
+ SELECT r.order_id AS order_id,r.fingerprint AS fingerprint,$details AS details,$floristDetails AS florist_details,
+ r.total AS total,r.status AS status,CurrentUtcTimestamp() AS created_at,CurrentUtcTimestamp() AS updated_at,
+ false AS notified,CurrentUtcTimestamp() AS notify_after,d.employee_id AS assigned_florist_id
+ FROM (SELECT q.*, 'current'u AS slot FROM $ready AS q) AS r LEFT JOIN $duty AS d ON r.slot=d.slot;
+`,{id,fingerprint,details,floristDetails,total});
+      return rows[0];
+    },
     list(session) {
       return execute(`
 $actor=${principal};
