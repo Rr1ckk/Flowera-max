@@ -1124,6 +1124,38 @@ button{appearance:none;-webkit-appearance:none}
 }
 </style>
 <script defer src="assets/seasonal/season.js?v=8"></script>
+<style id="flowera-hint-polish">
+#productdetail .detail-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+#productdetail .detail-share-actions button{min-width:0;min-height:44px!important;justify-content:center;gap:7px;padding:8px!important;font-size:13px!important;line-height:1.25!important;border-radius:14px!important;box-shadow:none!important}
+#productdetail .detail-share-actions svg{width:19px;height:19px}
+#productdetail .hint-action strong{font-size:14px!important}
+#productdetail #sharepanel{background:#fffaf2!important;color:#253326!important;border:1px solid #d8cbb8!important;border-radius:18px!important;padding:14px!important;margin:8px 0 16px;box-shadow:none}
+#productdetail #sharepanel.hidden,#productdetail #sharepanel .hidden{display:none!important}
+#productdetail .hint-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#productdetail #shareheading{font-size:16px;line-height:1.3;max-width:85%;color:inherit!important}
+#productdetail .hint-close{flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;font-size:26px!important;box-shadow:none!important}
+#productdetail .hint-label{font-size:12px!important;margin:0 0 4px;color:inherit!important}
+#productdetail #hinttone{height:44px;min-height:44px;margin:0 0 10px;padding:8px 10px!important;border-radius:10px!important;font-size:14px!important}
+#productdetail .hint-preview{background:#efe8d8!important;color:#253326!important;border-radius:12px;padding:12px;margin:0 0 12px}
+#productdetail #sharepreview{font-size:15px!important;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 9px;color:inherit!important;-webkit-text-fill-color:currentColor!important}
+#productdetail .hint-preview small{font-size:11px;line-height:1.4;color:#526354!important;-webkit-text-fill-color:#526354!important}
+#productdetail #sharepanel .hint-send{display:block;width:100%;background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important;min-height:46px!important;border:0!important;margin:0!important;box-shadow:none!important;font-size:15px!important}
+#productdetail #sharepanel .hint-copy{display:block;width:100%;min-height:44px;border:0!important;background:transparent!important;color:#526354!important;-webkit-text-fill-color:#526354!important;box-shadow:none!important;font-size:13px!important;padding:6px!important}
+#productdetail #sharestatus{font-size:12px!important;margin:0;color:inherit!important}
+#productdetail #sharestatus:empty{display:none}
+#productdetail #sharetext{font-size:13px!important;min-height:110px;overflow-wrap:anywhere}
+#productdetail .detail-action{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;padding:9px 0 7px;align-items:center}
+#productdetail .detail-action button{width:100%;min-width:0;margin:0!important;min-height:48px!important;font-size:14px!important}
+#productdetail .detail-action .primary{background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
+#productdetail .detail-action .quick-checkout{background:transparent!important;color:#253326!important;-webkit-text-fill-color:#253326!important;border:1px solid #8b9c88!important}
+@media(prefers-color-scheme:dark){
+#productdetail #sharepanel{background:#2d3630!important;color:#efe8d8!important;border-color:#586d5b!important}
+#productdetail .hint-preview{background:#202622!important;color:#efe8d8!important}
+#productdetail .hint-preview small,#productdetail #sharepanel .hint-copy{color:#c9d5c5!important;-webkit-text-fill-color:#c9d5c5!important}
+#productdetail #sharepanel .hint-send,#productdetail .detail-action .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#productdetail .detail-action .quick-checkout{background:transparent!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#758b77!important}
+}
+</style>
 </head>
 <body>
 <header id="homeheader">
@@ -1431,10 +1463,11 @@ function renderDetailRelated(p){
 
 function openProduct(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ closeSharePanel();
  const activeNav=document.querySelector(".bottom-nav button.nav-active")?.dataset.screen;
  if(document.getElementById("productdetail").classList.contains("hidden"))detailReturnScreen=!document.getElementById("bouquetpicker").classList.contains("hidden")?"bouquetpicker":["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
  detailProductId=String(p.id);detailPhotos=[...new Set((p.images||[p.image]).filter(Boolean))];detailPhotoIndex=0;
- document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-category">${escapeHtml(p.category)}</p><p class="note">Хотите заказать без заполнения формы? <a href="tel:+79050351489">Позвонить в Flowera</a> · <a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Написать в MAX</a></p><div class="detail-share-actions"><button class="secondary hint-action" type="button" onclick="openSharePanel('hint')" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg><span><strong>Намекнуть на подарок</strong><small>Отправить намёк близкому человеку</small></span></button><button class="secondary bouquet-share-action" type="button" onclick="openSharePanel('share')" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span>Поделиться букетом</span></button></div><section id="sharepanel" class="hidden" aria-label="Поделиться букетом"><p id="shareheading"></p><label for="sharetext">Сообщение со ссылкой</label><textarea id="sharetext" readonly></textarea><div class="share-controls"><button class="primary" type="button" onclick="shareBouquet()">Отправить</button><button class="secondary" type="button" onclick="copyBouquet()">Скопировать</button></div><button class="secondary" type="button" onclick="closeSharePanel()">Закрыть</button><p id="sharestatus" class="note" role="status"></p></section>${renderDetailFacts(p)}${renderDetailCare(p)}${renderDetailRelated(p)}</div><div class="detail-action"><button class="primary" type="button" onclick="add(detailProductId)">Добавить в корзину</button><button class="secondary quick-checkout" type="button" onclick="quickCheckout(detailProductId)">Купить сейчас</button></div>`;
+ document.getElementById("detailcontent").innerHTML=`<div class="detail-gallery"><div id="detailphotoframe" class="detail-photo-frame"></div><button class="detail-back" type="button" aria-label="Назад" onclick="returnFromProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="detailfavorite" class="detail-favorite" type="button" onclick="toggleFavorite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>${detailPhotos.length>1?`<button class="detail-prev" type="button" aria-label="Предыдущая фотография" onclick="showDetailPhoto(detailPhotoIndex-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="detail-next" type="button" aria-label="Следующая фотография" onclick="showDetailPhoto(detailPhotoIndex+1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="detail-dots">${detailPhotos.map((_,i)=>`<button class="detail-dot" type="button" aria-label="Фото ${i+1}" onclick="showDetailPhoto(${i})"></button>`).join("")}</div>`:""}</div><div class="detail-meta"><h2>${escapeHtml(p.name)}</h2><div class="detail-price-row"><div class="detail-price">${money(p.price)}</div><span class="detail-stock">Наличие уточним</span></div><p class="detail-category">${escapeHtml(p.category)}</p><p class="note">Хотите заказать без заполнения формы? <a href="tel:+79050351489">Позвонить в Flowera</a> · <a href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Написать в MAX</a></p><div class="detail-share-actions"><button class="secondary hint-action" type="button" onclick="openSharePanel('hint')" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg><span><strong>Намекнуть</strong></span></button><button class="secondary bouquet-share-action" type="button" onclick="shareProductLink()" aria-controls="sharepanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span>Поделиться</span></button></div><section id="sharepanel" class="hidden" aria-label="Поделиться букетом"><div class="hint-header"><strong id="shareheading"></strong><button class="hint-close" type="button" aria-label="Закрыть" onclick="closeSharePanel(true)">×</button></div><div id="hintstyles"><label for="hinttone" class="hint-label">Как намекнём?</label><select id="hinttone" onchange="changeHintTone(this.value)"><option value="playful">С юмором</option><option value="gentle">Нежно</option><option value="direct">Без намёков</option></select></div><div class="hint-preview"><p id="sharepreview"></p><small>♡ Ссылка на этот букет прикрепится автоматически</small></div><textarea id="sharetext" class="hidden" aria-label="Полное сообщение со ссылкой" readonly></textarea><button class="primary hint-send" type="button" id="sharesend" onclick="shareBouquet()">Отправить намёк</button><button class="hint-copy" type="button" onclick="copyBouquet()">Скопировать сообщение</button><p id="sharestatus" class="note" role="status" aria-live="polite"></p></section>${renderDetailFacts(p)}${renderDetailCare(p)}${renderDetailRelated(p)}</div><div class="detail-action"><button class="primary" type="button" onclick="quickCheckout(detailProductId)">Заказать</button><button class="secondary quick-checkout" type="button" onclick="add(detailProductId)">В корзину</button></div>`;
  showDetailPhoto(0);syncDetailFavorite();
  const gallery=document.querySelector(".detail-gallery");let touchX=0,touchY=0;
  gallery.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
@@ -1462,6 +1495,7 @@ function renderCart(){
 document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntries().length||!window.confirm("Точно убираем все букеты?"))return;Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();toast("Корзина очищена")});
 document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
+ if(id!=="productdetail"&&shareData)closeSharePanel();
  const screens=["catalog","cart","checkout","resultscreen","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember","wedding"];
  if(id==="resultscreen"&&!document.getElementById("ordertext").value.trim())id="checkout";
  if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
@@ -1829,43 +1863,62 @@ function bouquetLink(id){
  if(!/^\d{1,20}$/.test(String(id)))return null;
  const url=new URL(PUBLIC_STOREFRONT);url.searchParams.set("bouquet",String(id));return url.href;
 }
-function bouquetMessage(p,mode){
+function bouquetMessage(p,mode,tone="playful"){
  const url=bouquetLink(p.id);if(!url)return null;
- const text=mode==="hint"?"Мне тут совершенно случайно понравился букет «"+p.name+"». Просто оставлю это здесь. ♡":"Смотри, какой букет у Flowera: «"+p.name+"». Цветы рядом, Ульяновск.";
+ const name="«"+p.name+"»";
+ const messages={playful:"Мне тут совершенно случайно понравился букет "+name+". Просто оставлю это здесь. ♡",gentle:"Увидела этот букет "+name+" и подумала, как было бы приятно его получить. ♡",direct:"Хочу этот букет "+name+". Теперь ты знаешь, чем меня порадовать!"};
+ const text=mode==="hint"?(Object.hasOwn(messages,tone)?messages[tone]:messages.playful):"Смотри, какой букет у Flowera: "+name+". Цветы рядом, Ульяновск.";
  return {text,url,full:text+"\n"+url};
 }
-let shareData=null;
+let shareData=null,shareMode=null;
 function openSharePanel(mode){
  const p=products.find(x=>String(x.id)===detailProductId);
- if(catalogState!=="ready"||!p)return;
- shareData=bouquetMessage(p,mode);if(!shareData)return;
+ if(catalogState!=="ready"||!p)return false;
+ if(mode!=="hint"&&mode!=="share")return false;
+ shareData=bouquetMessage(p,mode);if(!shareData)return false;shareMode=mode;
  document.getElementById("shareheading").textContent=mode==="hint"?"Некоторые намёки должны быть очевидными.":"Хорошим стоит делиться.";
- document.getElementById("sharetext").value=shareData.full;
- document.getElementById("sharestatus").textContent="";
+ document.getElementById("hinttone").value="playful";
+ document.getElementById("hintstyles").classList.toggle("hidden",mode!=="hint");
+ document.getElementById("sharesend").textContent=mode==="hint"?"Отправить намёк":"Поделиться букетом";
+ renderSharePreview();
  document.getElementById("sharepanel").classList.remove("hidden");
  document.querySelectorAll(".detail-share-actions button").forEach(b=>b.setAttribute("aria-expanded",String(b.classList.contains(mode==="hint"?"hint-action":"bouquet-share-action"))));
+ return true;
 }
-function closeSharePanel(){
- document.getElementById("sharepanel").classList.add("hidden");
- document.querySelectorAll(".detail-share-actions button").forEach(b=>b.setAttribute("aria-expanded","false"));
- shareData=null;
+function renderSharePreview(){
+ document.getElementById("sharepreview").textContent=shareData.text;
+ const field=document.getElementById("sharetext");field.value=shareData.full;field.classList.add("hidden");
+ document.getElementById("sharestatus").textContent="";
+}
+function changeHintTone(tone){
+ const p=products.find(x=>String(x.id)===detailProductId);if(!p||shareMode!=="hint"||!shareData)return;
+ shareData=bouquetMessage(p,"hint",tone);renderSharePreview();
+}
+function closeSharePanel(restoreFocus=false){
+ const panel=document.getElementById("sharepanel");if(panel)panel.classList.add("hidden");
+ const mode=shareMode;
+ document.querySelectorAll(".detail-share-actions button").forEach(b=>{b.setAttribute("aria-expanded","false");if(restoreFocus&&b.classList.contains(mode==="hint"?"hint-action":"bouquet-share-action"))b.focus();});
+ shareData=null;shareMode=null;
 }
 async function copyBouquet(){
  if(!shareData)return;
- const value=shareData.full,field=document.getElementById("sharetext"),status=document.getElementById("sharestatus");
- try{await navigator.clipboard.writeText(value);status.textContent="Скопировано! Теперь можно отправить в любой чат.";return}catch{}
- field.focus();field.select();field.setSelectionRange(0,field.value.length);
+ const data=shareData,value=data.full,field=document.getElementById("sharetext"),status=document.getElementById("sharestatus");
+ try{await navigator.clipboard.writeText(value);if(shareData===data)status.textContent="Скопировано. Вставьте в любой чат.";return}catch{}
+ if(shareData!==data)return;
+ field.classList.remove("hidden");field.focus();field.select();field.setSelectionRange(0,field.value.length);
  let copied=false;try{copied=document.execCommand("copy")}catch{}
- status.textContent=copied?"Скопировано! Теперь можно отправить в любой чат.":"Скопируйте выделенное сообщение вручную.";
+ if(copied)field.classList.add("hidden");
+ status.textContent=copied?"Скопировано. Вставьте в любой чат.":"Скопируйте выделенное сообщение вручную.";
 }
 async function shareBouquet(){
  if(!shareData)return;
  const data=shareData,status=document.getElementById("sharestatus");
  if(typeof navigator.share==="function"){
-  try{await navigator.share({text:data.text,url:data.url});status.textContent="";return}catch(e){if(e?.name==="AbortError")return}
+  try{await navigator.share({text:data.text,url:data.url});if(shareData===data)closeSharePanel(true);return}catch(e){if(e?.name==="AbortError")return}
  }
- await copyBouquet();
+ if(shareData===data)await copyBouquet();
 }
+function shareProductLink(){if(openSharePanel("share"))void shareBouquet();}
 const budgetCollections=[
  {key:"1500",title:"Мелочь, а приятно",label:"До 1 500 ₽"},
  {key:"2500",title:"Без особого повода",label:"До 2 500 ₽"},

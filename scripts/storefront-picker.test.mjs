@@ -198,18 +198,28 @@ test("rounded heading typography and holiday carousel affordance preserve existi
  assert.match(readFileSync(new URL("../assets/nunito-OFL.txt",import.meta.url),"utf8"),/SIL OPEN FONT LICENSE/);
 });
 
-test("gift hint is visible before care and facts; share panel can be closed accessibly",()=>{
+test("gift hint is compact, offers tones, shares directly and closes accessibly",()=>{
  const product=script.slice(script.indexOf("function openProduct("),script.indexOf("function setCategoryAndGo("));
  const hint=product.indexOf('class="secondary hint-action"');
  assert.ok(hint>product.indexOf('class="detail-price-row"')&&hint<product.indexOf("renderDetailFacts(p)")&&hint<product.indexOf("renderDetailCare(p)"));
- assert.match(product,/onclick="closeSharePanel\(\)"/);
+ assert.match(product,/onclick="closeSharePanel\(true\)"/);
  assert.match(product,/aria-controls="sharepanel" aria-expanded="false"/);
- const buttons=[{classList:{contains:k=>k==="hint-action"},setAttribute:(k,v)=>states[0]=v},{classList:{contains:k=>k==="bouquet-share-action"},setAttribute:(k,v)=>states[1]=v}];
+ assert.match(product,/onclick="shareProductLink\(\)"/);
+ assert.match(product,/id="sharetext" class="hidden"/);
+ assert.match(product,/onclick="quickCheckout\(detailProductId\)">Заказать/);
  const states=[],fields={};
- const el=id=>fields[id]??(fields[id]={classList:{add(){},remove(){}},value:"",textContent:""});
- const state={products:[{id:"1"}],detailProductId:"1",catalogState:"ready",shareData:null,bouquetMessage:()=>({full:"test"}),document:{getElementById:el,querySelectorAll:()=>buttons}};
- vm.runInNewContext(slice("function openSharePanel(","async function copyBouquet(")+"\nthis.open=openSharePanel;this.close=closeSharePanel",state);
- state.open("hint");assert.deepEqual(states,["true","false"]);state.open("share");assert.deepEqual(states,["false","true"]);state.close();assert.deepEqual(states,["false","false"]);assert.equal(state.shareData,null);
+ const buttons=[{classList:{contains:k=>k==="hint-action"},setAttribute:(k,v)=>states[0]=v},{classList:{contains:k=>k==="bouquet-share-action"},setAttribute:(k,v)=>states[1]=v}];
+ const el=id=>fields[id]??(fields[id]={classList:{add(){},remove(){},toggle(){}},value:"",textContent:""});
+ const state={products:[{id:"1"}],detailProductId:"1",catalogState:"ready",shareData:null,shareMode:null,bouquetMessage:(p,m,t)=>({text:t||m,full:"test"}),document:{getElementById:el,querySelectorAll:()=>buttons}};
+ vm.runInNewContext(slice("function openSharePanel(","async function copyBouquet(")+"\nthis.open=openSharePanel;this.close=closeSharePanel;this.tone=changeHintTone",state);
+ state.open("hint");assert.deepEqual(states,["true","false"]);state.tone("gentle");assert.equal(fields.sharepreview.textContent,"gentle");state.open("share");assert.deepEqual(states,["false","true"]);state.close();assert.deepEqual(states,["false","false"]);assert.equal(state.shareData,null);
+});
+test("all gift hint tones retain only the public product link",()=>{
+ const f=vm.runInNewContext(slice("const PUBLIC_STOREFRONT=","let shareData=")+"\n({bouquetMessage})",{URL});
+ const p={id:"123",name:"Белое солнце",phone:"private"};
+ const messages=["playful","gentle","direct"].map(t=>f.bouquetMessage(p,"hint",t));
+ assert.equal(new Set(messages.map(m=>m.text)).size,3);
+ for(const m of messages){assert.match(m.full,/Белое солнце/);assert.equal(m.url,"https://rr1ckk.github.io/Flowera-max/?bouquet=123");assert.ok(!m.full.includes("private"));assert.ok(m.full.endsWith(m.url));}
 });
 
 test("warm palette reduces dark green surfaces and preserves navigation and logo",()=>{
