@@ -1,5 +1,6 @@
 import {createRequire} from "node:module";
 import {createHash} from "node:crypto";
+import {homeResponse} from "./cloud-cabinet-ui.mjs";
 import {founderSetup, founderSetupPath} from "./cloud-founder-setup.mjs";
 import {staffPage} from "./cloud-staff-page.mjs";
 import {createFinancePage} from "./finance-page.mjs";
@@ -130,7 +131,7 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
       url.search = event.rawQueryString;
     }
     const finance = createYdbFinance({run:createOrderQuery(driver, sdk, {allResults:true})});
-    const response = await createFinancePage({store:finance,origin})(new Request(url,{
+    const response = await createFinancePage({store:finance,origin,role:actor.role})(new Request(url,{
       method, headers:{
         ...(typeof incoming.origin === "string" ? {origin:incoming.origin} : {}),
         ...(typeof incoming["content-type"] === "string" ? {"content-type":incoming["content-type"]} : {})
@@ -160,11 +161,9 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     const session = hashToken(tokenOf(event));
     const actor = session && await staff.session(session);
     const links = cabinetLinks(actor);
-    if (actor && actor.id !== "owner") {
-      return reply(200, '<main><h1>Рабочий кабинет Flowera</h1>'+
-        (actor.id === "founder" ? '<p>Основатель</p>' : '')+links+
-        '<form method="post" action="/cabinet/logout"><button>Выйти</button></form></main>');
-    }
+    // Both owners use the mobile home; preserve the original primary-owner
+    // overview and its existing query-driven marketing controls.
+    if (actor && (actor.id !== "owner" || !event.rawQueryString)) return homeResponse(actor);
     const response = await route(event, baseStore, origin);
     if (actor?.id === "owner" && response.statusCode === 200 && response.body.includes('action="/cabinet/logout"')) {
       response.body = response.body.replace(/<form[^>]+action="\/cabinet\/logout"/, links+"$&");

@@ -1,16 +1,17 @@
+import {cabinetDocument,cabinetStyleHash} from "./cloud-cabinet-ui.mjs";
 const path = "/cabinet/staff";
 const escape = value => String(value).replace(/[&<>"']/g, character => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[character]));
 const headers = {
   "Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store",
-  "Content-Security-Policy":"default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy":"default-src 'none'; style-src "+cabinetStyleHash+"; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   "Referrer-Policy":"same-origin", "X-Content-Type-Options":"nosniff", "X-Robots-Tag":"noindex"
 };
 function page(statusCode, content) {
-  return {statusCode, headers, body:'<!doctype html><html lang="ru"><meta charset="utf-8">'+
-    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Сотрудники Flowera</title>'+
-    '<main><a href="/cabinet">← Кабинет</a><h1>Сотрудники</h1>'+content+'</main></html>'};
+  return {statusCode,headers,body:cabinetDocument("Сотрудники",'<h1>Сотрудники</h1>'+content+
+    (statusCode===200?"":'<p><a href="/cabinet">Вернуться в кабинет</a></p>'),
+    {role:statusCode===200?"owner":null,current:"/cabinet/staff"})};
 }
 
 export async function staffPage({method, incoming, origin, actor, session, staff, body, owners}) {
