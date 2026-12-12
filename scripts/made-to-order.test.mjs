@@ -1,3 +1,4 @@
+import {createCloudOrders} from "./cloud-orders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createYdbOrders,requiresReadyStock} from "./ydb-orders.mjs";
@@ -29,4 +30,59 @@ test("ordinary-only request needs zero reservations; legacy mode still reserves 
  await store.create({key,fingerprint:"test",contact:{},items:[{id:ordinary,quantity:1,name:"Букет"}],total:100});
  assert.equal(values.count,madeToOrder?0:1);assert.equal(values.reserve0,madeToOrder?0:1);
  }
+});
+
+test("mixed control replay retries only the missing MAX receipt and never reserves twice", async () => {
+  const workshop = "98000000000000000001";
+  const receipts = [], attempts = [], writes = [];
+  let row, notified = false;
+  const store = createYdbOrders(async (sql, values) => {
+    if (sql.includes("INSERT INTO flowera_orders")) {
+      writes.push(values);
+      row = {order_id:values.id, fingerprint:values.fingerprint, status:"received", total:values.total};
+    }
+    return row ? [row] : [];
+  }, {madeToOrder:true});
+  Object.assign(store, {
+    limit: async () => true,
+    claim: async () => row && !notified ? {id:row.order_id} : null,
+    noticeReceipts: async () => receipts,
+    recordNotice: async receipt => receipts.push(receipt),
+    markNotified: async () => { notified = true; }
+  });
+  const origin = "https://store.example.invalid";
+  const {route, deliver} = createCloudOrders({
+    store, storefrontOrigin:origin, cabinetOrigin:"https://cabinet.example.invalid", rateSecret:"test",
+    catalog:{products:[product(control), product(workshop)]},
+    notifications:{owners:[1,2], florists:{}, async send(id, message) {
+      attempts.push({id, message});
+      if (id === 2 && attempts.length === 2) throw Error("temporary outage");
+    }}
+  });
+  const submit = (quantity = 1) => route({
+    rawPath:"/api/orders", headers:{origin, "content-type":"application/json"},
+    requestContext:{http:{method:"POST", sourceIp:"192.0.2.42"}},
+    body:JSON.stringify({key, method:"Самовывоз", phone:"+70000000000", items:[
+      {id:control, quantity:1, price:10000}, {id:workshop, quantity, price:10000}
+    ]})
+  });
+  const first = await submit();
+  assert.equal(first.statusCode, 200);
+  assert.equal(JSON.parse(first.body).total, 20000);
+  assert.equal(notified, false);
+  assert.deepEqual(receipts, [{id:key, recipient:"1"}]);
+  assert.deepEqual(await submit(), first);
+  assert.equal(notified, true);
+  assert.equal(await deliver(), false);
+  assert.deepEqual(await submit(), first);
+  const conflict = await submit(2);
+  assert.equal(conflict.statusCode, 409);
+  assert.equal(JSON.parse(conflict.body).error, "KEY_CONFLICT");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].count, 1);
+  assert.deepEqual([0,1].filter(i => writes[0]["reserve"+i]).map(i => writes[0]["product"+i]), [control]);
+  assert.deepEqual(attempts.map(a => a.id), [1,2,2]);
+  for (const {message} of attempts) {
+    assert.equal(message, "Новый заказ Flowera FL-" + key.toUpperCase() + "\nhttps://cabinet.example.invalid/cabinet/orders");
+  }
 });

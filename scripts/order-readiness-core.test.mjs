@@ -10,3 +10,12 @@ test("only approved visible products with valid free stock count as ready",()=>{
 test("absence of stock never becomes availability",()=>{
  assert.deepEqual(summarizeReadiness({products:[product(1)]},[]),{approved:1,missing:1,available:0,zero:0,debt:0,invalid:0,outsideCatalog:0});
 });
+
+test("mixed audit counts workshop offers separately from ready shelf shortages", () => {
+  const ready = "9000000000000000001", missing = "9000000000000000002";
+  const catalog = {products:[ready, missing, "123", "456"].map(id => product(id))};
+  const rows = [{product_id:ready, available:1}, {product_id:"123", available:5}];
+  assert.deepEqual(summarizeReadiness(catalog, rows, {madeToOrder:true}), {
+    approved:4, workshop:2, missing:1, available:1, zero:0, debt:0, invalid:0, outsideCatalog:0
+  });
+});

@@ -20,7 +20,7 @@ SELECT product_id,available,flowwow_debt FROM flowera_order_stock;
 SELECT COUNT(*) AS pending FROM flowera_orders WHERE notified=false;
 SELECT COUNT(*) AS active FROM flowera_order_duty WHERE slot='current'u AND employee_id IS NOT NULL;
 `);
-  const report = summarizeReadiness(catalog,stock);
+  const report = summarizeReadiness(catalog,stock,{madeToOrder:true});
   for (const [key,value] of Object.entries(report)) console.log("Stock audit "+key+":",value);
   console.log("Pending notification count:",Number(queue[0].pending));
   console.log("Duty slot occupied:",Number(duty[0].active)>0);
