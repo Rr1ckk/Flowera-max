@@ -71,5 +71,22 @@ class ClosedGatewayTests(unittest.TestCase):
             self.assertFalse(release.check_closed_gateway("legacy"))
 
 
+class FounderControlTests(unittest.TestCase):
+    def test_only_reviewed_founder_version_is_accepted(self):
+        expected = "d4e2tq41cqj7gj7suqr3"
+        baseline = "d4e7s3e25j3tutrjcq6b"
+        current = {"id": expected, "description": "Flowera orders founder cabinet 48982440775",
+                   "environment": {"FLOWERA_FOUNDER_RECIPIENT_PIN": "a" * 32 + ":" + "b" * 64}}
+        allowed = release.reviewed_founder_control
+        self.assertTrue(allowed(current, expected, baseline, baseline, "protected"))
+        self.assertFalse(allowed(current, expected, baseline, baseline, "legacy"))
+        self.assertFalse(allowed(current, expected, expected, baseline, "protected"))
+        self.assertFalse(allowed({**current, "description": "unreviewed"}, expected, baseline, baseline, "protected"))
+        self.assertFalse(allowed({**current, "environment": {}}, expected, baseline, baseline, "protected"))
+        for name in ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL"):
+            self.assertFalse(allowed({**current, "environment": {**current["environment"], name: "test"}},
+                                     expected, baseline, baseline, "protected"))
+
+
 if __name__ == "__main__":
     unittest.main()
