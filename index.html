@@ -1156,6 +1156,24 @@ button{appearance:none;-webkit-appearance:none}
 #productdetail .detail-action .quick-checkout{background:transparent!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#758b77!important}
 }
 </style>
+<style id="flowera-fate">
+#bouquetpicker .fate-trigger{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:9px 12px;background:transparent!important;border:1px solid #8b9c88!important;border-radius:14px!important;color:#253326!important;-webkit-text-fill-color:#253326!important;font-size:14px!important;box-shadow:none!important}
+#bouquetpicker .fate-card{border:1px solid #d8cbb8;border-radius:20px;background:#fffaf2;padding:14px;margin:8px 0 14px;color:#253326;text-align:center}
+#bouquetpicker .fate-kicker{display:block;color:#526354;font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:10px}
+#bouquetpicker .fate-photo{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:13px;padding:0!important;background:#efe8d8!important;border:0!important}
+#bouquetpicker .fate-photo img{width:100%;height:100%;object-fit:contain;display:block}
+#bouquetpicker .fate-card h3{margin:12px 0 5px;font-size:19px!important}
+#bouquetpicker .fate-card>strong{font-size:21px}
+#bouquetpicker .fate-card .note{margin:6px 0 12px;font-size:12px!important}
+#bouquetpicker .fate-card .primary{width:100%;background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
+@media(prefers-color-scheme:dark){
+#bouquetpicker .fate-trigger{color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#758b77!important}
+#bouquetpicker .fate-card{background:#2d3630;color:#efe8d8;border-color:#586d5b}
+#bouquetpicker .fate-kicker{color:#c9d5c5}
+#bouquetpicker .fate-photo{background:#202622!important}
+#bouquetpicker .fate-card .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+}
+</style>
 </head>
 <body>
 <header id="homeheader">
@@ -1212,9 +1230,11 @@ button{appearance:none;-webkit-appearance:none}
     <label>Какой повод?<select id="pickeroccasion"><option value="any">Просто так</option><option value="birthday">День рождения</option><option value="date">Свидание</option><option value="anniversary">Годовщина</option><option value="thanks">Благодарность</option><option value="apology">Хочу извиниться</option></select></label>
    </div>
    <button class="primary picker-primary" type="submit">Подобрать букет</button>
+   <button class="fate-trigger" id="fate-trigger" type="button"><span aria-hidden="true">✳</span> Не могу выбрать — удивите меня</button>
   </form>
   <p id="pickerstatus" class="picker-note" role="status" aria-live="polite"></p>
   <div class="grid picker-results" id="pickerresults"></div>
+  <div id="fate-result" class="hidden" aria-live="polite"></div>
   <button id="pickerall" class="secondary picker-primary hidden" type="button">Показать остальные в бюджете</button>
   <a id="pickerchat" class="picker-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Лучше спрошу флориста</a>
   <a id="urgentcall" class="picker-chat hidden" href="tel:+79050351489">Позвонить в Flowera</a>
@@ -1828,14 +1848,32 @@ function rankPicker(items,budget,who,occasion){
   return {p,i,score};
  }).sort((a,b)=>b.score-a.score||a.i-b.i);
 }
-let pickerSelection=null,pickerExpanded=false;
+function chooseFlowerFate(ranked,seen,random=Math.random){
+ const eligible=ranked.filter(x=>x.p.image&&/^\d{1,20}$/.test(String(x.p.id)));const matched=eligible.filter(x=>x.score>0);const pool=matched.length?matched:eligible;
+ if(!pool.length)return {choice:null,seen:[]};
+ let remaining=pool.filter(x=>!seen.includes(String(x.p.id)));let history=seen.filter(id=>pool.some(x=>String(x.p.id)===id));
+ if(!remaining.length){const last=history.at(-1);remaining=pool.length>1?pool.filter(x=>String(x.p.id)!==last):pool;history=[];}
+ const n=Math.min(remaining.length-1,Math.max(0,Math.floor(random()*remaining.length)));const choice=remaining[n].p;
+ return {choice,seen:[...history,String(choice.id)]};
+}
+let pickerSelection=null,pickerExpanded=false,fateMode=false,fateSeen=[],fateId=null;
+function readPickerSelection(){return {budget:Number(document.getElementById("pickerbudget").value),who:document.getElementById("pickerwho").value,occasion:document.getElementById("pickeroccasion").value};}
+function drawFlowerFate(){
+ if(catalogState!=="ready"){toast("Сначала загрузим каталог");return;}
+ pickerSelection=readPickerSelection();fateMode=true;pickerExpanded=false;
+ const outcome=chooseFlowerFate(rankPicker(products,pickerSelection.budget,pickerSelection.who,pickerSelection.occasion),fateSeen);
+ fateSeen=outcome.seen;fateId=outcome.choice?String(outcome.choice.id):null;renderPicker();
+}
+function renderFateCard(p){return `<article class="fate-card"><span class="fate-kicker">✳ Цветочная судьба</span><button class="fate-photo" type="button" onclick="openProduct(\'${escapeHtml(p.id)}\')" aria-label="Открыть букет ${escapeHtml(p.name)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.remove()"></button><h3>${escapeHtml(p.name)}</h3><strong>${money(p.price)}</strong><p class="note">Из каталога, в пределах вашего бюджета. Наличие уточним.</p><button class="primary picker-primary" type="button" onclick="quickCheckout(\'${escapeHtml(p.id)}\')">Заказать</button><button class="fate-trigger" type="button" onclick="drawFlowerFate()">Ещё вариант ↻</button></article>`;}
 function renderPicker(){
  const status=document.getElementById("pickerstatus"),results=document.getElementById("pickerresults"),all=document.getElementById("pickerall");
+ const fate=document.getElementById("fate-result");fate.classList.add("hidden");fate.innerHTML="";
  all.classList.add("hidden");results.innerHTML="";
  if(!pickerSelection){status.textContent="";return}
  if(catalogState!=="ready"){status.textContent="";results.innerHTML=loadingMessage("букеты");return}
  const {budget,who,occasion}=pickerSelection;
  const ranked=rankPicker(products,budget,who,occasion);
+ if(fateMode){const chosen=ranked.find(x=>String(x.p.id)===fateId)?.p;status.textContent=chosen?"Сегодня судьба советует…":"В этом бюджете пока нет подходящих букетов. Попробуйте другую сумму.";if(chosen){fate.innerHTML=renderFateCard(chosen);fate.classList.remove("hidden");}return;}
  const matched=ranked.filter(x=>x.score>0);
  const choices=pickerExpanded?ranked:(matched.length?matched:ranked).slice(0,6);
  status.textContent=!ranked.length?"В этом бюджете пока ничего не нашли. Можно изменить сумму или спросить флориста.":matched.length&&!pickerExpanded?"Варианты по описаниям букетов и вашему бюджету.": "Варианты в вашем бюджете. Точное соответствие поводу уточнит флорист.";
@@ -1844,10 +1882,11 @@ function renderPicker(){
 }
 document.getElementById("pickerform").addEventListener("submit",e=>{
  e.preventDefault();
- pickerSelection={budget:Number(document.getElementById("pickerbudget").value),who:document.getElementById("pickerwho").value,occasion:document.getElementById("pickeroccasion").value};
+ pickerSelection=readPickerSelection();fateMode=false;fateSeen=[];fateId=null;
  pickerExpanded=false;renderPicker();
 });
-document.getElementById("pickerform").addEventListener("change",()=>{pickerSelection=null;pickerExpanded=false;renderPicker()});
+document.getElementById("pickerform").addEventListener("change",()=>{pickerSelection=null;pickerExpanded=false;fateMode=false;fateSeen=[];fateId=null;renderPicker()});
+document.getElementById("fate-trigger").addEventListener("click",drawFlowerFate);
 document.getElementById("pickerall").addEventListener("click",()=>{pickerExpanded=true;renderPicker()});
 function quickCheckout(id){
  id=String(id);
