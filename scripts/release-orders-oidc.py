@@ -140,8 +140,8 @@ def reviewed_founder_control(current, expected, source, baseline_version, gatewa
 
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
-    require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
-    if mode not in {"preflight", "diagnose", "tls-diagnose", "tags-audit", "founder-status"}:
+    require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "launch-audit", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
+    if mode not in {"preflight", "diagnose", "tls-diagnose", "tags-audit", "founder-status", "launch-audit"}:
         require(os.environ.get("APPROVAL") == "FLOWERA ORDERS APPROVED", "Approval phrase required.")
     token = oidc()
 
@@ -249,7 +249,7 @@ def main():
     names = ("FLOWERA_BOT_TOKEN", "FLOWERA_ORDER_OWNER_IDS", "FLOWERA_ORDER_FLORIST_IDS", "FLOWERA_ORDER_RATE_SECRET")
     prior_control = {}
     prior_ids, prior_versions = set(), set()
-    if mode in {"preflight", "stage-control"}:
+    if mode in {"preflight", "stage-control", "launch-audit"}:
         try:
             prior_control = cloud("/versions/d4e2egcp0meg5ljm6c14")
         except urllib.error.HTTPError:
@@ -315,7 +315,7 @@ def main():
         return
     if mode == "preflight":
         return
-    if mode in {"migrate", "finance-schema", "founder-status", "stage-control", "control-existing"}:
+    if mode in {"migrate", "finance-schema", "founder-status", "stage-control", "control-existing", "launch-audit"}:
         connection = current.get("environment", {}).get("YDB_CONNECTION_STRING", "")
         endpoint = urllib.parse.urlsplit(connection)
         path = urllib.parse.parse_qs(endpoint.query).get("database", [])
@@ -332,6 +332,17 @@ def main():
                      if key in os.environ}
         child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
+    if mode == "launch-audit":
+        require(expected == "d4ej74tbmjpjrritunep" and current.get("description") == "Flowera orders 49033084571"
+                and gateway_mode == "protected", "Only the closed version verified by control run 49033084571 may be audited.")
+        environment = current.get("environment", {})
+        require("FLOWERA_ORDER_CONTROL_OWNER_PIN" not in environment and "FLOWERA_ORDER_CATALOG_URL" not in environment,
+                "Unexpected control overrides in final version.")
+        result = subprocess.run(["node", "scripts/audit-order-readiness.mjs"], env=child_env, timeout=90)
+        require(result.returncode == 0, "Read-only order readiness audit failed.")
+        require(latest().get("id") == expected and closed_smoke(), "Cabinet or closed routes changed.")
+        print("Read-only audit completed; no order, stock or Gateway changes.")
+        return
     if mode == "founder-status":
         result = subprocess.run(["node", "scripts/founder-live-status.mjs"], env=child_env, timeout=60)
         require(result.returncode == 0, "Founder account status could not be verified.")

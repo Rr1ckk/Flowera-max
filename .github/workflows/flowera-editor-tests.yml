@@ -8,6 +8,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/release-orders-oidc.py'
+      - 'scripts/order-service.mjs'
+      - 'scripts/order-readiness-core*'
+      - 'scripts/audit-order-readiness.mjs'
       - 'scripts/release_founder_gateway.py'
       - 'scripts/test-release-orders-smoke.py'
       - 'scripts/cabinet-runtime.mjs'
@@ -76,4 +79,4 @@ jobs:
       - name: Test closed Gateway release checks
         run: python3 scripts/test-release-orders-smoke.py
       - name: Test editor without real catalog changes
-        run: node --test scripts/storefront-picker.test.mjs scripts/marketing-reader.test.mjs scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs scripts/cabinet-web.test.mjs scripts/cabinet-runtime.test.mjs scripts/max-order-inbox.test.mjs scripts/max-order-runtime.test.mjs scripts/ydb-staff.test.mjs scripts/finance-core.test.mjs scripts/ydb-finance.test.mjs scripts/finance-page.test.mjs
+        run: node --test scripts/order-readiness-core.test.mjs scripts/storefront-picker.test.mjs scripts/marketing-reader.test.mjs scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs scripts/cabinet-web.test.mjs scripts/cabinet-runtime.test.mjs scripts/max-order-inbox.test.mjs scripts/max-order-runtime.test.mjs scripts/ydb-staff.test.mjs scripts/finance-core.test.mjs scripts/ydb-finance.test.mjs scripts/finance-page.test.mjs
