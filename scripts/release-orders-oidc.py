@@ -389,7 +389,11 @@ def main():
                 # this immutable version and its protected Gateway.
                 founder_control = mode == "stage-control" and reviewed_founder_control(
                     current, expected, source, baseline["version"], gateway_mode)
-                require(founder_baseline or founder_control or (mode == "stage-control" and (restored or orders_release)),
+                workshop_control = (mode == "stage-control" and expected == "d4ej74tbmjpjrritunep"
+                                    and current.get("description") == "Flowera orders 49033084571"
+                                    and source == baseline["version"] and gateway_mode == "protected"
+                                    and not any(k in current.get("environment", {}) for k in ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
+                require(founder_baseline or founder_control or workshop_control or (mode == "stage-control" and (restored or orders_release)),
                         "Active cabinet differs from the recorded baseline or its verified orders release.")
             digest = baseline["sha256"]
             subprocess.run(["python3", "scripts/rebuild-orders-baseline.py", str(archive)], check=True)
@@ -401,7 +405,7 @@ def main():
     candidate_settings["secrets"] += [
         {"id": secret_id, "versionId": secret_version, "key": name, "environmentVariable": name} for name in names
     ]
-    if mode == "stage-control" and expected == "d4e2tq41cqj7gj7suqr3":
+    if mode == "stage-control" and expected in {"d4e2tq41cqj7gj7suqr3", "d4ej74tbmjpjrritunep"}:
         def refs(value):
             return {tuple(ref.get(key) for key in ("id", "versionId", "key", "environmentVariable"))
                     for ref in value.get("secrets", [])}
@@ -490,6 +494,11 @@ def main():
         catalog = {"products": [{"productId": product, "name": "КОНТРОЛЬ Flowera",
                                 "floweraPrice": 1, "isActive": True, "reviewStatus": "price_approved",
                                 "floweraCategory": "Букеты", "images": ["https://example.invalid/control"]}]}
+        workshop = ""
+        if mode == "stage-control" and expected == "d4ej74tbmjpjrritunep":
+            require(recipients and not os.environ.get("EXISTING_CONTROL_VERSION"), "Mixed control requires both verified owners and a new private test version.")
+            workshop = "98" + str(secrets.randbelow(10**18)).zfill(18)
+            catalog["products"].append({**catalog["products"][0], "productId": workshop, "name": "КОНТРОЛЬ — сборка под заказ"})
         control_settings = {**candidate_settings, "environment": {
             **candidate_settings["environment"], "FLOWERA_ORDER_CATALOG_URL":
             "data:application/json;base64," + base64.b64encode(json.dumps(catalog).encode()).decode()}}
@@ -524,12 +533,14 @@ def main():
                     "Existing control catalog does not match the synthetic fixture.")
         payload = {"key": order_id, "items": [{"id": product, "quantity": 1, "price": 100}],
                    "phone": "+70000000000", "method": "Самовывоз", "comment": "КОНТРОЛЬ — вымышленный заказ"}
+        if workshop:
+            payload["items"].append({"id": workshop, "quantity": 1, "price": 100})
         control_tag = "orders-control"
         control_version = None
         new = None
 
         def control_db(action):
-            return subprocess.run(["node", "scripts/control-orders-ydb.mjs", action, order_id, product],
+            return subprocess.run(["node", "scripts/control-orders-ydb.mjs", action, order_id, product, workshop],
                                   env=child_env, timeout=35, check=False).returncode == 0
 
         if existing_control and control_tag not in saved.get("tags", []):
@@ -574,7 +585,7 @@ def main():
                     (" (recipient guard)" if first.get("body") == "Control notification recipients do not match." else ""))
             receipt = json.loads(first["body"])
             require(receipt.get("number") == "FL-" + order_id.upper() and receipt.get("status") == "received"
-                    and receipt.get("total") == 100, "Unexpected control order receipt.")
+                    and receipt.get("total") == (200 if workshop else 100), "Unexpected control order receipt.")
             print("Control order receipt returned:", receipt["number"], flush=True)
             repeated = invoke("/api/orders", "POST", payload, tag=invocation_tag)
             require(repeated.get("statusCode") == 200 and json.loads(repeated["body"]) == receipt,
