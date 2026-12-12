@@ -1145,6 +1145,7 @@ button{appearance:none;-webkit-appearance:none}
   <button class="shortcut" type="button" onclick="resetCatalogFilters();showSection('catalog')"><span class="shortcut-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 9c-5-7 5-7 0 0 8-4 9 5 2 4 6 6-3 10-4 2-4 7-11 0-4-3-7-3-1-10 4-5Z"/><circle cx="12" cy="12" r="2"/></svg></span><span class="shortcut-caption"><strong>Все букеты</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></span></button>
  </div>
  <button class="help-choice" type="button" onclick="openPickerMode(false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 8a4 4 0 1 1 6 3.5c-1.5 1-2 2-2 3.5"/><path d="M12 19h.01"/><circle cx="12" cy="12" r="10"/></svg><span><strong>Цветочный ступор?</strong><small>Три вопроса — и есть варианты</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></button>
+ <button id="trust-home" class="special-order hidden" type="button" style="width:100%;margin-top:12px" onclick="showSection('trustflorist')"><span class="special-icon" aria-hidden="true">✿</span><strong>Доверяю флористу</strong><small>Выберите бюджет и настроение. Остальное — наша забота.</small></button>
  <div class="special-order-grid" aria-label="Особые случаи">
   <button class="special-order" type="button" onclick="openPickerMode(true)"><span class="special-icon" aria-hidden="true">↯</span><strong>Я опять забыл</strong><small>Цветы нужны срочно? Начнём с выбора.</small></button>
   <button class="special-order" type="button" onclick="showSection('photoorder')"><span class="special-icon" aria-hidden="true">▧</span><strong>Хочу такой же</strong><small>Покажите флористу фото букета мечты.</small></button>
@@ -1169,6 +1170,7 @@ button{appearance:none;-webkit-appearance:none}
  <div class="home-service"><span>Цветы рядом · Ульяновск</span><strong>Доставка 24/7</strong></div>
 </section>
 <main class="hidden">
+ <section id="trustflorist" class="panel hidden"><div class="screen-heading"><button type="button" class="secondary picker-back" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Доверяю флористу</h2><span></span></div><div class="picker-intro"><h3>Цветы на наш вкус — для ваших людей.</h3><p>Соберём букет из свежих цветов в пределах вашего бюджета.</p></div><form id="trust-form"><div class="order-field"><label for="trust-budget">Бюджет букета</label><select id="trust-budget" required><option value="2000">2 000 ₽</option><option value="3000" selected>3 000 ₽</option><option value="4000">4 000 ₽</option><option value="5000">5 000 ₽</option><option value="7000">7 000 ₽</option></select></div><div class="order-field"><label for="trust-mood">Настроение</label><select id="trust-mood"><option value="any">Удивите меня</option><option value="soft">Нежное</option><option value="bright">Яркое</option><option value="calm">Спокойное</option></select></div><div class="order-field"><label for="trust-phone">Ваш телефон *</label><input id="trust-phone" type="tel" autocomplete="tel" required maxlength="40" placeholder="+7"></div><div class="order-field"><label for="trust-method">Получение *</label><select id="trust-method" required><option value="">Выберите способ</option><option>Доставка</option><option>Самовывоз</option></select></div><div id="trust-delivery" class="hidden"><div class="order-field"><label for="trust-address">Адрес доставки *</label><input id="trust-address" maxlength="240" autocomplete="street-address"></div><div class="order-field"><label for="trust-recipientphone">Телефон получателя *</label><input id="trust-recipientphone" type="tel" maxlength="40"><button type="button" id="trust-ownphone" class="draft-clear">Подставить мой номер</button></div></div><div class="order-field"><label for="trust-comment">Пожелания (необязательно)</label><textarea id="trust-comment" maxlength="1000" placeholder="Например, без лилий, к вечеру или для мамы"></textarea></div><p class="note">Состав, наличие, доставка и итоговая стоимость согласуются до подтверждения. Оплата пока не требуется.</p><button type="submit" class="primary">Доверить букет флористу</button><p id="trust-status" role="status" aria-live="polite"></p></form></section>
  <section id="bouquetpicker" class="panel hidden">
   <div class="screen-heading"><button class="secondary picker-back" type="button" onclick="showSection('home-shortcuts')" aria-label="На главную">←</button><h2>Подбор букета</h2><span></span></div>
   <div class="picker-intro"><h3 id="pickermodeheading">Не разбираетесь в цветах?</h3><p id="pickermodetext">И не надо. Расскажите немного — подберём варианты из каталога.</p></div>
@@ -1464,7 +1466,8 @@ document.getElementById("clearcart").addEventListener("click",()=>{if(!cartEntri
 document.getElementById("checkoutbutton").addEventListener("click",()=>showSection("checkout"));
 function showSection(id){
  if(directOrderBusy)return;
- const screens=["catalog","cart","checkout","resultscreen","orderreceipt","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember","wedding"];
+ if(id==="trustflorist"&&(!TRUST_FLORIST_ENABLED||!DIRECT_ORDER_ENABLED))return;
+ const screens=["catalog","cart","checkout","resultscreen","orderreceipt","favorites","profile","productdetail","about","bouquetpicker","photoorder","remember","wedding","trustflorist"];
  if(id==="resultscreen"&&!document.getElementById("ordertext").value.trim())id="checkout";
  if(id==="checkout"){if(!cartEntries().length){toast("Сначала выберите букет");id="cart"}else{document.getElementById("sendresult").classList.add("hidden");document.getElementById("orderform").classList.remove("hidden");document.getElementById("ordertext").value="";syncDelivery();validateOrder();}}
  if(id!=="home-shortcuts"&&!screens.includes(id))return;
@@ -1476,7 +1479,7 @@ function showSection(id){
  document.getElementById("home-shortcuts").classList.toggle("hidden",!isHome);
  document.querySelector("main").classList.toggle("hidden",isHome);
  screens.forEach(screen=>document.getElementById(screen).classList.toggle("hidden",screen!==id));
- const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:(id==="about"||id==="remember")?"profile":(id==="bouquetpicker"||id==="photoorder"||id==="wedding")?"home-shortcuts":id;
+ const activeScreen=(id==="checkout"||id==="resultscreen")?"cart":id==="productdetail"?detailReturnScreen:(id==="about"||id==="remember")?"profile":(id==="bouquetpicker"||id==="photoorder"||id==="wedding"||id==="trustflorist")?"home-shortcuts":id;
  document.querySelectorAll(".bottom-nav button").forEach(button=>{
   const selected=button.dataset.screen===activeScreen;
   button.classList.toggle("nav-active",selected);
@@ -1488,6 +1491,7 @@ let toastTimer;
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2200)}
 // Keep disabled until the public gateway and end-to-end receipt/notification checks pass.
 const DIRECT_ORDER_ENABLED=false;
+const TRUST_FLORIST_ENABLED=false;
 const DIRECT_ORDER_ENDPOINT="https://d5d8n30de6866saefqi9.trruwy79.apigw.yandexcloud.net/api/orders";
 const DIRECT_PENDING_KEY="flowera_direct_order_pending_v1";
 var directOrderBusy=false;
@@ -1555,6 +1559,45 @@ const ORDER_DRAFT_STORAGE_KEY="flowera_order_draft_v1";
 const orderForm=document.getElementById("orderform");
 if(DIRECT_ORDER_ENABLED)orderForm.querySelector('button[type="submit"]').textContent="Отправить заявку";
 const field=id=>document.getElementById(id);
+const trustForm=field("trust-form");
+field("trust-home").classList.toggle("hidden",!(TRUST_FLORIST_ENABLED&&DIRECT_ORDER_ENABLED));
+function syncTrustDelivery(){
+ const delivery=field("trust-method").value==="Доставка";
+ field("trust-delivery").classList.toggle("hidden",!delivery);
+ for(const id of ["trust-address","trust-recipientphone"]){field(id).required=delivery;field(id).disabled=!delivery;}
+ field("trust-ownphone").disabled=!delivery||!isOrderPhone(field("trust-phone").value);
+ field("trust-phone").setCustomValidity(field("trust-phone").value&&!isOrderPhone(field("trust-phone").value)?"Проверьте номер телефона":"");
+ field("trust-recipientphone").setCustomValidity(delivery&&field("trust-recipientphone").value&&!isOrderPhone(field("trust-recipientphone").value)?"Проверьте номер получателя":"");
+}
+trustForm.addEventListener("input",syncTrustDelivery);
+trustForm.addEventListener("change",syncTrustDelivery);
+field("trust-ownphone").addEventListener("click",()=>{if(!isOrderPhone(field("trust-phone").value))return;field("trust-recipientphone").value=field("trust-phone").value.trim();syncTrustDelivery();});
+syncTrustDelivery();
+function trustPayload(read){
+ const method=read("method");
+ return {items:[],trust:{budget:Number(read("budget"))*100,mood:read("mood")},phone:read("phone").trim(),method,address:method==="Доставка"?read("address").trim():"",recipientphone:method==="Доставка"?read("recipientphone").trim():"",comment:read("comment").trim()};
+}
+trustForm.addEventListener("submit",async e=>{
+ e.preventDefault();if(!TRUST_FLORIST_ENABLED||!DIRECT_ORDER_ENABLED||directOrderBusy)return;
+ syncTrustDelivery();if(!trustForm.reportValidity())return;
+ const payload=trustPayload(id=>field("trust-"+id).value);
+ const status=field("trust-status"),inputs=[...trustForm.elements],original=inputs.map(el=>el.disabled);
+ directOrderBusy=true;inputs.forEach(el=>el.disabled=true);status.textContent="Отправляем заявку…";
+ let receipt=null;
+ try{
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
+  const hash=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("");
+  const stored=JSON.parse(sessionStorage.getItem(DIRECT_PENDING_KEY)||"null");
+  if(stored&&stored.hash!==hash){status.textContent="Предыдущая заявка ещё не подтверждена. Повторите её с теми же данными или свяжитесь с Flowera.";return;}
+  const key=stored?.key||crypto.randomUUID();sessionStorage.setItem(DIRECT_PENDING_KEY,JSON.stringify({hash,key}));
+  const result=await requestDirectOrder({...payload,key});
+  if(result.kind==="received"){receipt=result;sessionStorage.removeItem(DIRECT_PENDING_KEY);}
+  else if(result.kind==="rejected"){sessionStorage.removeItem(DIRECT_PENDING_KEY);status.textContent="Заявку не приняли. Свяжитесь с Flowera.";}
+  else status.textContent="Не получили подтверждение. Повторите отправку с теми же данными или позвоните в Flowera.";
+ }catch{status.textContent="Не удалось подтвердить отправку. Повторите с теми же данными.";}
+ finally{directOrderBusy=false;inputs.forEach((el,i)=>el.disabled=original[i]);}
+ if(receipt){trustForm.reset();syncTrustDelivery();status.textContent="";field("receiptnumber").textContent="Номер заявки: "+receipt.number;showSection("orderreceipt");}
+});
 const orderDraftFields=["customer","phone","method","address","recipient","recipientphone","date","time","surprise","postcard","comment"];
 function saveOrderDraft(){try{const draft={};orderDraftFields.forEach(id=>{const el=field(id);draft[id]=el.type==="checkbox"?el.checked:el.value});localStorage.setItem(ORDER_DRAFT_STORAGE_KEY,JSON.stringify(draft))}catch(error){}}
 function restoreOrderDraft(){try{const raw=localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object"||Array.isArray(draft))return;orderDraftFields.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(draft,id))return;const el=field(id);if(el.type==="checkbox")el.checked=draft[id]===true;else if(typeof draft[id]==="string")el.value=draft[id]})}catch(error){}}
