@@ -166,7 +166,7 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     if (actor && !useLegacyOverview(actor, event.rawQueryString)) return homeResponse(actor);
     const response = await route(event, baseStore, origin);
     if (actor?.id === "owner" && response.statusCode === 200 && response.body.includes('action="/cabinet/logout"')) {
-      response.body = response.body.replace(/<section class="modules">[\s\S]*?<\/section>/, '<p><a href="/cabinet">← В рабочий кабинет</a></p>').replace(/<form[^>]+action="\/cabinet\/logout"/, links+"response.body = response.body.replace(/<form[^>]+action="\/cabinet\/logout"/, links+"$&");");
+      response.body = response.body.replace(/<section class="modules">[\s\S]*?<\/section>/, '<p><a href="/cabinet">← В рабочий кабинет</a></p>').replace(/<form[^>]+action="\/cabinet\/logout"/, match => links+match);
     }
     return response;
   }
