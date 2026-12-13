@@ -146,3 +146,36 @@ test("successful owner is not notified again when the second owner needs retry",
  assert.deepEqual(sent,[11,22]);
  await assert.rejects(processCatalogNotices({...input,owners:[11,22,33]}));
 });
+
+
+import {isCatalogNoticeAction,catalogNoticeAction,catalogOwners} from "./catalog-notices-runtime.mjs";
+test("catalog runtime is private, disabled by default, and ignores order timer and HTTP requests",async()=>{
+ const run=async()=>{throw Error("unexpected query")},fetcher=async()=>{throw Error("unexpected fetch")};
+ const makeSender=()=>{throw Error("unexpected sender")};
+ for(const event of [{version:"2.0",action:"flowera-catalog-notices-run"},{rawPath:"/cabinet",action:"flowera-catalog-notices-run"},{requestContext:{},action:"flowera-catalog-notices-check"},{messages:[{event_metadata:{event_type:"yandex.cloud.events.serverless.triggers.TimerMessage"}}]}]){
+  assert.equal(isCatalogNoticeAction(event),false);
+  assert.equal(await catalogNoticeAction({event,env:{},run,fetcher,makeSender}),null);
+ }
+ const result=await catalogNoticeAction({event:{action:"flowera-catalog-notices-run"},env:{},run,fetcher,makeSender});
+ assert.equal(result.status,409);
+});
+test("private read-only check uses the fixed catalog URL and performs no send or write",async()=>{
+ const queries=[],urls=[];
+ const env={FLOWERA_ORDER_OWNER_IDS:"11,22",FLOWERA_BOT_TOKEN:"synthetic"};
+ const args={event:{action:"flowera-catalog-notices-check",url:"https://example.invalid",owners:[33]},env,
+ run:async sql=>{queries.push(sql);return []},fetcher:async url=>{urls.push(url);return {ok:true,json:async()=>noticeSnapshot()}},
+ makeSender:()=>{throw Error("must not send")},clock:()=>new Date("2026-12-13T18:05:00Z")};
+ assert.deepEqual(await catalogNoticeAction(args),{status:200,body:"Catalog notice read-only check passed."});
+ assert.deepEqual(queries,["SELECT notice_id FROM flowera_catalog_notices LIMIT 1;"]);
+ assert.deepEqual(urls,["https://rr1ckk.github.io/Flowera-max/data/flowera-catalog-draft.json"]);
+ assert.deepEqual(catalogOwners(env),[11,22]);
+ for(const extra of [{FLOWERA_ORDER_OWNER_IDS:"11,22,33"},{FLOWERA_ORDER_CATALOG_URL:"data:invalid"},{FLOWERA_ORDER_CONTROL_OWNER_PIN:"test"}]){
+  assert.equal((await catalogNoticeAction({...args,env:{...env,...extra}})).status,503);
+ }
+ assert.equal(queries.length,1);
+});
+test("catalog runtime reports failures without leaking sensitive errors",async()=>{
+ const result=await catalogNoticeAction({event:{action:"flowera-catalog-notices-check"},env:{FLOWERA_ORDER_OWNER_IDS:"11,22",FLOWERA_BOT_TOKEN:"synthetic"},run:async()=>{throw Error("private diagnostic")},
+ fetcher:async()=>({ok:true,json:async()=>noticeSnapshot()}),clock:()=>new Date("2026-12-13T18:05:00Z")});
+ assert.equal(result.status,503);assert.doesNotMatch(result.body,/private diagnostic/);
+});
