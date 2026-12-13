@@ -179,3 +179,13 @@ test("catalog runtime reports failures without leaking sensitive errors",async()
  fetcher:async()=>({ok:true,json:async()=>noticeSnapshot()}),clock:()=>new Date("2026-12-13T18:05:00Z")});
  assert.equal(result.status,503);assert.doesNotMatch(result.body,/private diagnostic/);
 });
+
+
+test("catalog activation requires both persisted control acknowledgements before loading catalog",async()=>{
+ const env={FLOWERA_ORDER_OWNER_IDS:"11,22",FLOWERA_BOT_TOKEN:"synthetic",FLOWERA_CATALOG_NOTICES_ENABLED_SINCE:"2026-12-13T17:00:00Z"};
+ const result=await catalogNoticeAction({event:{action:"flowera-catalog-notices-run"},env,run:async()=>[{delivered:false}],
+ fetcher:async()=>{throw Error("catalog must not be loaded")},makeSender:()=>{throw Error("must not send")},clock:()=>new Date("2026-12-13T18:05:00Z")});
+ assert.deepEqual(result,{status:409,body:"Catalog control not confirmed."});
+ const disabled=await catalogNoticeAction({event:{action:"flowera-catalog-notices-control"},env:{...env,FLOWERA_CATALOG_NOTICES_ENABLED_SINCE:""},run:async()=>{throw Error("must not write")},makeSender:()=>{throw Error("must not send")}});
+ assert.equal(disabled.status,409);
+});

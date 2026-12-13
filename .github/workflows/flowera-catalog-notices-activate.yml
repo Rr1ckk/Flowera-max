@@ -1,0 +1,50 @@
+name: Flowera — activate catalog notices
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: 'Type FLOWERA CATALOG ACTIVATE APPROVED (test messages to both owners and enable)'
+        required: true
+        type: string
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/activate-catalog-notices.py'
+      - 'scripts/run-catalog-notices.py'
+      - 'scripts/catalog-notices-runtime.mjs'
+      - 'scripts/ydb-catalog-notices.mjs'
+      - '.github/workflows/flowera-catalog-notices-activate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python3 -m py_compile scripts/activate-catalog-notices.py scripts/run-catalog-notices.py
+          node --test scripts/catalog-edit.test.mjs
+          python3 scripts/check-catalog-notice-release.py
+  activate:
+    needs: offline
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/activate-catalog-notices.py
+        env:
+          APPROVAL: ${{ inputs.approval }}
