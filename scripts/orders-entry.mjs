@@ -1,6 +1,6 @@
 import {createRequire} from "node:module";
 import {createHash} from "node:crypto";
-import {homeResponse} from "./cloud-cabinet-ui.mjs";
+import {homeResponse, useLegacyOverview} from "./cloud-cabinet-ui.mjs";
 import {founderSetup, founderSetupPath} from "./cloud-founder-setup.mjs";
 import {staffPage} from "./cloud-staff-page.mjs";
 import {createFinancePage} from "./finance-page.mjs";
@@ -163,10 +163,10 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     const links = cabinetLinks(actor);
     // Both owners use the mobile home; preserve the original primary-owner
     // overview and its existing query-driven marketing controls.
-    if (actor && (actor.id !== "owner" || !event.rawQueryString)) return homeResponse(actor);
+    if (actor && !useLegacyOverview(actor, event.rawQueryString)) return homeResponse(actor);
     const response = await route(event, baseStore, origin);
     if (actor?.id === "owner" && response.statusCode === 200 && response.body.includes('action="/cabinet/logout"')) {
-      response.body = response.body.replace(/<form[^>]+action="\/cabinet\/logout"/, links+"$&");
+      response.body = response.body.replace(/<section class="modules">[\s\S]*?<\/section>/, '<p><a href="/cabinet">← В рабочий кабинет</a></p>').replace(/<form[^>]+action="\/cabinet\/logout"/, match => links+match);
     }
     return response;
   }
