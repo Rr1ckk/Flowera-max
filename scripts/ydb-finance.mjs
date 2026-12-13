@@ -34,7 +34,7 @@ export function createYdbFinance({run,clock=()=>new Date(),eventId=randomUUID}){
  const sessionCheck=s=>{if(!validSession(s))throw fail("FORBIDDEN")};
  async function list(session,{from,to}={}){
   sessionCheck(session);const today=cityDay(clock());
-  if(!validDay(from)||!validDay(to)||from>to||to>today||(Date.parse(to)-Date.parse(from))/86400000>=366)throw fail("BAD_REQUEST");
+  if(!validDay(from)||!validDay(to)||from>to||to>today||from.slice(0,7)!==to.slice(0,7))throw fail("BAD_REQUEST");
   const month=from.slice(0,7);
   const sets=await execute({session,from,to,month},[
    "SELECT COUNT(*) AS n FROM $actor;",
