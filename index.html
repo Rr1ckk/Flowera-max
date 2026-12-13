@@ -1664,7 +1664,7 @@ async function submitDirectCheckout(entries){
  }
  if(receipt){
   for(const {p,q} of entries){const id=String(p.id);if((cart[id]||0)<=q)delete cart[id];else cart[id]-=q;}
-  saveCart();orderForm.reset();try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch{}
+  saveCart();orderForm.reset();try{sessionStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch{}
   cardLast=null;field("card-status").textContent="";field("card-generate").textContent="Подобрать слова ✳";field("checkout-extras").open=false;syncPostcard();syncDelivery();validateOrder();renderCart();
   field("receiptnumber").textContent="Номер заявки: "+receipt.number;
   showSection("orderreceipt");
@@ -1672,12 +1672,14 @@ async function submitDirectCheckout(entries){
 }
 
 const ORDER_DRAFT_STORAGE_KEY="flowera_order_draft_v1";
+// Do not migrate contact details persisted by older versions. Clear the legacy copy.
+try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch{}
 const orderForm=document.getElementById("orderform");
 if(DIRECT_ORDER_ENABLED)orderForm.querySelector('button[type="submit"]').textContent="Отправить заявку";
 const field=id=>document.getElementById(id);
 const orderDraftFields=["customer","phone","method","address","recipient","recipientphone","date","time","surprise","postcard","postcardtext","comment","recipientself","recipientother","coordinateaddress","coordinatetime"];
-function saveOrderDraft(){try{const draft={};orderDraftFields.forEach(id=>{const el=field(id);draft[id]=["checkbox","radio"].includes(el.type)?el.checked:el.value});localStorage.setItem(ORDER_DRAFT_STORAGE_KEY,JSON.stringify(draft))}catch(error){}}
-function restoreOrderDraft(){try{const raw=localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object"||Array.isArray(draft))return;orderDraftFields.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(draft,id))return;const el=field(id);if(["checkbox","radio"].includes(el.type))el.checked=draft[id]===true;else if(typeof draft[id]==="string")el.value=draft[id]})}catch(error){}}
+function saveOrderDraft(){try{const draft={};orderDraftFields.forEach(id=>{const el=field(id);draft[id]=["checkbox","radio"].includes(el.type)?el.checked:el.value});sessionStorage.setItem(ORDER_DRAFT_STORAGE_KEY,JSON.stringify(draft))}catch(error){}}
+function restoreOrderDraft(){try{const raw=sessionStorage.getItem(ORDER_DRAFT_STORAGE_KEY);if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object"||Array.isArray(draft))return;orderDraftFields.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(draft,id))return;const el=field(id);if(["checkbox","radio"].includes(el.type))el.checked=draft[id]===true;else if(typeof draft[id]==="string")el.value=draft[id]})}catch(error){}}
 const CARD_LINES={
  any:{soft:["Пусть сегодня будет чуть больше радости.","Пусть этот день запомнится чем-то красивым.","Немного красоты для обычного дня.","Пусть эти цветы подарят улыбку.","Пусть хорошее случается чаще."],fun:["У красоты сегодня нет повода. И это прекрасно.","Цветочная терапия. Рецепт не требуется.","Просто так. Повод придумывать не будем.","Официальное уведомление: день стал красивее.","Немного цветов для баланса вселенной."]},
  birthday:{soft:["С днём рождения! Пусть впереди будет много светлых дней.","С днём рождения! Желаю тепла, радости и вдохновения.","Пусть новый год жизни принесёт приятные перемены.","С днём рождения! Пусть мечты становятся планами.","Желаю моментов, которые хочется запомнить."],fun:["С днём рождения! Пусть сбывается даже то, что пока не придумано.","С днём рождения! Возраст — цифра, красота — факт.","Сегодня можно всё. Даже второй кусочек торта.","Новый год жизни — отличный повод для цветов.","С днём рождения! Пусть счастье не помещается в календарь."]},
@@ -1769,7 +1771,7 @@ field("useownphone").addEventListener("click",()=>{if(field("method").value!=="�
 orderForm.addEventListener("input",onDraftChange);
 orderForm.addEventListener("change",onDraftChange);
 orderForm.querySelector('button[type="submit"]').addEventListener("click",validateOrder);
-field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();cardLast=null;field("card-status").textContent="";field("card-generate").textContent="Подобрать слова ✳";try{localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncPostcard();syncDelivery();validateOrder();toast("Данные формы очищены")});
+field("cleardraft").addEventListener("click",()=>{if(!window.confirm("Очистить данные заявки? Букеты останутся в корзине."))return;orderForm.reset();cardLast=null;field("card-status").textContent="";field("card-generate").textContent="Подобрать слова ✳";try{sessionStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)}catch(error){}syncPostcard();syncDelivery();validateOrder();toast("Данные формы очищены")});
 field("editorder").addEventListener("click",()=>showSection("checkout"));
 orderForm.addEventListener("submit",async e=>{
  e.preventDefault();if(directOrderBusy)return;if(catalogState!=="ready"){toast("Сначала загрузите каталог");return;}syncDelivery();validateOrder();if(!orderForm.reportValidity())return;
