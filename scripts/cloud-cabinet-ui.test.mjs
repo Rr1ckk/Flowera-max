@@ -39,3 +39,19 @@ test("personal greetings follow authenticated owner ID, not stored name",()=>{
  assert.match(homeResponse(florist).body,/<h1>Здравствуйте, Флорист!<\/h1>/);
  assert.doesNotMatch(homeResponse({...florist,id:"owner"}).body,/Привет, Макс!/);
 });
+
+test("orders present useful status and totals without exposing florist prices",async()=>{
+ const id="8adf7c90-0f31-4e48-8e94-0a7a9d20a100";
+ const row={order_id:id,status:"received",total:250000,notified:true,details:JSON.stringify({contact:{method:"Самовывоз"},items:[{name:"Букет",quantity:1,price:250000}]})};
+ for(const actor of [owner,florist]){
+ const api=createCloudOrders({store:{list:async()=>[row],florists:async()=>[],duty:async()=>null,stock:async()=>[]},staff:{session:async()=>actor},tokenOf:()=> "a".repeat(43),cabinetOrigin:"https://cabinet.example.invalid",storefrontOrigin:"https://shop.example.invalid"});
+ const result=await api.route({version:"2.0",rawPath:"/cabinet/orders",requestContext:{http:{method:"GET"}},headers:{}});
+ assert.equal(result.statusCode,200);
+ assert.match(result.body,/Заказ · 8ADF7C90/);
+ assert.ok(result.body.includes("FL-"+id.toUpperCase()));
+ assert.match(result.body,/class="order-state state-received">Принят/);
+ assert.equal(result.body.includes('class="order-total"'),actor.role==="owner");
+ assert.ok(!result.body.includes('name="to" value="cancelled"')||actor.role==="owner");
+ if(actor.role==="owner")assert.ok(result.body.indexOf("Готовые букеты и остатки")>result.body.indexOf("Заказ · 8ADF7C90"));
+ }
+});
