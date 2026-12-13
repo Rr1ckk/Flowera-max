@@ -69,3 +69,30 @@ test("existing legacy approvals do not get repriced by automation",()=>{
  const next=build([offer(77528849,"4200")],old);
  assert.equal(next.products[0].floweraPrice,1777);
 });
+
+
+import {readFileSync as monitorRead} from "node:fs";
+import vm from "node:vm";
+test("first publication timestamp survives manual edits, later syncs and temporary deactivation",()=>{
+ const first=build([offer(201)]);
+ assert.equal(first.products[0].firstPublishedAt,"2026-12-13T00:00:00Z");
+ const edited=editProduct(first,{id:201,price:2300}).catalog;
+ const off=buildCatalog([offer(201,"4200",1,2,{isActive:false})],edited,"2026-12-14T00:00:00Z");
+ const again=buildCatalog([offer(201)],off,"2026-12-15T00:00:00Z");
+ assert.equal(again.products[0].firstPublishedAt,first.products[0].firstPublishedAt);
+ assert.equal(again.products[0].floweraPrice,2300);
+});
+test("manager monitor counts only published offers and distinguishes stale data from errors",()=>{
+ const html=monitorRead(new URL("../manager.html",import.meta.url),"utf8");
+ const s=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ new vm.Script(s);
+ const a=s.indexOf("function catalogMonitor("),b=s.indexOf("function renderMonitor(",a);
+ const fn=vm.runInNewContext(s.slice(a,b)+"\ncatalogMonitor",{categories:["Авторские букеты","Монобукеты","Композиции"],validPrice:x=>Number.isSafeInteger(Number(x))&&Number(x)>0});
+ const snapshot=build([offer(201),offer(202),offer(203,"bad"),offer(204,"2800",1,2,{images:[]})]);
+ snapshot.hiddenProductIds=["202"];
+ const m=fn(snapshot,Date.parse("2026-12-13T07:00:00Z"));
+ assert.equal(m.visible,1);assert.equal(m.held,2);assert.equal(m.hidden,1);assert.equal(m.arrivals.length,1);assert.equal(m.status,"recent");
+ assert.equal(fn(snapshot,Date.parse("2026-12-13T09:00:00Z")).status,"stale");
+ assert.equal(fn({...snapshot,syncedAt:null},Date.parse("2026-12-13T09:00:00Z")).status,"unknown");
+ assert.equal(fn(snapshot,Date.parse("2026-12-21T00:00:00Z")).arrivals.length,0);
+});

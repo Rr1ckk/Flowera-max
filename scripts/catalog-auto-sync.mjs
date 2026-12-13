@@ -2,6 +2,8 @@
 const heldLegacyIds = new Set(["77528849","77759477","76677800","77986139","78059619","77575908","78061850","78044174","76677629","75992384","78112764","75982937","77687440","77863470","76560686","77415695","77820594","75282218","77645234"]);
 const excludedBulbIds = new Set(["78013929","78013956","78013906"]);
 const allowedCategories = new Set(["Авторские букеты","Монобукеты","Свадебные букеты","Композиции","Цветы поштучно","Открытки"]);
+const initialAutoPublished = new Set(["78188096","78188127","78188472","78188484","78188505","78188540","78188570"]);
+const validTimestamp = x => typeof x === "string" && Number.isFinite(Date.parse(x));
 const idOf = p => String(p.productId ?? "");
 const eligible = p => /^\d+$/.test(idOf(p)) && p.isActive === true && p.isArchived !== true && !excludedBulbIds.has(idOf(p)) && !(String(p.sourceCategoryId) === "41" && /луковиц/iu.test(p.name));
 export function autoCategory(p) {
@@ -24,7 +26,7 @@ export function autoPrice(p) {
 const hasPhoto = p => Array.isArray(p.images) && p.images.some(u => typeof u === "string" && /^https:\/\//i.test(u));
 const validName = p => typeof p.name === "string" && p.name.trim().length > 0 && p.name.trim().length <= 120;
 const approved = p => p && Number.isFinite(Number(p.floweraPrice)) && Number(p.floweraPrice)>0 && (p.reviewStatus === "price_approved" || ["manual","manual_approved","approved_flowwow_ratio"].includes(p.priceMode));
-const settings = p => ({productId:p.productId,floweraCategory:p.floweraCategory,floweraPrice:p.floweraPrice,priceMode:p.priceMode,priceSource:p.priceSource,reviewStatus:p.reviewStatus});
+const settings = p => ({productId:p.productId,floweraCategory:p.floweraCategory,floweraPrice:p.floweraPrice,priceMode:p.priceMode,priceSource:p.priceSource,reviewStatus:p.reviewStatus,...(validTimestamp(p.firstPublishedAt)?{firstPublishedAt:p.firstPublishedAt}:{})});
 export function buildCatalog(normalized, previousDraft, syncedAt) {
   if (!Array.isArray(normalized) || !previousDraft || !Array.isArray(previousDraft.products)) throw new Error("Invalid catalog snapshot");
   const previousById = new Map((Array.isArray(previousDraft.retainedApprovals)?previousDraft.retainedApprovals:[]).map(p=>[idOf(p),p]));
@@ -42,7 +44,10 @@ export function buildCatalog(normalized, previousDraft, syncedAt) {
     const price = fixedPrice ? old.floweraPrice : candidate;
     const priceMode = fixedPrice ? (old.priceMode ?? "manual_approved") : candidate !== null ? "auto_flowwow_ratio" : old.priceMode === "auto_flowwow_ratio" ? old.priceMode : null;
     const priceSource = fixedPrice ? (old.priceSource ?? "manual_approved") : candidate !== null ? "auto_flowwow_ratio" : null;
-    return {...p,floweraCategory:category,floweraPrice:price,priceMode,priceSource,reviewStatus:price !== null && category ? "price_approved" : price !== null ? "price_approved_category_needed" : category ? "category_approved_price_needed" : "needs_review"};
+    const firstPublishedAt = validTimestamp(old.firstPublishedAt) ? old.firstPublishedAt :
+      initialAutoPublished.has(idOf(p)) && old.reviewStatus === "price_approved" ? "2026-12-13T07:24:48.026Z" :
+      old.reviewStatus !== "price_approved" && price !== null && category && validName(p) && hasPhoto(p) && !hidden.has(idOf(p)) ? syncedAt : null;
+    return {...p,...(firstPublishedAt?{firstPublishedAt}:{}),floweraCategory:category,floweraPrice:price,priceMode,priceSource,reviewStatus:price !== null && category ? "price_approved" : price !== null ? "price_approved_category_needed" : category ? "category_approved_price_needed" : "needs_review"};
   });
   // Inactive / absent products must not publish, but their manual choices should
   // survive temporary removal and reactivation.
