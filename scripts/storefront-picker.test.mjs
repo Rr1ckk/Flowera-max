@@ -407,3 +407,20 @@ test("recipient coordination omits stale address and time only in compatible man
  assert.match(script,/Дата и время: согласовать с получателем/);
  assert.match(html,/class="checkout-dock"/);
 });
+
+
+test("checkout draft contains contact data only in tab session storage; legacy copy is removed",()=>{
+ const legacy=new Map([["draft","old-private-data"]]),session=new Map();
+ const state={ORDER_DRAFT_STORAGE_KEY:"draft",orderDraftFields:["phone","address"],field:id=>fields[id],
+  localStorage:{removeItem:key=>legacy.delete(key),setItem:()=>{throw Error("no persistent contact storage")}},
+  sessionStorage:{setItem:(k,v)=>session.set(k,v),getItem:k=>session.get(k)||null,removeItem:k=>session.delete(k)}};
+ const fields={phone:{type:"tel",value:"+79000000000"},address:{type:"text",value:"test address"}};
+ vm.runInNewContext(slice("function saveOrderDraft()","const CARD_LINES=")+"\nthis.save=saveOrderDraft;this.restore=restoreOrderDraft;",state);
+ state.save();assert.equal(JSON.parse(session.get("draft")).phone,"+79000000000");
+ assert.equal(legacy.get("draft"),"old-private-data");
+ fields.phone.value="";fields.address.value="";state.restore();assert.equal(fields.phone.value,"+79000000000");
+ assert.match(script,/try\{localStorage\.removeItem\(ORDER_DRAFT_STORAGE_KEY\)\}catch\{\}/);
+ assert.doesNotMatch(script,/localStorage\.(?:setItem|getItem)\(ORDER_DRAFT_STORAGE_KEY/);
+ assert.equal((script.match(/sessionStorage\.removeItem\(ORDER_DRAFT_STORAGE_KEY\)/g)||[]).length,2);
+ assert.match(script,/const DIRECT_ORDER_ENABLED=false;/);
+});
