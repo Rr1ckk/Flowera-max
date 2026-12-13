@@ -53,3 +53,31 @@ test("storage failure does not expose exception or pretend success",async()=>{
  const handle=createFinancePage({origin,clock:()=>new Date("2026-12-10T08:00:00Z"),store:{list:async()=>{throw Error("private diagnostic")},save:async()=>{throw Error("private diagnostic")}}});
  for(const request of [get(),post({date:today,version:"0"})]){const r=await handle(request,session);assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/private diagnostic|Данные сохранены/)}
 });
+
+test("monthly target editor is available only to owners and separate from ledger",async()=>{
+ const calls=[];
+ const plan={target:850000,version:3};
+ const store={list:async()=>({entries:[],plan,summary:periodMetrics([],{from:"2026-12-01",to:today,today,target:plan.target})}),save:async()=>assert.fail("daily ledger must not be written"),savePlan:async(s,p)=>calls.push({s,p})};
+ const owner=createFinancePage({store,origin,role:"owner",clock:()=>new Date("2026-12-10T08:00:00Z")});
+ const manager=createFinancePage({store,origin,role:"manager",clock:()=>new Date("2026-12-10T08:00:00Z")});
+ const body=await (await owner(get(),session)).text();
+ assert.match(body,/name="target"[^>]*value="8500"/);
+ assert.match(body,/Выполнение пока неизвестно/);
+ assert.doesNotMatch(await (await manager(get(),session)).text(),/name="target"/);
+ const submit=(fields,site=origin)=>new Request(origin+path+"?action=plan",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Origin":site},body:new URLSearchParams(fields)});
+ const valid={date:today,version:"3",target:"9000"};
+ assert.equal((await manager(submit(valid),session)).status,403);
+ assert.equal((await owner(submit(valid,"https://other.invalid"),session)).status,403);
+ assert.equal((await owner(submit({...valid,target:"0"}),session)).status,400);
+ assert.equal((await owner(submit({...valid,date:"2026-12-11"}),session)).status,400);
+ assert.equal((await owner(submit([...Object.entries(valid),["target","8000"]]),session)).status,400);
+ const response=await owner(submit(valid),session);
+ assert.equal(response.status,303);assert.match(response.headers.get("location"),/planSaved=1/);
+ assert.deepEqual(calls,[{s:session,p:{month:"2026-12",target:900000,expectedVersion:3}}]);
+});
+test("incomplete period does not report a definitive shortfall",async()=>{
+ const {handle}=mock({entries:[{record,version:2}]});
+ const body=await (await handle(get(),session)).text();
+ assert.match(body,/Предварительно: не все дни заполнены/);
+ assert.doesNotMatch(body,/Отставание от плана:/);
+});
