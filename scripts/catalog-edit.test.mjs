@@ -96,3 +96,16 @@ test("manager monitor counts only published offers and distinguishes stale data 
  assert.equal(fn({...snapshot,syncedAt:null},Date.parse("2026-12-13T09:00:00Z")).status,"unknown");
  assert.equal(fn(snapshot,Date.parse("2026-12-21T00:00:00Z")).arrivals.length,0);
 });
+
+
+test("arrivals published before monitor rollout keep their observed publication dates",()=>{
+ const items=[offer(78188096),offer(77385727),offer(78191952),offer(999)];
+ const prior={products:items.map(p=>({...p,floweraPrice:2000,floweraCategory:"Авторские букеты",priceMode:"auto_flowwow_ratio",reviewStatus:"price_approved"}))};
+ const next=buildCatalog(items,prior,"2026-12-14T00:00:00Z");
+ assert.deepEqual(next.products.map(p=>p.firstPublishedAt),["2026-12-13T07:24:48.026Z","2026-12-13T13:21:09.908Z","2026-12-13T13:21:09.908Z",undefined]);
+ const html=monitorRead(new URL("../manager.html",import.meta.url),"utf8");
+ const s=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const a=s.indexOf("function catalogMonitor("),b=s.indexOf("function renderMonitor(",a);
+ const fn=vm.runInNewContext(s.slice(a,b)+"\ncatalogMonitor",{categories:["Авторские букеты"],validPrice:x=>Number.isSafeInteger(Number(x))&&Number(x)>0});
+ assert.equal(fn({...prior,syncedAt:"2026-12-13T13:21:09.908Z"},Date.parse("2026-12-13T15:00:00Z")).arrivals.length,3);
+});
