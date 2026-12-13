@@ -1,7 +1,7 @@
 {
   "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-12T22:02:35.295Z",
-  "total": 71,
+  "syncedAt": "2026-12-13T07:24:17.944Z",
+  "total": 70,
   "products": [
     {
       "productId": 76848082,
@@ -319,33 +319,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/10/1797102918_40466810.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zolotaya-romashka-8414",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 78059619,
-      "name": "Игра цвета",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5250.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1796376272_26960362.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1796376277_58605073.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/04/1796376270_86534404.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/igra-cveta-9123",
       "floweraCategory": "",
       "floweraPrice": null,
       "priceMode": null,
