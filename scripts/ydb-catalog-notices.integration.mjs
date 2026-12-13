@@ -32,7 +32,7 @@ try{
  assert.deepEqual(await processCatalogNotices(input),{delivered:1,failed:1});
  assert.deepEqual(await processCatalogNotices(input),{delivered:0,failed:0},"Lease blocks immediate repeat");
  // Advance only the test row's lease, not production time or any real order.
- await run("UPDATE flowera_catalog_notices SET notify_after=CurrentUtcTimestamp()-Interval('PT1M') WHERE recipient='22'u AND delivered=false;");
+ await run("UPDATE flowera_catalog_notices SET notify_after=Unwrap(CurrentUtcTimestamp()-Interval('PT1M')) WHERE recipient='22'u AND delivered=false;");
  fail=false;
  assert.deepEqual(await processCatalogNotices(input),{delivered:1,failed:0});
  assert.deepEqual(await processCatalogNotices(input),{delivered:0,failed:0});
