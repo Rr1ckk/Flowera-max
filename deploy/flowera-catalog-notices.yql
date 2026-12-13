@@ -1,0 +1,11 @@
+-- Proposed separate notification queue; not applied automatically.
+CREATE TABLE flowera_catalog_notices (
+    notice_id Utf8 NOT NULL,
+    recipient Utf8 NOT NULL,
+    body Utf8 NOT NULL,
+    delivered Bool NOT NULL,
+    lease Utf8,
+    notify_after Timestamp NOT NULL,
+    created_at Timestamp NOT NULL,
+    PRIMARY KEY (notice_id, recipient)
+);

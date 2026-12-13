@@ -109,3 +109,40 @@ test("arrivals published before monitor rollout keep their observed publication 
  const fn=vm.runInNewContext(s.slice(a,b)+"\ncatalogMonitor",{categories:["Авторские букеты"],validPrice:x=>Number.isSafeInteger(Number(x))&&Number(x)>0});
  assert.equal(fn({...prior,syncedAt:"2026-12-13T13:21:09.908Z"},Date.parse("2026-12-13T15:00:00Z")).arrivals.length,3);
 });
+
+
+import {catalogNotices,processCatalogNotices} from "./catalog-notices-core.mjs";
+const noticeSnapshot=()=>({syncedAt:"2026-12-13T18:00:00Z",products:[{...offer(201),floweraPrice:2000,floweraCategory:"Авторские букеты",reviewStatus:"price_approved",firstPublishedAt:"2026-12-13T18:00:00Z"},{...offer(202),floweraPrice:2400,floweraCategory:"Композиции",reviewStatus:"price_approved",firstPublishedAt:"2026-12-13T18:00:00Z"}]});
+const noticeOptions={enabledSince:"2026-12-13T15:00:00Z",now:new Date("2026-12-13T18:05:00Z")};
+test("one catalog notice per arrival batch, ignores hidden and old products",()=>{
+ const snapshot=noticeSnapshot();
+ const events=catalogNotices(snapshot,noticeOptions);
+ assert.equal(events.length,1);assert.match(events[0].text,/Новые поступления: 2/);
+ snapshot.hiddenProductIds=["202"];snapshot.products[0].name="Изменённый букет";
+ const after=catalogNotices(snapshot,noticeOptions);
+ assert.equal(after[0].id,events[0].id);assert.match(after[0].text,/Новые поступления: 1/);
+ assert.equal(catalogNotices(snapshot,{...noticeOptions,enabledSince:snapshot.syncedAt}).length,0);
+});
+test("stale warning is stable and does not claim Flowwow failed",()=>{
+ const snapshot=noticeSnapshot();
+ const a=catalogNotices(snapshot,{...noticeOptions,now:new Date("2026-12-14T03:00:00Z")});
+ const b=catalogNotices(snapshot,{...noticeOptions,now:new Date("2026-12-14T09:00:00Z")});
+ assert.equal(a.length,2);assert.equal(a[1].id,b[1].id);assert.match(a[1].text,/Причина пока не подтверждена/);
+ assert.throws(()=>catalogNotices({...snapshot,syncedAt:null},noticeOptions));
+});
+test("successful owner is not notified again when the second owner needs retry",async()=>{
+ const rows=new Map(),sent=[];let fail=true;
+ const queue={
+  async enqueue(x){const key=x.id+":"+x.recipient;if(!rows.has(key))rows.set(key,{...x,key,done:false})},
+  async claim(r){return [...rows.values()].find(x=>x.recipient===r&&!x.done)},
+  async complete(x){rows.get(x.key).done=true}
+ };
+ const send=async(r,text)=>{if(r===22&&fail)throw Error("test");sent.push(r);assert.match(text,/Flowera/)};
+ const input={catalog:noticeSnapshot(),owners:[11,22],queue,send,...noticeOptions};
+ assert.deepEqual(await processCatalogNotices(input),{delivered:1,failed:1});
+ fail=false;
+ assert.deepEqual(await processCatalogNotices(input),{delivered:1,failed:0});
+ assert.deepEqual(await processCatalogNotices(input),{delivered:0,failed:0});
+ assert.deepEqual(sent,[11,22]);
+ await assert.rejects(processCatalogNotices({...input,owners:[11,22,33]}));
+});
