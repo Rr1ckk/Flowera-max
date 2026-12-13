@@ -116,5 +116,49 @@ class LaunchAuditTests(unittest.TestCase):
             self.assertFalse(allowed({**current, **changes}, expected, "protected"))
 
 
+class PublicIntakeCandidateTests(unittest.TestCase):
+    def fixture(self):
+        from release_founder_gateway import FUNCTION, PRIVATE_PATHS
+        from copy import deepcopy
+        integration = {"function_id": FUNCTION, "payload_format_version": "2.0",
+                       "service_account_id": "test-service-account"}
+        operation = {"x-yc-apigateway-integration": integration, "responses": {"default": {"description": "test"}}}
+        paths = {"/cabinet": {"get": deepcopy(operation)}, "/cabinet/login": {"post": deepcopy(operation)}}
+        for path in PRIVATE_PATHS:
+            paths[path] = {"get": deepcopy(operation), "post": deepcopy(operation)}
+        return {"openapi": "3.0.0", "paths": paths}
+
+    def test_only_public_options_and_post_added_without_mutating_baseline(self):
+        from copy import deepcopy
+        from prepare_public_orders_gateway import build_public_orders_spec
+        original = self.fixture()
+        snapshot = deepcopy(original)
+        candidate = build_public_orders_spec(original)
+        self.assertEqual(original, snapshot)
+        self.assertEqual(set(candidate["paths"]["/api/orders"]), {"options", "post"})
+        self.assertEqual({k:v for k,v in candidate["paths"].items() if k != "/api/orders"}, snapshot["paths"])
+
+    def test_refuses_unknown_existing_routes_and_missing_private_routes(self):
+        from prepare_public_orders_gateway import build_public_orders_spec
+        for path in ("/api/orders", "/api/{proxy+}"):
+            original = self.fixture()
+            original["paths"][path] = {}
+            with self.assertRaises(SystemExit):
+                build_public_orders_spec(original)
+        original = self.fixture()
+        del original["paths"]["/cabinet/staff"]
+        with self.assertRaises(SystemExit):
+            build_public_orders_spec(original)
+
+    def test_refuses_wrong_runtime_integration_or_missing_identity(self):
+        from prepare_public_orders_gateway import build_public_orders_spec
+        for key, value in (("function_id", "wrong"), ("payload_format_version", "1.0"),
+                           ("tag", "other"), ("service_account_id", "")):
+            original = self.fixture()
+            original["paths"]["/cabinet/login"]["post"]["x-yc-apigateway-integration"][key] = value
+            with self.assertRaises(SystemExit):
+                build_public_orders_spec(original)
+
+
 if __name__ == "__main__":
     unittest.main()

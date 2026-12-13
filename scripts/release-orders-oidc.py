@@ -365,6 +365,16 @@ def main():
         result = subprocess.run(["node", "scripts/audit-order-readiness.mjs"], env=child_env, timeout=90)
         require(result.returncode == 0, "Read-only order readiness audit failed.")
         require(latest().get("id") == expected and closed_smoke(), "Cabinet or closed routes changed.")
+        from release_founder_gateway import gateway_spec
+        from prepare_public_orders_gateway import build_public_orders_spec
+        original = gateway_spec(token, request)
+        candidate = build_public_orders_spec(original)
+        require(latest().get("id") == expected and gateway_spec(token, request) == original and closed_smoke(),
+                "Gateway or cabinet changed during planning.")
+        require(set(candidate["paths"]) - set(original["paths"]) == {"/api/orders"},
+                "Unexpected candidate route difference.")
+        print("Read-only Gateway candidate: add only OPTIONS and POST /api/orders; all cabinet routes preserved.")
+        print("No Gateway update attempted. Privacy review, log settings and explicit owner launch approval remain required.")
         print("Read-only audit completed; no order, stock or Gateway changes.")
         return
     if mode == "founder-status":
