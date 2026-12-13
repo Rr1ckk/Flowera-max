@@ -2,7 +2,7 @@ import {cabinetBrand,cabinetNav,cabinetCss} from "./cloud-cabinet-ui.mjs";
 // Private server-rendered finance page candidate; not installed on the live gateway.
 // The parent cabinet must supply the session hash derived from its HttpOnly cookie.
 // The YDB adapter rechecks authorization in every read/write transaction.
-import {amountFields,validDay,cityDay,rublesToKopecks,normalizeDaily,dayMetrics} from "./finance-core.mjs";
+import {amountFields,validDay,cityDay,rublesToKopecks,normalizeDaily,dayMetrics,defaultDailyTarget,validDailyTarget} from "./finance-core.mjs";
 const path="/cabinet/finance";
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>n===null||n===undefined?"Нет данных":new Intl.NumberFormat("ru-RU",{style:"currency",currency:"RUB",maximumFractionDigits:2,minimumFractionDigits:0}).format(n/100);
@@ -28,24 +28,36 @@ function monthPeriod(day,today){
  const last=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);
  return {from:day.slice(0,7)+"-01",to:last>today?today:last};
 }
-function render({date,today,entry,summary,saved=false,role}){
- const row=entry?.record??{date},daily=dayMetrics(row);
+function render({date,today,entry,summary,plan={target:defaultDailyTarget,version:0},saved=false,planSaved=false,role}){
+ const row=entry?.record??{date},daily=dayMetrics(row,plan.target);
  const dateForm='<form method="get" action="'+path+'"><label>Дата учёта<input type="date" name="date" value="'+esc(date)+'" min="2026-01-01" max="'+esc(today)+'" required></label><button>Открыть день</button></form>';
  const details=groups.map((g,i)=>'<details'+(i===0?" open":"")+'><summary>'+g.title+'</summary><p class="muted">'+g.hint+'</p>'+g.fields.map(([name,label])=>'<label>'+label+' (₽)<input type="text" inputmode="decimal" autocomplete="off" maxlength="12" name="'+name+'" value="'+esc(fieldValue(row[name]))+'" placeholder="Не заполнено"></label>').join("")+'<label class="check"><input type="checkbox" name="'+g.flag+'" value="1"'+(row[g.flag]?" checked":"")+'>'+g.confirm+'</label></details>').join("");
  const monthTitle=new Intl.DateTimeFormat("ru-RU",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));
  const coverage=summary.completeRevenueDays+" из "+summary.days+" дней с полными продажами";
- const report='<section class="panel"><h2>Месяц · '+esc(monthTitle)+'</h2><p class="muted">'+esc(coverage)+'</p><div class="metrics">'+metric("Учтённая выручка (включая неполные дни)",summary.enteredDays?summary.recordedRevenue:null)+metric("План за период",summary.plan)+metric("Денежный поток за весь период",summary.cashNet,{signed:true})+metric("Операционный результат",summary.operatingResult,{signed:true})+'</div><p class="muted">Пропущенные дни не считаются нулём. План 7 000 ₽/день — пока ориентир, не подтверждённая безубыточность.</p></section>';
- return document(cabinetBrand()+(cabinetNav(role,path)||back)+'<header class="hero"><p>Flowera · рабочий кабинет</p><h1>Финансы</h1><p>Продажи, расходы, списания — в одном месте.</p></header>'+(saved?'<p class="notice" role="status">Данные сохранены.</p>':"")+'<section class="panel"><h2>Выбранный день</h2>'+dateForm+'<div class="metrics">'+metric("Выручка",daily.revenue)+metric("Денежный поток",daily.cashNet,{signed:true})+metric("Списания",daily.writeOffCost)+metric("Операционный результат",daily.operatingResult,{signed:true})+'</div></section><section class="panel"><h2>Заполнить день</h2><p class="muted">Можно сохранить часть сведений и вернуться позже. Пусто — неизвестно; если ничего не было, укажите 0.</p><form method="post" action="'+path+'" autocomplete="off"><input type="hidden" name="date" value="'+esc(date)+'"><input type="hidden" name="version" value="'+esc(entry?.version??0)+'">'+details+'<label>Комментарий<textarea name="note" maxlength="500">'+esc(row.note??"")+'</textarea></label><button class="save" type="submit">Сохранить день</button></form></section>'+report);
+ const progress=summary.planPercent!==null?'<p><strong>Выполнение плана: '+summary.planPercent+'%</strong></p><p>'+ (summary.revenue>=summary.plan?'Опережение плана: ':'Отставание от плана: ')+esc(money(Math.abs(summary.revenue-summary.plan)))+'</p>':summary.enteredDays?'<p>По внесённым продажам: '+Math.round(summary.recordedRevenue/summary.plan*100)+'% плана. Предварительно: не все дни заполнены.</p>':'<p class="muted">Выполнение пока неизвестно — внесите продажи.</p>';
+ const planControls=role==="owner"?'<details><summary>Изменить дневной план на этот месяц</summary><form method="post" action="'+path+'?action=plan" autocomplete="off"><input type="hidden" name="date" value="'+esc(date)+'"><input type="hidden" name="version" value="'+plan.version+'"><label>Дневной план (₽)<input name="target" inputmode="decimal" value="'+esc(fieldValue(plan.target))+'" required maxlength="12"></label><p class="muted">Изменится план за весь выбранный месяц. Другие месяцы и фактические продажи не изменятся. Для месяца без настройки действует ориентир 7 000 ₽/день.</p><button type="submit">Сохранить план</button></form></details>':'';
+ const report='<section class="panel"><h2>Месяц · '+esc(monthTitle)+'</h2><p class="muted">'+esc(coverage)+'</p><div class="metrics">'+metric("Учтённая выручка (включая неполные дни)",summary.enteredDays?summary.recordedRevenue:null)+metric("План за период",summary.plan)+metric("Денежный поток за весь период",summary.cashNet,{signed:true})+metric("Операционный результат",summary.operatingResult,{signed:true})+'</div><p class="muted">Пропущенные дни не считаются нулём. Дневной план: '+esc(money(plan.target))+' · '+(plan.version?'установлен владельцем':'ориентир по умолчанию')+'. Это цель выручки, не подтверждённая безубыточность.</p>'+progress+planControls+'</section>';
+ return document(cabinetBrand()+(cabinetNav(role,path)||back)+'<header class="hero"><p>Flowera · рабочий кабинет</p><h1>Финансы</h1><p>Продажи, расходы, списания — в одном месте.</p></header>'+(saved?'<p class="notice" role="status">Данные сохранены.</p>':planSaved?'<p class="notice" role="status">План сохранён.</p>':"")+'<section class="panel"><h2>Выбранный день</h2>'+dateForm+'<div class="metrics">'+metric("Выручка",daily.revenue)+metric("Денежный поток",daily.cashNet,{signed:true})+metric("Списания",daily.writeOffCost)+metric("Операционный результат",daily.operatingResult,{signed:true})+'</div></section><section class="panel"><h2>Заполнить день</h2><p class="muted">Можно сохранить часть сведений и вернуться позже. Пусто — неизвестно; если ничего не было, укажите 0.</p><form method="post" action="'+path+'" autocomplete="off"><input type="hidden" name="date" value="'+esc(date)+'"><input type="hidden" name="version" value="'+esc(entry?.version??0)+'">'+details+'<label>Комментарий<textarea name="note" maxlength="500">'+esc(row.note??"")+'</textarea></label><button class="save" type="submit">Сохранить день</button></form></section>'+report);
 }
-async function readForm(request){
+async function readRawForm(request){
  if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/x-www-form-urlencoded")throw fail("BAD_REQUEST");
  const reader=request.body?.getReader();if(!reader)throw fail("BAD_REQUEST");
  let bytes=0,raw="";const decoder=new TextDecoder("utf-8",{fatal:true});
  try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>16384){await reader.cancel();throw fail("BAD_REQUEST")}raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode()}catch{throw fail("BAD_REQUEST")}
- const form=new URLSearchParams(raw),allowed=new Set(["date","version","note",...amountFields,...flags]),seen=new Set();
+ return new URLSearchParams(raw);
+}
+function validateFields(form,keys){
+ const allowed=new Set(keys),seen=new Set();
  for(const [k,v] of form){if(!allowed.has(k)||seen.has(k)||v.includes("\ufffd"))throw fail("BAD_REQUEST");seen.add(k)}
- const version=form.get("version"),date=form.get("date");
+}
+function readVersion(form){
+ const version=form.get("version");
  if(typeof version!=="string"||!/^\d{1,16}$/.test(version)||!Number.isSafeInteger(Number(version)))throw fail("BAD_REQUEST");
+ return Number(version);
+}
+async function readForm(request){
+ const form=await readRawForm(request);validateFields(form,["date","version","note",...amountFields,...flags]);
+ const version=readVersion(form),date=form.get("date");
  const record={date,note:form.get("note")??""};
  for(const k of amountFields){const value=form.get(k)?.trim()??"";record[k]=value?rublesToKopecks(value):null}
  for(const k of flags){const value=form.get(k);if(value!==null&&value!=="1")throw fail("BAD_REQUEST");record[k]=value==="1"}
@@ -64,7 +76,16 @@ export function createFinancePage({store,origin,clock=()=>new Date(),role}){
     date=url.searchParams.get("date")??today;
     if(!validDay(date)||date>today||url.searchParams.getAll("date").length>1)throw fail("BAD_REQUEST");
     const result=await store.list(sessionHash,monthPeriod(date,today));
-    return render({date,today,entry:result.entries.find(e=>e.record.date===date),summary:result.summary,saved:url.searchParams.get("saved")==="1",role});
+    return render({date,today,entry:result.entries.find(e=>e.record.date===date),summary:result.summary,plan:result.plan,saved:url.searchParams.get("saved")==="1",planSaved:url.searchParams.get("planSaved")==="1",role});
+   }
+   if(url.searchParams.get("action")==="plan"){
+    if(role!=="owner"||typeof store.savePlan!=="function")throw fail("FORBIDDEN");
+    const form=await readRawForm(request);validateFields(form,["date","version","target"]);
+    date=form.get("date");
+    const target=rublesToKopecks(form.get("target")),expectedVersion=readVersion(form);
+    if(!validDay(date)||date>today||!validDailyTarget(target))throw fail("BAD_REQUEST");
+    await store.savePlan(sessionHash,{month:date.slice(0,7),target,expectedVersion});
+    return new Response(null,{status:303,headers:{...security,Location:urlFor(date)+"&planSaved=1"}});
    }
    const {record,expectedVersion}=await readForm(request);
    date=record.date;
