@@ -81,10 +81,10 @@ function orderPage(rows, florists, actor, duty, stock, nonce, history, page) {
     ];
     const date = history ? row.updated_at : row.created_at;
     const status = row.status === "delivered" && contact.method === "Самовывоз" ? "Выдан" : statuses[row.status];
-    return `<article><h2>FL-${escape(row.order_id.toUpperCase())}</h2>
+    return `<article class="order-card"><h2>Заказ · ${escape(row.order_id.slice(0,8).toUpperCase())}</h2><details class="order-number"><summary>Полный номер заказа</summary><p>FL-${escape(row.order_id.toUpperCase())}</p></details>
       ${date ? `<p>${history ? "Закрыт" : "Создан"} · ${orderDate.format(new Date(date))}</p>` : ""}
       ${isFlorist ? "" : `<p>Флорист · ${escape(floristName(row.assigned_florist_id))}</p>`}
-      <p><strong>${escape(status)}</strong>${isFlorist ? "" : " · " + escape(money(row.total))}${isFlorist || row.notified ? "" : " · Уведомление ожидает отправки"}</p>
+      <div class="order-summary"><strong class="order-state state-${escape(row.status)}">${escape(status)}</strong>${isFlorist ? "" : '<strong class="order-total">'+escape(money(row.total))+'</strong>'}</div>${isFlorist || row.notified ? "" : '<p class="fl-status-line">Уведомление ожидает отправки</p>'}
       <ul>${items.map(item => `<li>${escape(item.name)} × ${item.quantity}${isFlorist ? "" : " · " + escape(money(item.price * item.quantity))}</li>`).join("")}</ul>
       <dl>${fields.filter(([label,value]) => value && (!isFlorist || label === "Пожелания по времени" || label === "Текст открытки")).map(([label,value]) => `<dt>${label}</dt><dd>${escape(value)}</dd>`).join("")}</dl>
       <p>${row.status === "received" ? "Оплата после подтверждения." : row.status === "confirmed" && !isFlorist ? "Свяжитесь с покупателем и согласуйте оплату." : ""}</p>
@@ -100,6 +100,8 @@ ${cabinetCss}
 .order-tabs a{display:grid;place-items:center;flex:1;min-height:46px;border:1px solid var(--fl-line);border-radius:12px;text-decoration:none;font-weight:650}
 .order-tabs a[aria-current]{background:var(--fl-soft);border-color:var(--fl-green)}
 .fl-shell article button{width:100%}
+.order-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}.order-state{display:inline-block;font-size:13px;padding:5px 10px;border-radius:99px;background:var(--fl-soft);color:var(--fl-ink)}.state-received{background:#c88a58;color:#253326}.state-cancelled{background:var(--fl-bg);color:var(--fl-muted)}.order-total{font-size:19px;font-variant-numeric:tabular-nums}.fl-shell details.order-number{padding:0;border:0;margin:0;background:transparent;color:var(--fl-muted);font-size:12px}.order-number summary{font-weight:500}.order-card ul{padding-left:20px}.order-card dd{margin-bottom:12px}.fl-shell .order-card button[name=to][value=cancelled]{color:var(--fl-muted);font-size:13px;font-weight:500}.fl-shell .order-card button[name=to]:not([value=cancelled]){background:#253326;color:#efe8d8;border-color:#5e8c6a}
+@media(prefers-color-scheme:dark){.fl-shell .order-card button[name=to]:not([value=cancelled]){background:#c88a58;color:#253326;border-color:#c88a58}}
 </style></head><body class="fl-page"><main class="fl-shell">${cabinetBrand()}${cabinetNav(role,"/cabinet/orders")}<h1>Заказы</h1><p class="fl-subtitle">Заявки, сборка и доставка</p>
 <nav class="order-tabs" aria-label="Список заказов">
 <a href="/cabinet/orders" ${history ? "" : 'aria-current="page"'}>Текущие</a>
@@ -107,12 +109,12 @@ ${cabinetCss}
 ${history ? "" : `<section><h2>Дежурство</h2>${duty && !isFlorist ? "<p>На смене · " + escape(floristName(duty.employee_id)) + "</p>" : !duty ? '<p class="fl-status-line">Смена не открыта</p>' : ""}${shiftControls}</section>
 <button id="browser-notices" class="fl-secondary-action" type="button" hidden>Включить оповещения браузера</button>
 <p id="browser-notice-status" role="status"></p>
-${stockControls}`}
+`}
 <h2>${history ? "Выполненные и отменённые" : "Текущие заказы"}</h2>
 ${cards || '<div class="fl-empty"><strong>Заказов пока нет.</strong><p>'+(history ? "Завершённые и отменённые заказы появятся здесь." : "Новые заявки появятся здесь после поступления.")+'</p></div>'}
 <nav class="order-tabs" aria-label="Страницы">
 ${page > 1 ? `<a href="${pageLink(page-1)}">Назад</a>` : ""}
-${more ? `<a href="${pageLink(page+1)}">Далее</a>` : ""}</nav><form action="/cabinet/logout" method="post"><button class="fl-logout">Выйти из кабинета</button></form></main>
+${more ? `<a href="${pageLink(page+1)}">Далее</a>` : ""}</nav>${history ? "" : stockControls}<form action="/cabinet/logout" method="post"><button class="fl-logout">Выйти из кабинета</button></form></main>
 <script nonce="${nonce}">
  if (${!history && page === 1}) {
  const enable = document.getElementById("browser-notices");
