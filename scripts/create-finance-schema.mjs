@@ -8,7 +8,7 @@ const driver = new Driver({
   endpoint:url.protocol + "//" + url.host, database,
   authService:new TokenAuthService(process.env.YDB_IAM_TOKEN, database)
 });
-const tables = ["finance_days", "finance_audit"];
+const tables = ["finance_days", "finance_audit", "finance_plan_months"];
 let step = "connect";
 try {
   if (!await driver.ready(10000)) throw Error("Database connection unavailable");
