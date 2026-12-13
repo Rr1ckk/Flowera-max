@@ -17,7 +17,7 @@ def read_archive(path):
             raise SystemExit("Duplicate archive entry.")
         return {name: archive.read(name) for name in names}
 
-def build():
+def build(output=None):
     old_commit = reviewed_release["commit"]
     root = Path.cwd()
     with tempfile.TemporaryDirectory() as temp:
@@ -48,6 +48,8 @@ def build():
         expected = source.replace(imp, imp + '\nimport {isCatalogNoticeAction, catalogNoticeAction} from "./catalog-notices-runtime.mjs";').replace(marker, marker + '\n  if (isCatalogNoticeAction(event)) {\n    const result = await catalogNoticeAction({event,env:process.env,run,makeSender:token=>createMaxSender({token})});\n    return reply(result.status,result.body);\n  }')
         if new["orders-entry.mjs"] != expected.encode():
             raise SystemExit("Unexpected entry point modifications.")
+        if output is not None:
+            Path(output).write_bytes(proposed.read_bytes())
         print("Package comparison passed: one existing module changed, three new modules, all other entries identical.")
 
 def cloud_check():
@@ -82,6 +84,7 @@ def cloud_check():
     if latest().get("id") != current["id"] or not release["check_closed_gateway"]("protected"):
         raise SystemExit("Active version changed during checks.")
     print("Read-only cloud preflight passed for " + current["id"] + ". No deployment, database writes, or messages.")
+    return release, token, current
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser()
