@@ -23,3 +23,49 @@ test("rejects stale visibility",()=>{const src=visibilityFixture();src.hiddenPro
 test("cannot hide the final eligible product",()=>{const src=visibilityFixture();src.hiddenProductIds=["102"];assert.throws(()=>editBatch(src,[patch({oldHidden:false,hidden:true})]))});
 test("legacy price edit preserves hidden status",()=>{const src=visibilityFixture();src.hiddenProductIds=["101"];assert.deepEqual(editBatch(src,[patch()]).catalog.hiddenProductIds,["101"])});
 test("requires boolean visibility and snapshot",()=>{assert.throws(()=>editBatch(visibilityFixture(),[patch({hidden:true})]));assert.throws(()=>editBatch(visibilityFixture(),[patch({oldHidden:false,hidden:"true"})]))});
+
+
+import {buildCatalog, autoPrice, autoCategory} from "./catalog-auto-sync.mjs";
+const offer=(id,price="2800.00",cat=1,sub=2,extra={})=>({productId:id,name:"Тестовый букет",isActive:true,isArchived:false,sourceCategoryId:cat,sourceSubCategoryId:sub,flowwowPrice:price,images:["https://example.invalid/a.jpg"],...extra});
+const build=(offers,old={products:[]})=>buildCatalog(offers,old,"2026-12-13T00:00:00Z");
+test("seven December arrivals are published at agreed prices and mapped categories",()=>{
+ const cases=[[78188096,"4550.00",1,2,3250,"Авторские букеты"],[78188127,"3050.00",1,3,2200,"Композиции"],[78188472,"2170.00",41,452,1550,"Композиции"],[78188484,"1250.00",1,3,900,"Композиции"],[78188505,"1870.00",1,3,1350,"Композиции"],[78188540,"2750.00",41,129,1950,"Композиции"],[78188570,"2350.00",1,1,1700,"Монобукеты"]];
+ const offers=cases.map(([id,p,c,s])=>offer(id,p,c,s));
+ const old={products:offers.map(p=>({...p,reviewStatus:"needs_review",floweraPrice:null,floweraCategory:""}))};
+ const next=build(offers,old);
+ assert.deepEqual(next.products.map(p=>[p.productId,p.floweraPrice,p.floweraCategory,p.reviewStatus]),cases.map(([id,p,c,s,price,category])=>[id,price,category,"price_approved"]));
+});
+test("future supported products publish; unsupported categories, invalid prices and missing photos do not",()=>{
+ const products=build([offer(201),offer(202,"oops"),offer(203,"2800",9,9),offer(204,"2800",1,2,{images:[]}),offer(205,"2800",1,2,{flowwowCurrency:"USD"})]).products;
+ assert.deepEqual(products.map(p=>p.reviewStatus),["price_approved","category_approved_price_needed","needs_review","category_approved_price_needed","category_approved_price_needed"]);
+ assert.equal(autoPrice(offer(1,"0")),null);
+ assert.equal(autoCategory(offer(1,"100",41,999)),"");
+});
+test("legacy held items remain pending, wax bulbs, archived and inactive products are excluded",()=>{
+ const next=build([offer(77528849),offer(78013929),offer(210,"2800",41,452,{name:"Амариллис луковица"}),offer(211,"2800",1,2,{isActive:false}),offer(212,"2800",1,2,{isArchived:true})]);
+ assert.deepEqual(next.products.map(p=>[p.productId,p.reviewStatus]),[[77528849,"needs_review"]]);
+});
+test("automatic prices follow source changes, but manual edits and hidden IDs survive",()=>{
+ const first=build([offer(201),offer(202)]);
+ const edited=editProduct(first,{id:201,price:2300,category:"Композиции",hidden:true}).catalog;
+ const next=build([offer(201,"4200"),offer(202,"4200")],edited);
+ assert.equal(next.products[0].floweraPrice,2300);
+ assert.equal(next.products[0].floweraCategory,"Композиции");
+ assert.equal(next.products[1].floweraPrice,3000);
+ assert.deepEqual(next.hiddenProductIds,["201"]);
+});
+test("temporary deactivation and reactivation preserve manual approval and hiding",()=>{
+ const first=build([offer(201)]);
+ const edited=editProduct(first,{id:201,price:2300,category:"Композиции",hidden:true}).catalog;
+ const off=build([offer(201,"4200",1,2,{isActive:false})],edited);
+ assert.equal(off.products.length,0);
+ const again=build([offer(201,"4200")],off);
+ assert.equal(again.products[0].floweraPrice,2300);
+ assert.equal(again.products[0].floweraCategory,"Композиции");
+ assert.deepEqual(again.hiddenProductIds,["201"]);
+});
+test("existing legacy approvals do not get repriced by automation",()=>{
+ const old={products:[{...offer(77528849),floweraPrice:1777,floweraCategory:"Авторские букеты",priceMode:"manual",priceSource:"approved_flowwow_ratio",reviewStatus:"price_approved"}]};
+ const next=build([offer(77528849,"4200")],old);
+ assert.equal(next.products[0].floweraPrice,1777);
+});
