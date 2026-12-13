@@ -1,9 +1,58 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-13T07:24:48.026Z",
-  "total": 70,
+  "syncedAt": "2026-12-13T13:21:09.908Z",
+  "total": 62,
   "hiddenProductIds": [],
-  "retainedApprovals": [],
+  "retainedApprovals": [
+    {
+      "productId": 76995696,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2750,
+      "priceMode": "manual",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 77027725,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2000,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76922609,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2120,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 75955171,
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 2150,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76416473,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 4400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78054940,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2850,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    }
+  ],
   "products": [
     {
       "productId": 76848082,
@@ -85,6 +134,32 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 77385727,
+      "name": "Воздушный поцелуй",
+      "description": "большой букет воздушных гортензий!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "5600.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1791920326_53647932.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1791920321_92521806.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/vozdushniy-poceluy-5157",
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 4000,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
       "productId": 77528849,
       "name": "Восторг",
       "description": "",
@@ -132,32 +207,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1794639584_75208523.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/dlya-luchshey-mamy-na-svete",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 76677800,
-      "name": "Для любимой",
-      "description": "Большой букет в нежной цветовой гамме",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "7150.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1785922694_36300864.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1785922690_31831207.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/dlya-lyubimoy-2609",
       "floweraCategory": "",
       "floweraPrice": null,
       "priceMode": null,
@@ -543,32 +592,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 76995696,
-      "name": "Мозаика",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "3850.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1788609667_38231021.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1788609664_37343007.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/mozaika-1290",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2750,
-      "priceMode": "manual",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 76800471,
       "name": "Мятно-зеленый",
       "description": "",
@@ -591,33 +614,6 @@
       "flowwowUrl": "https://flowwow.com/myatno-zeleniy",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2500,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77027725,
-      "name": "Нежная коробочка",
-      "description": "Нежная и стойкая коробочка из хризантемы с диантусами",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "2820.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/47/1788878316_58804647.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/18/1788878321_55155918.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1788878313_81069128.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nezhnaya-korobochka-8874",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 2000,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
@@ -700,84 +696,6 @@
       "priceMode": null,
       "priceSource": null,
       "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 76922609,
-      "name": "Нежный лепесток",
-      "description": "Супер нежный букет!",
-      "isActive": true,
-      "isArchived": false,
-      "available": 4,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "2950.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1787958877_76145964.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1787958875_72460507.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nezhniy-lepestok-3479",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2120,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 76677629,
-      "name": "Нежный персик",
-      "description": "большой букет для самой нежной",
-      "isActive": true,
-      "isArchived": false,
-      "available": 4,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5950.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1786006766_57740516.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1786006763_36445148.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nezhniy-persik-5690",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 75955171,
-      "name": "Нежнятина",
-      "description": "Нежный букет с диантусами",
-      "isActive": true,
-      "isArchived": false,
-      "available": 4,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "2990.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1780059839_82669786.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1780059838_34121585.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nezhnyatina-1112",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 2150,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
     },
     {
       "productId": 76922406,
@@ -912,33 +830,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 78112764,
-      "name": "Радуга цвета",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "1960.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1796751735_65954000.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/96/1796751738_16920696.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1796751733_71606517.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/raduga-cveta-1735",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
       "productId": 78188540,
       "name": "Рождественский венок",
       "description": "рождественский венок из живого нобилиса",
@@ -965,33 +856,6 @@
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 75982937,
-      "name": "Розовая нежность",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 4,
-      "stock": 0,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "1600.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1780303595_63017905.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1780303597_18314849.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/78/1780303593_22745778.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/rozovaya-nezhnost-4420",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
     },
     {
       "productId": 78188096,
@@ -1042,35 +906,6 @@
       "flowwowUrl": "https://flowwow.com/rozoviy-kompliment-3032",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1600,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 76416473,
-      "name": "Розовый мир",
-      "description": "композиция в шляпной коробке - оригинальный и стойкий подарок!",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "6150.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1783752928_59031741.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/15/1783753021_88041515.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/69/1783754012_28380869.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/65/1783754015_86250165.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/28/1783754008_53069528.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/rozoviy-mir-6559",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 4400,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
@@ -1528,32 +1363,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77415695,
-      "name": "Солнечное утро",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "3750.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1792158635_13715786.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/65/1792158630_62660765.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/solnechnoe-utro-5488",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
       "productId": 77767501,
       "name": "Солнечные лучики",
       "description": "композиция в сумочке. размер сумочки 10*10 см",
@@ -1660,6 +1469,34 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 78192132,
+      "name": "Стич в голубом",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 480,
+      "flowwowPrice": "5430.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1797148024_14807214.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1797148027_48599277.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/60/1797148031_53730560.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1797148019_78581476.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/stich-v-golubom",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
+    },
+    {
       "productId": 78188127,
       "name": "Сумочка для Аннушки",
       "description": "",
@@ -1687,32 +1524,6 @@
       "floweraPrice": 2200,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78054940,
-      "name": "Счастливый билет",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "3980.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/buket-31111",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2850,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -1878,6 +1689,34 @@
       "priceMode": null,
       "priceSource": null,
       "reviewStatus": "needs_review"
+    },
+    {
+      "productId": 78191952,
+      "name": "Яркие моменты",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "3750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1797146780_59016071.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/34/1797146784_51568634.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1797146788_52924574.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/26/1797146777_47866326.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yarkie-momenty-3670",
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 2700,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     }
   ]
 }
