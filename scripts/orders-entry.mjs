@@ -9,6 +9,7 @@ import {createCloudOrders} from "./cloud-orders.mjs";
 import {createOrderQuery, createYdbOrders} from "./ydb-orders.mjs";
 import {createYdbStaff} from "./ydb-staff.mjs";
 import {createMaxSender, MaxDeliveryError} from "./max-order-inbox.mjs";
+import {isCatalogNoticeAction, catalogNoticeAction} from "./catalog-notices-runtime.mjs";
 
 const require = createRequire(import.meta.url);
 const staffPath = "/cabinet/staff";
@@ -39,6 +40,10 @@ let nextAlerts = 0;
 export async function routeOrders({event, driver, baseStore, origin, tokenOf, route, reply, redirect, cookie}) {
   const sdk = require("ydb-sdk");
   const run = createOrderQuery(driver, sdk);
+  if (isCatalogNoticeAction(event)) {
+    const result = await catalogNoticeAction({event,env:process.env,run,makeSender:token=>createMaxSender({token})});
+    return reply(result.status,result.body);
+  }
   const store = createYdbOrders(run, {madeToOrder:true});
   const staff = createYdbStaff({run, attempt: () => baseStore.attempt()});
   const token = process.env.FLOWERA_BOT_TOKEN;
