@@ -23,6 +23,9 @@ export function cityDay(now=new Date()){
  return parts.year+"-"+parts.month+"-"+parts.day;
 }
 const validMoney=n=>Number.isSafeInteger(n)&&n>=0&&n<=cap;
+export const defaultDailyTarget=700000;
+export const validDailyTarget=n=>validMoney(n)&&n>0;
+export const validPlanMonth=month=>typeof month==='string'&&validDay(month+'-01');
 export function normalizeDaily(input,today=cityDay()){
  if(!input||typeof input!=="object"||Array.isArray(input)||!validDay(today)||!validDay(input.date)||input.date>today||
  Object.keys(input).some(k=>!["date","salesComplete","cashComplete","costsComplete","note",...amountFields].includes(k)))throw bad();
@@ -46,7 +49,7 @@ export function normalizeDaily(input,today=cityDay()){
 }
 const salesFields=["cashSales","cardSales","transferSales","marketplaceSales","salesRefunds"];
 const sumFields=(row,keys)=>keys.reduce((n,k)=>n+(row[k]??0),0);
-export function dayMetrics(row,target=700000){
+export function dayMetrics(row,target=defaultDailyTarget){
  if(!validMoney(target)||target<=0)throw bad();
  const gross=sumFields(row,salesFields.slice(0,4));
  const revenue=gross-(row.salesRefunds??0);
@@ -58,7 +61,7 @@ export function dayMetrics(row,target=700000){
  flowerPurchases:row.flowerPurchases??null,writeOffCost:row.writeOffCost??null,
  operatingResult:revenueKnown&&costsKnown?revenue-sumFields(row,["inventoryCostSold","writeOffCost","operatingCosts"]):null};
 }
-export function periodMetrics(rows,{from,to,today=cityDay(),target=700000}={}){
+export function periodMetrics(rows,{from,to,today=cityDay(),target=defaultDailyTarget}={}){
  if(!validDay(from)||!validDay(to)||!validDay(today)||from>to||to>today||!validMoney(target)||target<=0||!Array.isArray(rows))throw bad();
  const days=Math.round((Date.parse(to)-Date.parse(from))/86400000)+1;
  if(days>366)throw bad();
