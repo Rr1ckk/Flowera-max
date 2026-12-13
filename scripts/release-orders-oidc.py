@@ -143,6 +143,7 @@ MIXED_RELEASES = {
     "d4eqseflc16255ut4gtc": "Flowera orders 49040254529",
     "d4efofdoa5i6b9phhvue": "Flowera orders 49041889829",
     "d4ebsjv8snhvob6chs9c": "Flowera orders 49046263145",
+    "d4eg9iufhkgrlrdccod4": "Flowera orders 49048442615",
 }
 
 
