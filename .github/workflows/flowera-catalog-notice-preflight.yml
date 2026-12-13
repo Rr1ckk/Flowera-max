@@ -1,0 +1,45 @@
+name: Flowera — catalog notice release preflight
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/check-catalog-notice-release.py'
+      - 'scripts/release_orders_compat.py'
+      - 'scripts/orders-entry.mjs'
+      - 'scripts/catalog-notices-*.mjs'
+      - 'scripts/ydb-catalog-notices.mjs'
+      - 'scripts/build-orders-cloud-candidate.py'
+      - '.github/workflows/flowera-catalog-notice-preflight.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-catalog-notice-release.py'
+      - 'scripts/release_orders_compat.py'
+      - '.github/workflows/flowera-catalog-notice-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check-catalog-notice-release.py
+  cloud:
+    needs: package
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check-catalog-notice-release.py --cloud
