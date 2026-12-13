@@ -1,7 +1,9 @@
 {
-  "note": "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  "syncedAt": "2026-12-13T07:24:17.944Z",
+  "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
+  "syncedAt": "2026-12-13T07:24:48.026Z",
   "total": 70,
+  "hiddenProductIds": [],
+  "retainedApprovals": [],
   "products": [
     {
       "productId": 76848082,
@@ -319,11 +321,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/10/1797102918_40466810.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zolotaya-romashka-8414",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 900,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 75363598,
@@ -958,11 +960,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1797103672_41465132.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozhdestvenskiy-venok-9830",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1950,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 75982937,
@@ -1012,11 +1014,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1797098609_16989358.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozovaya-simfoniya-7225",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3250,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76922607,
@@ -1148,11 +1150,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797104005_34757484.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romashki-dlya-natashki-1184",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 1700,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77190639,
@@ -1492,11 +1494,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1797102761_29867692.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/snezhinka-7673",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1550,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78126530,
@@ -1681,11 +1683,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1797102338_73113542.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/sumochka-dlya-annushki",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2200,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78054940,
@@ -1734,11 +1736,11 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1797103229_26144807.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/syurpriz-dlya-dochki-3934",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1350,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77820477,
