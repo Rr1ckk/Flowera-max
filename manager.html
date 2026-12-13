@@ -145,7 +145,8 @@ function catalogMonitor(data,now=Date.now()){
  const last=typeof data.syncedAt==="string"?Date.parse(data.syncedAt):NaN;
  const status=!Number.isFinite(last)||last>now+300000?"unknown":now-last>8*3600000?"stale":"recent";
  const initial=new Set(["78188096","78188127","78188472","78188484","78188505","78188540","78188570"]);
- const arrivals=live.map(p=>({name:p.name,price:Number(p.floweraPrice),at:Date.parse(p.firstPublishedAt||(initial.has(String(p.productId))?"2026-12-13T07:24:48.026Z":""))})).filter(p=>Number.isFinite(p.at)&&p.at<=now&&now-p.at<=7*86400000).sort((a,b)=>b.at-a.at);
+ const second=new Set(["77385727","78191952"]);
+ const arrivals=live.map(p=>({name:p.name,price:Number(p.floweraPrice),at:Date.parse(p.firstPublishedAt||(initial.has(String(p.productId))?"2026-12-13T07:24:48.026Z":second.has(String(p.productId))?"2026-12-13T13:21:09.908Z":""))})).filter(p=>Number.isFinite(p.at)&&p.at<=now&&now-p.at<=7*86400000).sort((a,b)=>b.at-a.at);
  return {status,last,visible:live.length,held,hidden:hiddenCount,arrivals};
 }
 function renderMonitor(data){

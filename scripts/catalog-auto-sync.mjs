@@ -3,6 +3,8 @@ const heldLegacyIds = new Set(["77528849","77759477","76677800","77986139","7805
 const excludedBulbIds = new Set(["78013929","78013956","78013906"]);
 const allowedCategories = new Set(["Авторские букеты","Монобукеты","Свадебные букеты","Композиции","Цветы поштучно","Открытки"]);
 const initialAutoPublished = new Set(["78188096","78188127","78188472","78188484","78188505","78188540","78188570"]);
+// Both offers were first observed published in the 13:21 UTC snapshot, before monitor deployment.
+const secondAutoPublished = new Set(["77385727","78191952"]);
 const validTimestamp = x => typeof x === "string" && Number.isFinite(Date.parse(x));
 const idOf = p => String(p.productId ?? "");
 const eligible = p => /^\d+$/.test(idOf(p)) && p.isActive === true && p.isArchived !== true && !excludedBulbIds.has(idOf(p)) && !(String(p.sourceCategoryId) === "41" && /луковиц/iu.test(p.name));
@@ -46,6 +48,7 @@ export function buildCatalog(normalized, previousDraft, syncedAt) {
     const priceSource = fixedPrice ? (old.priceSource ?? "manual_approved") : candidate !== null ? "auto_flowwow_ratio" : null;
     const firstPublishedAt = validTimestamp(old.firstPublishedAt) ? old.firstPublishedAt :
       initialAutoPublished.has(idOf(p)) && old.reviewStatus === "price_approved" ? "2026-12-13T07:24:48.026Z" :
+      secondAutoPublished.has(idOf(p)) && old.reviewStatus === "price_approved" ? "2026-12-13T13:21:09.908Z" :
       old.reviewStatus !== "price_approved" && price !== null && category && validName(p) && hasPhoto(p) && !hidden.has(idOf(p)) ? syncedAt : null;
     return {...p,...(firstPublishedAt?{firstPublishedAt}:{}),floweraCategory:category,floweraPrice:price,priceMode,priceSource,reviewStatus:price !== null && category ? "price_approved" : price !== null ? "price_approved_category_needed" : category ? "category_approved_price_needed" : "needs_review"};
   });
