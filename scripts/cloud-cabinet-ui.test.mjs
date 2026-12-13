@@ -32,3 +32,10 @@ test("empty order page explains duty and unavailable ready shelf without fake co
  assert.match(result.body,/Заказов пока нет/);assert.match(result.body,/Обычные букеты собираются под заказ/);
  assert.doesNotMatch(result.body,/name="reconcile"|name="sale"/);
 });
+
+test("personal greetings follow authenticated owner ID, not stored name",()=>{
+ assert.match(homeResponse({...owner,name:"Владелец"}).body,/<h1>Привет, Макс!<\/h1>/);
+ assert.match(homeResponse(founder).body,/<h1>Привет, Аня!<\/h1>/);
+ assert.match(homeResponse(florist).body,/<h1>Здравствуйте, Флорист!<\/h1>/);
+ assert.doesNotMatch(homeResponse({...florist,id:"owner"}).body,/Привет, Макс!/);
+});

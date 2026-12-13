@@ -54,7 +54,8 @@ test('mobile cabinet uses role-specific links and preserves owner overview',asyn
  assert.match(founder.body,/Основатель/);
  assert.ok(founder.body.includes('name="viewport"'));
  assert.ok(founder.body.includes('prefers-color-scheme:dark'));
- assert.ok(founder.body.includes('&lt;script&gt;test&lt;/script&gt;'));
+ assert.ok(founder.body.includes('Привет, Аня!'));
+ assert.ok(homeResponse({id:'florist-escape',role:'florist',name:'<script>test</script>'}).body.includes('&lt;script&gt;test&lt;/script&gt;'));
  assert.ok(!founder.body.includes('<script>test</script>'));
  assert.ok(founder.body.includes('href="/cabinet/finance"'));
  assert.ok(founder.body.includes('href="/cabinet/staff"'));
