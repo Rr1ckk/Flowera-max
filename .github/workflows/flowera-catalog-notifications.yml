@@ -1,0 +1,21 @@
+name: Flowera — catalog notifications
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: flowera-catalog-notifications
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/run-catalog-notices.py

@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {createOrderQuery} from "./ydb-orders.mjs";
 import {createCatalogNoticeQueue} from "./ydb-catalog-notices.mjs";
 import {processCatalogNotices} from "./catalog-notices-core.mjs";
+import {runCatalogControl} from "./catalog-notices-runtime.mjs";
 // Hard-coded local endpoint; no live cloud credentials, no real MAX transport.
 const sdk=createRequire(import.meta.url)("ydb-sdk");
 const driver=new sdk.Driver({endpoint:"grpc://localhost:2136",database:"/local",authService:new sdk.AnonymousAuthService()});
@@ -39,5 +40,16 @@ try{
  assert.deepEqual(sent,[11,22]);
  const rows=await run("SELECT recipient,delivered FROM flowera_catalog_notices;");
  assert.equal(rows.length,3);assert.ok(rows.every(r=>r.delivered===true));
+ const controlSent=[];
+ let failControl=true;
+ const controlSend=async(id,text)=>{assert.match(text,/Проверка уведомлений каталога/);if(id===22&&failControl)throw Error("synthetic");controlSent.push(id)};
+ assert.equal(await runCatalogControl({run,owners:[11,22],send:controlSend}),false);
+ assert.equal(await queue.claim("22"),null,"Regular queue must exclude control messages");
+ await run("UPDATE flowera_catalog_notices SET notify_after=Unwrap(CurrentUtcTimestamp()-Interval('PT1M')) WHERE recipient='22'u AND notice_id='catalog-control-v1'u;");
+ failControl=false;
+ assert.equal(await runCatalogControl({run,owners:[11,22],send:controlSend}),true);
+ assert.equal(await runCatalogControl({run,owners:[11,22],send:controlSend}),true);
+ assert.deepEqual(controlSent,[11,22]);
+ console.log("Local YDB: control acknowledgements and independent retries verified.");
  console.log("Local YDB: migration, deduplication, concurrent lease, separate retries and completion verified.");
 }finally{await driver.destroy()}
