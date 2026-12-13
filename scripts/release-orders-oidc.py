@@ -155,6 +155,16 @@ def reviewed_mixed_control(current, expected, source, baseline_version, gateway_
                         ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
 
 
+# Read-only audit is pinned to the most recent reviewed closed control release.
+def reviewed_launch_audit(current, expected, gateway_mode):
+    return (expected == "d4eg9iufhkgrlrdccod4"
+            and current.get("id") == expected
+            and current.get("description") == "Flowera orders 49048442615"
+            and gateway_mode == "protected"
+            and not any(k in current.get("environment", {}) for k in
+                        ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
+
+
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
     require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "launch-audit", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
@@ -350,11 +360,8 @@ def main():
         child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
     if mode == "launch-audit":
-        require(expected == "d4eqseflc16255ut4gtc" and current.get("description") == "Flowera orders 49040254529"
-                and gateway_mode == "protected", "Only the closed version verified by control run 49040254529 may be audited.")
-        environment = current.get("environment", {})
-        require("FLOWERA_ORDER_CONTROL_OWNER_PIN" not in environment and "FLOWERA_ORDER_CATALOG_URL" not in environment,
-                "Unexpected control overrides in final version.")
+        require(reviewed_launch_audit(current, expected, gateway_mode),
+                "Only the closed version verified by control run 49048442615 without control overrides may be audited.")
         result = subprocess.run(["node", "scripts/audit-order-readiness.mjs"], env=child_env, timeout=90)
         require(result.returncode == 0, "Read-only order readiness audit failed.")
         require(latest().get("id") == expected and closed_smoke(), "Cabinet or closed routes changed.")
