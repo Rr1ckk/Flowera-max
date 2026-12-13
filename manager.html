@@ -9,6 +9,7 @@
 <a class="linkbutton" href="season.html">Сезонное оформление</a>
 <h1>Ассортимент</h1><p class="muted">Редактор цен и категорий</p>
 <p class="intro">Подготовьте изменения здесь, затем подтвердите их в GitHub под своей учётной записью. Эта страница не сохраняет цены на сервере и не запрашивает пароль или токен.</p>
+<section class="intro" id="syncpanel" aria-label="Состояние каталога" style="margin:12px 0"><strong>Синхронизация Flowwow</strong><p id="syncstatus" role="status" aria-live="polite">Загрузка…</p><p id="syncmetrics"></p><details id="syncarrivals" hidden><summary id="syncarrivalcount"></summary><ul id="syncarrivalitems"></ul></details><p class="muted">По опубликованным данным. Если обновление задержалось, проверьте журнал: это не обязательно ошибка Flowwow.</p><a href="https://github.com/Rr1ckk/Flowera-max/actions/workflows/flowwow-sync.yml" target="_blank" rel="noopener">Журнал синхронизации</a></section>
 <div class="filters"><label>Поиск<input id="search" type="search" placeholder="Название или артикул"></label><label>Категория<select id="filter"><option value="">Все категории</option></select></label></div>
 <label style="margin-bottom:12px">Показать товары<select id="visibilityfilter"><option value="">Все товары</option><option value="visible">На витрине</option><option value="hidden">Скрытые</option><option value="changed">Изменённые</option></select></label>
 <p id="draftstatus" class="intro" role="status" aria-live="polite" hidden></p>
@@ -134,12 +135,36 @@ function render(){
  if(!visible.length&&ready)$("products").append(element("p","Ничего не найдено.","muted"));
  updateDock();
 }
+function catalogMonitor(data,now=Date.now()){
+ const hidden=new Set((Array.isArray(data.hiddenProductIds)?data.hiddenProductIds:[]).map(String));
+ const active=data.products.filter(p=>p&&p.isActive===true&&p.isArchived!==true);
+ const approved=p=>p.reviewStatus==="price_approved"&&validPrice(p.floweraPrice)&&categories.includes(p.floweraCategory)&&typeof p.name==="string"&&p.name.trim()&&Array.isArray(p.images)&&p.images.some(u=>typeof u==="string"&&u.startsWith("https://"));
+ const live=active.filter(p=>approved(p)&&!hidden.has(String(p.productId)));
+ const held=active.filter(p=>!approved(p)&&!hidden.has(String(p.productId))).length;
+ const hiddenCount=active.filter(p=>hidden.has(String(p.productId))).length;
+ const last=typeof data.syncedAt==="string"?Date.parse(data.syncedAt):NaN;
+ const status=!Number.isFinite(last)||last>now+300000?"unknown":now-last>8*3600000?"stale":"recent";
+ const initial=new Set(["78188096","78188127","78188472","78188484","78188505","78188540","78188570"]);
+ const arrivals=live.map(p=>({name:p.name,price:Number(p.floweraPrice),at:Date.parse(p.firstPublishedAt||(initial.has(String(p.productId))?"2026-12-13T07:24:48.026Z":""))})).filter(p=>Number.isFinite(p.at)&&p.at<=now&&now-p.at<=7*86400000).sort((a,b)=>b.at-a.at);
+ return {status,last,visible:live.length,held,hidden:hiddenCount,arrivals};
+}
+function renderMonitor(data){
+ const m=catalogMonitor(data);
+ const stamp=Number.isFinite(m.last)?new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Ulyanovsk",dateStyle:"short",timeStyle:"short"}).format(m.last)+" (Ульяновск)":"неизвестно";
+ $("syncstatus").textContent=(m.status==="recent"?"Обновление получено":m.status==="stale"?"Обновление задерживается":"Время обновления не подтверждено")+" · "+stamp;
+ $("syncmetrics").textContent="На витрине: "+m.visible+" · На проверке: "+m.held+" · Скрыто вручную: "+m.hidden;
+ $("syncarrivalcount").textContent="Новые опубликованные за 7 дней: "+m.arrivals.length;
+ $("syncarrivals").hidden=false;
+ $("syncarrivalitems").replaceChildren();
+ for(const p of m.arrivals){const li=document.createElement("li");li.textContent=p.name+" — "+money(p.price);$("syncarrivalitems").append(li)}
+ if(!m.arrivals.length){const li=document.createElement("li");li.textContent="Нет отмеченных новых публикаций."; $("syncarrivalitems").append(li)}
+}
 async function load(){
  $("retry").hidden=true;$("status").textContent="Загрузка каталога…";
- try{const response=await fetch("./data/flowera-catalog-draft.json",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();if(!Array.isArray(data.products))throw Error("Invalid catalog");
+ try{const response=await fetch("./data/flowera-catalog-draft.json",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();if(!Array.isArray(data.products))throw Error("Invalid catalog");renderMonitor(data);
  const hidden=new Set((Array.isArray(data.hiddenProductIds)?data.hiddenProductIds:[]).map(String));
  products=data.products.filter(p=>p.isActive===true&&p.isArchived!==true&&p.reviewStatus==="price_approved"&&validPrice(p.floweraPrice)&&categories.includes(p.floweraCategory)).map(p=>({...p,hidden:hidden.has(String(p.productId))}));products.sort((a,b)=>a.name.localeCompare(b.name,"ru"));ready=true;restoreDraft();render();
- }catch(e){$("status").textContent="Не удалось загрузить каталог. Проверьте соединение и повторите."; $("retry").hidden=false;ready=false;updateDock()}
+ }catch(e){$("syncstatus").textContent="Не удалось загрузить опубликованные данные."; $("syncmetrics").textContent=""; $("syncarrivals").hidden=true; $("status").textContent="Не удалось загрузить каталог. Проверьте соединение и повторите."; $("retry").hidden=false;ready=false;updateDock()}
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("visibilityfilter").addEventListener("change",render);$("retry").onclick=load;
 $("clear").onclick=()=>{if(edits.size&&confirm("Сбросить все неподтверждённые изменения?")){edits.clear();invalid.clear();draftWarning="";saveDraft();render()}};
