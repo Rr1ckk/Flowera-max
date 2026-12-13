@@ -4,7 +4,7 @@ import {randomUUID} from "node:crypto";
 export function createCatalogNoticeQueue(run){
  return {
   async enqueue({id,recipient,text}){
-   await run("DECLARE $id AS Utf8; DECLARE $recipient AS Utf8; DECLARE $text AS Utf8;\n$existing=SELECT notice_id FROM flowera_catalog_notices WHERE notice_id=$id AND recipient=$recipient;\nINSERT INTO flowera_catalog_notices (notice_id,recipient,body,delivered,notify_after,created_at)\nSELECT $id AS notice_id,$recipient AS recipient,$text AS body,false AS delivered,CurrentUtcTimestamp() AS notify_after,CurrentUtcTimestamp() AS created_at\nWHERE NOT EXISTS (SELECT * FROM $existing);",{id,recipient,text});
+   await run("DECLARE $id AS Utf8; DECLARE $recipient AS Utf8; DECLARE $text AS Utf8;\n$existing=SELECT notice_id FROM flowera_catalog_notices WHERE notice_id=$id AND recipient=$recipient;\nINSERT INTO flowera_catalog_notices (notice_id,recipient,body,delivered,notify_after,created_at)\nSELECT $id AS notice_id,$recipient AS recipient,$text AS body,false AS delivered,CurrentUtcTimestamp() AS notify_after,CurrentUtcTimestamp() AS created_at\nFROM (SELECT 1 AS marker) AS candidate\nWHERE NOT EXISTS (SELECT notice_id FROM $existing);",{id,recipient,text});
   },
   async claim(recipient){
    const lease=randomUUID();
