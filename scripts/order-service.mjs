@@ -57,8 +57,8 @@ export function createOrderService({catalog, loadCatalog, store, clock = () => n
     const method = text("method", 20);
     const contact = {
       phone: phone("phone"), method, address: method === "Доставка" ? text("address", 240) : "",
-      customer: text("customer", 100), recipient: text("recipient", 100),
-      recipientphone: phone("recipientphone"), date: text("date", 10), time: text("time", 5),
+      customer: text("customer", 100), recipient: method === "Доставка" ? text("recipient", 100) : "",
+      recipientphone: method === "Доставка" ? phone("recipientphone") : "", date: text("date", 10), time: text("time", 5),
       comment: text("comment", 1000), surprise: input.surprise === true, postcard: input.postcard === true
     };
     if(input.postcardText!==undefined){const card=text("postcardText",300);if(card&&!contact.postcard)throw orderError("BAD_REQUEST");if(card)contact.postcardText=card;}
