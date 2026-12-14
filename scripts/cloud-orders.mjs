@@ -182,7 +182,7 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
         console.warn("MAX notification failed: HTTP " + (reason.status ?? "unavailable") + "; code " + reason.code);
       }
     }
-    if (failures.length || (pending.employee && !florist) || new Set(notifications.owners.filter(Boolean)).size < 2) throw Error("Pending delivery");
+    if (failures.length || (pending.employee && configuredFlorist !== false && !florist) || new Set(notifications.owners.filter(Boolean)).size < 2) throw Error("Pending delivery");
     await store.markNotified(pending);
     return true;
   }

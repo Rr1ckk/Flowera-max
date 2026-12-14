@@ -143,3 +143,26 @@ test("delivery still requires recipient phone and address and retains necessary 
   assert.equal(saved.contact.recipient,input.recipient);
   assert.equal(saved.contact.recipientphone,input.recipientphone);
 });
+
+test("browser-only florist completes after both owner receipts, retrying just the missing one", async () => {
+  const receipts = [], sends = [];
+  let marked = false;
+  const {deliver} = createCloudOrders({
+    catalog:{products:[]}, cabinetOrigin:"https://cabinet.example.invalid",
+    store:{
+      claim:async () => marked ? null : {id:key,employee:"browser"},
+      noticeReceipts:async () => receipts,
+      recordNotice:async receipt => receipts.push(receipt),
+      markNotified:async () => {marked=true;}
+    },
+    notifications:{owners:[1,2],forFlorist:async () => false,send:async id => {
+      sends.push(id);
+      if (id === 2 && sends.length === 2) throw Error("offline");
+    }}
+  });
+  await assert.rejects(deliver(),/Pending delivery/);
+  assert.equal(marked,false);
+  assert.equal(await deliver(),true);
+  assert.equal(await deliver(),false);
+  assert.deepEqual(sends,[1,2,2]);
+});
