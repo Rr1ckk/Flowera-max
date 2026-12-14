@@ -165,7 +165,12 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
     if (!pending) return false;
     const done = new Set((await store.noticeReceipts(pending.id)).map(row => row.recipient));
     const configuredFlorist = pending.employee && await notifications.forFlorist?.(pending.employee);
-    const florist = configuredFlorist ?? notifications.florists?.[pending.employee];
+    // A confirmed empty lookup permits the existing legacy route, if any.
+    // An ambiguous/invalid identity (null) must remain unresolved, not silently
+    // select a potentially stale recipient. A positive database route wins.
+    const legacyFlorist = pending.employee ? notifications.florists?.[pending.employee] : undefined;
+    const florist = configuredFlorist === null ? undefined :
+      configuredFlorist === false ? legacyFlorist : configuredFlorist ?? legacyFlorist;
     const destinations = [...new Set([...notifications.owners, florist].filter(Boolean))];
     if (!destinations.length) {
       console.warn("MAX notification failed: HTTP unavailable; code NO_RECIPIENTS");
