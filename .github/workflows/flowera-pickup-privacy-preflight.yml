@@ -1,0 +1,21 @@
+name: Flowera — pickup privacy package preflight
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/check-pickup-privacy-package.py'
+      - 'scripts/order-service.mjs'
+      - '.github/workflows/flowera-pickup-privacy-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check-pickup-privacy-package.py
