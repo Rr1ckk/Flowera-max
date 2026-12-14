@@ -28,17 +28,22 @@ try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   const page = await browser.newPage({viewport:{width:360,height:800},isMobile:true,hasTouch:true,serviceWorkers:"block"});
   page.setDefaultTimeout(7000);
-  let token;
+  let token, manual = false, replay = false;
+  const keys = [];
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.route("**/*", async route => {
     const req = route.request(), url = new URL(req.url());
-    if (url.origin === shop && url.pathname === "/") return route.fulfill({contentType:"text/html", body:html});
+    if (url.origin === shop && url.pathname === "/") return route.fulfill({contentType:"text/html", body:manual ? read("index.html") : html});
     if (url.origin === shop && url.pathname === "/data/flowera-catalog-draft.json") return route.fulfill({json:catalog});
     if (url.origin !== cabinet || !["/api/orders","/cabinet/orders"].includes(url.pathname)) return route.abort();
     const result = await api.route({version:"2.0",rawPath:url.pathname,headers:req.headers(),
       queryStringParameters:Object.fromEntries(url.searchParams),cookies:token ? [token] : [],
       requestContext:{http:{method:req.method(),sourceIp:"192.0.2.230"}},body:req.postData()});
+    if (replay && url.pathname === "/api/orders" && req.method() === "POST") {
+      keys.push(JSON.parse(req.postData()).key);
+      if (keys.length === 1) return route.abort("connectionreset");
+    }
     // Playwright intercepts only the first URL in a redirect chain. Follow the cabinet redirect locally.
     if (result.statusCode === 303) {
       assert.equal(result.headers.Location,"/cabinet/orders");
@@ -81,6 +86,51 @@ try {
   await page.getByRole("link",{name:"История",exact:true}).click();
   assert.match(await card.innerText(),/Выдан/);
   await fits();
+
+  // Lose the response after the local transaction and outbox have completed.
+  token = undefined;
+  replay = true;
+  sent.length = 0;
+  await page.goto(shop);
+  await page.waitForFunction(()=>catalogState==="ready");
+  await page.evaluate(()=>quickCheckout(products[0].id));
+  await page.fill("#phone","+70000000000");
+  await page.selectOption("#method",{label:"Доставка"});
+  await page.check("#recipientself",{force:true});
+  await page.fill("#address","Тестовая улица, 1");
+  const submit = '#orderform button[type="submit"]';
+  await page.click(submit);
+  await page.waitForFunction(()=>!directOrderBusy);
+  assert.equal(keys.length,1);
+  await page.click(submit);
+  await page.waitForSelector("#receiptnumber:visible");
+  assert.ok(keys.length===2 && keys[0]===keys[1]);
+  assert.deepEqual(sent.map(x=>x.id).sort(),[1,2,3]);
+  assert.ok(sent.every(x=>!x.text.includes("70000000000")&&!x.text.includes("Тестовая")));
+  assert.ok(await page.evaluate(()=>!JSON.stringify(sessionStorage).includes("70000000000")));
+
+  // Render the shipped closed storefront with a local MAX bridge only.
+  manual = true;
+  await page.addInitScript(()=>{
+    window.shared = [];
+    window.WebApp = {initData:"synthetic",shareMaxContent:async ({text})=>{
+      window.shared.push(text);
+      return {status:"cancelled"};
+    }};
+  });
+  await page.goto(shop);
+  await page.waitForFunction(()=>catalogState==="ready");
+  await page.evaluate(()=>quickCheckout(products[0].id));
+  await page.fill("#customer","Тест");
+  await page.fill("#phone","+70000000000");
+  await page.selectOption("#method",{label:"Самовывоз"});
+  await page.click(submit);
+  await page.waitForSelector("#shareordermax:visible");
+  assert.equal(await page.evaluate(()=>window.shared.length),0);
+  await page.click("#shareordermax");
+  assert.ok(await page.evaluate(()=>window.shared.length===1 &&
+    window.shared[0].includes("70000000000") && !window.shared[0].includes("Тестовая")));
+  assert.equal(keys.length,2);
   assert.deepEqual(errors,[]);
   console.log("Mobile checkout, three notification destinations, florist work, manager pickup and history passed.");
 } finally {
