@@ -103,14 +103,17 @@ class FounderControlTests(unittest.TestCase):
 
 class LaunchAuditTests(unittest.TestCase):
     def test_only_latest_reviewed_closed_release_without_control_overrides(self):
-        expected = "d4eg9iufhkgrlrdccod4"
-        current = {"id": expected, "description": "Flowera orders 49048442615"}
+        expected = "d4ekh4hc5637gh46126e"
+        current = {"id": expected, "description": "Flowera orders 49143585748 catalog active"}
         allowed = release.reviewed_launch_audit
         self.assertTrue(allowed(current, expected, "protected"))
         self.assertFalse(allowed(current, expected, "legacy"))
         self.assertFalse(allowed(current, "d4eqseflc16255ut4gtc", "protected"))
+        self.assertFalse(allowed({"id": "d4eg9iufhkgrlrdccod4", "description": "Flowera orders 49048442615"},
+                                 "d4eg9iufhkgrlrdccod4", "protected"))
         for changes in ({"id": "d4eqseflc16255ut4gtc"},
                         {"description": "Flowera orders 49040254529"},
+                        {"description": "Flowera orders 49143585748 catalog disabled"},
                         {"environment": {"FLOWERA_ORDER_CATALOG_URL": "test"}},
                         {"environment": {"FLOWERA_ORDER_CONTROL_OWNER_PIN": "test"}}):
             self.assertFalse(allowed({**current, **changes}, expected, "protected"))
