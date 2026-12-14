@@ -107,3 +107,39 @@ test("missing florist routing leaves delivery pending without repeating owner no
   assert.deepEqual(sends,[1,2,3]);
   assert.equal(marked,true);
 });
+
+
+test("pickup strips unrelated recipient and delivery address on the server, including replay", async () => {
+  let row, saved, writes = 0;
+  const store = {
+    find: async () => row,
+    create: async input => {
+      saved = input; writes++;
+      return row = {order_id:key, fingerprint:input.fingerprint, status:"received", total:input.total};
+    }
+  };
+  const submit = createOrderService({store,catalog:{products:[product(ordinary)]}});
+  const input = {key,method:"Самовывоз",phone:"+70000000000",customer:"Покупатель",items:[{id:ordinary,quantity:1,price:10000}],address:"Не нужен",recipient:"Другой человек",recipientphone:"+70000000001"};
+  const first = await submit(input);
+  assert.equal(saved.contact.address,"");
+  assert.equal(saved.contact.recipient,"");
+  assert.equal(saved.contact.recipientphone,"");
+  assert.equal(saved.contact.customer,"Покупатель");
+  assert.equal(saved.contact.phone,"+70000000000");
+  assert.deepEqual(await submit({...input,address:"",recipient:"",recipientphone:""}),first);
+  assert.equal(writes,1);
+  await assert.rejects(submit({...input,customer:"Другое имя"}),{code:"KEY_CONFLICT"});
+});
+
+test("delivery still requires recipient phone and address and retains necessary delivery fields", async () => {
+  let saved;
+  const store={find:async()=>null,create:async input=>{saved=input;return {order_id:key,fingerprint:input.fingerprint,status:"received",total:input.total};}};
+  const submit=createOrderService({store,catalog:{products:[product(ordinary)]}});
+  const input={key,method:"Доставка",phone:"+70000000000",items:[{id:ordinary,quantity:1,price:10000}],address:"Тестовый адрес",recipient:"Получатель",recipientphone:"+70000000001"};
+  await assert.rejects(submit({...input,recipientphone:""}),{code:"BAD_REQUEST"});
+  await assert.rejects(submit({...input,address:""}),{code:"BAD_REQUEST"});
+  await submit(input);
+  assert.equal(saved.contact.address,input.address);
+  assert.equal(saved.contact.recipient,input.recipient);
+  assert.equal(saved.contact.recipientphone,input.recipientphone);
+});
