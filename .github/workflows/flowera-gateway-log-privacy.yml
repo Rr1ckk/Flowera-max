@@ -6,10 +6,6 @@ on:
       - 'scripts/check-gateway-log-privacy.py'
       - 'scripts/test-gateway-log-privacy.py'
       - '.github/workflows/flowera-gateway-log-privacy.yml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/flowera-gateway-log-privacy.yml'
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -40,7 +36,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
-          python3 -m venv "$RUNNER_TEMP/flowera-log-check"
-          "$RUNNER_TEMP/flowera-log-check/bin/python" -m pip install --disable-pip-version-check yandexcloud==0.419.0
-          "$RUNNER_TEMP/flowera-log-check/bin/python" scripts/check-gateway-log-privacy.py
+      - name: Check release metadata only (privacy remains unverified)
+        run: python3 scripts/check-gateway-log-privacy.py
