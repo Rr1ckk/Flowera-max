@@ -155,11 +155,12 @@ def reviewed_mixed_control(current, expected, source, baseline_version, gateway_
                         ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
 
 
-# Read-only audit is pinned to the most recent reviewed closed control release.
+# Read-only audit is pinned to the reviewed closed catalog-active release.
+# Activation run 49143585748 verified the protected Gateway and both owner acknowledgements.
 def reviewed_launch_audit(current, expected, gateway_mode):
-    return (expected == "d4eg9iufhkgrlrdccod4"
+    return (expected == "d4ekh4hc5637gh46126e"
             and current.get("id") == expected
-            and current.get("description") == "Flowera orders 49048442615"
+            and current.get("description") == "Flowera orders 49143585748 catalog active"
             and gateway_mode == "protected"
             and not any(k in current.get("environment", {}) for k in
                         ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
@@ -361,7 +362,7 @@ def main():
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
     if mode == "launch-audit":
         require(reviewed_launch_audit(current, expected, gateway_mode),
-                "Only the closed version verified by control run 49048442615 without control overrides may be audited.")
+                "Only the closed catalog-active version verified by activation run 49143585748 without control overrides may be audited.")
         result = subprocess.run(["node", "scripts/audit-order-readiness.mjs"], env=child_env, timeout=90)
         require(result.returncode == 0, "Read-only order readiness audit failed.")
         require(latest().get("id") == expected and closed_smoke(), "Cabinet or closed routes changed.")
