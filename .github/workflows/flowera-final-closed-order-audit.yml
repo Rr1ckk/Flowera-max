@@ -1,0 +1,31 @@
+name: Flowera — final closed order audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-final-closed-order-audit.yml'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-release-orders-smoke.py
+      - run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - run: python3 scripts/release-orders-oidc.py
+        env:
+          MODE: launch-audit
+          EXPECTED_VERSION: d4eeh1cam7u0ke8g6i6l
+          LOCKBOX_ID: ${{ vars.FLOWERA_ORDER_LOCKBOX_ID }}
+          LOCKBOX_VERSION: ${{ vars.FLOWERA_ORDER_LOCKBOX_VERSION }}
