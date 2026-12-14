@@ -1,7 +1,7 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-13T13:21:09.908Z",
-  "total": 62,
+  "syncedAt": "2026-12-14T07:49:26.325Z",
+  "total": 66,
   "hiddenProductIds": [],
   "retainedApprovals": [
     {
@@ -45,11 +45,19 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 78054940,
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2850,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
+      "productId": 78188570,
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 1700,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78188127,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2200,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     }
   ],
@@ -134,6 +142,33 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 78054872,
+      "name": "Бигуди   эвкалипт",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "5300.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1796326564_21908774.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1796326561_64003962.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/bigudi-evkalipt",
+      "firstPublishedAt": "2026-12-14T07:49:26.325Z",
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 3800,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
       "productId": 77385727,
       "name": "Воздушный поцелуй",
       "description": "большой букет воздушных гортензий!",
@@ -153,6 +188,7 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1791920321_92521806.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/vozdushniy-poceluy-5157",
+      "firstPublishedAt": "2026-12-13T13:21:09.908Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 4000,
       "priceMode": "auto_flowwow_ratio",
@@ -214,62 +250,6 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 77986139,
-      "name": "Для самой нежной",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "1750.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795865997_97573023.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1795866000_29031319.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/53/1795866004_23297453.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/64/1795866007_38296164.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/45/1795865993_79615345.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/dlya-samoy-nezhnoy-4703",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 78106704,
-      "name": "Ёлочка",
-      "description": "композиция \"Елочка\" в шляпной коробке.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 41,
-      "sourceSubCategoryId": 465,
-      "flowwowPrice": "3100.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1796723681_28209340.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1796723677_65853277.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/yolochka-5077",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 2200,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77767458,
       "name": "Желтое облачко",
       "description": "",
@@ -292,6 +272,33 @@
       "flowwowUrl": "https://flowwow.com/zheltoe-oblachko-7588",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2400,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78106704,
+      "name": "Живая ёлочка",
+      "description": "композиция \"Елочка\" в шляпной коробке.",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 465,
+      "flowwowPrice": "3100.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1796723681_28209340.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1796723677_65853277.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yolochka-5077",
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2200,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
@@ -324,6 +331,34 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 78200089,
+      "name": "Зеленый снег",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "2980.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/61/1797185730_29311861.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1797185734_21631687.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1797185727_49404714.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zeleniy-sneg-9711",
+      "firstPublishedAt": "2026-12-14T07:49:26.325Z",
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 2150,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
       "productId": 78030466,
       "name": "Зимнее утро",
       "description": "",
@@ -333,7 +368,7 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
-      "flowwowPrice": "3150.00",
+      "flowwowPrice": "2770.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
@@ -347,6 +382,33 @@
       "floweraPrice": 2800,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78200141,
+      "name": "Зимний сад",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3660.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/79/1797186057_12910279.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797186053_90391924.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zimniy-sad-8844",
+      "firstPublishedAt": "2026-12-14T07:49:26.325Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2600,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -370,6 +432,7 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/10/1797102918_40466810.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zolotaya-romashka-8414",
+      "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 900,
       "priceMode": "auto_flowwow_ratio",
@@ -725,8 +788,8 @@
     },
     {
       "productId": 78130362,
-      "name": "Новогодний амариллис",
-      "description": "",
+      "name": "Новогоднее чудо",
+      "description": "композиция в шляпной коробке из живого нобилиса, луковицы амариллиса и елочных игрушек - стойкий и интересный подарок на Новый год, который будет радовать продолжительное время",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -739,9 +802,9 @@
       "flowwowDiscountFraction": null,
       "flowwowCurrency": null,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/70/1796899663_81081470.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796899666_82088751.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/43/1796899661_36723843.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1797174325_94523063.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1797174329_83357172.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1797174320_34390600.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/novogodniy-amarillis",
       "floweraCategory": "Композиции",
@@ -749,6 +812,33 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78197976,
+      "name": "Новогодний мишка",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 10,
+      "flowwowPrice": "1970.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1797174705_66473167.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1797174698_13154148.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/novogodniy-mishka",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76324072,
@@ -774,6 +864,34 @@
       "floweraPrice": 2000,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 77318704,
+      "name": "Осенний букет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1791367092_48031180.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1791367093_48220640.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1791367094_13192272.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/osenniy-buket-1856",
+      "firstPublishedAt": "2026-12-14T07:49:26.325Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3950,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -851,6 +969,7 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1797103672_41465132.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozhdestvenskiy-venok-9830",
+      "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1950,
       "priceMode": "auto_flowwow_ratio",
@@ -878,6 +997,7 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1797098609_16989358.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozovaya-simfoniya-7225",
+      "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3250,
       "priceMode": "auto_flowwow_ratio",
@@ -962,33 +1082,6 @@
       "floweraPrice": 1200,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78188570,
-      "name": "Ромашки для Наташки",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "2350.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1797104009_25097705.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1797104012_35639632.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797104005_34757484.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/romashki-dlya-natashki-1184",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 1700,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -1329,6 +1422,7 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/92/1797102761_29867692.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/snezhinka-7673",
+      "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1550,
       "priceMode": "auto_flowwow_ratio",
@@ -1497,33 +1591,29 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 78188127,
-      "name": "Сумочка для Аннушки",
+      "productId": 78054940,
+      "name": "Счастливый билет",
       "description": "",
       "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "3050.00",
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3980.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
       "flowwowCurrency": null,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797098843_39554724.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1797098850_70373616.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/90/1797098854_11700990.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1797102342_35385907.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/26/1797102346_24379626.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1797102338_73113542.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
       ],
-      "flowwowUrl": "https://flowwow.com/sumochka-dlya-annushki",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 2200,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
+      "flowwowUrl": "https://flowwow.com/buket-31111",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2850,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -1547,6 +1637,7 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1797103229_26144807.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/syurpriz-dlya-dochki-3934",
+      "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1350,
       "priceMode": "auto_flowwow_ratio",
@@ -1691,6 +1782,33 @@
       "reviewStatus": "needs_review"
     },
     {
+      "productId": 78200185,
+      "name": "Яркая зима",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3280.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1797186278_32212157.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yarkaya-zima-5989",
+      "firstPublishedAt": "2026-12-14T07:49:26.325Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2350,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
       "productId": 78191952,
       "name": "Яркие моменты",
       "description": "",
@@ -1712,6 +1830,7 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/26/1797146777_47866326.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yarkie-momenty-3670",
+      "firstPublishedAt": "2026-12-13T13:21:09.908Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2700,
       "priceMode": "auto_flowwow_ratio",
