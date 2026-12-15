@@ -2,6 +2,12 @@ name: Sync Flowwow catalog
 
 on:
   workflow_dispatch:
+    inputs:
+      fallback:
+        description: 'Skip if catalog is less than seven hours old'
+        type: boolean
+        default: false
+        required: false
   push:
     branches: [main]
     paths:
@@ -40,6 +46,7 @@ jobs:
           FLOWWOW_API_TOKEN: ${{ secrets.FLOWWOW_API_TOKEN }}
           FLOWWOW_SHOP_ID: "385598"
           FLOWWOW_MIN_RETAINED_FRACTION: "0.8"
+          FLOWWOW_FALLBACK: ${{ inputs.fallback }}
         run: |
           set -e
           git config user.name "github-actions[bot]"
@@ -48,6 +55,17 @@ jobs:
             echo "Sync attempt $attempt/3"
             git fetch origin main
             git reset --hard origin/main
+            if [[ "$FLOWWOW_FALLBACK" == "true" ]]; then
+              decision=$(node scripts/flowwow-fallback-freshness.mjs)
+              if [[ "$decision" == "skip" ]]; then
+                echo "Fallback skipped: catalog is already fresh."
+                exit 0
+              fi
+              if [[ "$decision" != "sync" ]]; then
+                echo "Fallback stopped: catalog freshness unverified."
+                exit 1
+              fi
+            fi
             node scripts/flowwow-guarded-sync.mjs
             git add data/flowwow-products.json data/flowera-catalog-draft.json yandex.yml vk.yml
             if git diff --cached --quiet; then
