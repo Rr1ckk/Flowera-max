@@ -286,3 +286,35 @@ test("offline replay of current checked-in catalog and Flowwow snapshot is compa
   const settings=p=>[p.productId,p.floweraCategory,p.floweraPrice,p.priceMode,p.priceSource,p.reviewStatus,p.firstPublishedAt];
   assert.deepEqual(result.draft.products.map(settings),baseline.products.map(settings));
 });
+
+
+import {stageFlowwowArtifacts} from "./flowwow-stage-artifacts.mjs";
+test("staging returns four validated artifacts and SHA256 hashes without touching working files",()=>sandbox(async dir=>{
+ const previous=editProduct(validDraftFixture(),{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+ await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+ for(const f of ["yandex","vk"])cli(dir,"generate-"+f+"-yml.mjs");
+ const paths=["data/flowera-catalog-draft.json","yandex.yml","vk.yml"];
+ const before=await Promise.all(paths.map(f=>readFile(join(dir,f),"utf8")));
+ const candidate=await prepareFlowwowCandidate(candidateOpts(dir,async()=>({total:2,items:[candidateRaw(101),candidateRaw(102)]})));
+ const staged=await stageFlowwowArtifacts({candidate,previousDraft:previous,seasonalSettings:settings,minRetainedFraction:1});
+ assert.equal(staged.offers,1);assert.equal(Object.keys(staged.artifacts).length,4);
+ assert.equal(JSON.parse(staged.artifacts["data/flowera-catalog-draft.json"]).products[0].floweraPrice,2300);
+ for(const f of ["yandex.yml","vk.yml"]){
+  assert.doesNotMatch(staged.artifacts[f],/<offer id="101"/);
+  assert.match(staged.artifacts[f],/<offer id="102"/);
+ }
+ assert.ok(Object.values(staged.hashes).every(h=>/^[a-f0-9]{64}$/.test(h)));
+ assert.deepEqual(await Promise.all(paths.map(f=>readFile(join(dir,f),"utf8"))),before);
+}));
+test("staging refuses invalid XML and export loss without touching prior catalog",()=>sandbox(async dir=>{
+ const previous=editProduct(validDraftFixture(),{id:101,price:2300}).catalog;
+ await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+ const before=await readCatalog(dir);
+ const run=async(items)=>{
+  const candidate=await prepareFlowwowCandidate(candidateOpts(dir,async()=>({total:2,items})));
+  return stageFlowwowArtifacts({candidate,previousDraft:previous,seasonalSettings:settings,minRetainedFraction:1});
+ };
+ await assert.rejects(run([candidateRaw(101,{images:[]}),candidateRaw(102)]),/exportable/);
+ await assert.rejects(run([candidateRaw(101,{description:"Bad "+String.fromCharCode(1)}),candidateRaw(102)]),/Invalid generated feed/);
+ assert.equal(await readCatalog(dir),before);
+}));
