@@ -1,0 +1,37 @@
+name: Flowera — observation package
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/flowwow-fallback-*.mjs'
+      - 'scripts/build-flowwow-observer.py'
+      - 'scripts/flowwow-observer-package.test.mjs'
+      - 'scripts/flowwow-previous-draft-guard.mjs'
+      - 'scripts/catalog-edit-core.mjs'
+      - '.github/workflows/flowera-flowwow-observer-package.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify deterministic observation-only ZIP
+        run: |
+          set -e
+          python3 scripts/build-flowwow-observer.py --output "$RUNNER_TEMP/observer.zip"
+          python3 scripts/build-flowwow-observer.py --output "$RUNNER_TEMP/observer-repeat.zip"
+          cmp "$RUNNER_TEMP/observer.zip" "$RUNNER_TEMP/observer-repeat.zip"
+          python3 -m zipfile -e "$RUNNER_TEMP/observer.zip" "$RUNNER_TEMP/observer"
+          node scripts/flowwow-observer-package.test.mjs "$RUNNER_TEMP/observer"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowera-observation-package
+          path: ${{ runner.temp }}/observer.zip
+          retention-days: 7

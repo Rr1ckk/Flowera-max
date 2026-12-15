@@ -1,0 +1,38 @@
+// Exercise the exact extracted handler; never use external network.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {resolve,join} from "node:path";
+import {pathToFileURL} from "node:url";
+const dir=resolve(process.argv[2]);
+const catalog=JSON.parse(await readFile(new URL("../data/flowera-catalog-draft.json",import.meta.url),"utf8"));
+const old=new Date(Date.now()-8*3600000).toISOString();
+catalog.syncedAt=old;
+const bytes={"data/flowera-catalog-draft.json":JSON.stringify(catalog),"yandex.yml":"fixture-yandex","vk.yml":"fixture-vk"};
+const sha="a".repeat(40);
+let reads=0,broken=false;
+globalThis.fetch=async(url,options)=>{
+ assert.equal(options.method,"GET");
+ assert.equal(options.redirect,"error");
+ assert.equal(options.headers.Authorization,undefined);
+ reads++;
+ const u=new URL(url);
+ if(broken)return new Response("",{status:429});
+ if(u.hostname==="rr1ckk.github.io")return new Response(bytes[u.pathname.split("/Flowera-max/")[1]]);
+ assert.equal(u.hostname,"api.github.com");
+ if(u.pathname.endsWith("/git/ref/heads/main"))return Response.json({ref:"refs/heads/main",object:{type:"commit",sha}});
+ if(u.pathname.includes("/contents/"))return new Response(bytes[u.pathname.split("/contents/")[1]]);
+ if(u.pathname.endsWith("/runs"))return Response.json({total_count:0,workflow_runs:[]});
+ return Response.json({state:"active",path:".github/workflows/flowwow-sync.yml"});
+};
+const {handler}=await import(pathToFileURL(join(dir,"flowwow-fallback-cloud.mjs")).href);
+delete process.env.FLOWWOW_FALLBACK_MODE;
+assert.deepEqual(await handler({mode:"active"}),{action:"dry-run",reason:"would-dispatch"});
+assert.ok(reads>0);
+const before=reads;
+process.env.FLOWWOW_FALLBACK_MODE="active";
+assert.deepEqual(await handler(),{action:"alert",reason:"activation-disabled"});
+assert.equal(reads,before);
+delete process.env.FLOWWOW_FALLBACK_MODE;
+broken=true;
+assert.deepEqual(await handler(),{action:"alert",reason:"state-read-failed"});
+console.log("Extracted observation-only package verified; no real network calls.");

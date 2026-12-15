@@ -1,12 +1,18 @@
-// First cloud candidate deliberately supports observation only.
-// Event payload cannot enable writes. No secret or database connection.
-import {createFallbackRuntime} from "./flowwow-fallback-runtime.mjs";
+// Diagnostic-only package: no active runtime, journal or token provider imports.
+import {createReadOnlyCatalogAdapters} from "./flowwow-fallback-http.mjs";
+import {createCatalogStateReader} from "./flowwow-fallback-state.mjs";
+import {decideCatalogFallback} from "./flowwow-fallback-policy.mjs";
 export async function handler(){
+ let outcome;
  if(process.env.FLOWWOW_FALLBACK_MODE && process.env.FLOWWOW_FALLBACK_MODE!=="observe"){
-  console.log(JSON.stringify({action:"alert",reason:"activation-disabled"}));
-  return {action:"alert",reason:"activation-disabled"};
+  outcome={action:"alert",reason:"activation-disabled"};
+ }else{
+  try{
+   const readState=createCatalogStateReader(createReadOnlyCatalogAdapters());
+   const decision=decideCatalogFallback(await readState());
+   outcome=decision.action==="dispatch"?{action:"dry-run",reason:"would-dispatch"}:decision;
+  }catch{outcome={action:"alert",reason:"state-read-failed"};}
  }
- const outcome=await createFallbackRuntime({mode:"observe"})();
  console.log(JSON.stringify(outcome));
  return outcome;
 }
