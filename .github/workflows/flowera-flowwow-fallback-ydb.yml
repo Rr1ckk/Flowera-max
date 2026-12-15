@@ -45,6 +45,14 @@ jobs:
           npm ci --prefix "$RUNNER_TEMP/private" --ignore-scripts --no-audit --no-fund
       - name: Start disposable local YDB
         run: docker run -d --rm --name flowera-fallback-test --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
+      - name: Wait for local storage initialization before any DDL
+        run: |
+          for attempt in {1..60}; do
+            state=$(docker inspect -f '{{.State.Health.Status}}' flowera-fallback-test)
+            if [[ "$state" == healthy ]]; then break; fi
+            sleep 2
+          done
+          test "$state" = healthy
       - name: Run both isolated builds with loopback YDB and synthetic HTTP only
         run: |
           isolated() { env -i PATH="$PATH" HOME="$RUNNER_TEMP" NODE_PATH="$RUNNER_TEMP/private/node_modules" node "$@"; }
@@ -52,10 +60,14 @@ jobs:
           isolated scripts/private-fallback.integration.mjs "$RUNNER_TEMP/private"
           root="$PWD"
           cd notice82
+          python3 scripts/build-notice-worker.py "$RUNNER_TEMP/notice.zip"
+          echo "9e8914038fd64aa0f95b1942b37a29a67e9d28d8740a1750bd4543b0fdde6f6c  $RUNNER_TEMP/notice.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/notice.zip" -d "$RUNNER_TEMP/notice"
           isolated --test scripts/notice-{clock,sandbox}.test.mjs
           isolated scripts/ydb-catalog-notices.integration.mjs
           isolated scripts/ydb-orders.integration.mjs
           isolated scripts/notice-clock.integration.mjs
+          isolated scripts/notice-zip.integration.mjs "$RUNNER_TEMP/notice"
           isolated scripts/notice-rollback.integration.mjs "$root/scripts"
       - name: Stop disposable database
         if: always()
