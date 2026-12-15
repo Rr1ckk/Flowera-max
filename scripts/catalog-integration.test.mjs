@@ -518,24 +518,25 @@ test("HTTP watchdog refuses rate limits, redirects and partial or changing histo
 import {createFallbackDispatch} from "./flowwow-fallback-dispatch.mjs";
 const dispatchTarget={repository:"Rr1ckk/Flowera-max",workflow:"flowwow-sync.yml",ref:"main"};
 const fakeInstallationToken="ghs_"+"x".repeat(36);
-test("dispatch adapter sends one fixed main request with documented no-content response",async()=>{
+const dispatchAccepted=(patch={})=>Response.json({workflow_run_id:123,run_url:"https://api.github.com/repos/Rr1ckk/Flowera-max/actions/runs/123",html_url:"https://github.com/Rr1ckk/Flowera-max/actions/runs/123",...patch});
+test("dispatch adapter sends one fixed main request with documented run ID response",async()=>{
  const calls=[];
  const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async(url,request)=>{
-   calls.push({url,request});return new Response(null,{status:204});
+   calls.push({url,request});return dispatchAccepted();
  }});
- assert.deepEqual(await dispatch(dispatchTarget),{accepted:true});
+ assert.deepEqual(await dispatch(dispatchTarget),{accepted:true,runId:123});
  assert.equal(calls.length,1);
  const {url,request}=calls[0];
  assert.equal(url,"https://api.github.com/repos/Rr1ckk/Flowera-max/actions/workflows/flowwow-sync.yml/dispatches");
  assert.equal(request.method,"POST");assert.equal(request.redirect,"error");
  assert.equal(request.headers.Authorization,"Bearer "+fakeInstallationToken);
  assert.equal(request.headers["X-GitHub-Api-Version"],"2026-03-10");
- assert.deepEqual(JSON.parse(request.body),{ref:"main",return_run_details:false});
+ assert.deepEqual(JSON.parse(request.body),{ref:"main",inputs:{fallback:true}});
  assert.ok(request.signal instanceof AbortSignal);
 });
 test("dispatch adapter rejects other targets and personal tokens without network",async()=>{
  let credentials=0,posts=0;
- const dispatch=createFallbackDispatch({getToken:async()=>{credentials++;return fakeInstallationToken;},fetchImpl:async()=>{posts++;return new Response(null,{status:204});}});
+ const dispatch=createFallbackDispatch({getToken:async()=>{credentials++;return fakeInstallationToken;},fetchImpl:async()=>{posts++;return dispatchAccepted();}});
  for(const target of [{...dispatchTarget,ref:"test"},{...dispatchTarget,workflow:"other.yml"},{...dispatchTarget,repository:"other/repo"}]){
    await assert.rejects(dispatch(target),/Unapproved/);
  }
@@ -544,9 +545,9 @@ test("dispatch adapter rejects other targets and personal tokens without network
  await assert.rejects(personal(dispatchTarget),/installation token/);assert.equal(posts,0);
 });
 test("dispatch adapter never retries HTTP rejection, redirect or lost response",async()=>{
- for(const status of [200,301,401,403,404,429,500,503]){
+ for(const status of [200,204,301,401,403,404,429,500,503]){
   let posts=0;
-  const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return new Response("synthetic",{status});}});
+  const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return new Response(status===204?null:"synthetic",{status});}});
   assert.deepEqual(await dispatch(dispatchTarget),{accepted:false});assert.equal(posts,1);
  }
  let posts=0;
@@ -569,9 +570,16 @@ import {generateKeyPairSync,verify as verifyFallbackJwt} from "node:crypto";
 test("GitHub fallback accepts new opaque stateless installation token without fixed length",async()=>{
  const token="ghs_123_eyJhbGciOiJSUzI1NiJ9."+("a".repeat(300))+".signature";
  const dispatch=createFallbackDispatch({getToken:async()=>token,fetchImpl:async(_url,opts)=>{
-  assert.equal(opts.headers.Authorization,"Bearer "+token);return new Response(null,{status:204});
+  assert.equal(opts.headers.Authorization,"Bearer "+token);return dispatchAccepted();
  }});
- assert.deepEqual(await dispatch(dispatchTarget),{accepted:true});
+ assert.deepEqual(await dispatch(dispatchTarget),{accepted:true,runId:123});
+});
+test("dispatch adapter rejects malformed success or run URL without retry",async()=>{
+ for(const patch of [{workflow_run_id:0},{run_url:"https://example.invalid/runs/123"},{html_url:"https://github.com/other/repo/actions/runs/123"}]){
+  let posts=0;
+  const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return dispatchAccepted(patch);}});
+  assert.deepEqual(await dispatch(dispatchTarget),{accepted:false});assert.equal(posts,1);
+ }
 });
 test("app token provider signs JWT and verifies repository, permissions and expiry",async()=>{
  const {privateKey,publicKey}=generateKeyPairSync("rsa",{modulusLength:2048});

@@ -18,12 +18,23 @@ export function createFallbackDispatch({getToken,fetchImpl=fetch,timeoutMs=10000
     method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(timeoutMs),
     headers:{Accept:"application/vnd.github+json","Authorization":"Bearer "+token,
       "Content-Type":"application/json","X-GitHub-Api-Version":"2026-03-10"},
-    body:JSON.stringify({ref:"main",return_run_details:false})
+    body:JSON.stringify({ref:"main",inputs:{fallback:true}})
    });
   }catch{throw new Error("Dispatch response not confirmed");}
-  // The documented empty 204 acknowledges acceptance, not completion.
-  // Never read error bodies, and never retry an uncertain POST.
-  try{await response.body?.cancel();}catch{}
-  return {accepted:response.status===204};
+  // API 2026-03-10 returns HTTP 200 with a run ID, not HTTP 204.
+  // Never read error bodies or retry an uncertain POST.
+  if(response.status!==200||!response.body){try{await response.body?.cancel();}catch{}return {accepted:false};}
+  const reader=response.body.getReader(),chunks=[];let total=0;
+  try{
+   for(;;){const {done,value}=await reader.read();if(done)break;
+    total+=value.byteLength;if(total>65536)return {accepted:false};chunks.push(Buffer.from(value));}
+   const data=JSON.parse(Buffer.concat(chunks).toString("utf8"));
+   const id=data.workflow_run_id;
+   if(!Number.isSafeInteger(id)||id<1||
+      data.run_url!=="https://api.github.com/repos/"+repository+"/actions/runs/"+id||
+      data.html_url!=="https://github.com/"+repository+"/actions/runs/"+id)return {accepted:false};
+   return {accepted:true,runId:id};
+  }catch{return {accepted:false};}
+  finally{try{await reader.cancel();}catch{}reader.releaseLock();}
  };
 }
