@@ -562,3 +562,35 @@ test("dispatch adapter and reservation runner do not repeat rejected request",as
  assert.equal((await runCatalogFallback(options)).reason,"already-reserved");
  assert.equal(posts,1);
 });
+
+
+import {createFallbackTokenProvider} from "./flowwow-fallback-app-auth.mjs";
+import {generateKeyPairSync,verify as verifyFallbackJwt} from "node:crypto";
+test("GitHub fallback accepts new opaque stateless installation token without fixed length",async()=>{
+ const token="ghs_123_eyJhbGciOiJSUzI1NiJ9."+("a".repeat(300))+".signature";
+ const dispatch=createFallbackDispatch({getToken:async()=>token,fetchImpl:async(_url,opts)=>{
+  assert.equal(opts.headers.Authorization,"Bearer "+token);return new Response(null,{status:204});
+ }});
+ assert.deepEqual(await dispatch(dispatchTarget),{accepted:true});
+});
+test("app token provider signs JWT and verifies repository, permissions and expiry",async()=>{
+ const {privateKey,publicKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const pem=privateKey.export({type:"pkcs8",format:"pem"});
+ const now=Date.parse("2026-12-15T10:00:00Z");
+ const good={token:fakeInstallationToken,expires_at:"2026-12-15T11:00:00Z",permissions:{actions:"write",metadata:"read"},repositories:[{full_name:"Rr1ckk/Flowera-max"}]};
+ const provider=(patch={})=>createFallbackTokenProvider({appId:"123",installationId:"456",readPrivateKey:async()=>pem,now:()=>now,fetchImpl:async(url,request)=>{
+  assert.equal(url,"https://api.github.com/app/installations/456/access_tokens");
+  assert.equal(request.method,"POST");assert.equal(request.redirect,"error");
+  assert.deepEqual(JSON.parse(request.body),{repositories:["Flowera-max"],permissions:{actions:"write"}});
+  const [header,payload,signature]=request.headers.Authorization.slice(7).split(".");
+  assert.equal(JSON.parse(Buffer.from(header,"base64url")).alg,"RS256");
+  assert.equal(JSON.parse(Buffer.from(payload,"base64url")).iss,"123");
+  assert.ok(verifyFallbackJwt("RSA-SHA256",Buffer.from(header+"."+payload),publicKey,Buffer.from(signature,"base64url")));
+  return Response.json({...good,...patch},{status:201});
+ }});
+ assert.equal(await provider()(),fakeInstallationToken);
+ for(const patch of [{repositories:[]},{repositories:[{full_name:"Other/Flowera-max"}]},
+  {permissions:{actions:"write",contents:"write"}},{expires_at:"2026-12-15T10:00:01Z"},{token:"github_pat_bad"}]){
+  await assert.rejects(provider(patch)(),/authorization not confirmed/);
+ }
+});

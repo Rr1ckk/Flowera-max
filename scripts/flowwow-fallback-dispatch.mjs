@@ -1,5 +1,6 @@
 // One narrowly scoped POST adapter. No secret acquisition, storage, retries or deployment.
 // A caller must supply a short-lived installation token from a separately approved source.
+import {isInstallationToken} from "./flowwow-fallback-token.mjs";
 const repository="Rr1ckk/Flowera-max";
 const workflow="flowwow-sync.yml";
 const endpoint="https://api.github.com/repos/"+repository+"/actions/workflows/"+workflow+"/dispatches";
@@ -10,7 +11,7 @@ export function createFallbackDispatch({getToken,fetchImpl=fetch,timeoutMs=10000
     throw new Error("Unapproved dispatch target");
   let token;
   try{token=await getToken();}catch{throw new Error("Dispatch authorization unavailable");}
-  if(typeof token!=="string"||!/^ghs_[A-Za-z0-9_]{20,200}$/.test(token))throw new Error("Expected GitHub installation token");
+  if(!isInstallationToken(token))throw new Error("Expected GitHub installation token");
   let response;
   try{
    response=await fetchImpl(endpoint,{
