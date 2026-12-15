@@ -616,3 +616,47 @@ test("read-only probe sends ephemeral read token only to GitHub API and reports 
  assert.equal(calls[1].request.headers.Authorization,undefined);
  assert.ok(calls.every(c=>c.request.method==="GET"&&c.request.redirect==="error"));
 });
+
+
+import {createFallbackRuntime} from "./flowwow-fallback-runtime.mjs";
+test("assembled observation runtime never opens journal or reads signing key even when stale",async()=>{
+ let forbidden=0;
+ const runtime=createFallbackRuntime({readState:async()=>fallbackFixture(),openJournal:async()=>{forbidden++;},readPrivateKey:async()=>{forbidden++;},fetchImpl:async()=>{forbidden++;}});
+ assert.equal((await runtime()).action,"dry-run");assert.equal(forbidden,0);
+ assert.throws(()=>createFallbackRuntime({mode:"enabled"}),/Unapproved/);
+});
+test("assembled active runtime remains lazy when fresh and fails closed on journal failure",async()=>{
+ let opened=0,keys=0;
+ const common={mode:"active",appId:"123",installationId:"456",readPrivateKey:async()=>{keys++;throw Error("fixture");},
+ openJournal:async()=>{opened++;throw Error("fixture");}};
+ const fresh=()=>({...fallbackFixture(),syncedAt:"2026-12-15T11:00:00Z",publishedSyncedAt:"2026-12-15T11:00:00Z"});
+ assert.equal((await createFallbackRuntime({...common,readState:async()=>fresh()})()).reason,"catalog-fresh");
+ assert.equal(opened,0);assert.equal(keys,0);
+ assert.equal((await createFallbackRuntime({...common,readState:async()=>fallbackFixture()})()).reason,"claim-unverified");
+ assert.equal(opened,1);assert.equal(keys,0);
+});
+test("assembled active runtime connects journal and verified token to single dispatch using fixtures",async()=>{
+ const {privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const pem=privateKey.export({type:"pkcs8",format:"pem"});
+ const now=Date.parse("2026-12-15T12:00:00Z");
+ const claims=new Map();let opened=0,closed=0,tokens=0,posts=0;
+ const run=async(sql,{key,outcome})=>{
+  if(sql.includes("INSERT INTO")){
+   if(claims.has(key))return [];
+   claims.set(key,"reserved");return [{generation:key}];
+  }
+  if(claims.get(key)!=="reserved"&&claims.get(key)!==outcome)return [];
+  claims.set(key,outcome);return [{generation:key}];
+ };
+ const runtime=createFallbackRuntime({mode:"active",readState:async()=>fallbackFixture(),now:()=>now,
+ appId:"123",installationId:"456",readPrivateKey:async()=>pem,openJournal:async()=>{opened++;return {run,close:async()=>{closed++;}};},
+ fetchImpl:async(url,request)=>{
+  assert.equal(request.method,"POST");
+  if(url.endsWith("/access_tokens")){tokens++;return Response.json({token:fakeInstallationToken,expires_at:"2026-12-15T13:00:00Z",permissions:{actions:"write",metadata:"read"},repositories:[{full_name:"Rr1ckk/Flowera-max"}]},{status:201});}
+  posts++;assert.deepEqual(JSON.parse(request.body),{ref:"main",inputs:{fallback:true}});return dispatchAccepted();
+ }});
+ assert.equal((await runtime()).action,"submitted");
+ assert.equal((await runtime()).reason,"already-reserved");
+ assert.equal(opened,2);assert.equal(closed,2);assert.equal(tokens,1);assert.equal(posts,1);
+ assert.deepEqual([...claims.values()],["accepted"]);
+});
