@@ -115,3 +115,37 @@ test("returned hidden offer stays absent from both exported feeds",()=>sandbox(a
     assert.match(xml,/<offer id="102"/);
   }
 }));
+
+
+import {validatePreviousDraft,loadPreviousDraft} from "./flowwow-previous-draft-guard.mjs";
+const validDraftFixture=()=>buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+test("previous draft guard accepts manual, auto and retained settings without mutation",async()=>{
+  const edited=editProduct(validDraftFixture(),{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const absent=buildCatalog([syncFixture(102)],edited,syncT2);
+  const bytes=JSON.stringify(absent);
+  assert.deepEqual(await loadPreviousDraft(async()=>bytes),absent);
+  assert.equal(validatePreviousDraft(absent),absent);
+  assert.equal(JSON.stringify(absent),bytes);
+});
+test("previous draft guard refuses missing, corrupt and empty snapshots",async()=>{
+  await assert.rejects(loadPreviousDraft(async()=>{throw Object.assign(new Error("missing fixture"),{code:"ENOENT"})}),{code:"ENOENT"});
+  await assert.rejects(loadPreviousDraft(async()=>"{"),SyntaxError);
+  for(const d of [{},{...validDraftFixture(),total:0,products:[]},{...validDraftFixture(),total:99},{...validDraftFixture(),hiddenProductIds:null}]){
+    assert.throws(()=>validatePreviousDraft(d),/structure/);
+  }
+});
+test("previous draft guard refuses unknown fields and duplicate IDs rather than dropping decisions",()=>{
+  for(const change of [
+    d=>{d.unrecognizedSetting=true},
+    d=>{d.products[0].customPrice=500},
+    d=>{d.products[1].productId=d.products[0].productId},
+    d=>{d.retainedApprovals.push({...d.products[0]})},
+    d=>{d.hiddenProductIds=["101",101]},
+    d=>{d.products[0].floweraCategory="Unknown category"},
+    d=>{d.products[0].floweraPrice=null},
+    d=>{d.products[0].firstPublishedAt="bad timestamp"}
+  ]){
+    const d=validDraftFixture();change(d);
+    assert.throws(()=>validatePreviousDraft(d),/previous catalog|hidden product/);
+  }
+});
