@@ -60,6 +60,7 @@ on:
       - 'scripts/catalog-batch-core.mjs'
       - 'scripts/catalog-edit.test.mjs'
       - 'scripts/catalog-integration.test.mjs'
+      - 'scripts/flowwow-*.mjs'
       - 'scripts/flowwow-workflow-guard.test.mjs'
       - '.github/workflows/flowwow-sync.yml'
       - 'scripts/season-settings-core.mjs'

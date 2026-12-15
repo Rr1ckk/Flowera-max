@@ -318,3 +318,36 @@ test("staging refuses invalid XML and export loss without touching prior catalog
  await assert.rejects(run([candidateRaw(101,{description:"Bad "+String.fromCharCode(1)}),candidateRaw(102)]),/Invalid generated feed/);
  assert.equal(await readCatalog(dir),before);
 }));
+
+
+import {runGuardedSync} from "./flowwow-guarded-sync.mjs";
+test("guarded entrypoint writes all four artifacts only after successful validation",()=>sandbox(async dir=>{
+  const previous=editProduct(validDraftFixture(),{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+  const result=await runGuardedSync({...candidateOpts(dir,async()=>({total:2,items:[candidateRaw(101),candidateRaw(102)]})),root:dir,minRetainedFraction:1});
+  assert.equal(result.offers,1);assert.equal(result.total,2);
+  const output=JSON.parse(await readCatalog(dir));
+  assert.equal(output.products[0].floweraPrice,2300);
+  assert.deepEqual(output.hiddenProductIds,["101"]);
+  assert.equal(JSON.parse(await readFile(join(dir,"data","flowwow-products.json"),"utf8")).total,2);
+  for(const f of ["yandex","vk"]){const xml=await readFile(join(dir,f+".yml"),"utf8");assert.doesNotMatch(xml,/<offer id="101"/);assert.match(xml,/<offer id="102"/);}
+}));
+test("guarded entrypoint refuses destructive input and retains all four existing files",()=>sandbox(async dir=>{
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(validDraftFixture()));
+  await writeFile(join(dir,"data","flowwow-products.json"),"old source");
+  for(const f of ["yandex","vk"])cli(dir,"generate-"+f+"-yml.mjs");
+  const paths=["data/flowera-catalog-draft.json","data/flowwow-products.json","yandex.yml","vk.yml"];
+  const before=await Promise.all(paths.map(f=>readFile(join(dir,f),"utf8")));
+  for(const loadPage of [async()=>({total:0,items:[]}),async()=>({total:1,items:[candidateRaw(999)]})]){
+    await assert.rejects(runGuardedSync({...candidateOpts(dir,loadPage),root:dir,minRetainedFraction:1}));
+    assert.deepEqual(await Promise.all(paths.map(f=>readFile(join(dir,f),"utf8"))),before);
+  }
+}));
+test("guarded entrypoint refuses changed local baseline before writing any artifact",()=>sandbox(async dir=>{
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(validDraftFixture()));
+  const updated=editProduct(validDraftFixture(),{id:101,price:2300}).catalog;
+  const loadPage=async()=>{await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(updated));return {total:2,items:[candidateRaw(101),candidateRaw(102)]};};
+  await assert.rejects(runGuardedSync({...candidateOpts(dir,loadPage),root:dir}),/baseline changed/);
+  assert.deepEqual(JSON.parse(await readCatalog(dir)),updated);
+  await assert.rejects(readFile(join(dir,"yandex.yml"),"utf8"),{code:"ENOENT"});
+}));
