@@ -7,6 +7,7 @@ import zipfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("baseline", type=pathlib.Path, help="Verified existing cabinet function ZIP")
 parser.add_argument("output", type=pathlib.Path, help="New ZIP path")
+parser.add_argument("--notice-worker", action="store_true", help="Build private timer-only entry point")
 args = parser.parse_args()
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -28,8 +29,12 @@ source = source.replace(old, """const query=q=>driver.tableClient.withSession(s=
  const baseStore=makeStore(query,s=>TypedData.createNativeObjects(s));
  const {routeOrders}=await import('./orders-entry.mjs');
  return await routeOrders({event,driver,baseStore,origin,tokenOf,route,reply,redirect,cookie});""")
+if args.notice_worker:
+    source = source.replace("routeOrders({event,driver,", "routeOrders({noticeWorker:true,event,driver,")
+    if source.count("noticeWorker:true") != 1:
+        raise SystemExit("Missing worker gate")
 files["index.js"] = source.encode()
-for name in ("orders-entry.mjs", "cloud-cabinet-ui.mjs", "order-service.mjs", "cloud-orders.mjs", "ydb-orders.mjs",
+for name in ("orders-entry.mjs", "notice-clock.mjs", "cloud-cabinet-ui.mjs", "order-service.mjs", "cloud-orders.mjs", "ydb-orders.mjs",
              "ydb-staff.mjs", "password-auth.mjs", "cloud-staff-page.mjs", "cloud-founder-setup.mjs", "finance-page.mjs", "finance-core.mjs", "access-policy.mjs", "ydb-finance.mjs", "max-order-inbox.mjs", "max-tls.mjs", "max-russiantrustedca.pem",
              "catalog-notices-runtime.mjs", "catalog-notices-core.mjs", "ydb-catalog-notices.mjs"):
     files[name] = (root / "scripts" / name).read_bytes()

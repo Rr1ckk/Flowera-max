@@ -1,3 +1,4 @@
+import {parseTick, clockStore, executeTick} from "./notice-clock.mjs";
 import {createRequire} from "node:module";
 import {createHash} from "node:crypto";
 import {homeResponse, useLegacyOverview} from "./cloud-cabinet-ui.mjs";
@@ -37,14 +38,30 @@ async function loadCatalog() {
 }
 let nextAlerts = 0;
 
-export async function routeOrders({event, driver, baseStore, origin, tokenOf, route, reply, redirect, cookie}) {
+export async function routeOrders({noticeWorker=false, event, driver, baseStore, origin, tokenOf, route, reply, redirect, cookie}) {
   const sdk = require("ydb-sdk");
   const run = createOrderQuery(driver, sdk);
+  const tick = noticeWorker && parseTick(event, process.env.FLOWERA_NOTICE_CLOCK);
+  if (noticeWorker && (!tick || process.env.FLOWERA_ORDER_CONTROL_OWNER_PIN ||
+      process.env.FLOWERA_ORDER_CATALOG_URL)) return reply(403, "Denied");
+  const invoke = async work => {
+    try {
+      const state = await executeTick(tick, clockStore(run), work);
+      return reply(state === "failed" ? 503 : 200, state);
+    } catch { return reply(503, "Unavailable"); }
+  };
+  if (tick?.job === "catalog") return invoke(async () => {
+    const result = await catalogNoticeAction({
+      event:{action:"flowera-catalog-notices-run"}, env:process.env, run,
+      makeSender:token=>createMaxSender({token}), bounded:true
+    });
+    return result.status === 200;
+  });
   if (isCatalogNoticeAction(event)) {
     const result = await catalogNoticeAction({event,env:process.env,run,makeSender:token=>createMaxSender({token})});
     return reply(result.status,result.body);
   }
-  const store = createYdbOrders(run, {madeToOrder:true});
+  const store = createYdbOrders(run, {madeToOrder:true, bounded:noticeWorker});
   const staff = createYdbStaff({run, attempt: () => baseStore.attempt()});
   const token = process.env.FLOWERA_BOT_TOKEN;
   const maxId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
@@ -77,6 +94,13 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     rateSecret:rateSecret?.length >= 32 ? rateSecret : null
   });
 
+  if (noticeWorker) return invoke(async () => {
+    if (!token || new Set(owners).size < 2) return false;
+    for (let count = 0; count < 2; count++) {
+      if (!await orders.deliver()) break;
+    }
+    return true;
+  });
   const timer = !event.version && event.messages?.some(message =>
     message.event_metadata?.event_type === "yandex.cloud.events.serverless.triggers.TimerMessage");
   if (timer) {

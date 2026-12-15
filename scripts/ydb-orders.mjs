@@ -32,7 +32,7 @@ WHERE s.session_hash=$session AND s.expires_at>CurrentUtcTimestamp()
 // run executes the complete statement in one serializable read-write transaction.
 // Ready shelf IDs and isolated control IDs are server-reserved namespaces.
 export const requiresReadyStock = id => /^(?:9[0-9]{18}|99[0-9]{18})$/.test(String(id));
-export function createYdbOrders(run, {madeToOrder=false} = {}) {
+export function createYdbOrders(run, {madeToOrder=false, bounded=false} = {}) {
   function execute(sql, values) {
     const declarations = Object.entries(values).map(([key, value]) =>
       `DECLARE $${key} AS ${typeof value === "number" ? "Uint64" : "Utf8"};`).join("\n");
@@ -213,14 +213,19 @@ UPDATE flowera_order_stock ON
     },
     async claim(orderId) {
       const lease = randomUUID();
+      const retryFields = bounded ? `
+        COALESCE(retry_count,0ul)+1ul AS retry_count,
+        IF(COALESCE(retry_count,0ul)>=4ul,Timestamp("2099-01-01T00:00:00Z"),
+          Unwrap(CurrentUtcTimestamp()+Interval('PT2M'))) AS notify_after`
+        : "Unwrap(CurrentUtcTimestamp()+Interval('PT2M')) AS notify_after";
       const rows = await execute(`
-$pending=SELECT order_id,assigned_florist_id FROM flowera_orders VIEW notification_queue
-  WHERE notified=false ${orderId ? "AND order_id=$orderId" : ""} AND notify_after<=CurrentUtcTimestamp() ORDER BY notify_after LIMIT 1;
+$pending=SELECT order_id,assigned_florist_id${bounded ? ",retry_count" : ""} FROM flowera_orders VIEW notification_queue
+  WHERE notified=false ${bounded ? "AND COALESCE(retry_count,0ul)<5ul" : ""} ${orderId ? "AND order_id=$orderId" : ""} AND notify_after<=CurrentUtcTimestamp() ORDER BY notify_after LIMIT 1;
 SELECT p.order_id AS order_id,a.employee_id AS assigned_florist_id FROM $pending AS p
  LEFT JOIN (SELECT employee_id FROM staff_accounts WHERE active=true AND role='florist'u) AS a
  ON p.assigned_florist_id=a.employee_id;
 UPDATE flowera_orders ON SELECT order_id,$lease AS notify_lease,
-  Unwrap(CurrentUtcTimestamp()+Interval('PT2M')) AS notify_after FROM $pending;
+  ${retryFields} FROM $pending;
 `, orderId ? {lease, orderId} : {lease});
       return rows[0] && {id: rows[0].order_id, employee: rows[0].assigned_florist_id, lease};
     },
