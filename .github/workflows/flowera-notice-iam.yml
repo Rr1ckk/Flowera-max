@@ -1,0 +1,111 @@
+name: Flowera — read-only notice IAM
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  inspect:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect direct grants without checkout or secret access
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import base64, json, os, re, sys
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import build_opener, HTTPRedirectHandler, Request
+          from urllib.error import HTTPError
+
+          class RejectRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          opener = build_opener(RejectRedirect())
+          deploy = "ajeou16ip4l9s0eck3a0"
+          folder = "b1gjt1k44vium5o01gkh"
+          audience = "https://github.com/Rr1ckk"
+          subject = "repo:Rr1ckk@160657872/Flowera-max@1476055789:ref:refs/heads/main"
+          rm = "https://resource-manager.api.cloud.yandex.net/resource-manager/v1/"
+          iam = "https://iam.api.cloud.yandex.net/iam/v1/"
+
+          def read(url, token):
+              request = Request(url, headers={"Authorization":"Bearer " + token}, method="GET")
+              with opener.open(request, timeout=12) as response:
+                  return json.load(response)
+
+          def authenticate():
+              url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              parsed = urlsplit(url)
+              if parsed.scheme != "https" or not parsed.hostname.endswith(".actions.githubusercontent.com"):
+                  raise ValueError()
+              url += ("&" if "?" in url else "?") + urlencode({"audience":audience})
+              jwt = read(url, os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])["value"]
+              claims = json.loads(base64.urlsafe_b64decode(jwt.split(".")[1] + "==="))
+              if (claims["iss"],claims["aud"],claims["sub"]) != ("https://token.actions.githubusercontent.com",audience,subject):
+                  raise ValueError()
+              # The only POST is the existing federation's OAuth token exchange.
+              form = urlencode(dict(grant_type="urn:ietf:params:oauth:grant-type:token-exchange",
+                                    requested_token_type="urn:ietf:params:oauth:token-type:access_token",
+                                    subject_token_type="urn:ietf:params:oauth:token-type:id_token",
+                                    audience=deploy,subject_token=jwt)).encode()
+              with opener.open("https://auth.yandex.cloud/oauth/token",form,timeout=15) as response:
+                  return json.load(response)["access_token"]
+
+          def inspect(label, url, token):
+              try:
+                  return read(url,token)
+              except HTTPError as exc:
+                  print(label, "HTTP", exc.code)
+              except Exception:
+                  print(label, "unavailable")
+              return None
+
+          def grants(label, url, token):
+              roles = set()
+              page = ""
+              for _ in range(25):
+                  data = inspect(label,url+":listAccessBindings?"+urlencode({"pageSize":100,"pageToken":page}),token)
+                  if data is None:
+                      return
+                  for item in data.get("accessBindings",[]):
+                      principal = item.get("subject",{})
+                      if principal.get("type") == "serviceAccount" and principal.get("id") == deploy:
+                          role = item["roleId"]
+                          if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9.-]{0,80}",role):
+                              roles.add(role)
+                  page = data.get("nextPageToken")
+                  if not page:
+                      print(label, "direct roles", ", ".join(sorted(roles)) or "none")
+                      return
+              print(label,"incomplete")
+
+          def main():
+              token = authenticate()
+              print("Federation OK")
+              path = rm+"folders/"+folder
+              info = inspect("Folder metadata",path,token)
+              grants("Current folder",path,token)
+              if info and re.fullmatch("[a-z0-9]{20}",info.get("cloudId","")):
+                  path = rm+"clouds/"+info["cloudId"]
+                  cloud = inspect("Cloud metadata",path,token)
+                  grants("Cloud",path,token)
+                  if cloud and re.fullmatch("[a-z0-9]{20}",cloud.get("organizationId","")):
+                      grants("Organization","https://organization-manager.api.cloud.yandex.net/organization-manager/v1/organizations/"+cloud["organizationId"],token)
+              else:
+                  print("Parent scopes unknown")
+              if inspect("IAM account list",iam+"serviceAccounts?"+urlencode({"folderId":folder,"pageSize":1}),token) is not None:
+                  print("IAM account list OK")
+              grants("Runtime account",iam+"serviceAccounts/aje7q4aeuj58p13srq4v",token)
+              grants("Current function","https://serverless-functions.api.cloud.yandex.net/functions/v1/functions/d4ebrvmkuoghtbka22dc",token)
+              print("Only direct assignments are reported. Unknown scopes do not establish denial.")
+
+          try:
+              main()
+          except Exception:
+              sys.exit("Authentication or IAM inspection failed. No response data logged.")
+          PY
