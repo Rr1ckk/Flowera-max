@@ -257,3 +257,32 @@ test("isolated candidate leaves old snapshot and both feeds intact on inconsiste
   await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({}),{syncedAt:syncT1})),/not newer/);
   await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({}),{minRetainedFraction:undefined})),/configuration/);
 }));
+
+
+test("candidate blocks mass loss of approved visible products even when IDs stay",()=>sandbox(async dir=>{
+  // A formerly auto-priced offer can remain in draft but lose approval when source prices become invalid.
+  const previous=validDraftFixture();
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+  const before=await readCatalog(dir);
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({total:2,items:[candidateRaw(101,{price:null}),candidateRaw(102,{price:null})]}))),/previously visible/);
+  assert.equal(await readCatalog(dir),before);
+}));
+test("offline replay of current checked-in catalog and Flowwow snapshot is compatible",async()=>{
+  const read=name=>readFile(new URL("../data/"+name,import.meta.url),"utf8");
+  const baseline=JSON.parse(await read("flowera-catalog-draft.json"));
+  const source=JSON.parse(await read("flowwow-products.json"));
+  const raw=source.products.map(p=>({productId:p.productId,name:p.name,description:p.description,
+    isActive:p.isActive,isArchived:p.isArchived,available:p.available,stock:p.stock,
+    categoryId:p.sourceCategoryId,subCategoryId:p.sourceSubCategoryId,price:p.flowwowPrice,
+    pricef:p.flowwowPriceNumeric,discount:p.flowwowDiscount,discountf:p.flowwowDiscountFraction,
+    currency_code:p.flowwowCurrency,images:p.images,url:p.flowwowUrl}));
+  const syncedAt=new Date(Date.parse(baseline.syncedAt)+1000).toISOString();
+  const result=await prepareFlowwowCandidate({readDraft:()=>Promise.resolve(JSON.stringify(baseline)),
+    loadPage:async({page,limit})=>({total:raw.length,items:raw.slice(page*limit,(page+1)*limit)}),
+    shopId:source.shopId,syncedAt,minRetainedFraction:1,pagination:{limit:50}});
+  assert.deepEqual(result.feed.products,source.products);
+  assert.deepEqual(result.draft.hiddenProductIds,baseline.hiddenProductIds);
+  assert.deepEqual(result.draft.retainedApprovals,baseline.retainedApprovals);
+  const settings=p=>[p.productId,p.floweraCategory,p.floweraPrice,p.priceMode,p.priceSource,p.reviewStatus,p.firstPublishedAt];
+  assert.deepEqual(result.draft.products.map(settings),baseline.products.map(settings));
+});
