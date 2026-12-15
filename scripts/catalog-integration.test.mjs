@@ -149,3 +149,57 @@ test("previous draft guard refuses unknown fields and duplicate IDs rather than 
     assert.throws(()=>validatePreviousDraft(d),/previous catalog|hidden product/);
   }
 });
+
+
+import {createFlowwowPageLoader} from "./flowwow-page-loader.mjs";
+const retryFixture=(steps,options={})=>{
+ let time=0;const calls=[],waits=[];
+ const load=createFlowwowPageLoader({token:"fixture-not-a-secret",shopId:123,now:()=>time,wallNow:()=>0,random:()=>0,
+   sleep:async ms=>{waits.push(ms);time+=ms;},
+   fetchImpl:async(url,request)=>{calls.push({url,request});const step=steps.shift();assert.ok(step);if(step instanceof Error)throw step;return step;},...options});
+ return {load,calls,waits};
+};
+const fakeHttp=(status,after=null)=>({status,ok:status===200,headers:{get:()=>after},json:async()=>{if(status!==200)throw new Error("error body must never be read");return snapshotPage(1,[101]);}});
+test("Flowwow loader recovers from 429 and 503 with bounded retries",async()=>{
+ const x=retryFixture([fakeHttp(429,"2"),fakeHttp(503),fakeHttp(200)]);
+ assert.deepEqual(await x.load({page:0,limit:2}),snapshotPage(1,[101]));
+ assert.deepEqual(x.waits,[2000,500]);assert.equal(x.calls.length,3);
+ assert.deepEqual(JSON.parse(x.calls[0].request.body),{page:0,limit:2});
+ assert.equal(x.calls[0].request.redirect,"error");
+ assert.ok(x.calls[0].request.signal instanceof AbortSignal);
+});
+test("Flowwow loader retries transport errors but not permanent HTTP errors",async()=>{
+ const x=retryFixture([new TypeError("fixture"),fakeHttp(200)]);
+ await x.load({page:0,limit:2});assert.equal(x.calls.length,2);
+ for(const status of [400,401,403,404]){
+   const y=retryFixture([fakeHttp(status)]);
+   await assert.rejects(y.load({page:0,limit:2}),new RegExp("HTTP "+status));
+   assert.equal(y.calls.length,1);
+ }
+});
+test("Flowwow loader stops after three attempts and refuses retry outside shared budget",async()=>{
+ const x=retryFixture([fakeHttp(500),fakeHttp(502),fakeHttp(503)]);
+ await assert.rejects(x.load({page:0,limit:2}),/retries exhausted/);assert.equal(x.calls.length,3);
+ const y=retryFixture([fakeHttp(429,"60")],{budgetMs:1000});
+ await assert.rejects(y.load({page:0,limit:2}),/budget/);assert.deepEqual(y.waits,[]);
+ const z=retryFixture([fakeHttp(503),fakeHttp(200),fakeHttp(429,"1")],{budgetMs:1000});
+ await z.load({page:0,limit:2});
+ await assert.rejects(z.load({page:1,limit:2}),/budget/);
+});
+test("Flowwow loader honors HTTP date retry-after and does not retry bad JSON",async()=>{
+ const x=retryFixture([fakeHttp(429,new Date(3000).toUTCString()),fakeHttp(200)]);
+ await x.load({page:0,limit:2});assert.deepEqual(x.waits,[3000]);
+ const y=retryFixture([{...fakeHttp(200),json:async()=>{throw new SyntaxError("fixture");}}]);
+ await assert.rejects(y.load({page:0,limit:2}),/Invalid or expired/);assert.equal(y.calls.length,1);
+});
+test("Flowwow loader passes abort signal and exhausts real request timeouts",async()=>{
+ let calls=0;
+ const load=createFlowwowPageLoader({token:"fixture",shopId:123,maxAttempts:2,attemptTimeoutMs:5,budgetMs:2000,sleep:async()=>{},
+   fetchImpl:async(_url,{signal})=>new Promise((resolve,reject)=>{
+     calls++;
+     const keepAlive=setTimeout(()=>reject(new Error("fixture abort not received")),200);
+     signal.addEventListener("abort",()=>{clearTimeout(keepAlive);reject(signal.reason);},{once:true});
+   })});
+ await assert.rejects(load({page:0,limit:2}),/transport retries exhausted/);
+ assert.equal(calls,2);
+});
