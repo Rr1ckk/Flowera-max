@@ -513,3 +513,52 @@ test("HTTP watchdog refuses rate limits, redirects and partial or changing histo
  const changed=httpFixture({override:u=>u.pathname.endsWith("/runs")&&++n===3?Response.json({total_count:0,workflow_runs:[]}):null});
  assert.equal((await runCatalogFallback({readState:changed.readState})).reason,"state-read-failed");
 });
+
+
+import {createFallbackDispatch} from "./flowwow-fallback-dispatch.mjs";
+const dispatchTarget={repository:"Rr1ckk/Flowera-max",workflow:"flowwow-sync.yml",ref:"main"};
+const fakeInstallationToken="ghs_"+"x".repeat(36);
+test("dispatch adapter sends one fixed main request with documented no-content response",async()=>{
+ const calls=[];
+ const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async(url,request)=>{
+   calls.push({url,request});return new Response(null,{status:204});
+ }});
+ assert.deepEqual(await dispatch(dispatchTarget),{accepted:true});
+ assert.equal(calls.length,1);
+ const {url,request}=calls[0];
+ assert.equal(url,"https://api.github.com/repos/Rr1ckk/Flowera-max/actions/workflows/flowwow-sync.yml/dispatches");
+ assert.equal(request.method,"POST");assert.equal(request.redirect,"error");
+ assert.equal(request.headers.Authorization,"Bearer "+fakeInstallationToken);
+ assert.equal(request.headers["X-GitHub-Api-Version"],"2026-03-10");
+ assert.deepEqual(JSON.parse(request.body),{ref:"main",return_run_details:false});
+ assert.ok(request.signal instanceof AbortSignal);
+});
+test("dispatch adapter rejects other targets and personal tokens without network",async()=>{
+ let credentials=0,posts=0;
+ const dispatch=createFallbackDispatch({getToken:async()=>{credentials++;return fakeInstallationToken;},fetchImpl:async()=>{posts++;return new Response(null,{status:204});}});
+ for(const target of [{...dispatchTarget,ref:"test"},{...dispatchTarget,workflow:"other.yml"},{...dispatchTarget,repository:"other/repo"}]){
+   await assert.rejects(dispatch(target),/Unapproved/);
+ }
+ assert.equal(credentials,0);assert.equal(posts,0);
+ const personal=createFallbackDispatch({getToken:async()=>"github_pat_fixture",fetchImpl:async()=>{posts++;}});
+ await assert.rejects(personal(dispatchTarget),/installation token/);assert.equal(posts,0);
+});
+test("dispatch adapter never retries HTTP rejection, redirect or lost response",async()=>{
+ for(const status of [200,301,401,403,404,429,500,503]){
+  let posts=0;
+  const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return new Response("synthetic",{status});}});
+  assert.deepEqual(await dispatch(dispatchTarget),{accepted:false});assert.equal(posts,1);
+ }
+ let posts=0;
+ const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;throw new Error("synthetic lost response");}});
+ await assert.rejects(dispatch(dispatchTarget),/not confirmed/);assert.equal(posts,1);
+});
+test("dispatch adapter and reservation runner do not repeat rejected request",async()=>{
+ let posts=0;
+ const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return new Response("fixture",{status:503});}});
+ const x=watchdogFixture({dispatch});
+ const options={...x.adapters,enabled:true};
+ assert.equal((await runCatalogFallback(options)).reason,"dispatch-unconfirmed");
+ assert.equal((await runCatalogFallback(options)).reason,"already-reserved");
+ assert.equal(posts,1);
+});
