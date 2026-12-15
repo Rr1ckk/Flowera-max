@@ -203,3 +203,57 @@ test("Flowwow loader passes abort signal and exhausts real request timeouts",asy
  await assert.rejects(load({page:0,limit:2}),/transport retries exhausted/);
  assert.equal(calls,2);
 });
+
+
+import {prepareFlowwowCandidate} from "./flowwow-candidate.mjs";
+const candidateRaw=(id,overrides={})=>({productId:id,name:"Fixture bouquet",isActive:true,isArchived:false,categoryId:1,subCategoryId:1,price:4200,currency_code:"RUB",images:["https://example.invalid/fixture.jpg"],...overrides});
+const candidateOpts=(dir,loadPage,overrides={})=>({readDraft:()=>readCatalog(dir),loadPage,shopId:123,syncedAt:syncT2,minRetainedFraction:0.5,pagination:{limit:2},...overrides});
+test("isolated full candidate recovers transient API failure and preserves manual decisions, feeds agree",()=>sandbox(async dir=>{
+  const previous=editProduct(validDraftFixture(),{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+  const before=await readCatalog(dir);
+  const ok=items=>({...fakeHttp(200),json:async()=>({total:3,items})});
+  const transport=retryFixture([fakeHttp(503),ok([candidateRaw(101),candidateRaw(102)]),ok([candidateRaw(103)])]);
+  const candidate=await prepareFlowwowCandidate(candidateOpts(dir,transport.load));
+  assert.equal(transport.calls.length,3);
+  assert.equal(await readCatalog(dir),before);
+  assert.equal(candidate.feed.total,3);
+  assert.equal(candidate.draft.total,3);
+  assert.equal(candidate.draft.products[0].floweraPrice,2300);
+  assert.equal(candidate.draft.products[0].floweraCategory,"Композиции");
+  assert.deepEqual(candidate.draft.hiddenProductIds,["101"]);
+  assert.equal(candidate.draft.products[1].floweraPrice,3000);
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(candidate.draft));
+  for(const f of ["yandex","vk"]){
+    cli(dir,"generate-"+f+"-yml.mjs");
+    const xml=await readFile(join(dir,f+".yml"),"utf8");
+    assert.doesNotMatch(xml,/<offer id="101"/);
+    assert.deepEqual(Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]).sort(),["102","103"]);
+    assert.match(xml,/<price>3000<\/price>/);
+  }
+}));
+test("isolated candidate rejects corrupt baseline before requesting any product",()=>sandbox(async dir=>{
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),"{");
+  let calls=0;
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>{calls++;return {};})),SyntaxError);
+  assert.equal(calls,0);assert.equal(await readCatalog(dir),"{");
+}));
+test("isolated candidate leaves old snapshot and both feeds intact on inconsistent input",()=>sandbox(async dir=>{
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(validDraftFixture()));
+  for(const f of ["yandex","vk"])cli(dir,"generate-"+f+"-yml.mjs");
+  const files=["data/flowera-catalog-draft.json","yandex.yml","vk.yml"];
+  const before=await Promise.all(files.map(f=>readFile(join(dir,f),"utf8")));
+  const cases=[
+    [async()=>({total:0,items:[]}),/empty/],
+    [async()=>({total:1,items:[candidateRaw(999)]}),/loss/],
+    [async()=>({total:1,items:[candidateRaw(101,{isActive:undefined})]}),/flags/],
+    [async({page})=>page===0?{total:3,items:[candidateRaw(101),candidateRaw(102)]}:{total:2,items:[candidateRaw(103)]},/total changed/],
+    [async()=>{throw new Error("fixture unavailable");},/unavailable/]
+  ];
+  for(const [loadPage,expected] of cases){
+    await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,loadPage)),expected);
+    assert.deepEqual(await Promise.all(files.map(f=>readFile(join(dir,f),"utf8"))),before);
+  }
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({}),{syncedAt:syncT1})),/not newer/);
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({}),{minRetainedFraction:undefined})),/configuration/);
+}));
