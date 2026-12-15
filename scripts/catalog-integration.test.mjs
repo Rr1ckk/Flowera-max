@@ -34,3 +34,36 @@ test("seasonal exports prioritize approved winter products without changing cate
   for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530<\/url>/);}
  }
 }));
+
+
+import {collectFlowwowSnapshot} from "./flowwow-snapshot-guard.mjs";
+const snapshotPage=(total,ids)=>({total,items:ids.map(productId=>({productId}))});
+const collectFixture=(pages,options={})=>collectFlowwowSnapshot(async ({page})=>{
+  assert.ok(page<pages.length,"unexpected extra page");
+  return pages[page];
+},{limit:2,...options});
+test("Flowwow snapshot accepts stable complete pagination",async()=>{
+  assert.deepEqual(await collectFixture([snapshotPage(3,[1,2]),snapshotPage("3",[3])]),[{productId:1},{productId:2},{productId:3}]);
+});
+test("Flowwow snapshot rejects total changes in both directions",async()=>{
+  for(const total of [2,4]) await assert.rejects(collectFixture([snapshotPage(3,[1,2]),snapshotPage(total,[3])]),/total changed/);
+});
+test("Flowwow snapshot rejects an empty initial or intermediate page",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(0,[])]),/empty/);
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2]),snapshotPage(3,[])]),/Incomplete/);
+});
+test("Flowwow snapshot rejects duplicate IDs even with different representations",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2]),snapshotPage(3,["1"])]),/duplicate/);
+});
+test("Flowwow snapshot rejects invalid IDs and malformed totals",async()=>{
+  for(const id of [null,0,"",{},1.5,Number.MAX_SAFE_INTEGER+1]) await assert.rejects(collectFixture([snapshotPage(1,[id])]),/product ID/);
+  for(const total of [null,true,-1,1.5," ",Number.MAX_SAFE_INTEGER+1]) await assert.rejects(collectFixture([snapshotPage(total,[1])]),/Invalid/);
+});
+test("Flowwow snapshot rejects oversized pages and excess items",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2,3])]),/oversized/);
+  await assert.rejects(collectFixture([snapshotPage(1,[1,2])]),/oversized/);
+});
+test("Flowwow snapshot bounds pagination and propagates transport failure",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2])],{maxPages:1}),/page limit/);
+  await assert.rejects(collectFlowwowSnapshot(async()=>{throw new Error("fixture transport failure")}),/fixture transport failure/);
+});
