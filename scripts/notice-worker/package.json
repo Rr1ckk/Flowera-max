@@ -1,0 +1,1 @@
+{"name":"flowera-notice-worker","private":true,"dependencies":{"ydb-sdk":"5.11.1"}}
