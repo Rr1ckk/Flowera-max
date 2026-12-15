@@ -354,7 +354,7 @@ test("guarded entrypoint refuses changed local baseline before writing any artif
 
 
 import {decideCatalogFallback} from "./flowwow-fallback-policy.mjs";
-const fallbackFixture=()=>({now:"2026-12-15T12:00:00Z",syncedAt:"2026-12-15T04:00:00Z",publishedSyncedAt:"2026-12-15T04:00:00Z",mainCatalogSha:"a".repeat(40),publishedCatalogSha:"a".repeat(40),runs:[],workflowEnabled:true,runHistoryComplete:true});
+const fallbackFixture=()=>({now:"2026-12-15T12:00:00Z",syncedAt:"2026-12-15T04:00:00Z",publishedSyncedAt:"2026-12-15T04:00:00Z",mainCatalogSha:"a".repeat(64),publishedCatalogSha:"a".repeat(64),runs:[],workflowEnabled:true,runHistoryComplete:true});
 test("external fallback policy requests dispatch only for verified stale catalog",()=>{
  assert.deepEqual(decideCatalogFallback(fallbackFixture()),{action:"dispatch",reason:"catalog-stale"});
  const f=fallbackFixture();f.syncedAt=f.publishedSyncedAt="2026-12-15T06:00:00Z";
@@ -369,7 +369,7 @@ test("external fallback policy suppresses overlapping or recent runs",()=>{
 });
 test("external fallback policy alerts on stale publication rather than rewriting the catalog",()=>{
  assert.equal(decideCatalogFallback({...fallbackFixture(),publishedSyncedAt:"2026-12-15T03:00:00Z"}).reason,"publication-not-confirmed");
- assert.equal(decideCatalogFallback({...fallbackFixture(),publishedCatalogSha:"b".repeat(40)}).reason,"publication-not-confirmed");
+ assert.equal(decideCatalogFallback({...fallbackFixture(),publishedCatalogSha:"b".repeat(64)}).reason,"publication-not-confirmed");
 });
 test("external fallback policy fails closed on unknown state or incomplete run history",()=>{
  for(const patch of [{workflowEnabled:false},{runHistoryComplete:false},{publishedSyncedAt:null},{syncedAt:"2026-12-16T00:00:00Z"},{runs:[{status:"unknown",createdAt:"2026-12-15T10:00:00Z"}]}]){
@@ -403,12 +403,12 @@ test("watchdog durable unique claim suppresses concurrent and repeated dispatch"
  assert.equal(x.posts.length,1);
 });
 test("watchdog never retries after lost dispatch response even if SHA changes",async()=>{
- let posts=0,sha="a".repeat(40);
+ let posts=0,sha="a".repeat(64);
  const x=watchdogFixture({readState:async()=>({...fallbackFixture(),mainCatalogSha:sha,publishedCatalogSha:sha}),
   dispatch:async()=>{posts++;throw new Error("lost response");}});
  const opts={...x.adapters,enabled:true};
  assert.equal((await runCatalogFallback(opts)).reason,"dispatch-unconfirmed");
- sha="b".repeat(40);
+ sha="b".repeat(64);
  assert.equal((await runCatalogFallback(opts)).reason,"already-reserved");
  assert.equal(posts,1);assert.deepEqual([...x.outcomes.values()],["unknown"]);
 });
@@ -426,4 +426,43 @@ test("watchdog fails closed on uncertain reservation or outcome recording",async
  assert.equal((await runCatalogFallback({...y.adapters,enabled:true})).reason,"outcome-unverified");
  assert.equal((await runCatalogFallback({...y.adapters,enabled:true})).reason,"already-reserved");
  assert.equal(y.posts.length,1);
+});
+
+
+import {createCatalogStateReader} from "./flowwow-fallback-state.mjs";
+const stateFixture=()=>{
+ const d=validDraftFixture();d.syncedAt="2026-12-15T04:00:00Z";
+ const files={"data/flowera-catalog-draft.json":Buffer.from(JSON.stringify(d)),"yandex.yml":Buffer.from("fixture yandex"),"vk.yml":Buffer.from("fixture vk")};
+ const head="a".repeat(40);
+ return {files,head,adapters:{readMainHead:async()=>head,readMainArtifact:async(ref,path)=>{assert.equal(ref,head);return files[path];},
+   readPublicArtifact:async path=>files[path],readWorkflow:async()=>({state:"active",path:".github/workflows/flowwow-sync.yml"}),
+   readRunHistory:async()=>({complete:true,runs:[]}),now:()=>"2026-12-15T12:00:00Z"}};
+};
+test("watchdog state reader compares all three published files against pinned main",async()=>{
+ const x=stateFixture();
+ const state=await createCatalogStateReader(x.adapters)();
+ assert.match(state.mainCatalogSha,/^[a-f0-9]{64}$/);
+ assert.equal(state.mainCatalogSha,state.publishedCatalogSha);
+ assert.equal(decideCatalogFallback(state).action,"dispatch");
+ for(const file of ["yandex.yml","vk.yml"]){
+  const readPublicArtifact=async path=>path===file?Buffer.from("older feed"):x.files[path];
+  const next=await createCatalogStateReader({...x.adapters,readPublicArtifact})();
+  assert.equal(decideCatalogFallback(next).reason,"publication-not-confirmed");
+ }
+});
+test("watchdog state reader rejects changed main or unavailable public artifacts",async()=>{
+ const x=stateFixture();let calls=0;
+ const readMainHead=async()=>++calls===1?x.head:"b".repeat(40);
+ const readState=createCatalogStateReader({...x.adapters,readMainHead});
+ assert.equal((await runCatalogFallback({readState})).reason,"state-read-failed");
+ const bad=createCatalogStateReader({...x.adapters,readPublicArtifact:async()=>Buffer.alloc(0)});
+ assert.equal((await runCatalogFallback({readState:bad})).reason,"state-read-failed");
+});
+test("watchdog state reader refuses disabled workflow and incomplete run history",async()=>{
+ const x=stateFixture();
+ for(const patch of [{readWorkflow:async()=>({state:"disabled_manually",path:".github/workflows/flowwow-sync.yml"})},
+  {readRunHistory:async()=>({complete:false,runs:[]})}]){
+   const state=await createCatalogStateReader({...x.adapters,...patch})();
+   assert.equal(decideCatalogFallback(state).action,"alert");
+ }
 });

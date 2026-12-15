@@ -1,7 +1,7 @@
 // Pure watchdog decision only. No network, credentials, timers, or dispatch.
 const time=v=>typeof v==="string"?Date.parse(v):NaN;
 const active=new Set(["queued","in_progress","requested","waiting","pending"]);
-const validSha=v=>typeof v==="string"&&/^[a-f0-9]{40}$/.test(v);
+const validSha=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
 export function decideCatalogFallback({now,syncedAt,publishedSyncedAt,mainCatalogSha,publishedCatalogSha,runs,workflowEnabled,runHistoryComplete}={}){
  const current=time(now),catalog=time(syncedAt),published=time(publishedSyncedAt);
  const result=(action,reason)=>({action,reason});
