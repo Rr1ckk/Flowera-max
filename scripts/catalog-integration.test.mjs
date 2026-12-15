@@ -594,3 +594,17 @@ test("app token provider signs JWT and verifies repository, permissions and expi
   await assert.rejects(provider(patch)(),/authorization not confirmed/);
  }
 });
+
+
+test("read-only probe sends ephemeral read token only to GitHub API and reports bounded HTTP status",async()=>{
+ const token="ghs_fixture_read_only",calls=[];
+ const adapters=createReadOnlyCatalogAdapters({readToken:token,fetchImpl:async(url,request)=>{
+  calls.push({url,request});
+  return new Response("synthetic",{status:429});
+ }});
+ await assert.rejects(adapters.readMainHead(),error=>error.stage==="github-ref"&&error.code==="http-429");
+ await assert.rejects(adapters.readPublicArtifact("vk.yml"),error=>error.stage==="pages-artifact"&&error.code==="http-429");
+ assert.equal(calls[0].request.headers.Authorization,"Bearer "+token);
+ assert.equal(calls[1].request.headers.Authorization,undefined);
+ assert.ok(calls.every(c=>c.request.method==="GET"&&c.request.redirect==="error"));
+});

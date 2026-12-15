@@ -8,6 +8,7 @@ on:
       - '.github/workflows/flowera-flowwow-fallback-probe.yml'
 permissions:
   contents: read
+  actions: read
 jobs:
   probe:
     if: github.event.pull_request.head.repo.full_name == github.repository
@@ -21,4 +22,6 @@ jobs:
         with:
           node-version: "22"
       - name: Read public state without dispatch
+        env:
+          FLOWWOW_PROBE_READ_TOKEN: ${{ github.token }}
         run: node scripts/flowwow-fallback-probe.mjs

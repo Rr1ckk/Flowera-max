@@ -6,19 +6,28 @@ const workflow="/actions/workflows/flowwow-sync.yml";
 const paths=new Set(["data/flowera-catalog-draft.json","yandex.yml","vk.yml"]);
 const validSha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
 const positive=v=>Number.isSafeInteger(v)&&v>0;
-export function createReadOnlyCatalogAdapters({fetchImpl=fetch,timeoutMs=10000}={}){
+export class CatalogReadError extends Error {
+ constructor(stage,code){super("Catalog read failed");this.stage=stage;this.code=code;}
+}
+export function createReadOnlyCatalogAdapters({fetchImpl=fetch,timeoutMs=10000,readToken}={}){
+ if(readToken!==undefined && (typeof readToken!=="string"||!readToken||readToken.length>8192||!/^[A-Za-z0-9_.-]+$/.test(readToken)))throw new Error("Invalid read token");
  if(!positive(timeoutMs)||timeoutMs>30000)throw new Error("Invalid read timeout");
  async function bytes(url,accept){
-  const res=await fetchImpl(url,{method:"GET",redirect:"error",cache:"no-store",
-   headers:{Accept:accept,"Cache-Control":"no-cache"},signal:AbortSignal.timeout(timeoutMs)});
-  if(res.status!==200 || !res.body){try{await res.body?.cancel();}catch{}throw new Error("Public catalog read failed");}
+  const github=url.startsWith(api+"/");
+  const stage=github?(url.includes("/runs?")?"github-history":url.includes("/contents/")?"github-artifact":url.includes("/git/ref/")?"github-ref":"github-workflow"):"pages-artifact";
+  const headers={Accept:accept,"Cache-Control":"no-cache"};
+  if(github&&readToken!==undefined)headers.Authorization="Bearer "+readToken;
+  let res;
+  try{res=await fetchImpl(url,{method:"GET",redirect:"error",cache:"no-store",headers,signal:AbortSignal.timeout(timeoutMs)});}
+  catch{throw new CatalogReadError(stage,"transport");}
+  if(res.status!==200 || !res.body){try{await res.body?.cancel();}catch{}throw new CatalogReadError(stage,Number.isInteger(res.status)&&res.status>=100&&res.status<=599?"http-"+res.status:"invalid-response");}
   const limit=20*1024*1024;
   const reader=res.body.getReader(),chunks=[];let size=0;
   try{
    for(;;){const {done,value}=await reader.read();if(done)break;
-    size+=value.byteLength;if(size>limit)throw new Error("Catalog read size limit");chunks.push(Buffer.from(value));}
-  }finally{try{await reader.cancel();}catch{}reader.releaseLock();}
-  if(!size)throw new Error("Empty public catalog response");
+    size+=value.byteLength;if(size>limit)throw new CatalogReadError(stage,"size-limit");chunks.push(Buffer.from(value));}
+  }catch(error){if(error instanceof CatalogReadError)throw error;throw new CatalogReadError(stage,"body-read");}finally{try{await reader.cancel();}catch{}reader.releaseLock();}
+  if(!size)throw new CatalogReadError(stage,"empty-response");
   return Buffer.concat(chunks,size);
  }
  const json=async path=>JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await bytes(api+path,"application/vnd.github+json")));
