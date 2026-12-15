@@ -351,3 +351,268 @@ test("guarded entrypoint refuses changed local baseline before writing any artif
   assert.deepEqual(JSON.parse(await readCatalog(dir)),updated);
   await assert.rejects(readFile(join(dir,"yandex.yml"),"utf8"),{code:"ENOENT"});
 }));
+
+
+import {decideCatalogFallback} from "./flowwow-fallback-policy.mjs";
+const fallbackFixture=()=>({now:"2026-12-15T12:00:00Z",syncedAt:"2026-12-15T04:00:00Z",publishedSyncedAt:"2026-12-15T04:00:00Z",mainCatalogSha:"a".repeat(64),publishedCatalogSha:"a".repeat(64),runs:[],workflowEnabled:true,runHistoryComplete:true});
+test("external fallback policy requests dispatch only for verified stale catalog",()=>{
+ assert.deepEqual(decideCatalogFallback(fallbackFixture()),{action:"dispatch",reason:"catalog-stale"});
+ const f=fallbackFixture();f.syncedAt=f.publishedSyncedAt="2026-12-15T06:00:00Z";
+ assert.equal(decideCatalogFallback(f).reason,"catalog-fresh");
+});
+test("external fallback policy suppresses overlapping or recent runs",()=>{
+ for(const status of ["queued","in_progress","waiting","pending","requested"]){
+   const f={...fallbackFixture(),runs:[{status,createdAt:"2026-12-15T10:00:00Z"}]};
+   assert.equal(decideCatalogFallback(f).reason,"run-active");
+ }
+ assert.equal(decideCatalogFallback({...fallbackFixture(),runs:[{status:"completed",createdAt:"2026-12-15T11:30:00Z"}]}).reason,"recent-attempt");
+});
+test("external fallback policy alerts on stale publication rather than rewriting the catalog",()=>{
+ assert.equal(decideCatalogFallback({...fallbackFixture(),publishedSyncedAt:"2026-12-15T03:00:00Z"}).reason,"publication-not-confirmed");
+ assert.equal(decideCatalogFallback({...fallbackFixture(),publishedCatalogSha:"b".repeat(64)}).reason,"publication-not-confirmed");
+});
+test("external fallback policy fails closed on unknown state or incomplete run history",()=>{
+ for(const patch of [{workflowEnabled:false},{runHistoryComplete:false},{publishedSyncedAt:null},{syncedAt:"2026-12-16T00:00:00Z"},{runs:[{status:"unknown",createdAt:"2026-12-15T10:00:00Z"}]}]){
+   assert.equal(decideCatalogFallback({...fallbackFixture(),...patch}).action,"alert");
+ }
+});
+
+
+import {runCatalogFallback} from "./flowwow-fallback-runner.mjs";
+const watchdogFixture=(overrides={})=>{
+ const claims=new Set(),outcomes=new Map(),posts=[];
+ const adapters={readState:async()=>fallbackFixture(),reserveAttempt:async key=>{
+   if(claims.has(key))return false;
+   claims.add(key);return true;
+ },recordOutcome:async(key,value)=>{outcomes.set(key,value);return true;},dispatch:async target=>{posts.push(target);return {accepted:true};},...overrides};
+ return {adapters,claims,outcomes,posts};
+};
+test("watchdog defaults to dry-run and never reserves or dispatches",async()=>{
+ const x=watchdogFixture();
+ assert.equal((await runCatalogFallback(x.adapters)).action,"dry-run");
+ assert.equal(x.claims.size,0);assert.equal(x.posts.length,0);
+});
+test("watchdog durable unique claim suppresses concurrent and repeated dispatch",async()=>{
+ const x=watchdogFixture();
+ const opts={...x.adapters,enabled:true};
+ const outcomes=await Promise.all([runCatalogFallback(opts),runCatalogFallback(opts)]);
+ assert.equal(outcomes.filter(o=>o.action==="submitted").length,1);
+ assert.equal(x.posts.length,1);
+ assert.deepEqual(x.posts[0],{repository:"Rr1ckk/Flowera-max",workflow:"flowwow-sync.yml",ref:"main"});
+ assert.equal((await runCatalogFallback(opts)).reason,"already-reserved");
+ assert.equal(x.posts.length,1);
+});
+test("watchdog never retries after lost dispatch response even if SHA changes",async()=>{
+ let posts=0,sha="a".repeat(64);
+ const x=watchdogFixture({readState:async()=>({...fallbackFixture(),mainCatalogSha:sha,publishedCatalogSha:sha}),
+  dispatch:async()=>{posts++;throw new Error("lost response");}});
+ const opts={...x.adapters,enabled:true};
+ assert.equal((await runCatalogFallback(opts)).reason,"dispatch-unconfirmed");
+ sha="b".repeat(64);
+ assert.equal((await runCatalogFallback(opts)).reason,"already-reserved");
+ assert.equal(posts,1);assert.deepEqual([...x.outcomes.values()],["unknown"]);
+});
+test("watchdog rechecks state after claim and never dispatches when active run appeared",async()=>{
+ let reads=0;
+ const x=watchdogFixture({readState:async()=>({...fallbackFixture(),runs:++reads===1?[]:[{status:"in_progress",createdAt:"2026-12-15T11:59:00Z"}]})});
+ assert.equal((await runCatalogFallback({...x.adapters,enabled:true})).reason,"state-changed-after-claim");
+ assert.equal(x.posts.length,0);assert.deepEqual([...x.outcomes.values()],["not-sent"]);
+});
+test("watchdog fails closed on uncertain reservation or outcome recording",async()=>{
+ const x=watchdogFixture({reserveAttempt:async()=>{throw new Error("storage");}});
+ assert.equal((await runCatalogFallback({...x.adapters,enabled:true})).reason,"claim-unverified");
+ assert.equal(x.posts.length,0);
+ const y=watchdogFixture({recordOutcome:async()=>{throw new Error("storage");}});
+ assert.equal((await runCatalogFallback({...y.adapters,enabled:true})).reason,"outcome-unverified");
+ assert.equal((await runCatalogFallback({...y.adapters,enabled:true})).reason,"already-reserved");
+ assert.equal(y.posts.length,1);
+});
+
+
+import {createCatalogStateReader} from "./flowwow-fallback-state.mjs";
+const stateFixture=()=>{
+ const d=validDraftFixture();d.syncedAt="2026-12-15T04:00:00Z";
+ const files={"data/flowera-catalog-draft.json":Buffer.from(JSON.stringify(d)),"yandex.yml":Buffer.from("fixture yandex"),"vk.yml":Buffer.from("fixture vk")};
+ const head="a".repeat(40);
+ return {files,head,adapters:{readMainHead:async()=>head,readMainArtifact:async(ref,path)=>{assert.equal(ref,head);return files[path];},
+   readPublicArtifact:async path=>files[path],readWorkflow:async()=>({state:"active",path:".github/workflows/flowwow-sync.yml"}),
+   readRunHistory:async()=>({complete:true,runs:[]}),now:()=>"2026-12-15T12:00:00Z"}};
+};
+test("watchdog state reader compares all three published files against pinned main",async()=>{
+ const x=stateFixture();
+ const state=await createCatalogStateReader(x.adapters)();
+ assert.match(state.mainCatalogSha,/^[a-f0-9]{64}$/);
+ assert.equal(state.mainCatalogSha,state.publishedCatalogSha);
+ assert.equal(decideCatalogFallback(state).action,"dispatch");
+ for(const file of ["yandex.yml","vk.yml"]){
+  const readPublicArtifact=async path=>path===file?Buffer.from("older feed"):x.files[path];
+  const next=await createCatalogStateReader({...x.adapters,readPublicArtifact})();
+  assert.equal(decideCatalogFallback(next).reason,"publication-not-confirmed");
+ }
+});
+test("watchdog state reader rejects changed main or unavailable public artifacts",async()=>{
+ const x=stateFixture();let calls=0;
+ const readMainHead=async()=>++calls===1?x.head:"b".repeat(40);
+ const readState=createCatalogStateReader({...x.adapters,readMainHead});
+ assert.equal((await runCatalogFallback({readState})).reason,"state-read-failed");
+ const bad=createCatalogStateReader({...x.adapters,readPublicArtifact:async()=>Buffer.alloc(0)});
+ assert.equal((await runCatalogFallback({readState:bad})).reason,"state-read-failed");
+});
+test("watchdog state reader refuses disabled workflow and incomplete run history",async()=>{
+ const x=stateFixture();
+ for(const patch of [{readWorkflow:async()=>({state:"disabled_manually",path:".github/workflows/flowwow-sync.yml"})},
+  {readRunHistory:async()=>({complete:false,runs:[]})}]){
+   const state=await createCatalogStateReader({...x.adapters,...patch})();
+   assert.equal(decideCatalogFallback(state).action,"alert");
+ }
+});
+
+
+import {createReadOnlyCatalogAdapters} from "./flowwow-fallback-http.mjs";
+const httpFixture=(opts={})=>{
+ const x=stateFixture(),calls=[];
+ const run=(i)=>({id:i,workflow_id:123,head_branch:"main",head_repository:{full_name:"Rr1ckk/Flowera-max"},status:"completed",created_at:"2026-12-15T03:00:00Z"});
+ const fetchImpl=async(url,request)=>{
+  calls.push({url,request});const u=new URL(url);
+  assert.equal(request.method,"GET");assert.equal(request.redirect,"error");
+  assert.ok(request.signal instanceof AbortSignal);
+  assert.equal(request.headers.Authorization,undefined);
+  if(opts.override){const r=opts.override(u,calls);if(r)return r;}
+  if(u.host==="rr1ckk.github.io")return new Response(x.files[u.pathname.split("/Flowera-max/")[1]]);
+  if(u.pathname.endsWith("/git/ref/heads/main"))return Response.json({ref:"refs/heads/main",object:{type:"commit",sha:x.head}});
+  if(u.pathname.includes("/contents/")){assert.equal(u.searchParams.get("ref"),x.head);return new Response(x.files[u.pathname.split("/contents/")[1]]);}
+  if(u.pathname.endsWith("/runs")){
+   const total=opts.total??101,p=Number(u.searchParams.get("page"));
+   assert.equal(u.searchParams.get("branch"),"main");
+   return Response.json({total_count:total,workflow_runs:Array.from({length:Math.min(100,Math.max(0,total-(p-1)*100))},(_,j)=>run((p-1)*100+j+1))});
+  }
+  return Response.json({state:"active",path:".github/workflows/flowwow-sync.yml"});
+ };
+ const adapters=createReadOnlyCatalogAdapters({fetchImpl});
+ return {adapters,readState:createCatalogStateReader({...adapters,now:x.adapters.now}),calls};
+};
+test("read-only HTTP watchdog verifies pinned artifacts and paginated main history",async()=>{
+ const x=httpFixture();
+ const state=await x.readState();
+ assert.equal(state.runs.length,101);assert.equal(state.mainCatalogSha,state.publishedCatalogSha);
+ assert.equal((await runCatalogFallback({readState:async()=>state})).action,"dry-run");
+ assert.equal(x.calls.filter(c=>c.url.includes("/runs?")).length,3);
+ await assert.rejects(x.adapters.readPublicArtifact("../secret"),/Unexpected catalog path/);
+ await assert.rejects(x.adapters.readMainArtifact("main","yandex.yml"),/Invalid pinned ref/);
+});
+test("HTTP watchdog refuses rate limits, redirects and partial or changing history",async()=>{
+ for(const status of [301,403,429,503]){
+  const x=httpFixture({override:u=>u.host==="rr1ckk.github.io"?new Response("",{status}):null});
+  assert.equal((await runCatalogFallback({readState:x.readState})).reason,"state-read-failed");
+ }
+ const incomplete=httpFixture({override:u=>u.pathname.endsWith("/runs")?Response.json({total_count:101,workflow_runs:[]}):null});
+ assert.equal((await runCatalogFallback({readState:incomplete.readState})).reason,"state-read-failed");
+ const limited=httpFixture({total:1001});
+ assert.equal((await runCatalogFallback({readState:limited.readState})).reason,"state-read-failed");
+ let n=0;
+ const changed=httpFixture({override:u=>u.pathname.endsWith("/runs")&&++n===3?Response.json({total_count:0,workflow_runs:[]}):null});
+ assert.equal((await runCatalogFallback({readState:changed.readState})).reason,"state-read-failed");
+});
+
+
+import {createFallbackDispatch} from "./flowwow-fallback-dispatch.mjs";
+const dispatchTarget={repository:"Rr1ckk/Flowera-max",workflow:"flowwow-sync.yml",ref:"main"};
+const fakeInstallationToken="ghs_"+"x".repeat(36);
+const dispatchAccepted=(patch={})=>Response.json({workflow_run_id:123,run_url:"https://api.github.com/repos/Rr1ckk/Flowera-max/actions/runs/123",html_url:"https://github.com/Rr1ckk/Flowera-max/actions/runs/123",...patch});
+test("dispatch adapter sends one fixed main request with documented run ID response",async()=>{
+ const calls=[];
+ const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async(url,request)=>{
+   calls.push({url,request});return dispatchAccepted();
+ }});
+ assert.deepEqual(await dispatch(dispatchTarget),{accepted:true,runId:123});
+ assert.equal(calls.length,1);
+ const {url,request}=calls[0];
+ assert.equal(url,"https://api.github.com/repos/Rr1ckk/Flowera-max/actions/workflows/flowwow-sync.yml/dispatches");
+ assert.equal(request.method,"POST");assert.equal(request.redirect,"error");
+ assert.equal(request.headers.Authorization,"Bearer "+fakeInstallationToken);
+ assert.equal(request.headers["X-GitHub-Api-Version"],"2026-03-10");
+ assert.deepEqual(JSON.parse(request.body),{ref:"main",inputs:{fallback:true}});
+ assert.ok(request.signal instanceof AbortSignal);
+});
+test("dispatch adapter rejects other targets and personal tokens without network",async()=>{
+ let credentials=0,posts=0;
+ const dispatch=createFallbackDispatch({getToken:async()=>{credentials++;return fakeInstallationToken;},fetchImpl:async()=>{posts++;return dispatchAccepted();}});
+ for(const target of [{...dispatchTarget,ref:"test"},{...dispatchTarget,workflow:"other.yml"},{...dispatchTarget,repository:"other/repo"}]){
+   await assert.rejects(dispatch(target),/Unapproved/);
+ }
+ assert.equal(credentials,0);assert.equal(posts,0);
+ const personal=createFallbackDispatch({getToken:async()=>"github_pat_fixture",fetchImpl:async()=>{posts++;}});
+ await assert.rejects(personal(dispatchTarget),/installation token/);assert.equal(posts,0);
+});
+test("dispatch adapter never retries HTTP rejection, redirect or lost response",async()=>{
+ for(const status of [200,204,301,401,403,404,429,500,503]){
+  let posts=0;
+  const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return new Response(status===204?null:"synthetic",{status});}});
+  assert.deepEqual(await dispatch(dispatchTarget),{accepted:false});assert.equal(posts,1);
+ }
+ let posts=0;
+ const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;throw new Error("synthetic lost response");}});
+ await assert.rejects(dispatch(dispatchTarget),/not confirmed/);assert.equal(posts,1);
+});
+test("dispatch adapter and reservation runner do not repeat rejected request",async()=>{
+ let posts=0;
+ const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return new Response("fixture",{status:503});}});
+ const x=watchdogFixture({dispatch});
+ const options={...x.adapters,enabled:true};
+ assert.equal((await runCatalogFallback(options)).reason,"dispatch-unconfirmed");
+ assert.equal((await runCatalogFallback(options)).reason,"already-reserved");
+ assert.equal(posts,1);
+});
+
+
+import {createFallbackTokenProvider} from "./flowwow-fallback-app-auth.mjs";
+import {generateKeyPairSync,verify as verifyFallbackJwt} from "node:crypto";
+test("GitHub fallback accepts new opaque stateless installation token without fixed length",async()=>{
+ const token="ghs_123_eyJhbGciOiJSUzI1NiJ9."+("a".repeat(300))+".signature";
+ const dispatch=createFallbackDispatch({getToken:async()=>token,fetchImpl:async(_url,opts)=>{
+  assert.equal(opts.headers.Authorization,"Bearer "+token);return dispatchAccepted();
+ }});
+ assert.deepEqual(await dispatch(dispatchTarget),{accepted:true,runId:123});
+});
+test("dispatch adapter rejects malformed success or run URL without retry",async()=>{
+ for(const patch of [{workflow_run_id:0},{run_url:"https://example.invalid/runs/123"},{html_url:"https://github.com/other/repo/actions/runs/123"}]){
+  let posts=0;
+  const dispatch=createFallbackDispatch({getToken:async()=>fakeInstallationToken,fetchImpl:async()=>{posts++;return dispatchAccepted(patch);}});
+  assert.deepEqual(await dispatch(dispatchTarget),{accepted:false});assert.equal(posts,1);
+ }
+});
+test("app token provider signs JWT and verifies repository, permissions and expiry",async()=>{
+ const {privateKey,publicKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const pem=privateKey.export({type:"pkcs8",format:"pem"});
+ const now=Date.parse("2026-12-15T10:00:00Z");
+ const good={token:fakeInstallationToken,expires_at:"2026-12-15T11:00:00Z",permissions:{actions:"write",metadata:"read"},repositories:[{full_name:"Rr1ckk/Flowera-max"}]};
+ const provider=(patch={})=>createFallbackTokenProvider({appId:"123",installationId:"456",readPrivateKey:async()=>pem,now:()=>now,fetchImpl:async(url,request)=>{
+  assert.equal(url,"https://api.github.com/app/installations/456/access_tokens");
+  assert.equal(request.method,"POST");assert.equal(request.redirect,"error");
+  assert.deepEqual(JSON.parse(request.body),{repositories:["Flowera-max"],permissions:{actions:"write"}});
+  const [header,payload,signature]=request.headers.Authorization.slice(7).split(".");
+  assert.equal(JSON.parse(Buffer.from(header,"base64url")).alg,"RS256");
+  assert.equal(JSON.parse(Buffer.from(payload,"base64url")).iss,"123");
+  assert.ok(verifyFallbackJwt("RSA-SHA256",Buffer.from(header+"."+payload),publicKey,Buffer.from(signature,"base64url")));
+  return Response.json({...good,...patch},{status:201});
+ }});
+ assert.equal(await provider()(),fakeInstallationToken);
+ for(const patch of [{repositories:[]},{repositories:[{full_name:"Other/Flowera-max"}]},
+  {permissions:{actions:"write",contents:"write"}},{expires_at:"2026-12-15T10:00:01Z"},{token:"github_pat_bad"}]){
+  await assert.rejects(provider(patch)(),/authorization not confirmed/);
+ }
+});
+
+
+test("read-only probe sends ephemeral read token only to GitHub API and reports bounded HTTP status",async()=>{
+ const token="ghs_fixture_read_only",calls=[];
+ const adapters=createReadOnlyCatalogAdapters({readToken:token,fetchImpl:async(url,request)=>{
+  calls.push({url,request});
+  return new Response("synthetic",{status:429});
+ }});
+ await assert.rejects(adapters.readMainHead(),error=>error.stage==="github-ref"&&error.code==="http-429");
+ await assert.rejects(adapters.readPublicArtifact("vk.yml"),error=>error.stage==="pages-artifact"&&error.code==="http-429");
+ assert.equal(calls[0].request.headers.Authorization,"Bearer "+token);
+ assert.equal(calls[1].request.headers.Authorization,undefined);
+ assert.ok(calls.every(c=>c.request.method==="GET"&&c.request.redirect==="error"));
+});
