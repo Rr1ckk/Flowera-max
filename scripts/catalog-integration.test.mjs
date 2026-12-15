@@ -351,3 +351,28 @@ test("guarded entrypoint refuses changed local baseline before writing any artif
   assert.deepEqual(JSON.parse(await readCatalog(dir)),updated);
   await assert.rejects(readFile(join(dir,"yandex.yml"),"utf8"),{code:"ENOENT"});
 }));
+
+
+import {decideCatalogFallback} from "./flowwow-fallback-policy.mjs";
+const fallbackFixture=()=>({now:"2026-12-15T12:00:00Z",syncedAt:"2026-12-15T04:00:00Z",publishedSyncedAt:"2026-12-15T04:00:00Z",mainCatalogSha:"a".repeat(40),publishedCatalogSha:"a".repeat(40),runs:[],workflowEnabled:true,runHistoryComplete:true});
+test("external fallback policy requests dispatch only for verified stale catalog",()=>{
+ assert.deepEqual(decideCatalogFallback(fallbackFixture()),{action:"dispatch",reason:"catalog-stale"});
+ const f=fallbackFixture();f.syncedAt=f.publishedSyncedAt="2026-12-15T06:00:00Z";
+ assert.equal(decideCatalogFallback(f).reason,"catalog-fresh");
+});
+test("external fallback policy suppresses overlapping or recent runs",()=>{
+ for(const status of ["queued","in_progress","waiting","pending","requested"]){
+   const f={...fallbackFixture(),runs:[{status,createdAt:"2026-12-15T10:00:00Z"}]};
+   assert.equal(decideCatalogFallback(f).reason,"run-active");
+ }
+ assert.equal(decideCatalogFallback({...fallbackFixture(),runs:[{status:"completed",createdAt:"2026-12-15T11:30:00Z"}]}).reason,"recent-attempt");
+});
+test("external fallback policy alerts on stale publication rather than rewriting the catalog",()=>{
+ assert.equal(decideCatalogFallback({...fallbackFixture(),publishedSyncedAt:"2026-12-15T03:00:00Z"}).reason,"publication-not-confirmed");
+ assert.equal(decideCatalogFallback({...fallbackFixture(),publishedCatalogSha:"b".repeat(40)}).reason,"publication-not-confirmed");
+});
+test("external fallback policy fails closed on unknown state or incomplete run history",()=>{
+ for(const patch of [{workflowEnabled:false},{runHistoryComplete:false},{publishedSyncedAt:null},{syncedAt:"2026-12-16T00:00:00Z"},{runs:[{status:"unknown",createdAt:"2026-12-15T10:00:00Z"}]}]){
+   assert.equal(decideCatalogFallback({...fallbackFixture(),...patch}).action,"alert");
+ }
+});
