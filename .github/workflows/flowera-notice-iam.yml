@@ -84,6 +84,44 @@ jobs:
                       return
               print(label,"incomplete")
 
+          functions = "https://serverless-functions.api.cloud.yandex.net/functions/v1/functions"
+          triggers = "https://serverless-triggers.api.cloud.yandex.net/triggers/v1/triggers"
+
+          def visible(label, url, field, params, token):
+              # Never emit names, IDs, page tokens, descriptions or trigger payloads.
+              resources = {}
+              page = ""
+              for _ in range(5):
+                  query = urlencode(dict(params, pageSize=100, pageToken=page))
+                  data = inspect(label, url+"?"+query, token)
+                  if data is None:
+                      return None
+                  for item in data.get(field, []):
+                      rid = item.get("id", "")
+                      if (not re.fullmatch("[a-z0-9]{20}", rid) or rid in resources or
+                              any(item.get(k) != v for k, v in params.items())):
+                          print(label, "unverified")
+                          return None
+                      resources[rid] = item.get("name", "")
+                  page = data.get("nextPageToken")
+                  if not page:
+                      print(label, "visible", len(resources))
+                      return resources
+              print(label, "incomplete")
+              return None
+
+          def inventory(label, fid, token):
+              for kind, url in (("functions", functions), ("triggers", triggers)):
+                  items = visible(label+" "+kind, url, kind, {"folderId":fid}, token)
+                  if items is None:
+                      continue
+                  candidates = [rid for rid, name in items.items()
+                                if re.fullmatch(r"flowera-(?:flowwow|fallback|notices?|pr82|observer)(?:-[a-z0-9-]+)?", name)]
+                  print(label, kind, "possible matches", len(candidates))
+                  if kind == "functions":
+                      for rid in candidates[:3]:
+                          grants(label+" candidate function", functions+"/"+rid, token)
+
           def main():
               token = authenticate()
               print("Federation OK")
@@ -102,6 +140,17 @@ jobs:
                   print("IAM account list OK")
               grants("Runtime account",iam+"serviceAccounts/aje7q4aeuj58p13srq4v",token)
               grants("Current function","https://serverless-functions.api.cloud.yandex.net/functions/v1/functions/d4ebrvmkuoghtbka22dc",token)
+              inventory("Current", folder, token)
+              if info and re.fullmatch("[a-z0-9]{20}",info.get("cloudId","")):
+                  folders = visible("Folders",rm+"folders","folders",{"cloudId":info["cloudId"]},token)
+                  if folders is not None:
+                      matches = [fid for fid, name in folders.items()
+                                 if fid != folder and name.startswith("flowera-")]
+                      print("Other Flowera folders visible",len(matches))
+                      for fid in matches[:3]:
+                          grants("Other Flowera folder",rm+"folders/"+fid,token)
+                          inventory("Other Flowera",fid,token)
+              print("List access and names do not prove isolation or permission to create or deploy.")
               print("Only direct assignments are reported. Unknown scopes do not establish denial.")
 
           try:
