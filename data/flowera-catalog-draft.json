@@ -1,6 +1,6 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-15T10:30:23.570Z",
+  "syncedAt": "2026-12-15T21:39:25.527Z",
   "total": 79,
   "hiddenProductIds": [],
   "retainedApprovals": [
@@ -85,6 +85,15 @@
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 77984384,
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 3050,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-15T07:03:55.579Z"
     }
   ],
   "products": [
@@ -519,6 +528,38 @@
       "floweraPrice": 2800,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78229654,
+      "name": "Зимний ранункулюс",
+      "description": "букет из ранункулюсов с нежнейшим запахом - больше, чем подарок!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "7500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797352443_54617420.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1797352447_24609914.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/56/1797352450_63644356.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1797353093_15639627.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1797353097_76224087.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1797353100_79094762.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1797353089_41593458.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zimniy-ranunkulyus",
+      "firstPublishedAt": "2026-12-15T21:39:25.527Z",
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 5350,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -1136,34 +1177,6 @@
       "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1950,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77984384,
-      "name": "Розовая мечта",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "4260.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/55/1795863284_38463255.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/11/1795863289_87127111.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1795863279_75575974.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/rozovaya-mechta-8261",
-      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 3050,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
