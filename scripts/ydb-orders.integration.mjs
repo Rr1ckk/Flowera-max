@@ -9,6 +9,7 @@ import {cityDay} from "./finance-core.mjs";
 import {createCloudOrders} from "./cloud-orders.mjs";
 
 // This script creates tables and a synthetic employee. It only targets local YDB.
+assert.ok(!process.env.YDB_ENDPOINT,"Refuse SDK discovery override in local tests");
 const require = createRequire(import.meta.url);
 const sdk = require("ydb-sdk");
 const {Driver, AnonymousAuthService} = sdk;
