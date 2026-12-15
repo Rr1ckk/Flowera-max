@@ -1,0 +1,34 @@
+name: Flowera — isolated fallback journal
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/ydb-flowwow-fallback.mjs'
+      - 'scripts/ydb-flowwow-fallback.integration.mjs'
+      - 'scripts/flowwow-fallback-runner.mjs'
+      - 'scripts/ydb-orders.mjs'
+      - 'deploy/flowera-flowwow-fallback.yql'
+      - '.github/workflows/flowera-flowwow-fallback-ydb.yml'
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start disposable local YDB
+        run: docker run -d --rm --name flowera-fallback-test --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
+      - name: Install pinned SDK
+        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - name: Test durable reservations using only local synthetic data
+        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" node scripts/ydb-flowwow-fallback.integration.mjs
+      - name: Stop disposable database
+        if: always()
+        run: docker stop flowera-fallback-test || true
