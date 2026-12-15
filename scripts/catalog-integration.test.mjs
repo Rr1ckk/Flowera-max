@@ -376,3 +376,54 @@ test("external fallback policy fails closed on unknown state or incomplete run h
    assert.equal(decideCatalogFallback({...fallbackFixture(),...patch}).action,"alert");
  }
 });
+
+
+import {runCatalogFallback} from "./flowwow-fallback-runner.mjs";
+const watchdogFixture=(overrides={})=>{
+ const claims=new Set(),outcomes=new Map(),posts=[];
+ const adapters={readState:async()=>fallbackFixture(),reserveAttempt:async key=>{
+   if(claims.has(key))return false;
+   claims.add(key);return true;
+ },recordOutcome:async(key,value)=>{outcomes.set(key,value);return true;},dispatch:async target=>{posts.push(target);return {accepted:true};},...overrides};
+ return {adapters,claims,outcomes,posts};
+};
+test("watchdog defaults to dry-run and never reserves or dispatches",async()=>{
+ const x=watchdogFixture();
+ assert.equal((await runCatalogFallback(x.adapters)).action,"dry-run");
+ assert.equal(x.claims.size,0);assert.equal(x.posts.length,0);
+});
+test("watchdog durable unique claim suppresses concurrent and repeated dispatch",async()=>{
+ const x=watchdogFixture();
+ const opts={...x.adapters,enabled:true};
+ const outcomes=await Promise.all([runCatalogFallback(opts),runCatalogFallback(opts)]);
+ assert.equal(outcomes.filter(o=>o.action==="submitted").length,1);
+ assert.equal(x.posts.length,1);
+ assert.deepEqual(x.posts[0],{repository:"Rr1ckk/Flowera-max",workflow:"flowwow-sync.yml",ref:"main"});
+ assert.equal((await runCatalogFallback(opts)).reason,"already-reserved");
+ assert.equal(x.posts.length,1);
+});
+test("watchdog never retries after lost dispatch response even if SHA changes",async()=>{
+ let posts=0,sha="a".repeat(40);
+ const x=watchdogFixture({readState:async()=>({...fallbackFixture(),mainCatalogSha:sha,publishedCatalogSha:sha}),
+  dispatch:async()=>{posts++;throw new Error("lost response");}});
+ const opts={...x.adapters,enabled:true};
+ assert.equal((await runCatalogFallback(opts)).reason,"dispatch-unconfirmed");
+ sha="b".repeat(40);
+ assert.equal((await runCatalogFallback(opts)).reason,"already-reserved");
+ assert.equal(posts,1);assert.deepEqual([...x.outcomes.values()],["unknown"]);
+});
+test("watchdog rechecks state after claim and never dispatches when active run appeared",async()=>{
+ let reads=0;
+ const x=watchdogFixture({readState:async()=>({...fallbackFixture(),runs:++reads===1?[]:[{status:"in_progress",createdAt:"2026-12-15T11:59:00Z"}]})});
+ assert.equal((await runCatalogFallback({...x.adapters,enabled:true})).reason,"state-changed-after-claim");
+ assert.equal(x.posts.length,0);assert.deepEqual([...x.outcomes.values()],["not-sent"]);
+});
+test("watchdog fails closed on uncertain reservation or outcome recording",async()=>{
+ const x=watchdogFixture({reserveAttempt:async()=>{throw new Error("storage");}});
+ assert.equal((await runCatalogFallback({...x.adapters,enabled:true})).reason,"claim-unverified");
+ assert.equal(x.posts.length,0);
+ const y=watchdogFixture({recordOutcome:async()=>{throw new Error("storage");}});
+ assert.equal((await runCatalogFallback({...y.adapters,enabled:true})).reason,"outcome-unverified");
+ assert.equal((await runCatalogFallback({...y.adapters,enabled:true})).reason,"already-reserved");
+ assert.equal(y.posts.length,1);
+});
