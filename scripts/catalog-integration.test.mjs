@@ -67,3 +67,51 @@ test("Flowwow snapshot bounds pagination and propagates transport failure",async
   await assert.rejects(collectFixture([snapshotPage(3,[1,2])],{maxPages:1}),/page limit/);
   await assert.rejects(collectFlowwowSnapshot(async()=>{throw new Error("fixture transport failure")}),/fixture transport failure/);
 });
+
+
+import {buildCatalog} from "./catalog-auto-sync.mjs";
+import {editProduct} from "./catalog-edit-core.mjs";
+const syncFixture=(productId,overrides={})=>({productId,name:"Fixture bouquet",isActive:true,isArchived:false,sourceCategoryId:1,sourceSubCategoryId:1,flowwowPrice:2800,flowwowCurrency:"RUB",images:["https://example.invalid/fixture.jpg"],...overrides});
+const syncT1="2026-12-01T10:00:00Z",syncT2="2026-12-02T10:00:00Z",syncT3="2026-12-03T10:00:00Z";
+const syncEmpty={products:[],hiddenProductIds:[],retainedApprovals:[]};
+test("Flowwow sync preserves manual price and category, updates only automatic price",()=>{
+  const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+  const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const next=buildCatalog([syncFixture(101,{flowwowPrice:4200,sourceSubCategoryId:2}),syncFixture(102,{flowwowPrice:4200})],edited,syncT2);
+  assert.equal(next.products[0].floweraPrice,2300);
+  assert.equal(next.products[0].floweraCategory,"Композиции");
+  assert.equal(next.products[0].priceMode,"manual_approved");
+  assert.equal(next.products[0].firstPublishedAt,syncT1);
+  assert.equal(next.products[1].floweraPrice,3000);
+  assert.deepEqual(next.hiddenProductIds,["101"]);
+});
+test("manual approvals and first publication survive disappearance or inactivity",()=>{
+  for(const missing of [[],[syncFixture(101,{isActive:false})],[syncFixture(101,{isArchived:true})]]){
+    const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+    const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+    const absent=buildCatalog([...missing,syncFixture(102)],edited,syncT2);
+    assert.deepEqual(absent.products.map(p=>p.productId),[102]);
+    assert.deepEqual(absent.hiddenProductIds,["101"]);
+    assert.equal(absent.retainedApprovals.find(p=>p.productId===101).floweraPrice,2300);
+    const returned=buildCatalog([syncFixture(101,{flowwowPrice:4200}),syncFixture(102)],absent,syncT3);
+    const p=returned.products.find(p=>p.productId===101);
+    assert.equal(p.floweraPrice,2300);
+    assert.equal(p.floweraCategory,"Композиции");
+    assert.equal(p.firstPublishedAt,syncT1);
+    assert.deepEqual(returned.hiddenProductIds,["101"]);
+    assert.ok(!returned.retainedApprovals.some(p=>p.productId===101));
+  }
+});
+test("returned hidden offer stays absent from both exported feeds",()=>sandbox(async dir=>{
+  const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+  const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const absent=buildCatalog([syncFixture(102)],edited,syncT2);
+  const returned=buildCatalog([syncFixture(101,{flowwowPrice:4200}),syncFixture(102)],absent,syncT3);
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(returned));
+  for(const f of ["yandex","vk"]){
+    cli(dir,"generate-"+f+"-yml.mjs");
+    const xml=await readFile(join(dir,f+".yml"),"utf8");
+    assert.doesNotMatch(xml,/<offer id="101"/);
+    assert.match(xml,/<offer id="102"/);
+  }
+}));
