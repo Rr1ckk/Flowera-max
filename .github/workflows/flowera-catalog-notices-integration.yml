@@ -3,6 +3,11 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'scripts/notice-*'
+      - 'scripts/notice-worker/**'
+      - 'scripts/build-notice-worker.py'
+      - 'scripts/migrate-notice-clock.mjs'
+      - 'scripts/ydb-orders*.mjs'
       - 'scripts/catalog-notices-core.mjs'
       - 'scripts/ydb-catalog-notices.mjs'
       - 'scripts/ydb-catalog-notices.integration.mjs'
@@ -18,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -26,10 +32,24 @@ jobs:
         run: |
           docker run -d --rm --name flowera-test-ydb --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
           docker image inspect ydbplatform/local-ydb:26.2.1.16 --format '{{json .RepoDigests}}'
-      - name: Install pinned SDK
-        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
-      - name: Check isolated queue using synthetic recipients
-        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" node scripts/ydb-catalog-notices.integration.mjs
+      - name: Build isolated worker and verify reproducibility
+        run: |
+          python3 scripts/build-notice-worker.py "$RUNNER_TEMP/worker.zip"
+          python3 scripts/build-notice-worker.py "$RUNNER_TEMP/repeat.zip"
+          cmp "$RUNNER_TEMP/worker.zip" "$RUNNER_TEMP/repeat.zip"
+          sha256sum "$RUNNER_TEMP/worker.zip"
+          unzip -q "$RUNNER_TEMP/worker.zip" -d "$RUNNER_TEMP/worker"
+          npm ci --prefix "$RUNNER_TEMP/worker" --ignore-scripts --no-audit --no-fund
+          git archive c88146db92c2fb3161ff81099fc32cab2cc74d46 scripts/ydb-orders.mjs scripts/ydb-catalog-notices.mjs | tar -x -C "$RUNNER_TEMP"
+      - name: Check queues, migration, worker and rollback on synthetic data
+        run: |
+          isolated() { env -i PATH="$PATH" HOME="$RUNNER_TEMP" NODE_PATH="$RUNNER_TEMP/worker/node_modules" node "$@"; }
+          isolated --test scripts/notice-clock.test.mjs
+          isolated scripts/ydb-catalog-notices.integration.mjs
+          isolated scripts/ydb-orders.integration.mjs
+          isolated scripts/notice-clock.integration.mjs
+          isolated scripts/notice-zip.integration.mjs "$RUNNER_TEMP/worker"
+          isolated scripts/notice-rollback.integration.mjs "$RUNNER_TEMP/scripts"
       - name: Stop disposable database
         if: always()
         run: docker stop flowera-test-ydb || true
