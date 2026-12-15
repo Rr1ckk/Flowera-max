@@ -1,3 +1,4 @@
+import {workerOrders,workerCatalog} from "./notice-queues.mjs";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {createOrderQuery,createYdbOrders} from "./ydb-orders.mjs";
@@ -39,8 +40,8 @@ try {
   assert.deepEqual((await status()).last_success,success);
 
   const id = randomUUID(), params = {id};
-  const queue = createCatalogNoticeQueue(run,true);
-  const orders = createYdbOrders(run,{bounded:true});
+  const queue = workerCatalog(run);
+  const orders = workerOrders(run);
   await queue.enqueue({id,recipient:"777",text:"fiction"});
   await run(`DECLARE $id AS Utf8;
     INSERT INTO flowera_orders (order_id,fingerprint,details,florist_details,total,status,created_at,updated_at,notified,notify_after)
@@ -53,10 +54,10 @@ try {
   }});
   for (let i=1;i<=5;i++) {
     assert.ok(await orders.claim(id));
-    const item = await queue.claim("777",id);
+    const item = await queue.claim("777");
     assert.ok(item);
     await assert.rejects(send(777,item.text),e=>["NETWORK_ERROR","MISSING_RECEIPT"].includes(e.code));
-    assert.equal(await queue.claim("777",id),null);
+    assert.equal(await queue.claim("777"),null);
     if (i<5) {
       await run("DECLARE $id AS Utf8; UPDATE flowera_orders SET notify_after=CurrentUtcTimestamp() WHERE order_id=$id;",params);
       await run("DECLARE $id AS Utf8; UPDATE flowera_catalog_notices SET notify_after=CurrentUtcTimestamp() WHERE notice_id=$id;",params);
@@ -64,7 +65,7 @@ try {
   }
   assert.equal(calls,5);
   assert.ok(!await orders.claim(id));
-  assert.ok(!await queue.claim("777",id));
+  assert.ok(!await queue.claim("777"));
   // Roll back to the original unbounded clients, retaining the migrated schema.
   assert.ok(!await createYdbOrders(run).claim(id));
   const old = createCatalogNoticeQueue(run);
@@ -72,7 +73,7 @@ try {
   const other = randomUUID();
   await old.enqueue({id:other,recipient:"777",text:"legacy"});
   await old.complete(await old.claim("777",other));
-  assert.equal(await queue.claim("777",other),null);
+  assert.equal(await queue.claim("777"),null);
   // One owner confirms, the other loses the response after possible acceptance.
   const key = randomUUID();
   await run(`DECLARE $id AS Utf8;

@@ -1,3 +1,4 @@
+import {workerOrders,workerCatalog} from "./notice-queues.mjs";
 import {parseTick, executeTick, clockStore} from "./notice-clock.mjs";
 import {createYdbOrders} from "./ydb-orders.mjs";
 import {createCatalogNoticeQueue} from "./ydb-catalog-notices.mjs";
@@ -56,8 +57,8 @@ check(!query.includes("last_success") && query.includes("last_slot=$slot"));
 await clock.finish(tick,true);
 check(query.includes("last_success=CurrentUtcTimestamp()"));
 for (const bounded of [true,false]) {
-  const orders = createYdbOrders(run,{bounded});
-  const queue = createCatalogNoticeQueue(run,bounded);
+  const orders = bounded ? workerOrders(run) : createYdbOrders(run);
+  const queue = bounded ? workerCatalog(run) : createCatalogNoticeQueue(run);
   for (const claim of [()=>orders.claim(),()=>queue.claim("123")]) {
     await claim();
     check(query.includes("retry_count") === bounded);

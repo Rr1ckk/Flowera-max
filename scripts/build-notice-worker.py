@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parent
 worker = root / "notice-worker"
 sources = [worker / name for name in ("index.js", "package.json", "package-lock.json")]
 sources += [root / name for name in (
-    "notice-worker.mjs", "notice-clock.mjs", "ydb-orders.mjs", "ydb-staff.mjs",
+    "notice-queues.mjs", "notice-worker.mjs", "notice-clock.mjs", "ydb-orders.mjs", "ydb-staff.mjs",
     "cloud-orders.mjs", "cloud-cabinet-ui.mjs", "password-auth.mjs", "order-service.mjs",
     "max-order-inbox.mjs", "max-tls.mjs", "max-russiantrustedca.pem",
     "catalog-notices-runtime.mjs", "catalog-notices-core.mjs", "ydb-catalog-notices.mjs",

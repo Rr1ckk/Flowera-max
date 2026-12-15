@@ -38,7 +38,7 @@ export async function runCatalogControl({run,owners,send}){
  }
  return controlConfirmed(run,owners);
 }
-export async function catalogNoticeAction({event,env,run,makeSender,bounded=false,fetcher=fetch,clock=()=>new Date()}){
+export async function catalogNoticeAction({event,env,run,makeSender,fetcher=fetch,clock=()=>new Date()}){
  if(!isCatalogNoticeAction(event))return null;
  const check=event.action==="flowera-catalog-notices-check",control=event.action==="flowera-catalog-notices-control",enabledSince=env.FLOWERA_CATALOG_NOTICES_ENABLED_SINCE;
  if(!check&&!enabledSince)return {status:409,body:"Catalog notifications disabled."};
@@ -62,7 +62,7 @@ export async function catalogNoticeAction({event,env,run,makeSender,bounded=fals
    await run("SELECT notice_id FROM flowera_catalog_notices LIMIT 1;");
    return {status:200,body:"Catalog notice read-only check passed."};
   }
-  const queue=createCatalogNoticeQueue(run,bounded);
+  const queue=createCatalogNoticeQueue(run);
   const result=await processCatalogNotices({catalog,owners,queue,send:makeSender(env.FLOWERA_BOT_TOKEN),enabledSince,now});
   return {status:result.failed?503:200,body:result.failed?"Catalog notice delivery pending.":"Catalog notice run acknowledged."};
  }catch{
