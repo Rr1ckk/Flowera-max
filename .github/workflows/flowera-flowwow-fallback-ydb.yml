@@ -7,6 +7,7 @@ on:
       - 'scripts/ydb-flowwow-fallback.integration.mjs'
       - 'scripts/flowwow-fallback-*.mjs'
       - 'scripts/private-fallback.integration.mjs'
+      - 'scripts/private-notice.integration.mjs'
       - 'scripts/build-private-fallback.py'
       - 'deploy/flowwow-test-target.json'
       - 'scripts/cloud-timers.py'
@@ -69,6 +70,10 @@ jobs:
           isolated scripts/notice-clock.integration.mjs
           isolated scripts/notice-zip.integration.mjs "$RUNNER_TEMP/notice"
           isolated scripts/notice-rollback.integration.mjs "$root/scripts"
+          python3 scripts/build-notice-sandbox.py "$RUNNER_TEMP/notice.zip" "$RUNNER_TEMP/sandbox.zip" \
+            --folder test0000000000000001 --database test0000000000000002
+          unzip -q "$RUNNER_TEMP/sandbox.zip" -d "$RUNNER_TEMP/sandbox"
+          isolated "$root/scripts/private-notice.integration.mjs" "$RUNNER_TEMP/sandbox"
       - name: Stop disposable database
         if: always()
         run: docker stop flowera-fallback-test || true
