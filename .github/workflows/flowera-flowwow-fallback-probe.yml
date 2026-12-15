@@ -1,0 +1,24 @@
+name: Flowera — read-only fallback probe
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/flowwow-fallback-http.mjs'
+      - 'scripts/flowwow-fallback-probe.mjs'
+      - '.github/workflows/flowera-flowwow-fallback-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Read public state without dispatch
+        run: node scripts/flowwow-fallback-probe.mjs

@@ -466,3 +466,50 @@ test("watchdog state reader refuses disabled workflow and incomplete run history
    assert.equal(decideCatalogFallback(state).action,"alert");
  }
 });
+
+
+import {createReadOnlyCatalogAdapters} from "./flowwow-fallback-http.mjs";
+const httpFixture=(opts={})=>{
+ const x=stateFixture(),calls=[];
+ const run=(i)=>({id:i,workflow_id:123,head_branch:"main",head_repository:{full_name:"Rr1ckk/Flowera-max"},status:"completed",created_at:"2026-12-15T03:00:00Z"});
+ const fetchImpl=async(url,request)=>{
+  calls.push({url,request});const u=new URL(url);
+  assert.equal(request.method,"GET");assert.equal(request.redirect,"error");
+  assert.ok(request.signal instanceof AbortSignal);
+  assert.equal(request.headers.Authorization,undefined);
+  if(opts.override){const r=opts.override(u,calls);if(r)return r;}
+  if(u.host==="rr1ckk.github.io")return new Response(x.files[u.pathname.split("/Flowera-max/")[1]]);
+  if(u.pathname.endsWith("/git/ref/heads/main"))return Response.json({ref:"refs/heads/main",object:{type:"commit",sha:x.head}});
+  if(u.pathname.includes("/contents/")){assert.equal(u.searchParams.get("ref"),x.head);return new Response(x.files[u.pathname.split("/contents/")[1]]);}
+  if(u.pathname.endsWith("/runs")){
+   const total=opts.total??101,p=Number(u.searchParams.get("page"));
+   assert.equal(u.searchParams.get("branch"),"main");
+   return Response.json({total_count:total,workflow_runs:Array.from({length:Math.min(100,Math.max(0,total-(p-1)*100))},(_,j)=>run((p-1)*100+j+1))});
+  }
+  return Response.json({state:"active",path:".github/workflows/flowwow-sync.yml"});
+ };
+ const adapters=createReadOnlyCatalogAdapters({fetchImpl});
+ return {adapters,readState:createCatalogStateReader({...adapters,now:x.adapters.now}),calls};
+};
+test("read-only HTTP watchdog verifies pinned artifacts and paginated main history",async()=>{
+ const x=httpFixture();
+ const state=await x.readState();
+ assert.equal(state.runs.length,101);assert.equal(state.mainCatalogSha,state.publishedCatalogSha);
+ assert.equal((await runCatalogFallback({readState:async()=>state})).action,"dry-run");
+ assert.equal(x.calls.filter(c=>c.url.includes("/runs?")).length,3);
+ await assert.rejects(x.adapters.readPublicArtifact("../secret"),/Unexpected catalog path/);
+ await assert.rejects(x.adapters.readMainArtifact("main","yandex.yml"),/Invalid pinned ref/);
+});
+test("HTTP watchdog refuses rate limits, redirects and partial or changing history",async()=>{
+ for(const status of [301,403,429,503]){
+  const x=httpFixture({override:u=>u.host==="rr1ckk.github.io"?new Response("",{status}):null});
+  assert.equal((await runCatalogFallback({readState:x.readState})).reason,"state-read-failed");
+ }
+ const incomplete=httpFixture({override:u=>u.pathname.endsWith("/runs")?Response.json({total_count:101,workflow_runs:[]}):null});
+ assert.equal((await runCatalogFallback({readState:incomplete.readState})).reason,"state-read-failed");
+ const limited=httpFixture({total:1001});
+ assert.equal((await runCatalogFallback({readState:limited.readState})).reason,"state-read-failed");
+ let n=0;
+ const changed=httpFixture({override:u=>u.pathname.endsWith("/runs")&&++n===3?Response.json({total_count:0,workflow_runs:[]}):null});
+ assert.equal((await runCatalogFallback({readState:changed.readState})).reason,"state-read-failed");
+});
