@@ -34,3 +34,287 @@ test("seasonal exports prioritize approved winter products without changing cate
   for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530<\/url>/);}
  }
 }));
+
+
+import {collectFlowwowSnapshot} from "./flowwow-snapshot-guard.mjs";
+const snapshotPage=(total,ids)=>({total,items:ids.map(productId=>({productId}))});
+const collectFixture=(pages,options={})=>collectFlowwowSnapshot(async ({page})=>{
+  assert.ok(page<pages.length,"unexpected extra page");
+  return pages[page];
+},{limit:2,...options});
+test("Flowwow snapshot accepts stable complete pagination",async()=>{
+  assert.deepEqual(await collectFixture([snapshotPage(3,[1,2]),snapshotPage("3",[3])]),[{productId:1},{productId:2},{productId:3}]);
+});
+test("Flowwow snapshot rejects total changes in both directions",async()=>{
+  for(const total of [2,4]) await assert.rejects(collectFixture([snapshotPage(3,[1,2]),snapshotPage(total,[3])]),/total changed/);
+});
+test("Flowwow snapshot rejects an empty initial or intermediate page",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(0,[])]),/empty/);
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2]),snapshotPage(3,[])]),/Incomplete/);
+});
+test("Flowwow snapshot rejects duplicate IDs even with different representations",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2]),snapshotPage(3,["1"])]),/duplicate/);
+});
+test("Flowwow snapshot rejects invalid IDs and malformed totals",async()=>{
+  for(const id of [null,0,"",{},1.5,Number.MAX_SAFE_INTEGER+1]) await assert.rejects(collectFixture([snapshotPage(1,[id])]),/product ID/);
+  for(const total of [null,true,-1,1.5," ",Number.MAX_SAFE_INTEGER+1]) await assert.rejects(collectFixture([snapshotPage(total,[1])]),/Invalid/);
+});
+test("Flowwow snapshot rejects oversized pages and excess items",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2,3])]),/oversized/);
+  await assert.rejects(collectFixture([snapshotPage(1,[1,2])]),/oversized/);
+});
+test("Flowwow snapshot bounds pagination and propagates transport failure",async()=>{
+  await assert.rejects(collectFixture([snapshotPage(3,[1,2])],{maxPages:1}),/page limit/);
+  await assert.rejects(collectFlowwowSnapshot(async()=>{throw new Error("fixture transport failure")}),/fixture transport failure/);
+});
+
+
+import {buildCatalog} from "./catalog-auto-sync.mjs";
+import {editProduct} from "./catalog-edit-core.mjs";
+const syncFixture=(productId,overrides={})=>({productId,name:"Fixture bouquet",isActive:true,isArchived:false,sourceCategoryId:1,sourceSubCategoryId:1,flowwowPrice:2800,flowwowCurrency:"RUB",images:["https://example.invalid/fixture.jpg"],...overrides});
+const syncT1="2026-12-01T10:00:00Z",syncT2="2026-12-02T10:00:00Z",syncT3="2026-12-03T10:00:00Z";
+const syncEmpty={products:[],hiddenProductIds:[],retainedApprovals:[]};
+test("Flowwow sync preserves manual price and category, updates only automatic price",()=>{
+  const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+  const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const next=buildCatalog([syncFixture(101,{flowwowPrice:4200,sourceSubCategoryId:2}),syncFixture(102,{flowwowPrice:4200})],edited,syncT2);
+  assert.equal(next.products[0].floweraPrice,2300);
+  assert.equal(next.products[0].floweraCategory,"Композиции");
+  assert.equal(next.products[0].priceMode,"manual_approved");
+  assert.equal(next.products[0].firstPublishedAt,syncT1);
+  assert.equal(next.products[1].floweraPrice,3000);
+  assert.deepEqual(next.hiddenProductIds,["101"]);
+});
+test("manual approvals and first publication survive disappearance or inactivity",()=>{
+  for(const missing of [[],[syncFixture(101,{isActive:false})],[syncFixture(101,{isArchived:true})]]){
+    const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+    const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+    const absent=buildCatalog([...missing,syncFixture(102)],edited,syncT2);
+    assert.deepEqual(absent.products.map(p=>p.productId),[102]);
+    assert.deepEqual(absent.hiddenProductIds,["101"]);
+    assert.equal(absent.retainedApprovals.find(p=>p.productId===101).floweraPrice,2300);
+    const returned=buildCatalog([syncFixture(101,{flowwowPrice:4200}),syncFixture(102)],absent,syncT3);
+    const p=returned.products.find(p=>p.productId===101);
+    assert.equal(p.floweraPrice,2300);
+    assert.equal(p.floweraCategory,"Композиции");
+    assert.equal(p.firstPublishedAt,syncT1);
+    assert.deepEqual(returned.hiddenProductIds,["101"]);
+    assert.ok(!returned.retainedApprovals.some(p=>p.productId===101));
+  }
+});
+test("returned hidden offer stays absent from both exported feeds",()=>sandbox(async dir=>{
+  const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+  const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const absent=buildCatalog([syncFixture(102)],edited,syncT2);
+  const returned=buildCatalog([syncFixture(101,{flowwowPrice:4200}),syncFixture(102)],absent,syncT3);
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(returned));
+  for(const f of ["yandex","vk"]){
+    cli(dir,"generate-"+f+"-yml.mjs");
+    const xml=await readFile(join(dir,f+".yml"),"utf8");
+    assert.doesNotMatch(xml,/<offer id="101"/);
+    assert.match(xml,/<offer id="102"/);
+  }
+}));
+
+
+import {validatePreviousDraft,loadPreviousDraft} from "./flowwow-previous-draft-guard.mjs";
+const validDraftFixture=()=>buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
+test("previous draft guard accepts manual, auto and retained settings without mutation",async()=>{
+  const edited=editProduct(validDraftFixture(),{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const absent=buildCatalog([syncFixture(102)],edited,syncT2);
+  const bytes=JSON.stringify(absent);
+  assert.deepEqual(await loadPreviousDraft(async()=>bytes),absent);
+  assert.equal(validatePreviousDraft(absent),absent);
+  assert.equal(JSON.stringify(absent),bytes);
+});
+test("previous draft guard refuses missing, corrupt and empty snapshots",async()=>{
+  await assert.rejects(loadPreviousDraft(async()=>{throw Object.assign(new Error("missing fixture"),{code:"ENOENT"})}),{code:"ENOENT"});
+  await assert.rejects(loadPreviousDraft(async()=>"{"),SyntaxError);
+  for(const d of [{},{...validDraftFixture(),total:0,products:[]},{...validDraftFixture(),total:99},{...validDraftFixture(),hiddenProductIds:null}]){
+    assert.throws(()=>validatePreviousDraft(d),/structure/);
+  }
+});
+test("previous draft guard refuses unknown fields and duplicate IDs rather than dropping decisions",()=>{
+  for(const change of [
+    d=>{d.unrecognizedSetting=true},
+    d=>{d.products[0].customPrice=500},
+    d=>{d.products[1].productId=d.products[0].productId},
+    d=>{d.retainedApprovals.push({...d.products[0]})},
+    d=>{d.hiddenProductIds=["101",101]},
+    d=>{d.products[0].floweraCategory="Unknown category"},
+    d=>{d.products[0].floweraPrice=null},
+    d=>{d.products[0].firstPublishedAt="bad timestamp"}
+  ]){
+    const d=validDraftFixture();change(d);
+    assert.throws(()=>validatePreviousDraft(d),/previous catalog|hidden product/);
+  }
+});
+
+
+import {createFlowwowPageLoader} from "./flowwow-page-loader.mjs";
+const retryFixture=(steps,options={})=>{
+ let time=0;const calls=[],waits=[];
+ const load=createFlowwowPageLoader({token:"fixture-not-a-secret",shopId:123,now:()=>time,wallNow:()=>0,random:()=>0,
+   sleep:async ms=>{waits.push(ms);time+=ms;},
+   fetchImpl:async(url,request)=>{calls.push({url,request});const step=steps.shift();assert.ok(step);if(step instanceof Error)throw step;return step;},...options});
+ return {load,calls,waits};
+};
+const fakeHttp=(status,after=null)=>({status,ok:status===200,headers:{get:()=>after},json:async()=>{if(status!==200)throw new Error("error body must never be read");return snapshotPage(1,[101]);}});
+test("Flowwow loader recovers from 429 and 503 with bounded retries",async()=>{
+ const x=retryFixture([fakeHttp(429,"2"),fakeHttp(503),fakeHttp(200)]);
+ assert.deepEqual(await x.load({page:0,limit:2}),snapshotPage(1,[101]));
+ assert.deepEqual(x.waits,[2000,500]);assert.equal(x.calls.length,3);
+ assert.deepEqual(JSON.parse(x.calls[0].request.body),{page:0,limit:2});
+ assert.equal(x.calls[0].request.redirect,"error");
+ assert.ok(x.calls[0].request.signal instanceof AbortSignal);
+});
+test("Flowwow loader retries transport errors but not permanent HTTP errors",async()=>{
+ const x=retryFixture([new TypeError("fixture"),fakeHttp(200)]);
+ await x.load({page:0,limit:2});assert.equal(x.calls.length,2);
+ for(const status of [400,401,403,404]){
+   const y=retryFixture([fakeHttp(status)]);
+   await assert.rejects(y.load({page:0,limit:2}),new RegExp("HTTP "+status));
+   assert.equal(y.calls.length,1);
+ }
+});
+test("Flowwow loader stops after three attempts and refuses retry outside shared budget",async()=>{
+ const x=retryFixture([fakeHttp(500),fakeHttp(502),fakeHttp(503)]);
+ await assert.rejects(x.load({page:0,limit:2}),/retries exhausted/);assert.equal(x.calls.length,3);
+ const y=retryFixture([fakeHttp(429,"60")],{budgetMs:1000});
+ await assert.rejects(y.load({page:0,limit:2}),/budget/);assert.deepEqual(y.waits,[]);
+ const z=retryFixture([fakeHttp(503),fakeHttp(200),fakeHttp(429,"1")],{budgetMs:1000});
+ await z.load({page:0,limit:2});
+ await assert.rejects(z.load({page:1,limit:2}),/budget/);
+});
+test("Flowwow loader honors HTTP date retry-after and does not retry bad JSON",async()=>{
+ const x=retryFixture([fakeHttp(429,new Date(3000).toUTCString()),fakeHttp(200)]);
+ await x.load({page:0,limit:2});assert.deepEqual(x.waits,[3000]);
+ const y=retryFixture([{...fakeHttp(200),json:async()=>{throw new SyntaxError("fixture");}}]);
+ await assert.rejects(y.load({page:0,limit:2}),/Invalid or expired/);assert.equal(y.calls.length,1);
+});
+test("Flowwow loader passes abort signal and exhausts real request timeouts",async()=>{
+ let calls=0;
+ const load=createFlowwowPageLoader({token:"fixture",shopId:123,maxAttempts:2,attemptTimeoutMs:5,budgetMs:2000,sleep:async()=>{},
+   fetchImpl:async(_url,{signal})=>new Promise((resolve,reject)=>{
+     calls++;
+     const keepAlive=setTimeout(()=>reject(new Error("fixture abort not received")),200);
+     signal.addEventListener("abort",()=>{clearTimeout(keepAlive);reject(signal.reason);},{once:true});
+   })});
+ await assert.rejects(load({page:0,limit:2}),/transport retries exhausted/);
+ assert.equal(calls,2);
+});
+
+
+import {prepareFlowwowCandidate} from "./flowwow-candidate.mjs";
+const candidateRaw=(id,overrides={})=>({productId:id,name:"Fixture bouquet",isActive:true,isArchived:false,categoryId:1,subCategoryId:1,price:4200,currency_code:"RUB",images:["https://example.invalid/fixture.jpg"],...overrides});
+const candidateOpts=(dir,loadPage,overrides={})=>({readDraft:()=>readCatalog(dir),loadPage,shopId:123,syncedAt:syncT2,minRetainedFraction:0.5,pagination:{limit:2},...overrides});
+test("isolated full candidate recovers transient API failure and preserves manual decisions, feeds agree",()=>sandbox(async dir=>{
+  const previous=editProduct(validDraftFixture(),{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+  const before=await readCatalog(dir);
+  const ok=items=>({...fakeHttp(200),json:async()=>({total:3,items})});
+  const transport=retryFixture([fakeHttp(503),ok([candidateRaw(101),candidateRaw(102)]),ok([candidateRaw(103)])]);
+  const candidate=await prepareFlowwowCandidate(candidateOpts(dir,transport.load));
+  assert.equal(transport.calls.length,3);
+  assert.equal(await readCatalog(dir),before);
+  assert.equal(candidate.feed.total,3);
+  assert.equal(candidate.draft.total,3);
+  assert.equal(candidate.draft.products[0].floweraPrice,2300);
+  assert.equal(candidate.draft.products[0].floweraCategory,"Композиции");
+  assert.deepEqual(candidate.draft.hiddenProductIds,["101"]);
+  assert.equal(candidate.draft.products[1].floweraPrice,3000);
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(candidate.draft));
+  for(const f of ["yandex","vk"]){
+    cli(dir,"generate-"+f+"-yml.mjs");
+    const xml=await readFile(join(dir,f+".yml"),"utf8");
+    assert.doesNotMatch(xml,/<offer id="101"/);
+    assert.deepEqual(Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]).sort(),["102","103"]);
+    assert.match(xml,/<price>3000<\/price>/);
+  }
+}));
+test("isolated candidate rejects corrupt baseline before requesting any product",()=>sandbox(async dir=>{
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),"{");
+  let calls=0;
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>{calls++;return {};})),SyntaxError);
+  assert.equal(calls,0);assert.equal(await readCatalog(dir),"{");
+}));
+test("isolated candidate leaves old snapshot and both feeds intact on inconsistent input",()=>sandbox(async dir=>{
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(validDraftFixture()));
+  for(const f of ["yandex","vk"])cli(dir,"generate-"+f+"-yml.mjs");
+  const files=["data/flowera-catalog-draft.json","yandex.yml","vk.yml"];
+  const before=await Promise.all(files.map(f=>readFile(join(dir,f),"utf8")));
+  const cases=[
+    [async()=>({total:0,items:[]}),/empty/],
+    [async()=>({total:1,items:[candidateRaw(999)]}),/loss/],
+    [async()=>({total:1,items:[candidateRaw(101,{isActive:undefined})]}),/flags/],
+    [async({page})=>page===0?{total:3,items:[candidateRaw(101),candidateRaw(102)]}:{total:2,items:[candidateRaw(103)]},/total changed/],
+    [async()=>{throw new Error("fixture unavailable");},/unavailable/]
+  ];
+  for(const [loadPage,expected] of cases){
+    await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,loadPage)),expected);
+    assert.deepEqual(await Promise.all(files.map(f=>readFile(join(dir,f),"utf8"))),before);
+  }
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({}),{syncedAt:syncT1})),/not newer/);
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({}),{minRetainedFraction:undefined})),/configuration/);
+}));
+
+
+test("candidate blocks mass loss of approved visible products even when IDs stay",()=>sandbox(async dir=>{
+  // A formerly auto-priced offer can remain in draft but lose approval when source prices become invalid.
+  const previous=validDraftFixture();
+  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+  const before=await readCatalog(dir);
+  await assert.rejects(prepareFlowwowCandidate(candidateOpts(dir,async()=>({total:2,items:[candidateRaw(101,{price:null}),candidateRaw(102,{price:null})]}))),/previously visible/);
+  assert.equal(await readCatalog(dir),before);
+}));
+test("offline replay of current checked-in catalog and Flowwow snapshot is compatible",async()=>{
+  const read=name=>readFile(new URL("../data/"+name,import.meta.url),"utf8");
+  const baseline=JSON.parse(await read("flowera-catalog-draft.json"));
+  const source=JSON.parse(await read("flowwow-products.json"));
+  const raw=source.products.map(p=>({productId:p.productId,name:p.name,description:p.description,
+    isActive:p.isActive,isArchived:p.isArchived,available:p.available,stock:p.stock,
+    categoryId:p.sourceCategoryId,subCategoryId:p.sourceSubCategoryId,price:p.flowwowPrice,
+    pricef:p.flowwowPriceNumeric,discount:p.flowwowDiscount,discountf:p.flowwowDiscountFraction,
+    currency_code:p.flowwowCurrency,images:p.images,url:p.flowwowUrl}));
+  const syncedAt=new Date(Date.parse(baseline.syncedAt)+1000).toISOString();
+  const result=await prepareFlowwowCandidate({readDraft:()=>Promise.resolve(JSON.stringify(baseline)),
+    loadPage:async({page,limit})=>({total:raw.length,items:raw.slice(page*limit,(page+1)*limit)}),
+    shopId:source.shopId,syncedAt,minRetainedFraction:1,pagination:{limit:50}});
+  assert.deepEqual(result.feed.products,source.products);
+  assert.deepEqual(result.draft.hiddenProductIds,baseline.hiddenProductIds);
+  assert.deepEqual(result.draft.retainedApprovals,baseline.retainedApprovals);
+  const settings=p=>[p.productId,p.floweraCategory,p.floweraPrice,p.priceMode,p.priceSource,p.reviewStatus,p.firstPublishedAt];
+  assert.deepEqual(result.draft.products.map(settings),baseline.products.map(settings));
+});
+
+
+import {stageFlowwowArtifacts} from "./flowwow-stage-artifacts.mjs";
+test("staging returns four validated artifacts and SHA256 hashes without touching working files",()=>sandbox(async dir=>{
+ const previous=editProduct(validDraftFixture(),{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+ await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+ for(const f of ["yandex","vk"])cli(dir,"generate-"+f+"-yml.mjs");
+ const paths=["data/flowera-catalog-draft.json","yandex.yml","vk.yml"];
+ const before=await Promise.all(paths.map(f=>readFile(join(dir,f),"utf8")));
+ const candidate=await prepareFlowwowCandidate(candidateOpts(dir,async()=>({total:2,items:[candidateRaw(101),candidateRaw(102)]})));
+ const staged=await stageFlowwowArtifacts({candidate,previousDraft:previous,seasonalSettings:settings,minRetainedFraction:1});
+ assert.equal(staged.offers,1);assert.equal(Object.keys(staged.artifacts).length,4);
+ assert.equal(JSON.parse(staged.artifacts["data/flowera-catalog-draft.json"]).products[0].floweraPrice,2300);
+ for(const f of ["yandex.yml","vk.yml"]){
+  assert.doesNotMatch(staged.artifacts[f],/<offer id="101"/);
+  assert.match(staged.artifacts[f],/<offer id="102"/);
+ }
+ assert.ok(Object.values(staged.hashes).every(h=>/^[a-f0-9]{64}$/.test(h)));
+ assert.deepEqual(await Promise.all(paths.map(f=>readFile(join(dir,f),"utf8"))),before);
+}));
+test("staging refuses invalid XML and export loss without touching prior catalog",()=>sandbox(async dir=>{
+ const previous=editProduct(validDraftFixture(),{id:101,price:2300}).catalog;
+ await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
+ const before=await readCatalog(dir);
+ const run=async(items)=>{
+  const candidate=await prepareFlowwowCandidate(candidateOpts(dir,async()=>({total:2,items})));
+  return stageFlowwowArtifacts({candidate,previousDraft:previous,seasonalSettings:settings,minRetainedFraction:1});
+ };
+ await assert.rejects(run([candidateRaw(101,{images:[]}),candidateRaw(102)]),/exportable/);
+ await assert.rejects(run([candidateRaw(101,{description:"Bad "+String.fromCharCode(1)}),candidateRaw(102)]),/Invalid generated feed/);
+ assert.equal(await readCatalog(dir),before);
+}));
