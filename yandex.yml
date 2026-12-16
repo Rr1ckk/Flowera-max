@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-15 21:39">
+<yml_catalog date="2026-12-16 05:12">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -12,6 +12,46 @@
         <category id="4">Композиции</category>
     </categories>
     <offers>
+      <offer id="78106704">
+        <name>Живая ёлочка</name>
+        <vendor>Flowera</vendor>
+        <price>2200</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg</picture>
+        <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704</url>
+      </offer>
+      <offer id="78130362">
+        <name>Новогоднее чудо</name>
+        <vendor>Flowera</vendor>
+        <price>3500</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1797174325_94523063.jpg</picture>
+        <description>композиция в шляпной коробке из живого нобилиса, луковицы амариллиса и елочных игрушек - стойкий и интересный подарок на Новый год, который будет радовать продолжительное время</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78130362</url>
+      </offer>
+      <offer id="78188540">
+        <name>Рождественский венок</name>
+        <vendor>Flowera</vendor>
+        <price>1950</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/95/1797103677_34130195.jpg</picture>
+        <description>рождественский венок из живого нобилиса</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188540</url>
+      </offer>
+      <offer id="78188472">
+        <name>Снежинка</name>
+        <vendor>Flowera</vendor>
+        <price>1550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797102765_45841224.jpg</picture>
+        <description>композиция в шляпной коробке с нобилисом</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188472</url>
+      </offer>
       <offer id="78126530">
         <name>Снежный нобилис</name>
         <vendor>Flowera</vendor>
@@ -20,6 +60,15 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796882760_15234902.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126530</url>
+      </offer>
+      <offer id="78197976">
+        <name>Новогодний мишка</name>
+        <vendor>Flowera</vendor>
+        <price>1400</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78197976</url>
       </offer>
       <offer id="78126431">
         <name>Романтичный нг</name>
@@ -39,15 +88,24 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796151945_93909084.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78030466</url>
       </offer>
-      <offer id="78130362">
-        <name>Новогоднее чудо</name>
+      <offer id="78229654">
+        <name>Зимний ранункулюс</name>
         <vendor>Flowera</vendor>
-        <price>3500</price>
+        <price>5350</price>
         <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1797174325_94523063.jpg</picture>
-        <description>композиция в шляпной коробке из живого нобилиса, луковицы амариллиса и елочных игрушек - стойкий и интересный подарок на Новый год, который будет радовать продолжительное время</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78130362</url>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797352443_54617420.jpg</picture>
+        <description>букет из ранункулюсов с нежнейшим запахом - больше, чем подарок!</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78229654</url>
+      </offer>
+      <offer id="78200185">
+        <name>Яркая зима</name>
+        <vendor>Flowera</vendor>
+        <price>2350</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185</url>
       </offer>
       <offer id="76848082">
         <name>Белое золото</name>
@@ -164,16 +222,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/38/1794675868_84303838.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767458</url>
       </offer>
-      <offer id="78106704">
-        <name>Живая ёлочка</name>
-        <vendor>Flowera</vendor>
-        <price>2200</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg</picture>
-        <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704</url>
-      </offer>
       <offer id="77767425">
         <name>Звёздное небо</name>
         <vendor>Flowera</vendor>
@@ -191,16 +239,6 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/61/1797185730_29311861.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200089</url>
-      </offer>
-      <offer id="78229654">
-        <name>Зимний ранункулюс</name>
-        <vendor>Flowera</vendor>
-        <price>5350</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797352443_54617420.jpg</picture>
-        <description>букет из ранункулюсов с нежнейшим запахом - больше, чем подарок!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78229654</url>
       </offer>
       <offer id="78188484">
         <name>Золотая ромашка</name>
@@ -352,15 +390,6 @@
         <description>Нежный букет из 3 кустовых хризантем</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922406</url>
       </offer>
-      <offer id="78197976">
-        <name>Новогодний мишка</name>
-        <vendor>Flowera</vendor>
-        <price>1400</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78197976</url>
-      </offer>
       <offer id="76324072">
         <name>Объятия цветов</name>
         <vendor>Flowera</vendor>
@@ -398,16 +427,6 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1793545304_22973351.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77607638</url>
-      </offer>
-      <offer id="78188540">
-        <name>Рождественский венок</name>
-        <vendor>Flowera</vendor>
-        <price>1950</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/95/1797103677_34130195.jpg</picture>
-        <description>рождественский венок из живого нобилиса</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188540</url>
       </offer>
       <offer id="78188096">
         <name>Розовая симфония</name>
@@ -593,16 +612,6 @@
         <description>Букет из крашеной хризантемы</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76934434</url>
       </offer>
-      <offer id="78188472">
-        <name>Снежинка</name>
-        <vendor>Flowera</vendor>
-        <price>1550</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797102765_45841224.jpg</picture>
-        <description>композиция в шляпной коробке с нобилисом</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188472</url>
-      </offer>
       <offer id="77767501">
         <name>Солнечные лучики</name>
         <vendor>Flowera</vendor>
@@ -742,15 +751,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/76/1793811901_68828576.jpg</picture>
         <description>композиция в шляпной коробке. размер самой коробки 10*10 см</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77645234</url>
-      </offer>
-      <offer id="78200185">
-        <name>Яркая зима</name>
-        <vendor>Flowera</vendor>
-        <price>2350</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185</url>
       </offer>
       <offer id="78191952">
         <name>Яркие моменты</name>
