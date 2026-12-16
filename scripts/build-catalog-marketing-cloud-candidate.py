@@ -18,6 +18,51 @@ def entries(path):
             raise SystemExit("Duplicate ZIP entries.")
         return {name: archive.read(name) for name in names}
 
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise SystemExit("Reviewed cabinet patch anchor changed.")
+    return text.replace(old, new)
+
+def patch_entry(data):
+    text = data.decode("utf-8")
+    text = replace_once(text,
+        'import {homeResponse, useLegacyOverview} from "./cloud-cabinet-ui.mjs";',
+        'import {homeResponse, useLegacyOverview} from "./cloud-cabinet-ui.mjs";\nimport {catalogMarketingResponse} from "./catalog-marketing-page.mjs";')
+    return replace_once(text, '    const links = cabinetLinks(actor);',
+        '    const query = typeof event.rawQueryString === "string" && event.rawQueryString.length <= 2048 ? event.rawQueryString : "";\n'
+        '    if (actor && new URLSearchParams(query).get("view") === "marketing") {\n'
+        '      return catalogMarketingResponse({actor,query,loadCatalog});\n'
+        '    }\n'
+        '    const links = cabinetLinks(actor);').encode("utf-8")
+
+def patch_ui(data):
+    text = data.decode("utf-8")
+    text = replace_once(text,
+        'if(actor.id==="owner"&&actor.role==="owner")links.push(["/cabinet?view=overview","Маркетинг","Статистика Яндекс Бизнеса"]);',
+        'if(actor.role==="owner"&&["owner","founder"].includes(actor.id))links.push(["/cabinet?view=marketing","Маркетинг","Посещения и обращения из каталога"]);')
+    return replace_once(text, '"/cabinet?view=overview":', '"/cabinet?view=marketing":').encode("utf-8")
+
+def test_overlay(work, files):
+    modules = work / "overlay-test"
+    modules.mkdir()
+    for name in UPDATED | ADDED | {"marketing-reader.mjs"}:
+        (modules / name).write_bytes(files[name])
+        subprocess.run(["node", "--check", str(modules / name)], check=True)
+    subprocess.run(["node", "--input-type=module", "-e", """
+        import assert from 'node:assert/strict';
+        import {homeResponse,useLegacyOverview} from './cloud-cabinet-ui.mjs';
+        import {catalogMarketingResponse} from './catalog-marketing-page.mjs';
+        for(const actor of [{id:'owner',role:'owner'},{id:'founder',role:'owner'},{id:'florist',role:'florist'},{id:'manager',role:'manager'}]){
+          const authorized = ['owner','founder'].includes(actor.id);
+          const html = homeResponse(actor).body;
+          assert.equal(html.includes('href="/cabinet?view=marketing"'),authorized);
+          if(authorized) assert.ok(!html.includes(">undefined</svg>"));
+          const result = await catalogMarketingResponse({actor,query:'view=marketing&days=1',read:async()=>null});
+          assert.equal(result.statusCode,authorized?200:403);
+          assert.equal(useLegacyOverview(actor,'view=overview'),actor.id==='owner');
+        }
+    """], cwd=modules, check=True)
+
 def build(output=None):
     if output is not None:
         output = pathlib.Path(output).resolve()
@@ -40,8 +85,11 @@ def build(output=None):
             if files[name] != (historical / "scripts" / name).read_bytes():
                 raise SystemExit("Historical cabinet file differs from source.")
         proposed = dict(files)
-        for name in UPDATED | ADDED:
+        proposed["orders-entry.mjs"] = patch_entry(files["orders-entry.mjs"])
+        proposed["cloud-cabinet-ui.mjs"] = patch_ui(files["cloud-cabinet-ui.mjs"])
+        for name in ADDED:
             proposed[name] = (ROOT / "scripts" / name).read_bytes()
+        test_overlay(work, proposed)
         if set(proposed) - set(files) != ADDED or {n for n in files if proposed[n] != files[n]} != UPDATED:
             raise SystemExit("Unexpected candidate package changes.")
         target = output or work / "candidate.zip"

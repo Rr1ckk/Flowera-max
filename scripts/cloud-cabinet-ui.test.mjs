@@ -16,7 +16,7 @@ test("working dashboard tiles match role and CSP",()=>{
  assert.match(html,/<a class="fl-tile" href="\/cabinet\/orders"/);
  assert.equal(html.includes('class="fl-tile" href="/cabinet/finance"'),actor.role!=="florist");
  assert.equal(html.includes('class="fl-tile" href="/cabinet/staff"'),actor.role==="owner");
- assert.equal(html.includes('class="fl-tile" href="/cabinet?view=marketing"'),["owner","founder"].includes(actor.id)&&actor.role==="owner");
+ assert.equal(html.includes('class="fl-tile" href="/cabinet?view=overview"'),actor.id==="owner");
  assert.doesNotMatch(html,/Не подключено|Сводка сотрудников временно недоступна/);
  assert.equal(response.headers["Cache-Control"],"no-store");
  assert.ok(response.headers["Content-Security-Policy"].includes(cabinetStyleHash));
