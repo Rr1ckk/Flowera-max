@@ -1,6 +1,6 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-16T05:54:51.668Z",
+  "syncedAt": "2026-12-16T17:09:05.723Z",
   "total": 80,
   "hiddenProductIds": [],
   "retainedApprovals": [
@@ -101,6 +101,14 @@
       "floweraPrice": 3050,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78030466,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2800,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     }
   ],
@@ -537,32 +545,6 @@
       "floweraPrice": 2150,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78030466,
-      "name": "Зимнее утро",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "2770.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796151945_93909084.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796151941_87150885.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/zimnee-utro-1987",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2800,
-      "priceMode": "manual_approved",
-      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
@@ -1078,6 +1060,34 @@
       "floweraPrice": 2000,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78239957,
+      "name": "Орхидея в новый год",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5150.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1797421257_64355650.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1797421252_59379341.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/orhideya-v-noviy-god",
+      "firstPublishedAt": "2026-12-16T17:09:05.723Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3700,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {

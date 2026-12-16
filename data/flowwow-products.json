@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-16T05:54:51.668Z",
-  "total": 275,
+  "syncedAt": "2026-12-16T17:09:05.723Z",
+  "total": 276,
   "products": [
     {
       "productId": 77701685,
@@ -1188,7 +1188,7 @@
       "productId": 78030466,
       "name": "Зимнее утро",
       "description": "",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -2919,6 +2919,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1794677363_44984867.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/orhideyniy-duet"
+    },
+    {
+      "productId": 78239957,
+      "name": "Орхидея в новый год",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5150.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1797421257_64355650.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1797421252_59379341.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/orhideya-v-noviy-god"
     },
     {
       "productId": 77677739,
