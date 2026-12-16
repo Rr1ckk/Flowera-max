@@ -1,7 +1,7 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-15T21:39:25.527Z",
+  "syncedAt": "2026-12-16T05:35:05.211Z",
   "total": 275,
   "products": [
     {
@@ -580,7 +580,7 @@
       "productId": 78030517,
       "name": "Вишневые сумерки",
       "description": "",
-      "isActive": false,
+      "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -2579,7 +2579,7 @@
       "productId": 78044174,
       "name": "Нежность гербер",
       "description": "Очень нежный и стойкий букет.",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -4922,7 +4922,7 @@
       "productId": 77984628,
       "name": "Солнечный поцелуй",
       "description": "",
-      "isActive": false,
+      "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,

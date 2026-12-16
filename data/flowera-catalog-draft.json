@@ -1,7 +1,7 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-15T21:39:25.527Z",
-  "total": 79,
+  "syncedAt": "2026-12-16T05:35:05.211Z",
+  "total": 80,
   "hiddenProductIds": [],
   "retainedApprovals": [
     {
@@ -94,6 +94,14 @@
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved",
       "firstPublishedAt": "2026-12-15T07:03:55.579Z"
+    },
+    {
+      "productId": 78044174,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3050,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     }
   ],
   "products": [
@@ -202,6 +210,33 @@
       "floweraPrice": 1050,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78030517,
+      "name": "Вишневые сумерки",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3760.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/31/1796152171_82703631.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/buknt-3081",
+      "firstPublishedAt": "2026-12-16T05:35:05.211Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2700,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -937,32 +972,6 @@
       "floweraPrice": 4650,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78044174,
-      "name": "Нежность гербер",
-      "description": "Очень нежный и стойкий букет.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "4270.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/83/1796276434_68945183.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1796276430_19075157.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nezhnost-gerber-2407",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3050,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -1851,6 +1860,35 @@
       "floweraPrice": 1000,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 77984628,
+      "name": "Солнечный поцелуй",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "1750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/06/1795863695_63368506.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1795863699_61656527.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/85/1795863686_24574485.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/solnechniy-poceluy-2018",
+      "firstPublishedAt": "2026-12-16T05:35:05.211Z",
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 1250,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {

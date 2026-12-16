@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-16 05:12">
+<yml_catalog date="2026-12-16 05:35">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -151,6 +151,16 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792923697_85695130.jpg</picture>
         <description>размер сумочки 10*10 см, ручка 20 см</description>
+      </offer>
+      <offer id="78030517" available="true">
+        <name>Вишневые сумерки</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78030517</vendorCode>
+        <price>2700</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="77385727" available="true">
         <name>Воздушный поцелуй</name>
@@ -391,16 +401,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/65/1794543516_86547465.jpg</picture>
         <description>Композиция в шляпной коробке. Размер самой коробки 20*20 см.</description>
-      </offer>
-      <offer id="78044174" available="true">
-        <name>Нежность гербер</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>78044174</vendorCode>
-        <price>3050</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1796276434_68945183.jpg</picture>
-        <description>Очень нежный и стойкий букет.</description>
       </offer>
       <offer id="76922406" available="true">
         <name>Нежнятинка</name>
@@ -671,6 +671,16 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1781627762_96156355.jpg</picture>
         <description>Композиция в сумочке. Высота сумочки 10 см, ширина 10 см</description>
+      </offer>
+      <offer id="77984628" available="true">
+        <name>Солнечный поцелуй</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>77984628</vendorCode>
+        <price>1250</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="76922530" available="true">
         <name>Стильный комплимент</name>

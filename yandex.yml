@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-16 05:12">
+<yml_catalog date="2026-12-16 05:35">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -146,6 +146,15 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792923697_85695130.jpg</picture>
         <description>размер сумочки 10*10 см, ручка 20 см</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77513555</url>
+      </offer>
+      <offer id="78030517">
+        <name>Вишневые сумерки</name>
+        <vendor>Flowera</vendor>
+        <price>2700</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78030517</url>
       </offer>
       <offer id="77385727">
         <name>Воздушный поцелуй</name>
@@ -369,16 +378,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/65/1794543516_86547465.jpg</picture>
         <description>Композиция в шляпной коробке. Размер самой коробки 20*20 см.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77745160</url>
-      </offer>
-      <offer id="78044174">
-        <name>Нежность гербер</name>
-        <vendor>Flowera</vendor>
-        <price>3050</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1796276434_68945183.jpg</picture>
-        <description>Очень нежный и стойкий букет.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78044174</url>
       </offer>
       <offer id="76922406">
         <name>Нежнятинка</name>
@@ -640,6 +639,15 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1781627762_96156355.jpg</picture>
         <description>Композиция в сумочке. Высота сумочки 10 см, ширина 10 см</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76161182</url>
+      </offer>
+      <offer id="77984628">
+        <name>Солнечный поцелуй</name>
+        <vendor>Flowera</vendor>
+        <price>1250</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77984628</url>
       </offer>
       <offer id="76922530">
         <name>Стильный комплимент</name>
