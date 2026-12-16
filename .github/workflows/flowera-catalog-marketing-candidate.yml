@@ -1,0 +1,26 @@
+name: Flowera — catalog marketing candidate
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/flowera-catalog-marketing-candidate.yml'
+      - 'scripts/*marketing*.mjs'
+      - 'scripts/cloud-cabinet-ui*.mjs'
+      - 'scripts/orders-entry.mjs'
+      - 'scripts/build-catalog-marketing-cloud-candidate.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test scripts/catalog-marketing.test.mjs scripts/cloud-cabinet-ui.test.mjs
+      - run: python3 scripts/build-catalog-marketing-cloud-candidate.py
