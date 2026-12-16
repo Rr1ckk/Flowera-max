@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
+import {holidayEnabled,holidayItems,holidayPriority} from "../assets/seasonal/holiday-policy.mjs";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 test("storefront inline script parses",()=>{new vm.Script(script)});
@@ -154,18 +155,37 @@ test("wedding screen requires manual sending, and edits invalidate previous mess
  assert.match(script,/if\(id==="wedding"\)document\.getElementById\("weddingdate"\)\.min=/);
 });
 
-test("holiday shelf selects five explicit active visible items and never invents prices",()=>{
+test("holiday policy ranks new products automatically and filters unapproved and hidden products",()=>{
+ const base={name:"Праздничный",isActive:true,isArchived:false,images:["https://example.invalid/photo.jpg"],floweraCategory:"Композиции",floweraPrice:2200,reviewStatus:"price_approved"};
+ const rows=[{...base,productId:99901,name:"Новая ёлочка"},{...base,productId:99902,name:"Нобилис"},
+  {...base,productId:99903,name:"Амариллис"},{...base,productId:99904,name:"Новогодняя композиция"},
+  {...base,productId:99905,name:"Зимнее утро"},{...base,productId:99906,name:"Венок",sourceCategoryId:41,sourceSubCategoryId:512},
+  {...base,productId:99907,name:"Роза",description:"Уход зимой, корзинка для мелочей"}, {...base,productId:99908,name:"Ёлочка",reviewStatus:"needs_review"},
+  {...base,productId:99909,name:"Ёлочка",isActive:false}, {...base,productId:99910,name:"Ёлочка",isArchived:true},
+  {...base,productId:99911,name:"Ёлочка",floweraPrice:null}, {...base,productId:99912,name:"Ёлочка",images:[]},
+  {...base,productId:99913,name:"Ёлочка"}, {...base,productId:99914,name:"Ёлочка"}];
+ const hidden=new Set(["99913"]);const settings={mode:"newyear",excludedProductIds:[99914]};
+ const expected=[99901,99902,99903,99904,99906,99905];
+ assert.deepEqual(holidayItems(rows,hidden,settings).map(p=>p.productId),expected);
+ assert.deepEqual(holidayPriority(rows,hidden,settings),expected.map(String));
+ assert.deepEqual(holidayPriority(rows,hidden,{mode:"off"}),[]);
+ assert.deepEqual(holidayPriority(rows,hidden,settings,new Date(),"off"),[]);
  const season=readFileSync(new URL("../assets/seasonal/season.js",import.meta.url),"utf8");
  new vm.Script(season);
- const a=season.indexOf("const holidayIds="),b=season.indexOf("async function mountHolidayCollection(");
- assert.ok(a>=0&&b>a);
- const select=vm.runInNewContext(season.slice(a,b)+"\nholidayItems");
- const base={name:"Праздничный",isActive:true,isArchived:false,images:["https://example.invalid/photo.jpg"]};
- const rows=[{...base,productId:78128976},{...base,productId:78126431},{...base,productId:78130362,isActive:false},{...base,productId:78126530,isArchived:true},{...base,productId:78030466},{...base,productId:123}];
- assert.deepEqual(Array.from(select(rows,new Set(["78126431"])),x=>x.productId),[78030466,78128976]);
+ assert.match(season,/holidayItems\(data.products,hidden,config\)/);
  assert.match(season,/home\.prepend\(section\)/);
- assert.match(season,/p\.reviewStatus==="price_approved"/);
- assert.match(season,/"Цена уточняется"/);
+ assert.match(script,/holidayPriority\(data.products,hidden,config,new Date\(\),preview\)/);
+ for(const generator of ["generate-vk-yml.mjs","generate-yandex-yml.mjs"]){
+  const src=readFileSync(new URL(generator,import.meta.url),"utf8");
+  assert.match(src,/holidayPriority\(catalog.products,hidden,settings\)/);
+ }
+});
+test("holiday policy respects dates and time in Ulyanovsk",()=>{
+ const config={mode:"auto",from:"2026-12-05",through:"2027-01-14"};
+ assert.equal(holidayEnabled(config,new Date("2026-12-04T20:00:00Z")),true);
+ assert.equal(holidayEnabled(config,new Date("2026-12-04T19:59:59Z")),false);
+ assert.equal(holidayEnabled(config,new Date("2027-01-14T20:00:00Z")),false);
+ assert.equal(holidayEnabled({mode:"off"},new Date(),"newyear"),true);
 });
 
 test("delivery requires recipient phone, pickup does not, and both validate supplied numbers",()=>{
