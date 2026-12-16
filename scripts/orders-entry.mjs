@@ -1,6 +1,7 @@
 import {createRequire} from "node:module";
 import {createHash} from "node:crypto";
 import {homeResponse, useLegacyOverview} from "./cloud-cabinet-ui.mjs";
+import {catalogMarketingResponse} from "./catalog-marketing-page.mjs";
 import {founderSetup, founderSetupPath} from "./cloud-founder-setup.mjs";
 import {staffPage} from "./cloud-staff-page.mjs";
 import {createFinancePage} from "./finance-page.mjs";
@@ -165,6 +166,10 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
   if (method === "GET" && path === "/cabinet") {
     const session = hashToken(tokenOf(event));
     const actor = session && await staff.session(session);
+    const query = typeof event.rawQueryString === "string" && event.rawQueryString.length <= 2048 ? event.rawQueryString : "";
+    if (actor && new URLSearchParams(query).get("view") === "marketing") {
+      return catalogMarketingResponse({actor,query,loadCatalog});
+    }
     const links = cabinetLinks(actor);
     // Both owners use the mobile home; preserve the original primary-owner
     // overview and its existing query-driven marketing controls.
