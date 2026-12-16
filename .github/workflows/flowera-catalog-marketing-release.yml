@@ -1,0 +1,51 @@
+name: Flowera — catalog marketing cabinet release
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/release-catalog-marketing.py'
+      - '.github/workflows/flowera-catalog-marketing-release.yml'
+      - 'deploy/catalog-marketing-release.json'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/catalog-marketing-release.json'
+permissions:
+  contents: read
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          python3 -m py_compile scripts/release-catalog-marketing.py
+          PYTHONPATH=scripts python3 -c "from runpy import run_path; run_path('scripts/release-catalog-marketing.py')['verified_source']()"
+          node --test scripts/catalog-marketing.test.mjs scripts/cloud-cabinet-ui.test.mjs
+          python3 scripts/build-catalog-marketing-cloud-candidate.py
+  cloud:
+    needs: offline
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python3 scripts/release-catalog-marketing.py
