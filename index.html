@@ -1124,6 +1124,15 @@ button{appearance:none;-webkit-appearance:none}
 }
 </style>
 <script defer src="assets/seasonal/season.js?v=9"></script>
+<script defer src="assets/catalog-analytics.js?v=1"></script>
+<style>
+#catalog-analytics-consent[hidden],#catalog-analytics-settings[hidden]{display:none!important}
+#catalog-analytics-consent{max-width:560px;margin:12px auto;padding:12px 16px;color:#253326;background:#EFE8D8;border:1px solid #D8D0C1;border-radius:14px;font-size:13px;text-align:left;width:calc(100% - 32px)}
+#catalog-analytics-consent p{margin:0 0 8px}#catalog-analytics-consent .analytics-choices{display:flex;flex-wrap:wrap;gap:8px}
+#catalog-analytics-consent button{padding:9px 14px;min-height:44px;border-radius:10px;font-weight:650;color:#253326;background:#FFFCF6;border:1px solid #D8D0C1}
+#catalog-analytics-consent button[data-analytics-accept]{background:#42694d;color:white}
+#catalog-analytics-settings{background:none;color:inherit;text-decoration:underline;font-size:13px;padding:8px 0}
+</style>
 <style id="flowera-hint-polish">
 #productdetail .detail-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
 #productdetail .detail-share-actions button{min-width:0;min-height:44px!important;justify-content:center;gap:7px;padding:8px!important;font-size:13px!important;line-height:1.25!important;border-radius:14px!important;box-shadow:none!important}
@@ -1248,6 +1257,10 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
   <p>Цветы по поводу. Цветы без повода.<br>Мы за оба варианта.</p>
  </div>
 </header>
+<aside id="catalog-analytics-consent" hidden aria-label="Аналитика каталога">
+ <p>Разрешить Яндекс Метрике учитывать посещения и интерес к букетам? Выбор можно изменить в профиле. <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener noreferrer">О конфиденциальности</a>.</p>
+ <div class="analytics-choices"><button type="button" data-analytics-accept>Разрешить</button><button type="button" data-analytics-decline>Не сейчас</button></div>
+</aside>
 <section class="home-shortcuts" id="home-shortcuts">
  <div class="shortcut-grid" id="shortcut-grid">
   <button class="shortcut" type="button" onclick="setCategoryAndGo('Авторские букеты')"><span class="shortcut-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 9c-5-7 5-7 0 0 8-4 9 5 2 4 6 6-3 10-4 2-4 7-11 0-4-3-7-3-1-10 4-5Z"/><circle cx="12" cy="12" r="2"/></svg></span><span class="shortcut-caption"><strong>Авторские букеты</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 6 6 6-6 6"/></svg></span></button>
@@ -1435,6 +1448,7 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
  </div>
  <div class="profile-contact"><strong>Flowera · Ульяновск</strong><a href="tel:+79050351489"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-4-2-5-3-7-7l2-2-2-5Z"/></svg><span>+7 (905) 035-14-89</span></a><small>Доставка 24/7 по городу и области</small></div>
  <p class="profile-footnote">Пока без регистрации. Избранное и черновик заявки сохраняются на этом устройстве.</p>
+ <button id="catalog-analytics-settings" type="button" hidden>Аналитика посещений</button>
  <p class="flowera-ui-build">Версия интерфейса 10.12.14</p>
 </section>
  <section class="panel hidden" id="productdetail"><div id="detailcontent"></div></section>
@@ -1543,6 +1557,7 @@ function renderDetailRelated(p){
 
 function openProduct(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ window.FloweraCatalogAnalytics?.product(p.id,p.name);
  closeSharePanel();
  const activeNav=document.querySelector(".bottom-nav button.nav-active")?.dataset.screen;
  if(document.getElementById("productdetail").classList.contains("hidden"))detailReturnScreen=!document.getElementById("bouquetpicker").classList.contains("hidden")?"bouquetpicker":["home-shortcuts","catalog","favorites","cart"].includes(activeNav)?activeNav:"catalog";
