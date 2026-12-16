@@ -1123,7 +1123,7 @@ button{appearance:none;-webkit-appearance:none}
  }
 }
 </style>
-<script defer src="assets/seasonal/season.js?v=8"></script>
+<script defer src="assets/seasonal/season.js?v=9"></script>
 <style id="flowera-hint-polish">
 #productdetail .detail-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
 #productdetail .detail-share-actions button{min-width:0;min-height:44px!important;justify-content:center;gap:7px;padding:8px!important;font-size:13px!important;line-height:1.25!important;border-radius:14px!important;box-shadow:none!important}
@@ -2222,22 +2222,18 @@ async function loadCatalog(){
    next.push({id,name:p.name,price:Number(p.floweraPrice),composition:description,category:p.floweraCategory,description,images,image:images[0]});
   }
   if(data.products.length>0&&!next.length)throw new Error("no valid active offers");
-  // Keep seasonal products first while the configured holiday collection is active.
-  let holidayActive=false;
+  // Holiday selection uses the same policy as the home shelf and exports.
+  let seasonalIds=[];
   try{
+   const {holidayPriority}=await import("./assets/seasonal/holiday-policy.mjs?v=1");
    const preview=new URLSearchParams(location.search).get("season");
-   if(preview==="newyear")holidayActive=true;
-   else if(preview!=="off"){
-    const res=await fetch("./assets/seasonal/settings.json",{cache:"no-store"});
-    if(res.ok){
-     const config=await res.json();
-     const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Ulyanovsk",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
-     const today=parts.year+"-"+parts.month+"-"+parts.day;
-     holidayActive=config.mode==="newyear"||(config.mode==="auto"&&today>=config.from&&today<=config.through);
-    }
+   let config=null;
+   if(preview!=="off"){
+    try{const res=await fetch("./assets/seasonal/settings.json",{cache:"no-store"});if(res.ok)config=await res.json();}catch{}
    }
+   seasonalIds=holidayPriority(data.products,hidden,config,new Date(),preview);
   }catch{/* The regular catalog still works if seasonal settings are unavailable. */}
-  const priority=holidayActive?["78126530","78126431","78030466","78128976","78130362","78054940"]:["78054940"];
+  const priority=[...seasonalIds,"78054940"]; // Existing nonseasonal featured bouquet.
   const rank=id=>{const i=priority.indexOf(id);return i<0?priority.length:i;};
   next.sort((a,b)=>rank(a.id)-rank(b.id));
   products=next;catalogState="ready";
