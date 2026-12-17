@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-17 12:56">
+<yml_catalog date="2026-12-17 22:00">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -42,16 +42,6 @@
         <description>рождественский венок из живого нобилиса</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188540</url>
       </offer>
-      <offer id="78188472">
-        <name>Снежинка</name>
-        <vendor>Flowera</vendor>
-        <price>1550</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797102765_45841224.jpg</picture>
-        <description>композиция в шляпной коробке с нобилисом</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188472</url>
-      </offer>
       <offer id="78126530">
         <name>Снежный нобилис</name>
         <vendor>Flowera</vendor>
@@ -69,15 +59,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78197976</url>
-      </offer>
-      <offer id="78239957">
-        <name>Орхидея в новый год</name>
-        <vendor>Flowera</vendor>
-        <price>3700</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78239957</url>
       </offer>
       <offer id="78126431">
         <name>Романтичный нг</name>
