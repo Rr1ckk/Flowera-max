@@ -1,7 +1,7 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-17T05:46:01.000Z",
+  "syncedAt": "2026-12-17T12:56:08.175Z",
   "total": 276,
   "products": [
     {
@@ -1215,7 +1215,7 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
-      "flowwowPrice": "7500.00",
+      "flowwowPrice": "6370.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
@@ -5848,8 +5848,8 @@
       "isArchived": false,
       "available": 3,
       "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 454,
       "flowwowPrice": "3750.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",

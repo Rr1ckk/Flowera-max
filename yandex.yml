@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-17 05:46">
+<yml_catalog date="2026-12-17 12:56">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -91,7 +91,7 @@
       <offer id="78229654">
         <name>Зимний ранункулюс</name>
         <vendor>Flowera</vendor>
-        <price>5350</price>
+        <price>4550</price>
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797352443_54617420.jpg</picture>

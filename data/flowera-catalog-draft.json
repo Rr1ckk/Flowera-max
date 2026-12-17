@@ -1,6 +1,6 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-17T05:46:01.000Z",
+  "syncedAt": "2026-12-17T12:56:08.175Z",
   "total": 80,
   "hiddenProductIds": [],
   "retainedApprovals": [
@@ -557,7 +557,7 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
-      "flowwowPrice": "7500.00",
+      "flowwowPrice": "6370.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
@@ -574,7 +574,7 @@
       "flowwowUrl": "https://flowwow.com/zimniy-ranunkulyus",
       "firstPublishedAt": "2026-12-15T21:39:25.527Z",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": 5350,
+      "floweraPrice": 4550,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
@@ -2263,8 +2263,8 @@
       "isArchived": false,
       "available": 3,
       "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 454,
       "flowwowPrice": "3750.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
