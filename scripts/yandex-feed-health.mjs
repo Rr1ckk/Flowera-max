@@ -24,8 +24,24 @@ export function inspectFeed(xml, now=Date.now(), maxAgeHours=12) {
  }
  return {count:offers.length,ageHours,issues,urls:[...urls]};
 }
+// Explicit allowlist prevents probing arbitrary hosts from catalog content.
+export async function probeLinks(urls, fetcher=fetch) {
+ const results=[];
+ for(const raw of [...new Set(urls)]){
+  let url;
+  try {url=new URL(raw);if(url.protocol!=="https:"||url.username||url.password||url.port||!["rr1ckk.github.io","content2.flowwow-images.com"].includes(url.hostname))throw Error();}
+  catch {results.push({url:raw,state:"unverified",reason:"host not allowed"});continue;}
+  try {
+   const r=await fetcher(url,{method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(5000)});
+   const state=r.status===404||r.status===410?"missing":r.ok?"reachable":"unverified";
+   results.push({url:raw,state,status:r.status});
+  }catch{results.push({url:raw,state:"unverified",reason:"network error"});}
+ }
+ return results;
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const report=inspectFeed(await readFile(process.argv[2]||"yandex.yml","utf8"));
  console.log(JSON.stringify({count:report.count,ageHours:report.ageHours,issues:report.issues,uniqueLinks:report.urls.length}));
+ if(process.argv.includes("--probe")){const results=await probeLinks(report.urls);console.log(JSON.stringify({reachable:results.filter(r=>r.state==="reachable").length,missing:results.filter(r=>r.state==="missing"),unverified:results.filter(r=>r.state==="unverified")}));}
  if(report.issues.length)process.exitCode=1;
 }
