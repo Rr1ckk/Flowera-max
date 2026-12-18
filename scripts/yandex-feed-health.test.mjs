@@ -1,10 +1,71 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {inspectFeed,probeLinks} from "./yandex-feed-health.mjs";
-const now=Date.parse("2026-12-18T12:00:00Z");
-const offer='<offer id="1"><picture>https://example.invalid/a.jpg</picture><url>https://rr1ckk.github.io/Flowera-max/?bouquet=1&amp;utm_source=yandex_business</url></offer>';
-const feed=(body=offer,date="2026-12-18 10:00")=>'<yml_catalog date="'+date+'">'+body+'</yml_catalog>';
-test("fresh feed counts products and links",()=>{const r=inspectFeed(feed(),now);assert.equal(r.count,1);assert.equal(r.ageHours,2);assert.deepEqual(r.issues,[]);assert.equal(r.urls.length,2)});
-test("stale, duplicate, empty and invalid links are detected",()=>{for(const xml of [feed(offer,"2026-12-17 10:00"),feed(offer+offer),feed(""),feed(offer.replace("bouquet=1","bouquet=2")),feed(offer.replace("https://example","http://example"))])assert.ok(inspectFeed(xml,now).issues.length)});
+import {inspectFeed, probeLinks, summarize} from "./yandex-feed-health.mjs";
 
-test("network probe distinguishes missing, transient and disallowed hosts",async()=>{const urls=["https://content2.flowwow-images.com/a","https://content2.flowwow-images.com/b","https://content2.flowwow-images.com/c","https://localhost/a"];let n=0;const r=await probeLinks(urls,async(_url,opts)=>{assert.equal(opts.method,"HEAD");assert.equal(opts.redirect,"manual");const status=[200,404,503][n++];return {status,ok:status===200}});assert.deepEqual(r.map(x=>x.state),["reachable","missing","unverified","unverified"]);assert.equal(n,3)});
+const now=Date.parse("2026-12-18T12:00:00Z");
+const photo="https://content2.flowwow-images.com/data/flowers/1000x1000/66/123_456.jpg";
+const base="https://rr1ckk.github.io/Flowera-max/?bouquet=1";
+const tags="&amp;utm_source=yandex_business&amp;utm_medium=product_feed&amp;utm_campaign=flowera_local";
+const offer='<offer id="1"><picture>'+photo+'</picture><url>'+base+tags+'</url></offer>';
+const feed=(body=offer,date="2026-12-18 10:00")=>'<yml_catalog date="'+date+'"><shop><offers>'+body+'</offers></shop></yml_catalog>';
+const inspect=body=>inspectFeed(feed(body),now);
+
+test("candidate has exact escaped product attribution and a matching offer",()=>{
+  const r=inspect(offer);
+  assert.equal(r.count,1);
+  assert.equal(r.ageHours,2);
+  assert.deepEqual(r.issues,[]);
+  assert.deepEqual(r.urls,[photo,base+tags.replaceAll("&amp;","&")]);
+  assert.equal(summarize(r).state,"offline");
+  for(const bad of [offer.replace("product_feed","organic"),offer.replace("flowera_local","wrong"),
+    offer.replace(tags,tags+"&amp;bouquet=2"),offer.replace("bouquet=1","bouquet=2"),
+    offer.replace("&amp;","&"),offer.replace("https://content","http://content"),
+    offer.replace("</url>","</url><url>other</url>")]) assert.ok(inspect(bad).issues.length);
+});
+
+test("old feed links can be probed before release but strict mode and mixed feeds fail",()=>{
+  const old=offer.replace(tags,"");
+  assert.ok(inspect(old).issues.length);
+  const legacy=inspectFeed(feed(old),now,12,true);
+  assert.deepEqual(legacy.issues,[]);
+  assert.equal(legacy.legacy,1);
+  assert.deepEqual(legacy.urls,[photo,base]);
+  const mixed=old+offer.replace('id="1"','id="2"').replace("bouquet=1","bouquet=2");
+  assert.ok(inspectFeed(feed(mixed),now,12,true).issues.length);
+});
+
+test("invalid dates, truncation, duplicate IDs and empty offers are errors",()=>{
+  for(const xml of [feed(offer,"2026-12-17 10:00"),feed(offer,"2026-12-18 13:00"),
+    feed(offer,"2026-02-30 10:00"),feed(offer+offer),feed(""),feed().slice(0,-8),
+    feed(offer+'<offer id="2">')]) assert.equal(summarize(inspectFeed(xml,now)).state,"error");
+});
+
+test("bounded GET probes, no redirects or untrusted URLs, no raw URLs in summary",async()=>{
+  const seen=[];
+  const urls=[photo,base,photo,"https://localhost/a",base+"&secret=private",
+    "https://rr1ckk.github.io/other",photo+"?secret=private","https://user@content2.flowwow-images.com/a"];
+  const results=await probeLinks(urls,async(url,options)=>{
+    seen.push([url,options.method,options.redirect,options.credentials,options.headers.Range]);
+    return new Response(null,{status:206,headers:{"Content-Type":url===photo?"image/jpeg":"text/html; charset=utf-8"}});
+  });
+  assert.deepEqual(seen,[photo,base].map(url=>[url,"GET","manual","omit","bytes=0-1023"]));
+  assert.deepEqual(results.map(r=>r.state),["reachable","reachable",...Array(5).fill("unverified")]);
+  const summary=summarize(inspect(offer),results);
+  assert.equal(summary.state,"unverified");
+  assert.doesNotMatch(JSON.stringify(summary),/private|https:/);
+  assert.equal(summarize(inspect(offer),results.slice(0,2)).state,"ok");
+});
+
+test("only confirmed missing links fail the check, transient errors or HTML instead of photos are unknown",async()=>{
+  for(const status of [404,410,200,301,403,429,503,0]){
+    const results=await probeLinks([photo],async()=>{
+      if(!status) throw Error("offline");
+      return new Response(null,{status,headers:{"Content-Type":"text/html"}});
+    });
+    const missing=[404,410].includes(status);
+    const summary=summarize(inspect(offer),results);
+    assert.equal(summary.photos.missing,Number(missing));
+    assert.equal(summary.photos.unverified,Number(!missing));
+    assert.equal(summary.state,missing?"error":"unverified");
+  }
+});

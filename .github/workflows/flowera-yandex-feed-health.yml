@@ -28,9 +28,19 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           node scripts/generate-yandex-yml.mjs
+          python3 -c 'from xml.etree import ElementTree as ET; ET.parse("yandex.yml")'
           node scripts/yandex-feed-health.mjs yandex.yml
-      - name: Inspect public feed without writing repository
-        if: github.event_name != 'pull_request'
+      - name: Inspect public feed and links (read-only)
+        if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/yandex-feed-attribution')
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: |
-          curl --fail --silent --show-error --max-time 30 --max-filesize 5000000 https://rr1ckk.github.io/Flowera-max/yandex.yml -o "$RUNNER_TEMP/yandex.yml"
-          node scripts/yandex-feed-health.mjs "$RUNNER_TEMP/yandex.yml" --probe
+          file="$RUNNER_TEMP/yandex.yml"
+          if ! curl --fail --silent --show-error --max-time 30 --max-filesize 5000000 https://rr1ckk.github.io/Flowera-max/yandex.yml -o "$file"; then
+            echo 'FLOWERA_FEED_HEALTH {"state":"unverified","reason":"public feed fetch failed"}'
+            echo "::warning::Public feed could not be retrieved"
+            exit 0
+          fi
+          python3 -c 'from xml.etree import ElementTree as ET; import sys; ET.parse(sys.argv[1])' "$file"
+          options=(--probe)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then options+=(--allow-legacy); fi
+          node scripts/yandex-feed-health.mjs "$file" "${options[@]}"
