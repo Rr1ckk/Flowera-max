@@ -16,16 +16,16 @@ const normalize = value => String(value ?? "").trim().toLowerCase();
 export function trafficLabel(row) {
   const [traffic, engine, utmSource, utmMedium] = row?.dimensions ?? [];
   const category = normalize(traffic?.id), name = normalize(traffic?.name);
-  const source = normalize(utmSource?.name), medium = normalize(utmMedium?.name);
+  const source = normalize(utmSource?.name || utmSource?.id), medium = normalize(utmMedium?.name || utmMedium?.id);
   const provider = normalize(engine?.name), engineId = normalize(engine?.id);
-  const directAd = /^(yandex_direct|яндекс директ)$/;
+  const directAd = /^(yandex[ ._-]direct|яндекс[ ._-]директ)$/;
   const vkAd = /^(vk_ads|vkads)$/;
   const paid = category === "ad" || name === "переходы по рекламе" ||
-    /^(cpc|ppc|cpm|paid|paid_social|paid_search)$/.test(medium) ||
-    directAd.test(provider) || vkAd.test(provider);
+    /^(cpc|ppc|cpm|cpa|paid|paid[_-](social|search|display))$/.test(medium) ||
+    [provider,engineId].some(value=>directAd.test(value) || vkAd.test(value));
   const maps = /^(yandex_maps|yandex maps|яндекс карты)$/;
   if (maps.test(source)) return paid ? "Яндекс Карты — реклама" :
-    medium === "organic" ? "Яндекс Карты — бесплатно" : "Яндекс Карты — не определено";
+    medium === "organic" ? "Яндекс Карты — органика по метке" : "Яндекс Карты — не определено";
   if (source === "yandex_business") return paid ? "Яндекс Бизнес — реклама" :
     medium === "product_feed" ? "Яндекс Бизнес — товары" : "Яндекс Бизнес — не определено";
 
@@ -103,7 +103,11 @@ export function createCatalogMarketingReader({token,loadCatalog,fetcher=fetch,cl
       return {values,sampled:d.sampled===true};
     });
     const results=await Promise.allSettled([summary,sources,products,contacts]);
-    const [totals,traffic,bouquets,goals]=results.map(r=>r.status==="fulfilled"?r.value:null);
+    const [totals,sourceReport,bouquets,goals]=results.map(r=>r.status==="fulfilled"?r.value:null);
+    // Separate API requests may return inconsistent or incomplete results.
+    // Only show an empty state when visits are confirmed to be zero.
+    const traffic=sourceReport?.rows.length || (totals?.visits===0 && !sourceReport?.partial)
+      ? sourceReport : null;
     return {period,totals,traffic,bouquets,goals,updatedAt:clock().toISOString()};
   }
   return function readCatalog(days) {

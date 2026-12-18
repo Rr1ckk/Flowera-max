@@ -29,12 +29,13 @@ export async function catalogMarketingResponse({actor,query,loadCatalog,read}) {
   const content='<p><a href="/cabinet">← В кабинет</a></p><h1>Маркетинг</h1><p>'+links+'</p><p class="fl-subtitle">'+formatDate(period.from)+(period.from===period.to?"":" — "+formatDate(period.to))+' · Ульяновск</p>'+
     '<section><h2>Посещения каталога</h2><dl><dt>Посетители</dt><dd>'+number(totals?.users)+'</dd><dt>Визиты</dt><dd>'+number(totals?.visits)+'</dd><dt>Просмотры страниц</dt><dd>'+number(totals?.views)+'</dd></dl>'+
     (!totals?'<p>Метрика пока недоступна: проверьте доступ к счётчику.</p>':'')+'<p class="fl-subtitle">Только браузерная версия и посетители, согласившиеся на аналитику. Сегодняшние данные могут поступать с задержкой.</p></section>'+
-    '<section><h2>Источники переходов</h2>'+list(data?.traffic??null,"Переходов пока нет.")+(data?.traffic?.partial?'<p>Показана часть источников.</p>':'')+'</section>'+
+    '<section><h2>Источники переходов</h2>'+list(data?.traffic??null,"Переходов пока нет.")+(data?.traffic?.partial?'<p>Показана часть источников.</p>':'')+
+    '<p class="fl-subtitle">Метка Карт указывает на ссылку профиля. Товары из фида учитываются отдельно. По одной метке нельзя установить точное место показа.</p></section>'+
     '<section><h2>Популярные букеты</h2>'+list(data?.bouquets??null,"Просмотры карточек пока не зарегистрированы.")+'<p class="fl-subtitle">Количество событий просмотра, не покупки.</p></section>'+
     '<section><h2>Обращения</h2><dl><dt>Нажатия «Позвонить»</dt><dd>'+number(data?.goals?.values?.call)+'</dd><dt>Переходы в MAX</dt><dd>'+number(data?.goals?.values?.max)+'</dd></dl>'+
     (data?.goals?.values?.call==null||data?.goals?.values?.max==null?'<p>Цели ещё не доступны. Их нужно настроить в Метрике.</p>':'')+'<p class="fl-subtitle">Нажатия не равны отправленным сообщениям, звонкам и продажам.</p></section>'+
     ([data?.totals,data?.traffic,data?.bouquets,data?.goals].some(r=>r?.sampled)?'<p>Часть отчётов построена с выборкой.</p>':'')+
     (actor.id==="owner"?'<p><a href="/cabinet?view=overview#marketing">Статистика Яндекс Бизнеса</a></p>':'')+
-    '<p><a href="https://metrika.yandex.ru/dashboard?id=115131815" target="_blank" rel="noopener noreferrer">Открыть Яндекс Метрику</a></p>';
+    '<p><a href="https://metrika.yandex.ru/dashboard?id=115131815" target="_blank" rel="noopener noreferrer">Открыть Метрику каталога</a></p><p class="fl-subtitle">Один человек может перейти из профиля в каталог. Складывать показатели двух счётчиков нельзя.</p>';
   return response(cabinetDocument("Маркетинг",content,{role:actor.role,current:"/cabinet?view=marketing"}));
 }
