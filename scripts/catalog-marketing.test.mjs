@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createCatalogMarketingReader,catalogMarketingPeriod} from "./catalog-marketing-reader.mjs";
+import {createCatalogMarketingReader,catalogMarketingPeriod,trafficLabel} from "./catalog-marketing-reader.mjs";
 import {catalogMarketingResponse} from "./catalog-marketing-page.mjs";
 
 const now=()=>new Date("2026-12-15T21:30:00Z");
@@ -73,4 +73,8 @@ test("invalid periods rejected before read and unavailable values clearly marked
   const denied=await catalogMarketingResponse({actor:owner,query:"days=1",read:fixture({unavailable:true}).read});
   assert.match(denied.body,/Метрика пока недоступна/);
   assert.match(denied.body,/Посетители<\/dt><dd>—/);
+});
+
+test("Maps attribution distinguishes organic, paid and unknown traffic",()=>{
+ for(const [category,source,medium,expected] of [["referral","yandex_maps","organic","Яндекс Карты — бесплатно"],["ad","yandex_maps","organic","Яндекс Карты — реклама"],["referral","yandex_maps","cpc","Яндекс Карты — реклама"],["referral","yandex_maps","","Яндекс Карты — не определено"],["referral","yandex_business","product_feed","Яндекс Бизнес — товары"],["organic","yandex","","Яндекс Поиск"],["ad","vk","cpc","ВКонтакте — реклама"]]) assert.equal(trafficLabel(row([{id:category,name:category},"",source,medium],1)),expected);
 });
