@@ -5,18 +5,20 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../assets/catalog-analytics.js", import.meta.url), "utf8");
 const root = "https://rr1ckk.github.io/Flowera-max/";
-function setup({url=root, mode=null, max=false, failStorage=false}={}) {
+function setup({url=root, mode=null, max=false, failStorage=false, opened=null}={}) {
   const handlers = {}, scripts = [], stored = new Map(), reloads = [];
   if(mode) stored.set("flowera_catalog_analytics_consent_v1",mode);
   const el = key => ({hidden:true, textContent:"", addEventListener:(type,fn)=>handlers[key+":"+type]=fn});
   const banner = el("banner"), settings = el("settings");
   banner.querySelector = s => el(s);
   const window = max ? {WebApp:{initData:"synthetic-private-launch"}} : {};
-  const document = {getElementById:id=>id.endsWith("settings")?settings:banner,
+  const detail = {classList:{contains:cls=>cls==="hidden" && opened?.hidden===true}};
+  const document = {getElementById:id=>id==="productdetail"?detail:id.endsWith("settings")?settings:banner,
     referrer:"https://vk.com/private?token=synthetic", createElement:()=>({}),
     head:{append:script=>scripts.push(script)}, addEventListener:(type,fn)=>handlers[type]=fn};
   const localStorage = {getItem:k=>{if(failStorage)throw Error();return stored.get(k)},setItem:(k,v)=>{if(failStorage)throw Error();stored.set(k,v)}};
-  vm.runInNewContext(source,{URL,window,document,localStorage,location:{href:url,reload:()=>reloads.push(true)}});
+  const storefront = opened ? {detailProductId:opened.id,products:opened.products} : {};
+  vm.runInNewContext(source,{...storefront,URL,window,document,localStorage,location:{href:url,reload:()=>reloads.push(true)}});
   return {banner,settings,scripts,stored,reloads,window,
     clicks:()=>Array.from(window.ym?.a||[],a=>Array.from(a)),
     accept:()=>handlers["[data-analytics-accept]:click"]?.(),
@@ -63,4 +65,32 @@ test("only explicit public contact clicks are goals, not private results or unre
 });
 test("unavailable localStorage still defaults to no tracking and permits explicit consent",()=>{
   const a=setup({failStorage:true});assert.equal(a.scripts.length,0);a.accept();assert.equal(a.scripts.length,1);
+});
+
+const feedLink=root+"?bouquet=123&utm_source=yandex_business&utm_medium=product_feed&utm_campaign=flowera_local";
+const opened={id:"123",products:[{id:"123",name:"Живая ёлочка",privateField:"ignore-me"}]};
+const views=a=>a.clicks().filter(c=>c[1]==="params").map(c=>c[2].bouquet_view);
+test("fast and late catalog analytics each count a real deep link exactly once",()=>{
+  for(const url of [feedLink,root+"?bouquet=123"]){
+    const late=setup({url,mode:"yes",opened});
+    const early=setup({url,mode:"yes"});
+    early.window.FloweraCatalogAnalytics.product("123","Живая ёлочка");
+    for(const a of [early,late]){
+      assert.deepEqual(views(a),["Живая ёлочка"]);
+      assert.equal(a.clicks()[0][2].url,url);
+      assert.doesNotMatch(JSON.stringify(a.clicks()),/ignore-me/);
+    }
+  }
+});
+test("late analytics waits for consent and ignores hidden, absent, unrelated and MAX products",()=>{
+  const pending=setup({url:feedLink,opened});
+  assert.deepEqual(pending.clicks(),[]);
+  pending.accept();pending.accept();
+  assert.deepEqual(views(pending),["Живая ёлочка"]);
+  for(const input of [{mode:"no"},{max:true},{opened:{...opened,hidden:true}},
+    {opened:{...opened,products:[]}},{opened:{...opened,id:"321"}},
+    {url:root},{url:feedLink+"&initData=private"}]){
+    const a=setup({url:feedLink,opened,mode:"yes",...input});
+    assert.deepEqual(views(a),[]);
+  }
 });
