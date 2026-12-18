@@ -66,6 +66,7 @@ on:
       - 'scripts/season-settings-core.mjs'
       - 'scripts/edit-flowera-season.mjs'
       - 'scripts/generate-yandex-yml.mjs'
+      - 'scripts/yandex-feed-health*.mjs'
       - 'scripts/generate-vk-yml.mjs'
       - 'scripts/edit-flowera-product.mjs'
       - 'scripts/edit-flowera-batch.mjs'
@@ -94,3 +95,6 @@ jobs:
         run: node --test scripts/flowwow-workflow-guard.test.mjs
       - name: Test editor without real catalog changes
         run: node --test scripts/cloud-cabinet-ui.test.mjs scripts/made-to-order.test.mjs scripts/order-readiness-core.test.mjs scripts/storefront-picker.test.mjs scripts/marketing-reader.test.mjs scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs scripts/cabinet-web.test.mjs scripts/cabinet-runtime.test.mjs scripts/max-order-inbox.test.mjs scripts/max-order-runtime.test.mjs scripts/ydb-staff.test.mjs scripts/finance-core.test.mjs scripts/ydb-finance.test.mjs scripts/finance-page.test.mjs
+
+      - name: Test Yandex feed diagnostics
+        run: node --test scripts/yandex-feed-health.test.mjs
