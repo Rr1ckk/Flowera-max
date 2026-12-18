@@ -69,3 +69,19 @@ test("only confirmed missing links fail the check, transient errors or HTML inst
     assert.equal(summary.state,missing?"error":"unverified");
   }
 });
+
+test("working links do not conceal an older feed or a same-count assortment change",()=>{
+  const current=inspect(offer);
+  const other=offer.replace('id="1"','id="2"').replace("bouquet=1","bouquet=2");
+  const results=current.urls.map(url=>({url,state:"reachable"}));
+  assert.equal(summarize(current,results,current).state,"ok");
+  const lag=summarize(current,results,inspect(offer+other));
+  assert.equal(lag.state,"different");
+  assert.deepEqual(lag.comparison.missingIds,["2"]);
+  assert.equal(lag.comparison.extraCount,0);
+  const changed=summarize(current,results,inspect(other));
+  assert.equal(changed.state,"different");
+  assert.deepEqual(changed.comparison.extraIds,["1"]);
+  assert.deepEqual(changed.comparison.missingIds,["2"]);
+  assert.equal(summarize(current,results,inspect(offer.replace("123_456","123_457"))).state,"different");
+});
