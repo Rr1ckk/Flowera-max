@@ -65,7 +65,7 @@ const offers = (Array.isArray(catalog.products) ? catalog.products : [])
       `        <categoryId>${categoryIds.get(p.floweraCategory)}</categoryId>`,
       `        <picture>${escapeXml(picture)}</picture>`,
       description ? `        <description>${escapeXml(description)}</description>` : "",
-      /^\d{1,20}$/.test(String(p.productId)) ? `        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=${escapeXml(p.productId)}</url>` : "",
+      /^\d{1,20}$/.test(String(p.productId)) ? `        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=${escapeXml(p.productId)}&amp;utm_source=yandex_business&amp;utm_medium=product_feed&amp;utm_campaign=flowera_local</url>` : "",
       "      </offer>"
     ].filter(Boolean).join("\n");
   });
@@ -73,6 +73,9 @@ const offers = (Array.isArray(catalog.products) ? catalog.products : [])
 if (offers.length === 0) {
   throw new Error("No approved Flowera products with valid prices, categories, and photos; refusing to overwrite the Yandex feed.");
 }
+
+const ids = offers.map(offer => offer.match(/<offer id="([^"]+)"/)?.[1]);
+if (ids.some(id => !id) || new Set(ids).size !== ids.length) throw new Error("Invalid or duplicate Yandex offer IDs");
 
 const categories = [...categoryIds.entries()]
   .filter(([name]) => offers.some((offer) => offer.includes(`<categoryId>${categoryIds.get(name)}</categoryId>`)))
