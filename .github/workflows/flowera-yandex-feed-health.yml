@@ -1,0 +1,36 @@
+name: Flowera — диагностика фида Яндекса
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/yandex-feed-health*.mjs'
+      - 'scripts/generate-yandex-yml.mjs'
+      - '.github/workflows/flowera-yandex-feed-health.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '45 */6 * * *'
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test diagnostics
+        run: node --test scripts/yandex-feed-health.test.mjs
+      - name: Generate isolated candidate and inspect links
+        if: github.event_name == 'pull_request'
+        run: |
+          node scripts/generate-yandex-yml.mjs
+          node scripts/yandex-feed-health.mjs yandex.yml
+      - name: Inspect public feed without writing repository
+        if: github.event_name != 'pull_request'
+        run: |
+          curl --fail --silent --show-error --max-time 30 --max-filesize 5000000 https://rr1ckk.github.io/Flowera-max/yandex.yml -o "$RUNNER_TEMP/yandex.yml"
+          node scripts/yandex-feed-health.mjs "$RUNNER_TEMP/yandex.yml" --probe
