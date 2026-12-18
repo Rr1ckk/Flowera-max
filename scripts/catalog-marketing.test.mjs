@@ -7,7 +7,7 @@ const now=()=>new Date("2026-12-15T21:30:00Z");
 const token="synthetic-secret";
 const owner={id:"owner",role:"owner"}, founder={id:"founder",role:"owner"};
 const row=(dimensions,count)=>({dimensions:dimensions.map(d=>typeof d==="string"?{name:d}:d),metrics:[count]});
-function fixture({unavailable=false,missingGoals=false,partial=false}={}) {
+function fixture({trafficRows,unavailable=false,missingGoals=false,partial=false}={}) {
   const calls=[];
   const fetcher=async(url,options)=>{
     calls.push(url.href);
@@ -22,7 +22,7 @@ function fixture({unavailable=false,missingGoals=false,partial=false}={}) {
     assert.equal(url.pathname,"/stat/v1/data");assert.equal(url.searchParams.get("ids"),"115131815");
     const metrics=url.searchParams.get("metrics");
     if(metrics==="ym:s:users,ym:s:visits,ym:s:pageviews")return Response.json({totals:[10,12,15]});
-    if(metrics==="ym:s:visits")return Response.json({data:[row([{id:"social",name:"Соцсети"},"ВКонтакте","vk"],5),row([{id:"direct",name:"Прямые заходы"},"",""],3),row([{id:"other",name:"unknown"},"private raw name",""],4)],total_rows:partial?5:3});
+    if(metrics==="ym:s:visits")return Response.json({data:trafficRows??[row([{id:"social",name:"Соцсети"},"ВКонтакте","vk"],5),row([{id:"direct",name:"Прямые заходы"},"",""],3),row([{id:"other",name:"unknown"},"private raw name",""],4)],total_rows:partial?5:3});
     if(metrics==="ym:s:paramsNumber")return Response.json({data:[row(["bouquet_view","Живая ёлочка"],6),row(["bouquet_view","private arbitrary text"],100),row(["unknown","Живая ёлочка"],20)]});
     assert.equal(metrics,"ym:s:goal12reaches,ym:s:goal13reaches");return Response.json({totals:[1,0]});
   };
@@ -77,4 +77,40 @@ test("invalid periods rejected before read and unavailable values clearly marked
 
 test("Maps attribution distinguishes organic, paid and unknown traffic",()=>{
  for(const [category,source,medium,expected] of [["referral","yandex_maps","organic","Яндекс Карты — бесплатно"],["ad","yandex_maps","organic","Яндекс Карты — реклама"],["referral","yandex_maps","cpc","Яндекс Карты — реклама"],["referral","yandex_maps","","Яндекс Карты — не определено"],["referral","yandex_business","product_feed","Яндекс Бизнес — товары"],["organic","yandex","","Яндекс Поиск"],["ad","vk","cpc","ВКонтакте — реклама"]]) assert.equal(trafficLabel(row([{id:category,name:category},"",source,medium],1)),expected);
+});
+
+test("only explicit sources identify platforms and only product_feed identifies the product channel",()=>{
+  for(const [category,engine,source,medium,expected] of [
+    ["organic","yandex.ru","","","Яндекс Поиск"],
+    ["organic",{id:"organic.yandex"},"","","Яндекс Поиск"],
+    ["referral","Яндекс Карты","","organic","Яндекс Карты — не определено"],
+    ["referral","","yandex_business","","Яндекс Бизнес — не определено"],
+    ["referral","","yandex_business","organic","Яндекс Бизнес — не определено"],
+    ["ad","","yandex_business","product_feed","Яндекс Бизнес — реклама"],
+    ["referral","Яндекс Директ","yandex_maps","organic","Яндекс Карты — реклама"],
+    ["referral","","vk_ads","","ВКонтакте — реклама"],
+    ["referral","","yandex_direct","","Яндекс — реклама"],
+    ["referral","","","yandex_direct","Другие сайты"],
+    ["referral","","","vk","Другие сайты"],
+    ["referral","vk"," YANDEX_MAPS "," Organic ","Яндекс Карты — бесплатно"]
+  ]) assert.equal(trafficLabel(row([{id:category},engine,source,medium],1)),expected);
+});
+
+test("cabinet aggregates tagged visits without leaking raw dimensions or guessing free clicks",async()=>{
+  const f=fixture({trafficRows:[
+    row([{id:"referral"},"private referrer","yandex_maps","organic"],4),
+    row([{id:"direct"},"","yandex_maps","organic"],1),
+    row([{id:"ad"},"","yandex_maps","organic"],3),
+    row([{id:"referral"},"","yandex_business","product_feed"],2),
+    row([null,null,"yandex_maps",null],1),
+    row([null,null,null,null],1)
+  ]});
+  const result=await catalogMarketingResponse({actor:owner,query:"days=1",read:f.read});
+  const query=f.calls.map(url=>new URL(url).searchParams).find(q=>q.get("metrics")==="ym:s:visits");
+  assert.equal(query.get("dimensions"),"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource,ym:s:lastUTMMedium");
+  assert.equal(query.get("include_undefined"),"true");
+  for(const [label,n] of [["Яндекс Карты — бесплатно",5],["Яндекс Карты — реклама",3],
+    ["Яндекс Бизнес — товары",2],["Яндекс Карты — не определено",1],["Другие / не определено",1]])
+    assert.ok(result.body.includes("<dt>"+label+"</dt><dd>"+n+"</dd>"),label);
+  assert.doesNotMatch(result.body,/private referrer|yandex_maps|product_feed|synthetic-secret/);
 });

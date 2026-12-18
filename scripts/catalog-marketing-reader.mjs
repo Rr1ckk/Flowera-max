@@ -12,23 +12,40 @@ export function catalogMarketingPeriod(days, now = new Date()) {
   }
   return marketingPeriods(days,now).current;
 }
-const names = row => row?.dimensions?.map(d => String(d?.name ?? "").toLowerCase().trim()) ?? [];
+const normalize = value => String(value ?? "").trim().toLowerCase();
 export function trafficLabel(row) {
-  const values = names(row), category = String(row?.dimensions?.[0]?.id ?? "").toLowerCase();
-  const source = values[2] ?? "", medium = values[3] ?? "";
-  const paid = category === "ad" || /^(cpc|ppc|cpm|paid|paid_social)$/.test(medium);
-  if (/^(yandex_maps|yandex maps|яндекс карты)$/.test(source)) return paid ? "Яндекс Карты — реклама" : medium === "organic" ? "Яндекс Карты — бесплатно" : "Яндекс Карты — не определено";
-  if (source === "yandex_business") return paid ? "Яндекс Бизнес — реклама" : "Яндекс Бизнес — товары";
-  if (values.some(s=>/^(yandex_direct|яндекс директ)$/.test(s))) return "Яндекс — реклама";
-  if (values.some(s=>/^(yandex|yandex\\.ru|яндекс)$/.test(s))) { if (paid) return "Яндекс — реклама"; if (category === "organic") return "Яндекс Поиск"; }
-  if (values.some(s=>/^(vk|vk\.com|vk\.ru|vkontakte|вконтакте|вк|vk_ads|vkads)$/.test(s))) return paid ? "ВКонтакте — реклама" : medium === "organic" ? "ВКонтакте — бесплатно" : "ВКонтакте";
-  if (values.some(s=>/^(max|max\.ru|макс)$/.test(s))) return "MAX";
-  if (values.some(s=>/^(yandex|yandex\.ru|яндекс|яндекс директ|yandex_direct|yandex maps|яндекс карты)$/.test(s))) return "Яндекс";
-  if (category==="direct" || values.includes("прямые заходы")) return "Прямые заходы";
-  if (category==="organic" || values.includes("переходы из поисковых систем")) return "Поиск";
-  if (category==="ad" || values.includes("переходы по рекламе")) return "Реклама (прочая)";
-  if (category==="social" || values.includes("переходы из социальных сетей")) return "Другие соцсети";
-  if (category==="referral" || values.includes("переходы по ссылкам на сайтах")) return "Другие сайты";
+  const [traffic, engine, utmSource, utmMedium] = row?.dimensions ?? [];
+  const category = normalize(traffic?.id), name = normalize(traffic?.name);
+  const source = normalize(utmSource?.name), medium = normalize(utmMedium?.name);
+  const provider = normalize(engine?.name), engineId = normalize(engine?.id);
+  const directAd = /^(yandex_direct|яндекс директ)$/;
+  const vkAd = /^(vk_ads|vkads)$/;
+  const paid = category === "ad" || name === "переходы по рекламе" ||
+    /^(cpc|ppc|cpm|paid|paid_social|paid_search)$/.test(medium) ||
+    directAd.test(provider) || vkAd.test(provider);
+  const maps = /^(yandex_maps|yandex maps|яндекс карты)$/;
+  if (maps.test(source)) return paid ? "Яндекс Карты — реклама" :
+    medium === "organic" ? "Яндекс Карты — бесплатно" : "Яндекс Карты — не определено";
+  if (source === "yandex_business") return paid ? "Яндекс Бизнес — реклама" :
+    medium === "product_feed" ? "Яндекс Бизнес — товары" : "Яндекс Бизнес — не определено";
+
+  // The medium is never evidence of a provider. Prefer explicit tags over a referrer.
+  const search = category === "organic" || name === "переходы из поисковых систем";
+  for (const value of [source, provider, engineId]) {
+    if (directAd.test(value)) return "Яндекс — реклама";
+    if (vkAd.test(value)) return "ВКонтакте — реклама";
+    if (maps.test(value)) return paid ? "Яндекс Карты — реклама" : "Яндекс Карты — не определено";
+    if (/^(yandex|yandex\.ru|яндекс|organic\.yandex)$/.test(value))
+      return paid ? "Яндекс — реклама" : search ? "Яндекс Поиск" : "Яндекс";
+    if (/^(vk|vk\.com|vk\.ru|vkontakte|вконтакте|вк|social\.vk)$/.test(value))
+      return paid ? "ВКонтакте — реклама" : medium === "organic" ? "ВКонтакте — бесплатно" : "ВКонтакте";
+    if (/^(max|max\.ru|макс)$/.test(value)) return "MAX";
+  }
+  if (paid) return "Реклама (прочая)";
+  if (category==="direct" || name==="прямые заходы") return "Прямые заходы";
+  if (search) return "Поиск";
+  if (category==="social" || name==="переходы из социальных сетей") return "Другие соцсети";
+  if (category==="referral" || name==="переходы по ссылкам на сайтах") return "Другие сайты";
   return "Другие / не определено";
 }
 const rowCount = row=>finite(row?.metrics?.[0]) ? row.metrics[0] : null;
@@ -60,7 +77,7 @@ export function createCatalogMarketingReader({token,loadCatalog,fetcher=fetch,cl
       if(!Array.isArray(d?.totals)||d.totals.length!==3||!d.totals.every(finite)) throw Error("UNAVAILABLE");
       return {users:d.totals[0],visits:d.totals[1],views:d.totals[2],sampled:d.sampled===true};
     });
-    const sources = report({metrics:"ym:s:visits",dimensions:"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource,ym:s:lastUTMMedium",sort:"-ym:s:visits",limit:100}).then(d=>{
+    const sources = report({metrics:"ym:s:visits",dimensions:"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource,ym:s:lastUTMMedium",include_undefined:true,sort:"-ym:s:visits",limit:100}).then(d=>{
       const sums=new Map(),rows=reportRows(d);
       for(const row of rows) {const label=trafficLabel(row);sums.set(label,(sums.get(label)||0)+rowCount(row));}
       return {rows:[...sums].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count),partial:Number(d.total_rows)>rows.length,sampled:d.sampled===true};
