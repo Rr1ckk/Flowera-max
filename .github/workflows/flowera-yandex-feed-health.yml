@@ -29,7 +29,7 @@ jobs:
         run: |
           node scripts/generate-yandex-yml.mjs
           python3 -c 'from xml.etree import ElementTree as ET; ET.parse("yandex.yml")'
-          node scripts/yandex-feed-health.mjs yandex.yml
+          node scripts/yandex-feed-health.mjs yandex.yml --catalog=data/flowera-catalog-draft.json
       - name: Inspect public feed and links (read-only)
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/yandex-feed-attribution')
         continue-on-error: ${{ github.event_name == 'pull_request' }}
@@ -42,6 +42,10 @@ jobs:
           fi
           python3 -c 'from xml.etree import ElementTree as ET; import sys; ET.parse(sys.argv[1])' "$file"
           git show HEAD:yandex.yml > "$RUNNER_TEMP/reference.yml"
-          options=(--probe "--reference=$RUNNER_TEMP/reference.yml")
+          catalog="$RUNNER_TEMP/storefront.json"
+          if ! curl --fail --silent --show-error --max-time 30 --max-filesize 5000000 'https://rr1ckk.github.io/Flowera-max/data/flowera-catalog-draft.json?v=20261205-2' -o "$catalog"; then
+            echo '{}' > "$catalog"
+          fi
+          options=(--probe "--reference=$RUNNER_TEMP/reference.yml" "--catalog=$catalog")
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then options+=(--allow-legacy); fi
           node scripts/yandex-feed-health.mjs "$file" "${options[@]}"

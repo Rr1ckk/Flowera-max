@@ -14,7 +14,7 @@ export function inspectFeed(xml, now=Date.now(), maxAgeHours=12, allowLegacy=fal
   const time=Date.parse(iso);
   const ageHours=(now-time)/3600000;
   const offers=[...xml.matchAll(/<offer id="([^"]+)">([\s\S]*?)<\/offer>/g)];
-  const ids=new Set(), issues=[], urls=new Set();
+  const ids=new Set(), issues=[], urls=new Set(), prices=new Map();
   let legacy=0;
   if(!Number.isFinite(ageHours) || new Date(time).toISOString().slice(0,16)!==iso.slice(0,16)
     || ageHours< -0.1 || ageHours>maxAgeHours) issues.push("Feed timestamp invalid or stale");
@@ -25,6 +25,10 @@ export function inspectFeed(xml, now=Date.now(), maxAgeHours=12, allowLegacy=fal
     if(!/^\d{1,20}$/.test(id)){issues.push("Invalid offer ID"); continue;}
     if(ids.has(id)) issues.push("Duplicate offer "+id);
     ids.add(id);
+    const amounts=[...body.matchAll(/<price>([^<]*)<\/price>/g)];
+    const price=Number(amounts[0]?.[1]);
+    if(amounts.length!==1 || !Number.isFinite(price) || price<=0) issues.push("Invalid price for "+id);
+    else prices.set(id,price);
     for(const tag of ["picture","url"]){
       const matches=[...body.matchAll(new RegExp("<"+tag+">([^<]*)</"+tag+">","g"))];
       const raw=matches[0]?.[1]??"";
@@ -40,7 +44,7 @@ export function inspectFeed(xml, now=Date.now(), maxAgeHours=12, allowLegacy=fal
     }
   }
   if(legacy && (!allowLegacy || legacy!==offers.length)) issues.push("Missing product attribution");
-  return {count:offers.length,ageHours,legacy,issues,urls:[...urls],ids:[...ids],
+  return {count:offers.length,ageHours,legacy,issues,prices,urls:[...urls],ids:[...ids],
     timestamp:stamp,sha256:createHash("sha256").update(xml).digest("hex")};
 }
 
@@ -53,6 +57,31 @@ export function compareFeeds(live, reference){
   return {referenceCount:reference.count,referenceTimestamp:reference.timestamp,
     identical:live.sha256===reference.sha256,missingCount:missing.length,
     extraCount:extra.length,missingIds:missing.slice(0,30),extraIds:extra.slice(0,30)};
+}
+
+// All ?bouquet= links return the same HTML shell. Check the catalog that
+// loadCatalog() actually uses before inferring that a product can be opened.
+export function checkStorefront(feed, catalog) {
+  if(!Array.isArray(catalog?.products) || !Array.isArray(catalog.hiddenProductIds))
+    return {state:"unverified"};
+  const hidden=new Set(catalog.hiddenProductIds.map(String));
+  const visible=new Map();
+  for(const p of catalog.products){
+    const id=String(p?.productId), price=Number(p?.floweraPrice);
+    if(!/^\d{1,20}$/.test(id) || hidden.has(id) || visible.has(id) ||
+      p.isActive!==true || p.isArchived===true || p.reviewStatus!=="price_approved" ||
+      !Number.isFinite(price) || price<=0 || typeof p.name!=="string" || !p.name.trim() ||
+      typeof p.floweraCategory!=="string" || !p.floweraCategory ||
+      !Array.isArray(p.images) || !p.images.some(u=>typeof u==="string" && u.startsWith("https://"))) continue;
+    visible.set(id,price);
+  }
+  if(!visible.size) return {state:"unverified"};
+  const unavailable=feed.ids.filter(id=>!visible.has(id));
+  const mismatched=feed.ids.filter(id=>visible.has(id) && feed.prices.has(id) && feed.prices.get(id)!==visible.get(id));
+  return {state:unavailable.length || mismatched.length ? "different" : "ok",
+    visible:visible.size,matched:feed.ids.length-unavailable.length-mismatched.length,
+    unavailableCount:unavailable.length,unavailableIds:unavailable.slice(0,30),
+    priceMismatchCount:mismatched.length,priceMismatchIds:mismatched.slice(0,30)};
 }
 
 // Only GET public assets, never execute page JS, send credentials or follow redirects.
@@ -84,14 +113,25 @@ export async function probeLinks(urls, fetcher=fetch) {
   return results;
 }
 
+function linkCounts(rows){
+  return Object.fromEntries(["reachable","missing","unverified"].map(
+    state=>[state,rows.filter(r=>r.state===state).length]));
+}
+
+// Probe new approved photos separately. Do not fetch unpublished page URLs.
+export async function checkPendingPhotos(report,reference,fetcher=fetch){
+  const current=new Set(report.urls);
+  const added=reference.urls.filter(url=>photo.test(url) && !current.has(url));
+  return linkCounts(await probeLinks(added,fetcher));
+}
+
 export function summarize(report, results=null, reference=null){
   const summary={timestamp:report.timestamp,sha256:report.sha256,count:report.count,ageHours:Number(report.ageHours.toFixed(2)),
     legacy:report.legacy,issues:report.issues.slice(0,10),uniqueLinks:report.urls.length};
   if(results){
     for(const kind of ["pages","photos"]){
       const rows=results.filter(r=>photo.test(r.url)===(kind==="photos"));
-      summary[kind]=Object.fromEntries(["reachable","missing","unverified"].map(
-        state=>[state,rows.filter(r=>r.state===state).length]));
+      summary[kind]=linkCounts(rows);
     }
     // Link indexes refer to the first occurrence in feed order. Never log raw URLs.
     summary.failures=results.flatMap((r,i)=>r.state==="reachable"?[]:
@@ -115,12 +155,28 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const referencePath=args.find(arg=>arg.startsWith("--reference="))?.slice("--reference=".length);
   const reference=referencePath ? inspectFeed(await readFile(referencePath,"utf8")) : null;
   const summary=summarize(report,results,reference);
+  if(live && reference && !summary.comparison.identical){
+    summary.pendingPhotos=await checkPendingPhotos(report,reference);
+    if(summary.pendingPhotos.missing || summary.pendingPhotos.unverified)
+      console.log("::warning::Review photos in the next catalog snapshot");
+  }
+  const catalogPath=args.find(arg=>arg.startsWith("--catalog="))?.slice("--catalog=".length);
+  if(catalogPath){
+    let catalog;
+    try { catalog=JSON.parse(await readFile(catalogPath,"utf8")); } catch { /* No reliable snapshot */ }
+    summary.storefront=checkStorefront(report,catalog);
+    if(summary.storefront.state!=="ok"){
+      if(summary.state!=="error") summary.state=summary.storefront.state;
+      console.log("::warning::Public catalog and product links could not be reconciled");
+      if(!live) process.exitCode=1;
+    }
+  }
   const json=JSON.stringify(summary);
   console.log("FLOWERA_FEED_HEALTH "+json);
   if(process.env.GITHUB_STEP_SUMMARY)
     await appendFile(process.env.GITHUB_STEP_SUMMARY,"### "+(live?"Public feed":"Offline candidate")+"\n\n    "+json+"\n");
   if(summary.comparison && !summary.comparison.identical)
     console.log("::warning::Public feed differs from the checked-in feed. Check the latest Pages run.");
-  if(summary.state==="unverified") console.log("::warning::Some public links could not be verified");
+  if(summary.state==="unverified") console.log("::warning::Public data could not be fully verified");
   if(summary.state==="error") process.exitCode=1;
 }
