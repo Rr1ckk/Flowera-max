@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-18 12:37">
+<yml_catalog date="2026-12-18 15:39">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -20,7 +20,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg</picture>
         <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78130362">
         <name>Новогоднее чудо</name>
@@ -30,7 +30,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1797174325_94523063.jpg</picture>
         <description>композиция в шляпной коробке из живого нобилиса, луковицы амариллиса и елочных игрушек - стойкий и интересный подарок на Новый год, который будет радовать продолжительное время</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78130362</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78130362&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78188540">
         <name>Рождественский венок</name>
@@ -40,7 +40,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/95/1797103677_34130195.jpg</picture>
         <description>рождественский венок из живого нобилиса</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188540</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188540&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78126530">
         <name>Снежный нобилис</name>
@@ -49,7 +49,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796882760_15234902.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126530</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126530&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78197976">
         <name>Новогодний мишка</name>
@@ -58,7 +58,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78197976</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78197976&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78126431">
         <name>Романтичный нг</name>
@@ -67,7 +67,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126431</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126431&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78229654">
         <name>Зимний ранункулюс</name>
@@ -77,7 +77,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797352443_54617420.jpg</picture>
         <description>букет из ранункулюсов с нежнейшим запахом - больше, чем подарок!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78229654</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78229654&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78200185">
         <name>Яркая зима</name>
@@ -86,7 +86,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76848082">
         <name>Белое золото</name>
@@ -96,7 +96,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/71/1787388856_89266471.jpg</picture>
         <description>большой стойкий букет</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76848082</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76848082&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="75955087">
         <name>Белое облачко</name>
@@ -106,7 +106,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/32/1780059488_34254232.jpg</picture>
         <description>Нежный белый букет из хризантем!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75955087</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75955087&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77065830">
         <name>Белоснежка</name>
@@ -115,7 +115,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/18/1789229635_61881518.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77065830</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77065830&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77100514">
         <name>Белые розы</name>
@@ -125,7 +125,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/97/1789545844_61297497.jpg</picture>
         <description>букет из 25 российских роз, высота розы 50 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77100514</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77100514&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77513555">
         <name>Белый танец</name>
@@ -135,7 +135,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792923697_85695130.jpg</picture>
         <description>размер сумочки 10*10 см, ручка 20 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77513555</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77513555&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78030517">
         <name>Вишневые сумерки</name>
@@ -144,7 +144,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78030517</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78030517&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77385727">
         <name>Воздушный поцелуй</name>
@@ -154,7 +154,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/32/1791920326_53647932.jpg</picture>
         <description>большой букет воздушных гортензий!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77385727</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77385727&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77528849">
         <name>Восторг</name>
@@ -163,7 +163,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77528849</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77528849&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77974966">
         <name>Голубая мечта</name>
@@ -172,7 +172,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77974966</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77974966&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77607671">
         <name>Горячие чувства</name>
@@ -181,7 +181,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/70/1793545567_75020870.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77607671</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77607671&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76653807">
         <name>Дари радость</name>
@@ -191,7 +191,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785688747_18445925.jpg</picture>
         <description>композиция в корзинке, связанной из хб шнура (ручная работа), в последующем можно использовать для хранения мелочей</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76653807</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76653807&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77759477">
         <name>Для лучшей мамы на свете</name>
@@ -201,7 +201,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/45/1794639590_37113745.jpg</picture>
         <description>композиция в шляпной коробке из стойких цветов нежных оттенков произведет неизгладимое впечатление!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77759477</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77759477&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77986139">
         <name>Для самой нежной</name>
@@ -210,7 +210,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795865997_97573023.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77986139</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77986139&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77985847">
         <name>Для самой яркой</name>
@@ -219,7 +219,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/73/1795865545_25261473.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77985847</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77985847&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77024022">
         <name>Дофаминовый букет</name>
@@ -229,7 +229,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1788859299_16158863.jpg</picture>
         <description>Огромный шикарный букет!Никого не оставит равнодушным!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77024022</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77024022&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77767458">
         <name>Желтое облачко</name>
@@ -238,7 +238,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/38/1794675868_84303838.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767458</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767458&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77767425">
         <name>Звёздное небо</name>
@@ -247,7 +247,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/15/1794675669_15585315.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767425</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767425&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78200089">
         <name>Зеленый снег</name>
@@ -256,7 +256,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/61/1797185730_29311861.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200089</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200089&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78188484">
         <name>Золотая ромашка</name>
@@ -265,7 +265,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797102922_41730920.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188484</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188484&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76925965">
         <name>Комплимент на праздник</name>
@@ -275,7 +275,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/91/1787996200_46835491.jpg</picture>
         <description>Нежный комплимент</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76925965</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76925965&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76209766">
         <name>Корзинка радости</name>
@@ -285,7 +285,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/27/1782038055_74285527.jpg</picture>
         <description>композиция в вязаной  корзинке, в эко стиле. корзинку можно в последующем использовать как кашпо для цветов или для хранения мелочей</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76209766</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76209766&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="75363598">
         <name>Корзинка Розовая Любовь</name>
@@ -295,7 +295,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/42/1775820417_72585042.jpg</picture>
         <description>Нежно розовая сумка для самой милой девочки🌸</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75363598</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75363598&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77202322">
         <name>Лазурный</name>
@@ -304,7 +304,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/82/1790360886_23252882.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77202322</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77202322&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78054913">
         <name>Летнее утро</name>
@@ -313,7 +313,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796326980_15659085.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054913</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054913&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77767565">
         <name>Луговые цветы</name>
@@ -322,7 +322,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/67/1794676665_93490767.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767565</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767565&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76202008">
         <name>Любимая орхидея</name>
@@ -331,7 +331,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/72/1781959841_48210872.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76202008</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76202008&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77575908">
         <name>Малиновое настроение</name>
@@ -340,7 +340,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575908</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575908&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78054888">
         <name>Марсала</name>
@@ -349,7 +349,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054888</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054888&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77863436">
         <name>Милой маме</name>
@@ -358,7 +358,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/49/1795278468_48181949.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77863436</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77863436&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78061850">
         <name>Миньон в цветах</name>
@@ -367,7 +367,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1796382884_56685754.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78061850</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78061850&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77190652">
         <name>Мишка в кружевах</name>
@@ -377,7 +377,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1790275607_78391100.jpg</picture>
         <description>размер мишки 8 см, размер сумочки 10 см+ ручка 20 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77190652</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77190652&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76995696">
         <name>Мозаика</name>
@@ -386,7 +386,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1788609667_38231021.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76995696</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76995696&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76800471">
         <name>Мятно-зеленый</name>
@@ -395,7 +395,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1786989681_82476555.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76800471</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76800471&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77036905">
         <name>Нежная розочка</name>
@@ -405,7 +405,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/48/1788964859_22412248.jpg</picture>
         <description>Нежнейший большой букет с кустовой розой!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77036905</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77036905&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77827946">
         <name>Нежная сказка</name>
@@ -414,7 +414,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/89/1795084408_30045989.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77827946</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77827946&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77745160">
         <name>Нежная улыбка</name>
@@ -424,7 +424,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/65/1794543516_86547465.jpg</picture>
         <description>Композиция в шляпной коробке. Размер самой коробки 20*20 см.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77745160</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77745160&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78044174">
         <name>Нежность гербер</name>
@@ -434,7 +434,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1796276434_68945183.jpg</picture>
         <description>Очень нежный и стойкий букет.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78044174</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78044174&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76708726">
         <name>Нежные чувства</name>
@@ -444,7 +444,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/39/1786177562_43489339.jpg</picture>
         <description>Большой букет в нежной гамме.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76708726</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76708726&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76922609">
         <name>Нежный лепесток</name>
@@ -454,7 +454,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/64/1787958877_76145964.jpg</picture>
         <description>Супер нежный букет!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922609</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922609&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76922406">
         <name>Нежнятинка</name>
@@ -464,7 +464,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/38/1787951870_79024238.jpg</picture>
         <description>Нежный букет из 3 кустовых хризантем</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922406</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922406&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76324072">
         <name>Объятия цветов</name>
@@ -474,7 +474,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/09/1783013371_45549609.jpg</picture>
         <description>Нежнейшая стойкая корзиночка</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76324072</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76324072&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77677739">
         <name>Осеннее волшебство</name>
@@ -483,7 +483,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794052220_95301168.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77677739</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77677739&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77318704">
         <name>Осенний букет</name>
@@ -492,7 +492,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/80/1791367092_48031180.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77318704</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77318704&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="75992384">
         <name>Первое свидание</name>
@@ -502,7 +502,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/34/1780380578_92564934.jpg</picture>
         <description>композиция в шляпной коробке</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75992384</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75992384&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77607638">
         <name>Персиковое мороженое</name>
@@ -511,7 +511,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1793545304_22973351.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77607638</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77607638&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78188096">
         <name>Розовая симфония</name>
@@ -520,7 +520,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/92/1797098613_36621192.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188096</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188096&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77990185">
         <name>Розовое детство</name>
@@ -530,7 +530,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/73/1795873328_54671173.jpg</picture>
         <description>Мягкая игрушка размером 22 см.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77990185</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77990185&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76934415">
         <name>Розовое нежное счастье</name>
@@ -540,7 +540,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/53/1788074456_47107253.jpg</picture>
         <description>Нежный букет из крашеной хризантемы</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76934415</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76934415&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77415857">
         <name>Розовое совершенство</name>
@@ -549,7 +549,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792159148_21228330.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77415857</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77415857&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76781348">
         <name>Романтичный день</name>
@@ -558,7 +558,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/28/1786809140_75412228.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76781348</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76781348&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="75877970">
         <name>Ромашки</name>
@@ -568,7 +568,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1779451641_75847199.jpg</picture>
         <description>Нежный &quot;полевой&quot; букетик</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75877970</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75877970&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78188570">
         <name>Ромашки для Наташки</name>
@@ -577,7 +577,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/05/1797104009_25097705.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188570</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188570&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77190639">
         <name>Ромашки и мишка</name>
@@ -587,7 +587,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1790275449_71989908.jpg</picture>
         <description>размер мишки 8 см, размер сумочки 10 см+ручка 20 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77190639</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77190639&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76861274">
         <name>Ромашковая коробочка</name>
@@ -597,7 +597,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/52/1787500741_64053752.jpg</picture>
         <description>композиция в шляпной коробке. размер самой коробки: 10 высота, 10 ширина</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76861274</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76861274&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76416007">
         <name>Ромашковое настроение</name>
@@ -607,7 +607,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/58/1783747980_81275358.jpg</picture>
         <description>композиция в деревянном ящичке розового цвета, с ручкой, который в последующем можно использовать для хранения мелочей</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76416007</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76416007&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76386518">
         <name>Ромашковый бум</name>
@@ -616,7 +616,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/94/1783515591_66234394.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76386518</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76386518&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76922421">
         <name>Ромашковый комплимент</name>
@@ -626,7 +626,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1787952121_90667008.jpg</picture>
         <description>Прелестный букет из сантини</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922421</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922421&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76191345">
         <name>Ромашковый чай</name>
@@ -636,7 +636,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1781865399_88272320.jpg</picture>
         <description>Нежный букет с ромашками</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76191345</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76191345&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77687440">
         <name>Сад мечты</name>
@@ -645,7 +645,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/49/1794134148_33273849.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77687440</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77687440&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77863470">
         <name>Самой родной</name>
@@ -654,7 +654,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77863470</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77863470&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76270477">
         <name>Сантини</name>
@@ -664,7 +664,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1782557772_54905083.jpg</picture>
         <description>нежный букет для самой нежной</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76270477</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76270477&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76922416">
         <name>Сборный комплимент</name>
@@ -674,7 +674,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/11/1787952012_13754911.jpg</picture>
         <description>Нежный круглый букет</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922416</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922416&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77622239">
         <name>Свадебное платье</name>
@@ -683,7 +683,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793646671_89927222.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77622239</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77622239&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76659267">
         <name>Свежесть</name>
@@ -693,7 +693,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785754087_28201725.jpg</picture>
         <description>мягкая свежесть от композиции</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76659267</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76659267&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76560686">
         <name>Свежесть и нежность</name>
@@ -703,7 +703,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1784912636_97005230.jpg</picture>
         <description>огромный белый букет</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76560686</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76560686&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76934434">
         <name>Сиреневое счастье</name>
@@ -713,7 +713,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg</picture>
         <description>Букет из крашеной хризантемы</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76934434</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76934434&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77767501">
         <name>Солнечные лучики</name>
@@ -723,7 +723,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/33/1794676180_79409833.jpg</picture>
         <description>композиция в сумочке. размер сумочки 10*10 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767501</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767501&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77820594">
         <name>Солнечный день</name>
@@ -732,7 +732,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025922_52837183.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77820594</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77820594&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76161182">
         <name>Солнечный лучик</name>
@@ -742,7 +742,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1781627762_96156355.jpg</picture>
         <description>Композиция в сумочке. Высота сумочки 10 см, ширина 10 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76161182</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76161182&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77984628">
         <name>Солнечный поцелуй</name>
@@ -751,7 +751,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77984628</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77984628&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76922530">
         <name>Стильный комплимент</name>
@@ -761,7 +761,7 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/59/1787954759_44278059.jpg</picture>
         <description>Три стильные и большие хризантемы</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922530</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922530&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78192132">
         <name>Стич в голубом</name>
@@ -770,7 +770,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/14/1797148024_14807214.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78192132</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78192132&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78054940">
         <name>Счастливый билет</name>
@@ -779,7 +779,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054940</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054940&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78188505">
         <name>Сюрприз для дочки</name>
@@ -788,7 +788,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1797103233_30606725.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188505</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188505&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77820477">
         <name>Сюрприз для мамы</name>
@@ -797,7 +797,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1795025080_36120563.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77820477</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77820477&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77517422">
         <name>Три желания</name>
@@ -806,7 +806,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/32/1792946972_62496432.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77517422</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77517422&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78036632">
         <name>Трио</name>
@@ -815,7 +815,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/18/1796209529_72538718.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78036632</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78036632&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77767594">
         <name>Французский поцелуй</name>
@@ -824,7 +824,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/77/1794677012_47270677.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767594</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767594&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="76972065">
         <name>Хризантемовый рай</name>
@@ -833,7 +833,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/71/1788370242_40381171.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76972065</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76972065&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77995000">
         <name>Цветочный миньон</name>
@@ -842,7 +842,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1795883608_92374408.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77995000</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77995000&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="75282218">
         <name>Элегантность</name>
@@ -852,7 +852,7 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/79/1777013283_30769379.jpg</picture>
         <description>Элегантный букет !</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75282218</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75282218&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="77645234">
         <name>Японский сад</name>
@@ -862,7 +862,7 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/76/1793811901_68828576.jpg</picture>
         <description>композиция в шляпной коробке. размер самой коробки 10*10 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77645234</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77645234&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
       <offer id="78191952">
         <name>Яркие моменты</name>
@@ -871,7 +871,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/71/1797146780_59016071.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78191952</url>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78191952&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer</url>
       </offer>
     </offers>
   </shop>

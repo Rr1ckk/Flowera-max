@@ -34,6 +34,16 @@ const escapeXml = (value) => String(value ?? "")
   .replaceAll('"', "&quot;")
   .replaceAll("'", "&apos;");
 
+const offerUrl = (productId) => {
+  const url = new URL("https://rr1ckk.github.io/Flowera-max/");
+  url.searchParams.set("bouquet", String(productId));
+  url.searchParams.set("utm_source", "yandex_maps");
+  url.searchParams.set("utm_medium", "organic");
+  url.searchParams.set("utm_campaign", "flowera_local");
+  url.searchParams.set("utm_content", "yml_offer");
+  return url.href;
+};
+
 const offers = (Array.isArray(catalog.products) ? catalog.products : [])
   .filter((p) =>
     p.isActive === true &&
@@ -65,7 +75,7 @@ const offers = (Array.isArray(catalog.products) ? catalog.products : [])
       `        <categoryId>${categoryIds.get(p.floweraCategory)}</categoryId>`,
       `        <picture>${escapeXml(picture)}</picture>`,
       description ? `        <description>${escapeXml(description)}</description>` : "",
-      /^\d{1,20}$/.test(String(p.productId)) ? `        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=${escapeXml(p.productId)}</url>` : "",
+      /^\d{1,20}$/.test(String(p.productId)) ? `        <url>${escapeXml(offerUrl(p.productId))}</url>` : "",
       "      </offer>"
     ].filter(Boolean).join("\n");
   });

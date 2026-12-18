@@ -31,7 +31,7 @@ test("seasonal exports prioritize approved winter products without changing cate
  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(data));
  for(const mode of ["newyear","off"]){
   await writeFile(join(dir,"assets","seasonal","settings.json"),JSON.stringify({...settings,mode}));
-  for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530<\/url>/);}
+  for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530&amp;utm_source=yandex_maps&amp;utm_medium=organic&amp;utm_campaign=flowera_local&amp;utm_content=yml_offer<\/url>/);}
  }
 }));
 
@@ -660,3 +660,36 @@ test("assembled active runtime connects journal and verified token to single dis
  assert.equal(opened,2);assert.equal(closed,2);assert.equal(tokens,1);assert.equal(posts,1);
  assert.deepEqual([...claims.values()],["accepted"]);
 });
+
+test("Yandex offer XML decodes one tagged URL per product; VK and catalog are unchanged",()=>sandbox(async dir=>{
+  const catalog=await readCatalog(dir);
+  cli(dir,"generate-vk-yml.mjs");
+  const vk=await readFile(join(dir,"vk.yml"),"utf8");
+  cli(dir,"generate-yandex-yml.mjs");
+  const parsed=spawnSync("python3",["-c",`
+import json
+import xml.etree.ElementTree as ET
+root = ET.parse("yandex.yml").getroot()
+assert root.tag == "yml_catalog"
+print(json.dumps([[o.attrib["id"], o.findtext("url"), o.findtext("price"), o.findtext("picture")]
+                  for o in root.findall("./shop/offers/offer")]))
+`],{cwd:dir,encoding:"utf8",timeout:10000});
+  assert.equal(parsed.error,undefined);
+  assert.equal(parsed.status,0,parsed.stderr);
+  const offers=JSON.parse(parsed.stdout);
+  assert.deepEqual(offers.map(([id,,price,picture])=>[id,price,picture]),[
+    ["101","2000","https://example.invalid/a.jpg"],
+    ["102","3000","https://example.invalid/b.jpg"]
+  ]);
+  for(const [id,link] of offers){
+    const url=new URL(link);
+    assert.equal(url.origin+url.pathname,"https://rr1ckk.github.io/Flowera-max/");
+    assert.deepEqual([...url.searchParams],[
+      ["bouquet",id],["utm_source","yandex_maps"],["utm_medium","organic"],
+      ["utm_campaign","flowera_local"],["utm_content","yml_offer"]
+    ]);
+  }
+  assert.equal(await readFile(join(dir,"vk.yml"),"utf8"),vk);
+  assert.doesNotMatch(vk,/utm_source=yandex_maps/);
+  assert.equal(await readCatalog(dir),catalog);
+}));
