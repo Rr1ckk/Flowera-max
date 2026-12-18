@@ -13,9 +13,15 @@ export function catalogMarketingPeriod(days, now = new Date()) {
   return marketingPeriods(days,now).current;
 }
 const names = row => row?.dimensions?.map(d => String(d?.name ?? "").toLowerCase().trim()) ?? [];
-function trafficLabel(row) {
+export function trafficLabel(row) {
   const values = names(row), category = String(row?.dimensions?.[0]?.id ?? "").toLowerCase();
-  if (values.some(s=>/^(vk|vk\.com|vk\.ru|vkontakte|вконтакте|вк|vk_ads|vkads)$/.test(s))) return "ВКонтакте";
+  const source = values[2] ?? "", medium = values[3] ?? "";
+  const paid = category === "ad" || /^(cpc|ppc|cpm|paid|paid_social)$/.test(medium);
+  if (/^(yandex_maps|yandex maps|яндекс карты)$/.test(source)) return paid ? "Яндекс Карты — реклама" : medium === "organic" ? "Яндекс Карты — бесплатно" : "Яндекс Карты — не определено";
+  if (source === "yandex_business") return paid ? "Яндекс Бизнес — реклама" : "Яндекс Бизнес — товары";
+  if (values.some(s=>/^(yandex_direct|яндекс директ)$/.test(s))) return "Яндекс — реклама";
+  if (values.some(s=>/^(yandex|yandex\\.ru|яндекс)$/.test(s))) { if (paid) return "Яндекс — реклама"; if (category === "organic") return "Яндекс Поиск"; }
+  if (values.some(s=>/^(vk|vk\.com|vk\.ru|vkontakte|вконтакте|вк|vk_ads|vkads)$/.test(s))) return paid ? "ВКонтакте — реклама" : medium === "organic" ? "ВКонтакте — бесплатно" : "ВКонтакте";
   if (values.some(s=>/^(max|max\.ru|макс)$/.test(s))) return "MAX";
   if (values.some(s=>/^(yandex|yandex\.ru|яндекс|яндекс директ|yandex_direct|yandex maps|яндекс карты)$/.test(s))) return "Яндекс";
   if (category==="direct" || values.includes("прямые заходы")) return "Прямые заходы";
@@ -54,7 +60,7 @@ export function createCatalogMarketingReader({token,loadCatalog,fetcher=fetch,cl
       if(!Array.isArray(d?.totals)||d.totals.length!==3||!d.totals.every(finite)) throw Error("UNAVAILABLE");
       return {users:d.totals[0],visits:d.totals[1],views:d.totals[2],sampled:d.sampled===true};
     });
-    const sources = report({metrics:"ym:s:visits",dimensions:"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource",sort:"-ym:s:visits",limit:100}).then(d=>{
+    const sources = report({metrics:"ym:s:visits",dimensions:"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource,ym:s:lastUTMMedium",sort:"-ym:s:visits",limit:100}).then(d=>{
       const sums=new Map(),rows=reportRows(d);
       for(const row of rows) {const label=trafficLabel(row);sums.set(label,(sums.get(label)||0)+rowCount(row));}
       return {rows:[...sums].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count),partial:Number(d.total_rows)>rows.length,sampled:d.sampled===true};
