@@ -31,7 +31,7 @@ test("seasonal exports prioritize approved winter products without changing cate
  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(data));
  for(const mode of ["newyear","off"]){
   await writeFile(join(dir,"assets","seasonal","settings.json"),JSON.stringify({...settings,mode}));
-  for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530<\/url>/);}
+  for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530&amp;utm_source=yandex_business&amp;utm_medium=product_feed&amp;utm_campaign=flowera_local<\/url>/);}
  }
 }));
 
