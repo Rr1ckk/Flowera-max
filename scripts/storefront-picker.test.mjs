@@ -243,10 +243,11 @@ test("all gift hint tones retain only the public product link",()=>{
 });
 
 test("warm palette reduces dark green surfaces and preserves navigation and logo",()=>{
- assert.match(html,/--linen:#202622!important;--white:#2d3630!important/);
+ assert.match(html,/--linen:#222622!important;--white:#353934!important/);
+ assert.equal((html.match(/--linen:#222622!important/g)||[]).length,1);
  assert.match(html,/#home-shortcuts \.help-choice\{background:#f0ded1/);
  assert.match(html,/#home-shortcuts \.remember-home\{background:#e2e9dc/);
- assert.match(html,/\.bottom-nav button\.nav-active>span\{background:#4a352b!important/);
+ assert.match(html,/\.bottom-nav button\.nav-active>span\{background:var\(--warm-surface\)!important/);
  assert.equal((html.match(/data-screen="(?:home-shortcuts|catalog|favorites|cart|profile)"/g)||[]).length,5);
  assert.match(html,/assets\/flowera-logo-horizontal\.svg/);
  assert.match(html,/font-family:"Nunito"/);
@@ -256,9 +257,9 @@ test("product category and availability use paired colors in dark and light them
  const css=html.slice(html.indexOf('<style id="flowera-category-contrast">'),html.indexOf('<style id="flowera-brand-balance-v2">'));
  assert.match(css,/#productdetail \.detail-category\{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important/);
  assert.match(css,/@layer flowera-adaptive\s*\{\s*@media\(prefers-color-scheme:dark\)/);
- assert.match(css,/#productdetail \.detail-category\{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important/);
+ assert.match(css,/#productdetail \.detail-category\{background:var\(--dark-soft\)!important;color:var\(--ink\)!important;-webkit-text-fill-color:var\(--ink\)!important/);
  const lum=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
- for(const [bg,fg] of [["f0ded1","533c2d"],["39342f","f2ebdd"]]){
+ for(const [bg,fg] of [["f0ded1","533c2d"],["3C403B","EFE8D8"]]){
   const pair=[lum(bg),lum(fg)].sort((a,b)=>b-a);
   assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5);
  }
@@ -513,4 +514,15 @@ test("Samsung contrast fallback is separate from the approved light and dark log
   assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
   assert.ok(png.length<100000);
  }
+});
+
+
+test("shared switch tokens retain contrast against both reference themes",()=>{
+ const vars=Object.fromEntries([...html.matchAll(/--(switch-off|switch-on|switch-thumb-off|switch-thumb-on|switch-on-edge):#([0-9a-f]{6})/gi)].map(m=>[m[1],m[2]]));
+ assert.deepEqual(vars,{"switch-off":"81776B","switch-on":"C88A58","switch-thumb-off":"FFFAF2","switch-thumb-on":"253326","switch-on-edge":"805334"});
+ const l=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+ const contrast=(a,b)=>(Math.max(l(a),l(b))+.05)/(Math.min(l(a),l(b))+.05);
+ for(const [a,b] of [[vars["switch-off"],"EFE8D8"],[vars["switch-off"],"222622"],[vars["switch-thumb-off"],vars["switch-off"]],[vars["switch-thumb-on"],vars["switch-on"]],[vars["switch-on-edge"],"EFE8D8"],[vars["switch-on"],"222622"]])assert.ok(contrast(a,b)>=3,`switch contrast ${a}/${b}`);
+ assert.match(html,/\.toggle-line input\[type=checkbox\]:checked::before\{background:var\(--switch-thumb-on\)!important\}/);
+ assert.match(html,/prefers-reduced-motion: reduce/);
 });

@@ -49,7 +49,7 @@ async function inspect(page){
  }));
 }
 async function scenario(width,theme,season,samsung=false,forcedBackdrop=false){
- const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:theme,locale:"ru-RU",timezoneId:"Europe/Ulyanovsk",...(samsung?{userAgent:"Mozilla/5.0 (Linux; Android 16; SM-G990E) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36"}:{})});
+ const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:theme,reducedMotion:"reduce",locale:"ru-RU",timezoneId:"Europe/Ulyanovsk",...(samsung?{userAgent:"Mozilla/5.0 (Linux; Android 16; SM-G990E) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36"}:{})});
  let page;
  try{
   // Fail closed: no third-party fetches (MAX, analytics, photos, order API).
@@ -83,6 +83,15 @@ async function scenario(width,theme,season,samsung=false,forcedBackdrop=false){
   assert.ok(mark.width>=145&&mark.x+mark.width<=favorite.x+1,"logo and favorite overlap");
   if(season==="newyear")await page.locator('#homeheader[data-season="newyear"]').waitFor({state:"visible"});
   if(width===390)await screenshot(page,"home-"+label);
+  if(theme==="dark"){
+   const palette=await page.evaluate(()=>Object.fromEntries([["body","body"],["help","#home-shortcuts .help-choice"],["urgent","#home-shortcuts .special-order:first-child"],["photo","#home-shortcuts .special-order:last-child"],["wedding","#home-shortcuts .wedding-home"],["remember","#home-shortcuts .remember-home"],["nav",".bottom-nav"]].map(([key,selector])=>[key,getComputedStyle(document.querySelector(selector)).backgroundColor])));
+   assert.deepEqual(palette,{body:"rgb(34, 38, 34)",help:"rgb(60, 64, 59)",urgent:"rgb(61, 55, 48)",photo:"rgb(53, 57, 52)",wedding:"rgb(59, 52, 51)",remember:"rgb(37, 51, 38)",nav:"rgb(53, 57, 52)"});
+  }
+  if(width===390){
+   await page.locator("#home-shortcuts .help-choice").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
+   await screenshot(page,"home-options-"+label);
+  }
+
   await page.locator('.bottom-nav button[data-screen="catalog"]').tap();
   await page.locator("#products .add").first().tap();
   await page.locator('.bottom-nav button[data-screen="cart"]').tap();
@@ -127,6 +136,26 @@ async function scenario(width,theme,season,samsung=false,forcedBackdrop=false){
   assert.equal((await inspect(page)).recipientPhone,false,"self delivery uses buyer contacts");
   await page.locator("#recipientchoice .recipient-segments label").last().tap();
   assert.equal((await inspect(page)).recipientPhone,true);
+  // Read the browser's computed track and thumb colors in both states. The
+  // preserved native checkbox controls continue driving the existing fields.
+  const switches=["coordinateaddress","coordinatetime"];
+  async function switchStyle(id,checked){
+   const node=page.locator("#"+id);
+   assert.equal(await node.isChecked(),checked);
+   const visual=await node.evaluate(el=>({track:getComputedStyle(el).backgroundColor,thumb:getComputedStyle(el,"::before").backgroundColor,move:getComputedStyle(el,"::before").transform}));
+   assert.equal(visual.track,checked?"rgb(200, 138, 88)":"rgb(129, 119, 107)",id+" track");
+   assert.equal(visual.thumb,checked?"rgb(37, 51, 38)":"rgb(255, 250, 242)",id+" thumb");
+   assert.equal(visual.move,checked?"matrix(1, 0, 0, 1, 19, 0)":"none",id+" thumb position");
+  }
+  for(const id of switches){await within(page,"#"+id,width);await switchStyle(id,false);}
+  if(width===390){await page.locator("#recipientcoordination").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));await screenshot(page,"switches-off-"+label);}
+  for(const id of switches){await page.locator("#"+id).check();await switchStyle(id,true);}
+  assert.equal((await inspect(page)).address,false,"coordination hides mandatory address");
+  assert.equal(await page.locator("#date").evaluate(el=>el.disabled),true,"coordination disables date field");
+  if(width===390){await page.locator("#recipientcoordination").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));await screenshot(page,"switches-on-"+label);}
+  for(const id of switches){await page.locator("#"+id).uncheck();await switchStyle(id,false);}
+  assert.equal((await inspect(page)).address,true);
+  assert.equal(await page.locator("#date").evaluate(el=>el.disabled),false);
 
   await page.locator("#methodchoices .method-choice").last().tap();
   assert.deepEqual(await inspect(page),{method:"Самовывоз",delivery:false,pickup:true,note:false,address:false,recipientPhone:false,requiredFallback:false,fallbackHidden:true});
@@ -144,7 +173,7 @@ async function scenario(width,theme,season,samsung=false,forcedBackdrop=false){
   assert.equal((await inspect(page)).note,false);
   assert.equal(await page.locator("#methoddelivery").evaluate(el=>el.validity.valueMissing),true);
   assert.deepEqual(errors,[],"uncaught page errors");
-  report.push(label+" OK: correct images, no clipped cards, delivery/pickup + draft and reset");
+  report.push(label+" OK: correct images, reference palette, switch off/on, no clipped cards, delivery/pickup + draft and reset");
   console.log(report.at(-1));
  }catch(error){
   if(page)await screenshot(page,"FAIL-"+width+"-"+theme+"-"+season+(samsung?"-samsung":"")+(forcedBackdrop?"-forced-backdrop":"")).catch(()=>{});
