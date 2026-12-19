@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-19 05:03">
+<yml_catalog date="2026-12-19 11:57">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -42,6 +42,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/95/1797103677_34130195.jpg</picture>
         <description>рождественский венок из живого нобилиса</description>
       </offer>
+      <offer id="78188472" available="true">
+        <name>Снежинка</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78188472</vendorCode>
+        <price>1550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797102765_45841224.jpg</picture>
+        <description>композиция в шляпной коробке с нобилисом</description>
+      </offer>
       <offer id="78126530" available="true">
         <name>Снежный нобилис</name>
         <vendor>Flowera</vendor>
@@ -60,6 +70,16 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
+      <offer id="78239957" available="true">
+        <name>Орхидея в новый год</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78239957</vendorCode>
+        <price>3700</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="78126431" available="true">
@@ -110,6 +130,26 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/18/1789229635_61881518.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
+      <offer id="76271203" available="true">
+        <name>Бохо</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>76271203</vendorCode>
+        <price>1400</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/56/1782562164_19000656.jpg</picture>
+        <description>композиция в сумочке</description>
+      </offer>
+      <offer id="78030517" available="true">
+        <name>Вишневые сумерки</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78030517</vendorCode>
+        <price>2700</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="77385727" available="true">
@@ -202,15 +242,15 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/73/1795865545_25261473.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
-      <offer id="77767458" available="true">
-        <name>Желтое облачко</name>
+      <offer id="77024022" available="true">
+        <name>Дофаминовый букет</name>
         <vendor>Flowera</vendor>
-        <vendorCode>77767458</vendorCode>
-        <price>2400</price>
+        <vendorCode>77024022</vendorCode>
+        <price>3550</price>
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/38/1794675868_84303838.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1788859299_16158863.jpg</picture>
+        <description>Огромный шикарный букет!Никого не оставит равнодушным!</description>
       </offer>
       <offer id="77767425" available="true">
         <name>Звёздное небо</name>
@@ -332,6 +372,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
+      <offer id="76351554" available="true">
+        <name>Малиновое сердце</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>76351554</vendorCode>
+        <price>4950</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1783248230_36202300.jpg</picture>
+        <description>букет собран в виде сердца</description>
+      </offer>
       <offer id="78054888" available="true">
         <name>Марсала</name>
         <vendor>Flowera</vendor>
@@ -340,16 +390,6 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
-      <offer id="77863436" available="true">
-        <name>Милой маме</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>77863436</vendorCode>
-        <price>2450</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/49/1795278468_48181949.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="76909987" available="true">
@@ -402,16 +442,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/31/1788876371_38514431.jpg</picture>
         <description>Нежная композиция с плюшевым медвежонком). Размер медвежонка 10 см. Размер шляпной коробки: высота 10 см, ширина 10 см.</description>
       </offer>
-      <offer id="76995696" available="true">
-        <name>Мозаика</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76995696</vendorCode>
-        <price>2750</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1788609667_38231021.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
       <offer id="76800471" available="true">
         <name>Мятно-зеленый</name>
         <vendor>Flowera</vendor>
@@ -442,16 +472,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/89/1795084408_30045989.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
-      <offer id="77745160" available="true">
-        <name>Нежная улыбка</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>77745160</vendorCode>
-        <price>4650</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/65/1794543516_86547465.jpg</picture>
-        <description>Композиция в шляпной коробке. Размер самой коробки 20*20 см.</description>
-      </offer>
       <offer id="77055082" available="true">
         <name>Нежные гортензии</name>
         <vendor>Flowera</vendor>
@@ -461,16 +481,6 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1789127669_31794499.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
-      <offer id="76708726" available="true">
-        <name>Нежные чувства</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76708726</vendorCode>
-        <price>4200</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/39/1786177562_43489339.jpg</picture>
-        <description>Большой букет в нежной гамме.</description>
       </offer>
       <offer id="76922609" available="true">
         <name>Нежный лепесток</name>
@@ -512,16 +522,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1794677368_38666899.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
-      <offer id="77677739" available="true">
-        <name>Осеннее волшебство</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>77677739</vendorCode>
-        <price>2450</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794052220_95301168.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
       <offer id="77318704" available="true">
         <name>Осенний букет</name>
         <vendor>Flowera</vendor>
@@ -541,16 +541,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/34/1780380578_92564934.jpg</picture>
         <description>композиция в шляпной коробке</description>
-      </offer>
-      <offer id="78188096" available="true">
-        <name>Розовая симфония</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>78188096</vendorCode>
-        <price>3250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/92/1797098613_36621192.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="77990185" available="true">
         <name>Розовое детство</name>
@@ -582,16 +572,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792159148_21228330.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
-      <offer id="76922607" available="true">
-        <name>Розовый комплимент</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76922607</vendorCode>
-        <price>1600</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/70/1787958747_51334370.jpg</picture>
-        <description>Нежный комплимент</description>
-      </offer>
       <offer id="76416473" available="true">
         <name>Розовый мир</name>
         <vendor>Flowera</vendor>
@@ -601,16 +581,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/41/1783752928_59031741.jpg</picture>
         <description>композиция в шляпной коробке - оригинальный и стойкий подарок!</description>
-      </offer>
-      <offer id="76781348" available="true">
-        <name>Романтичный день</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76781348</vendorCode>
-        <price>4100</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/28/1786809140_75412228.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="75877970" available="true">
         <name>Ромашки</name>
@@ -642,6 +612,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1790275449_71989908.jpg</picture>
         <description>размер мишки 8 см, размер сумочки 10 см+ручка 20 см</description>
       </offer>
+      <offer id="76280858" available="true">
+        <name>Ромашки 🌸</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>76280858</vendorCode>
+        <price>1750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/52/1782662545_54734452.jpg</picture>
+        <description>букет из ромашковой кустовой хризантемы - имитация ромашек</description>
+      </offer>
       <offer id="76861274" available="true">
         <name>Ромашковая коробочка</name>
         <vendor>Flowera</vendor>
@@ -661,16 +641,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/58/1783747980_81275358.jpg</picture>
         <description>композиция в деревянном ящичке розового цвета, с ручкой, который в последующем можно использовать для хранения мелочей</description>
-      </offer>
-      <offer id="76386518" available="true">
-        <name>Ромашковый бум</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76386518</vendorCode>
-        <price>2300</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/94/1783515591_66234394.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="76922421" available="true">
         <name>Ромашковый комплимент</name>
@@ -722,6 +692,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
+      <offer id="76324868" available="true">
+        <name>Самоцветы</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>76324868</vendorCode>
+        <price>2000</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/81/1783060956_33073381.jpg</picture>
+        <description>яркий микс альстромерий</description>
+      </offer>
       <offer id="76270477" available="true">
         <name>Сантини</name>
         <vendor>Flowera</vendor>
@@ -762,16 +742,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785754087_28201725.jpg</picture>
         <description>мягкая свежесть от композиции</description>
       </offer>
-      <offer id="76560686" available="true">
-        <name>Свежесть и нежность</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76560686</vendorCode>
-        <price>3750</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1784912636_97005230.jpg</picture>
-        <description>огромный белый букет</description>
-      </offer>
       <offer id="76934434" available="true">
         <name>Сиреневое счастье</name>
         <vendor>Flowera</vendor>
@@ -792,16 +762,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/33/1794676180_79409833.jpg</picture>
         <description>композиция в сумочке. размер сумочки 10*10 см</description>
       </offer>
-      <offer id="77820594" available="true">
-        <name>Солнечный день</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>77820594</vendorCode>
-        <price>3050</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1795025922_52837183.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
       <offer id="76161182" available="true">
         <name>Солнечный лучик</name>
         <vendor>Flowera</vendor>
@@ -811,16 +771,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1781627762_96156355.jpg</picture>
         <description>Композиция в сумочке. Высота сумочки 10 см, ширина 10 см</description>
-      </offer>
-      <offer id="77984628" available="true">
-        <name>Солнечный поцелуй</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>77984628</vendorCode>
-        <price>1250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795863690_30665450.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="76922530" available="true">
         <name>Стильный комплимент</name>
