@@ -31,7 +31,7 @@ test("seasonal exports prioritize approved winter products without changing cate
  await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(data));
  for(const mode of ["newyear","off"]){
   await writeFile(join(dir,"assets","seasonal","settings.json"),JSON.stringify({...settings,mode}));
-  for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530<\/url>/);}
+  for(const f of ["yandex","vk"]){cli(dir,"generate-"+f+"-yml.mjs");const xml=await readFile(join(dir,f+".yml"),"utf8");const ids=Array.from(xml.matchAll(/<offer id="(\d+)"/g),m=>m[1]);assert.deepEqual(ids,mode==="newyear"?["78126530","78130362","101","102"]:["101","102","78130362","78126530"]);assert.match(xml,/<price>2000<\/price>/);if(f==="yandex")assert.match(xml,/\?bouquet=78126530&amp;utm_source=yandex_business&amp;utm_medium=product_feed&amp;utm_campaign=flowera_local<\/url>/);}
  }
 }));
 
@@ -660,3 +660,45 @@ test("assembled active runtime connects journal and verified token to single dis
  assert.equal(opened,2);assert.equal(closed,2);assert.equal(tokens,1);assert.equal(posts,1);
  assert.deepEqual([...claims.values()],["accepted"]);
 });
+
+test("Yandex XML preserves approved products and decodes each tagged link exactly once",()=>sandbox(async dir=>{
+  const catalog=await readCatalog(dir);
+  cli(dir,"generate-vk-yml.mjs");
+  const vk=await readFile(join(dir,"vk.yml"),"utf8");
+  cli(dir,"generate-yandex-yml.mjs");
+  const parsed=spawnSync("python3",["-c",`
+import json
+from xml.etree import ElementTree as ET
+offers = ET.parse("yandex.yml").findall("./shop/offers/offer")
+print(json.dumps([[o.get("id"), o.findtext("name"), o.findtext("price"),
+                   o.findtext("picture"), o.findall("url")[0].text, len(o.findall("url"))]
+                  for o in offers]))
+`],{cwd:dir,encoding:"utf8",timeout:10000});
+  assert.equal(parsed.status,0,parsed.stderr);
+  const rows=JSON.parse(parsed.stdout);
+  const expected=JSON.parse(catalog).products.map(p=>[String(p.productId),p.name,String(p.floweraPrice),p.images[0]]);
+  assert.deepEqual(rows.map(row=>row.slice(0,4)),expected);
+  for(const [id,,,,link,count] of rows){
+    assert.equal(count,1);
+    const url=new URL(link);
+    assert.equal(url.origin+url.pathname,"https://rr1ckk.github.io/Flowera-max/");
+    assert.deepEqual([...url.searchParams],[
+      ["bouquet",id],["utm_source","yandex_business"],["utm_medium","product_feed"],["utm_campaign","flowera_local"]
+    ]);
+  }
+  assert.equal(await readCatalog(dir),catalog);
+  assert.equal(await readFile(join(dir,"vk.yml"),"utf8"),vk);
+  assert.doesNotMatch(vk,/utm_source=yandex_business/);
+}));
+
+test("Yandex export preserves the last good feed on duplicate or unusable offer IDs",()=>sandbox(async dir=>{
+  cli(dir,"generate-yandex-yml.mjs");
+  const before=await readFile(join(dir,"yandex.yml"),"utf8");
+  for(const id of ["101",undefined,"","1&source=foo","123456789012345678901"]){
+    const data=fixture();
+    data.products[1].productId=id;
+    await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(data));
+    cli(dir,"generate-yandex-yml.mjs",{},false);
+    assert.equal(await readFile(join(dir,"yandex.yml"),"utf8"),before);
+  }
+}));
