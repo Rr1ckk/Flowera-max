@@ -243,10 +243,11 @@ test("all gift hint tones retain only the public product link",()=>{
 });
 
 test("warm palette reduces dark green surfaces and preserves navigation and logo",()=>{
- assert.match(html,/--linen:#202622!important;--white:#2d3630!important/);
+ assert.match(html,/--linen:#222622!important;--white:#353934!important/);
+ assert.equal((html.match(/--linen:#222622!important/g)||[]).length,1);
  assert.match(html,/#home-shortcuts \.help-choice\{background:#f0ded1/);
  assert.match(html,/#home-shortcuts \.remember-home\{background:#e2e9dc/);
- assert.match(html,/\.bottom-nav button\.nav-active>span\{background:#4a352b!important/);
+ assert.match(html,/\.bottom-nav button\.nav-active>span\{background:var\(--warm-surface\)!important/);
  assert.equal((html.match(/data-screen="(?:home-shortcuts|catalog|favorites|cart|profile)"/g)||[]).length,5);
  assert.match(html,/assets\/flowera-logo-horizontal\.svg/);
  assert.match(html,/font-family:"Nunito"/);
@@ -256,9 +257,9 @@ test("product category and availability use paired colors in dark and light them
  const css=html.slice(html.indexOf('<style id="flowera-category-contrast">'),html.indexOf('<style id="flowera-brand-balance-v2">'));
  assert.match(css,/#productdetail \.detail-category\{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important/);
  assert.match(css,/@layer flowera-adaptive\s*\{\s*@media\(prefers-color-scheme:dark\)/);
- assert.match(css,/#productdetail \.detail-category\{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important/);
+ assert.match(css,/#productdetail \.detail-category\{background:var\(--dark-soft\)!important;color:var\(--ink\)!important;-webkit-text-fill-color:var\(--ink\)!important/);
  const lum=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
- for(const [bg,fg] of [["f0ded1","533c2d"],["39342f","f2ebdd"]]){
+ for(const [bg,fg] of [["f0ded1","533c2d"],["3C403B","EFE8D8"]]){
   const pair=[lum(bg),lum(fg)].sort((a,b)=>b-a);
   assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5);
  }
@@ -443,4 +444,106 @@ test("checkout draft contains contact data only in tab session storage; legacy c
  assert.doesNotMatch(script,/localStorage\.(?:setItem|getItem)\(ORDER_DRAFT_STORAGE_KEY/);
  assert.equal((script.match(/sessionStorage\.removeItem\(ORDER_DRAFT_STORAGE_KEY\)/g)||[]).length,2);
  assert.match(script,/const DIRECT_ORDER_ENABLED=false;/);
+});
+
+test("approved brand uses explicit light and dark image assets with the original vector fallback",()=>{
+ assert.match(html,/<picture class="brand-picture"><source media="\(prefers-color-scheme: dark\)" srcset="assets\/flowera-brand-dark.png"><source srcset="assets\/flowera-brand-light.png"><img class="brand-logo" src="assets\/flowera-logo-horizontal.svg"/);
+ assert.match(html,/#homeheader \.brand-lockup \.brand-logo\{filter:none!important\}/);
+ for(const name of ["flowera-brand-light.png","flowera-brand-dark.png","flowera-delivery-light.png","flowera-delivery-dark.png"]){
+  const png=readFileSync(new URL("../assets/"+name,import.meta.url));
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.ok(png.length<100000);
+ }
+});
+
+test("receipt method choices require explicit selection and keep the existing select as the source of truth",()=>{
+ const screen=html.slice(html.indexOf('<section id="checkout"'),html.indexOf('<section id="resultscreen"'));
+ assert.match(screen,/<fieldset id="methodchoices" class="method-choices hidden" disabled>/);
+ assert.match(screen,/<select id="method" required><option value="">/);
+ assert.match(screen,/<input id="methoddelivery" type="radio" name="receipt-method" value="Доставка"[^>]+ required>/);
+ assert.match(screen,/<input id="methodpickup" type="radio" name="receipt-method" value="Самовывоз" required>/);
+ assert.doesNotMatch(screen,/<input id="method(?:delivery|pickup)"[^>]+ checked/);
+ assert.match(screen,/id="deliverynote" class="delivery-note hidden"/);
+ const fields={};const listeners={};
+ const el=(id,extra={})=>{
+  const classes=new Set(["hidden"]);
+  return fields[id]={...extra,classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),toggle:(c,yes)=>yes?classes.add(c):classes.delete(c),contains:c=>classes.has(c)},addEventListener:(type,fn)=>listeners[type]=fn};
+ };
+ el("method",{value:"",required:true});el("methodfallback").classList.remove("hidden");
+ el("methodchoices",{disabled:true});
+ const delivery=el("methoddelivery",{id:"methoddelivery",value:"Доставка",checked:false});
+ const pickup=el("methodpickup",{id:"methodpickup",value:"Самовывоз",checked:false});
+ el("deliverynote");
+ const state={field:id=>fields[id],directOrderBusy:false};
+ vm.runInNewContext(slice("function syncMethodChoices()","function syncDelivery()")+"\nthis.init=initMethodChoices;this.sync=syncMethodChoices;",state);
+ state.init();state.sync();
+ assert.equal(fields.method.required,false);
+ assert.equal(fields.methodchoices.disabled,false);
+ assert.equal(fields.methodchoices.classList.contains("hidden"),false);
+ assert.equal(fields.methodfallback.classList.contains("hidden"),true);
+ assert.equal(delivery.checked,false);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+ // Target/fieldset input event occurs before the existing order form sync.
+ delivery.checked=true;listeners.input({target:delivery});state.sync();
+ assert.equal(fields.method.value,"Доставка");
+ assert.equal(fields.deliverynote.classList.contains("hidden"),false);
+ pickup.checked=true;listeners.change({target:pickup});state.sync();
+ assert.equal(fields.method.value,"Самовывоз");
+ assert.equal(delivery.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+ // Draft restore uses the select, not an independent radio state.
+ fields.method.value="Доставка";state.sync();
+ assert.equal(delivery.checked,true);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),false);
+ state.directOrderBusy=true;pickup.checked=true;listeners.change({target:pickup});state.sync();
+ assert.equal(fields.method.value,"Доставка");
+ // Reset must clear both choices and conceal the delivery note.
+ state.directOrderBusy=false;fields.method.value="";state.sync();
+ assert.equal(delivery.checked,false);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+});
+
+test("Samsung contrast fallback is separate from the approved light and dark logos",()=>{
+ assert.match(html,/SamsungBrowser\\\//);
+ assert.match(html,/flowera-samsung-contrast/);
+ assert.match(html,/\.brand-adaptive\{display:block!important;mix-blend-mode:difference!important/);
+ assert.match(html,/\.delivery-adaptive-mark\{mix-blend-mode:difference!important/);
+ assert.match(html,/class="delivery-adaptive-arrow" src="assets\/flowera-delivery-arrow.png"/);
+ for(const name of ["flowera-brand-contrast.png","flowera-delivery-contrast.png","flowera-delivery-arrow.png"]){
+  const png=readFileSync(new URL("../assets/"+name,import.meta.url));
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.ok(png.length<100000);
+ }
+});
+
+
+test("shared switch tokens retain contrast against both reference themes",()=>{
+ const vars=Object.fromEntries([...html.matchAll(/--(switch-off|switch-on|switch-thumb-off|switch-thumb-on|switch-on-edge):#([0-9a-f]{6})/gi)].map(m=>[m[1],m[2]]));
+ assert.deepEqual(vars,{"switch-off":"81776B","switch-on":"C88A58","switch-thumb-off":"FFFAF2","switch-thumb-on":"253326","switch-on-edge":"805334"});
+ const l=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+ const contrast=(a,b)=>(Math.max(l(a),l(b))+.05)/(Math.min(l(a),l(b))+.05);
+ for(const [a,b] of [[vars["switch-off"],"EFE8D8"],[vars["switch-off"],"222622"],[vars["switch-thumb-off"],vars["switch-off"]],[vars["switch-thumb-on"],vars["switch-on"]],[vars["switch-on-edge"],"EFE8D8"],[vars["switch-on"],"222622"]])assert.ok(contrast(a,b)>=3,`switch contrast ${a}/${b}`);
+ assert.match(html,/\.toggle-line input\[type=checkbox\]:checked::before\{background:var\(--switch-thumb-on\)!important\}/);
+ assert.match(html,/prefers-reduced-motion: reduce/);
+});
+
+test("link previews use opaque standalone Flowera brand artwork, not delivery artwork",()=>{
+ const head=html.split("</head>")[0];
+ const imageUrl="https://rr1ckk.github.io/Flowera-max/assets/flowera-social-card-v1.png";
+ for(const property of ["og:image","twitter:image"]){
+  const name=property.startsWith("og:")?"property":"name";
+  assert.ok(head.includes(`<meta ${name}="${property}" content="${imageUrl}">`));
+ }
+ assert.ok(head.includes('<meta property="og:title" content="Flowera — цветы рядом">'));
+ assert.ok(head.includes('<meta property="og:image:width" content="1200">'));
+ assert.ok(head.includes('<meta property="og:image:height" content="630">'));
+ assert.ok(head.includes('<link rel="icon" type="image/png" sizes="192x192" href="assets/flowera-catalog-icon-v1.png">'));
+ assert.doesNotMatch(head.match(/<meta (?:property|name)="(?:og:|twitter:)[^"]+"[^>]*>/g).join(" "),/flowera-delivery|цветы в пути/);
+ for(const [file,w,h] of [["flowera-social-card-v1.png",1200,630],["flowera-catalog-icon-v1.png",192,192]]){
+  const png=readFileSync(new URL("../assets/"+file,import.meta.url));
+  assert.equal(png.subarray(1,4).toString(),"PNG");
+  assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
+  assert.equal(png[25],2,"truecolor RGB without alpha channel");
+  assert.equal(png.includes(Buffer.from("tRNS")),false);
+ }
 });
