@@ -793,26 +793,43 @@ button{appearance:none;-webkit-appearance:none}
 #profile .profile-menu a:focus-visible{outline:2px solid #86471e;outline-offset:2px}
 </style>
 <style id="flowera-adaptive-theme-v5">
-/* One dark palette for the storefront. Important declarations in this layer
-   intentionally take precedence over the legacy unlayered light rules. */
+/* Flowera reference theme: one set of semantic dark tokens, and one shared
+   switch design for both themes. The layer intentionally wins over legacy
+   unlayered input styling, which previously painted unchecked switches white. */
 @layer flowera-adaptive {
+ :root{
+  --switch-off:#81776B;--switch-on:#C88A58;--switch-thumb-off:#FFFAF2;
+  --switch-thumb-on:#253326;--switch-on-edge:#805334;--switch-focus:#805334;
+ }
+ .toggle-line input[type=checkbox]{
+  appearance:none!important;-webkit-appearance:none!important;background:var(--switch-off)!important;
+  border:0!important;box-shadow:none!important;opacity:1!important;transition:background-color .18s ease;
+ }
+ .toggle-line input[type=checkbox]:checked{background:var(--switch-on)!important;box-shadow:inset 0 0 0 1px var(--switch-on-edge)!important}
+ .toggle-line input[type=checkbox]::before{background:var(--switch-thumb-off)!important}
+ .toggle-line input[type=checkbox]:checked::before{background:var(--switch-thumb-on)!important}
+ .toggle-line input[type=checkbox]:focus-visible{outline:2px solid var(--switch-focus)!important;outline-offset:3px!important}
+ @media (prefers-reduced-motion: reduce){.toggle-line input[type=checkbox],.toggle-line input[type=checkbox]::before{transition:none!important}}
  @media (prefers-color-scheme: dark) {
   :root{
-   color-scheme:dark!important;
-   --linen:#18221b!important;--white:#29392d!important;--paper:#29392d!important;
-   --ink:#f2ebdd!important;--green:#d2e3cc!important;--green2:#b8cdb5!important;
-   --muted:#b9c9b5!important;--text-secondary:#b9c9b5!important;
-   --line:#50614e!important;--terra:#c88a58!important;
+   color-scheme:only dark!important;
+   --linen:#222622!important;--white:#353934!important;--paper:#353934!important;
+   --ink:#EFE8D8!important;--green:#BFD2BD!important;--green2:#5E8C6A!important;
+   --muted:#C8C5B9!important;--text-secondary:#C8C5B9!important;
+   --line:#61635A!important;--terra:#C88A58!important;
    --shadow:0 6px 20px rgba(0,0,0,.24)!important;
-   --dark-accent:#edb480;--on-accent:#253326;--dark-soft:#344a37;
+   --dark-accent:#EDB480;--on-accent:#222622;--dark-soft:#3C403B;
+   --brand-moss:#253326;--brand-border:#5E8C6A;--warm-surface:#3D3730;
+   --rose-surface:#3B3433;--warm-line:#725F50;--selected-outline:#ADBEA9;
+   --switch-on-edge:var(--switch-on);--switch-focus:var(--dark-accent);
   }
   html,body,main,#homeheader,.home-shortcuts,.cart-footer,.detail-action{
-   color-scheme:dark!important;background:var(--linen)!important;color:var(--ink)!important;
+   color-scheme:only dark!important;background:var(--linen)!important;color:var(--ink)!important;
   }
   :where(h1,h2,h3,h4,p,strong,small,label,span,a,button,summary,b,li){
    color:inherit!important;text-shadow:none!important;
   }
-  :where(button,input,select,textarea){color-scheme:dark!important}
+  :where(button,input,select,textarea){color-scheme:only dark!important}
   :where(button,a){-webkit-text-fill-color:currentColor!important}
   :where(.panel,.card,.shortcut,.shelf-card,.catalog-search,#catalogfilters,.chip:not(.active),
    .order-input,.result-preview,.secondary,.result-chat,.price-notice,.shelf-empty){
@@ -843,7 +860,7 @@ button{appearance:none;-webkit-appearance:none}
   #homeheader .brand-logo{background:transparent!important;filter:brightness(0) invert(89%) sepia(10%) saturate(440%)!important;box-shadow:none!important}
   :where(.shortcut-caption){background:var(--white)!important;color:var(--ink)!important}
   :where(.shortcut-photo,.shelf-photo,.detail-gallery,.photo,.cart-photo-button,.photo-fallback,.detail-image-fallback,.cart-thumb-fallback){
-   background-color:#344438!important;color:var(--muted)!important;
+   background-color:var(--dark-soft)!important;color:var(--muted)!important;
   }
   :where(.help-choice,.profile-contact,#about,.profile-avatar,.detail-stock,.stock-tag,#maxorderstatus:not(.hidden)){
    background:var(--dark-soft)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important;
@@ -882,9 +899,6 @@ button{appearance:none;-webkit-appearance:none}
   select option{background:var(--white)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
   input:-webkit-autofill{-webkit-text-fill-color:var(--ink)!important;box-shadow:0 0 0 1000px var(--white) inset!important}
   input::-webkit-datetime-edit{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
-  .toggle-line input{background:#50614e!important}
-  .toggle-line input:checked{background:var(--terra)!important}
-  .toggle-line input:before{background:#f2ebdd!important}
   .bottom-nav{background:var(--white)!important;border-top-color:var(--line)!important;box-shadow:none!important}
   .bottom-nav :where(button,button>span,button strong,button svg){
    background:transparent!important;color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important;
@@ -1063,22 +1077,20 @@ button{appearance:none;-webkit-appearance:none}
 .bottom-nav button:focus-visible{outline:2px solid #c88a58!important;outline-offset:-3px}
 @layer flowera-adaptive {
  @media (prefers-color-scheme: dark){
-  :root{--linen:#202622!important;--white:#2d3630!important;--paper:#2d3630!important;--ink:#f2ebdd!important;--green:#bdd4bf!important;--green2:#a4bda5!important;--muted:#c0cbbd!important;--text-secondary:#c0cbbd!important;--line:#4e5e51!important;--terra:#c88a58!important;--dark-soft:#36443a;--on-accent:#253326}
   #homeheader .hero-copy h1,.shelf-heading h2,#newyearcollection h2{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
-  :where(.shortcut-photo,.shelf-photo,.detail-gallery,.photo,.cart-photo-button,.photo-fallback,.detail-image-fallback,.cart-thumb-fallback){background-color:#3d3731!important}
-  .toggle-line input{background:#655b50!important}
-  .toggle-line input:checked{background:var(--terra)!important}
-  #home-shortcuts .help-choice,#bouquetpicker .picker-intro,#checkout .checkout-intro,#productdetail .hint-action{background:#4a352b!important;color:#f4e6d9!important;-webkit-text-fill-color:#f4e6d9!important;border-color:#795645!important}
-  #home-shortcuts .remember-home,#remember .remember-intro{background:#344238!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#586d5b!important}
-  #home-shortcuts .wedding-home,#wedding .wedding-intro,#photoorder .photo-order-intro{background:#453633!important;color:#f3e5dc!important;-webkit-text-fill-color:#f3e5dc!important;border-color:#765b50!important}
+  #home-shortcuts .help-choice,#bouquetpicker .picker-intro{background:var(--dark-soft)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
+  #home-shortcuts .help-choice strong,#bouquetpicker .picker-intro h3{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  #home-shortcuts .help-choice small,#bouquetpicker .picker-intro p{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+  #home-shortcuts .help-choice svg:first-child{color:var(--dark-accent)!important}
+  #home-shortcuts .remember-home,#remember .remember-intro{background:var(--brand-moss)!important;color:var(--ink)!important;border:1px solid var(--brand-border)!important}
   #home-shortcuts .special-order,#home-shortcuts .budget-card,#newyearcollection{background:var(--white)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
-  #home-shortcuts .special-order:first-child{background:#45372c!important;border-color:#74583f!important}
-  :is(#home-shortcuts .help-choice,#home-shortcuts .remember-home,#home-shortcuts .wedding-home,#bouquetpicker .picker-intro,#checkout .checkout-intro,#productdetail .hint-action,#remember .remember-intro,#wedding .wedding-intro,#photoorder .photo-order-intro) :is(strong,small,span,h3,p,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important}
-  #home-shortcuts .budget-card small,#home-shortcuts .special-order small,#newyearcollection .newyear-caption{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
-  #home-shortcuts .special-icon,#home-shortcuts .wedding-home svg{color:var(--dark-accent)!important}
-  .bottom-nav button>span{width:44px!important;min-height:30px!important;height:30px!important;margin:0 auto 2px!important;border-radius:12px!important}
-  .bottom-nav button.nav-active>span{background:#4a352b!important}
-  #checkout .order-step span{background:#4a352b!important;color:#f4e6d9!important}
+  #home-shortcuts .special-order:first-child,#checkout .checkout-intro,#productdetail .hint-action{background:var(--warm-surface)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--warm-line)!important}
+  #home-shortcuts .wedding-home,#wedding .wedding-intro,#photoorder .photo-order-intro{background:var(--rose-surface)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--warm-line)!important}
+  :is(#home-shortcuts .remember-home,#home-shortcuts .wedding-home,#checkout .checkout-intro,#productdetail .hint-action,#remember .remember-intro,#wedding .wedding-intro,#photoorder .photo-order-intro) :is(strong,h3,p,span){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+  #home-shortcuts .budget-card small,#home-shortcuts .special-order small,#home-shortcuts .wedding-home small,#home-shortcuts .remember-home span,#newyearcollection .newyear-caption{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+  #home-shortcuts .special-order .special-icon,#home-shortcuts .wedding-home svg{color:var(--dark-accent)!important;-webkit-text-fill-color:var(--dark-accent)!important}
+  .bottom-nav button.nav-active>span{background:var(--warm-surface)!important}
+  #checkout .order-step span{background:var(--warm-surface)!important;color:var(--dark-accent)!important;-webkit-text-fill-color:var(--dark-accent)!important}
  }
 }
 </style>
@@ -1086,9 +1098,9 @@ button{appearance:none;-webkit-appearance:none}
 #productdetail .detail-category{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important;border:1px solid #e1c6b3!important}
 @layer flowera-adaptive {
  @media(prefers-color-scheme:dark){
-  #productdetail .detail-category{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important;border:1px solid #66584b!important}
-  #productdetail .detail-stock,#productdetail .detail-meta .stock-tag{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important;border-color:#66584b!important}
-  #products .stock-tag,#favoriteitems .stock-tag{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important;border-color:#66584b!important}
+  #productdetail .detail-category{background:var(--dark-soft)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border:1px solid var(--line)!important}
+  #productdetail .detail-stock,#productdetail .detail-meta .stock-tag{background:var(--dark-soft)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
+  #products .stock-tag,#favoriteitems .stock-tag{background:var(--dark-soft)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
  }
 }
 </style>
@@ -1110,21 +1122,11 @@ button{appearance:none;-webkit-appearance:none}
 #cart .cart-empty .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
 @layer flowera-adaptive {
  @media(prefers-color-scheme:dark){
-  #homeheader .hero-copy h1,.shelf-heading h2{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
-  #home-shortcuts .help-choice,#bouquetpicker .picker-intro{background:#344238!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#586d5b!important}
-  #home-shortcuts .help-choice :is(strong,small,svg),#bouquetpicker .picker-intro :is(h3,p){color:inherit!important;-webkit-text-fill-color:currentColor!important}
-  #home-shortcuts .remember-home,#remember .remember-intro{background:#253326!important;border:1px solid #5e8c6a!important}
-  #home-shortcuts .special-order:first-child,#home-shortcuts .wedding-home,#photoorder .photo-order-intro,#wedding .wedding-intro{background:#303b33!important;color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important;border-color:#586d5b!important}
-  #home-shortcuts .special-order:first-child .special-icon,#home-shortcuts .wedding-home svg{color:#edb480!important}
-  #productdetail .detail-category,#productdetail .detail-stock,#productdetail .detail-meta .stock-tag,#products .stock-tag,#favoriteitems .stock-tag{background:#344238!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#586d5b!important}
+  /* The empty-state linen panel is an intentional brand accent. */
   #cart .cart-empty{background:#efe8d8!important;color:#253326!important;border:1px solid #5e8c6a!important}
   #cart .cart-empty>strong{color:#253326!important;-webkit-text-fill-color:#253326!important}
   #cart .cart-empty p{color:#4b5d49!important;-webkit-text-fill-color:#4b5d49!important;opacity:1!important}
   #cart .cart-empty .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
-  .bottom-nav .nav-active>span{background:#4a352b!important}
-  .bottom-nav :where(button,button>span,button strong,button svg){color:#bdd4bf!important;-webkit-text-fill-color:#bdd4bf!important}
-  .bottom-nav .nav-active,.bottom-nav .nav-active :where(span,strong,svg){color:#edb480!important;-webkit-text-fill-color:#edb480!important}
-  :where(.shortcut-photo,.shelf-photo,.detail-gallery,.photo,.cart-photo-button,.photo-fallback,.detail-image-fallback,.cart-thumb-fallback){background-color:#344238!important}
  }
 }
 </style>
@@ -1163,11 +1165,11 @@ button{appearance:none;-webkit-appearance:none}
 #productdetail .detail-action .primary{background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
 #productdetail .detail-action .quick-checkout{background:transparent!important;color:#253326!important;-webkit-text-fill-color:#253326!important;border:1px solid #8b9c88!important}
 @media(prefers-color-scheme:dark){
-#productdetail #sharepanel{background:#2d3630!important;color:#efe8d8!important;border-color:#586d5b!important}
-#productdetail .hint-preview{background:#202622!important;color:#efe8d8!important}
-#productdetail .hint-preview small,#productdetail #sharepanel .hint-copy{color:#c9d5c5!important;-webkit-text-fill-color:#c9d5c5!important}
-#productdetail #sharepanel .hint-send,#productdetail .detail-action .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
-#productdetail .detail-action .quick-checkout{background:transparent!important;color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#758b77!important}
+#productdetail #sharepanel{background:var(--white)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#productdetail .hint-preview{background:var(--linen)!important;color:var(--ink)!important}
+#productdetail .hint-preview small,#productdetail #sharepanel .hint-copy{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+#productdetail #sharepanel .hint-send,#productdetail .detail-action .primary{background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important}
+#productdetail .detail-action .quick-checkout{background:transparent!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
 }
 </style>
 <style id="flowera-fate">
@@ -1181,11 +1183,11 @@ button{appearance:none;-webkit-appearance:none}
 #bouquetpicker .fate-card .note{margin:6px 0 12px;font-size:12px!important}
 #bouquetpicker .fate-card .primary{width:100%;background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
 @media(prefers-color-scheme:dark){
-#bouquetpicker .fate-trigger{color:#e3ebdf!important;-webkit-text-fill-color:#e3ebdf!important;border-color:#758b77!important}
-#bouquetpicker .fate-card{background:#2d3630;color:#efe8d8;border-color:#586d5b}
-#bouquetpicker .fate-kicker{color:#c9d5c5}
-#bouquetpicker .fate-photo{background:#202622!important}
-#bouquetpicker .fate-card .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#bouquetpicker .fate-trigger{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
+#bouquetpicker .fate-card{background:var(--white);color:var(--ink);border-color:var(--line)}
+#bouquetpicker .fate-kicker{color:var(--muted)}
+#bouquetpicker .fate-photo{background:var(--linen)!important}
+#bouquetpicker .fate-card .primary{background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important}
 }
 </style>
 <style id="flowera-postcard-words">
@@ -1200,7 +1202,7 @@ button{appearance:none;-webkit-appearance:none}
 #postcard-tools #card-generate{width:100%;min-height:44px!important;margin:8px 0 12px;border-radius:14px!important;background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
 #postcard-tools #postcardtext{min-height:98px;resize:vertical}
 #postcard-tools #card-status:empty{display:none}
-@media(prefers-color-scheme:dark){#postcard-tools{background:#2d3630!important;color:#efe8d8!important;border-color:#586d5b}#postcard-tools .postcard-intro small{color:#c9d5c5}#postcard-tools #card-generate{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}}
+@media(prefers-color-scheme:dark){#postcard-tools{background:var(--white)!important;color:var(--ink)!important;border-color:var(--line)}#postcard-tools .postcard-intro small{color:var(--muted)}#postcard-tools #card-generate{background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important}}
 </style>
 <style id="flowera-finish-compact">
 #resultscreen #sendresult{max-width:440px;margin:0 auto!important;padding:12px 8px 16px!important;text-align:center;background:transparent!important}
@@ -1221,12 +1223,12 @@ button{appearance:none;-webkit-appearance:none}
 #resultscreen #sendresult .finish-links button{min-height:44px;padding:6px 0;background:transparent!important;border:0!important;color:#526354!important;-webkit-text-fill-color:#526354!important;box-shadow:none!important;text-decoration:underline;font-size:13px!important}
 #resultscreen #sendresult .finish-caption{font-size:12px!important;line-height:1.45;color:#526354!important;-webkit-text-fill-color:#526354!important;margin:5px 0 0}
 @media(prefers-color-scheme:dark){
-#resultscreen #sendresult h2{color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}
+#resultscreen #sendresult h2{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
 #resultscreen #sendresult .result-flower{color:#a4bba2!important}
-#resultscreen #sendresult .result-lead,#resultscreen #sendresult .finish-call,#resultscreen #sendresult .finish-links button,#resultscreen #sendresult .finish-caption{color:#c9d5c5!important;-webkit-text-fill-color:#c9d5c5!important}
-#resultscreen #sendresult .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important}
-#resultscreen #sendresult .result-preview{color:#e3ebdf!important;border-color:#586d5b!important}
-#resultscreen #maxorderstatus:not(.hidden){background:#2d3630;color:#efe8d8!important;-webkit-text-fill-color:#efe8d8!important}
+#resultscreen #sendresult .result-lead,#resultscreen #sendresult .finish-call,#resultscreen #sendresult .finish-links button,#resultscreen #sendresult .finish-caption{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+#resultscreen #sendresult .primary{background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important}
+#resultscreen #sendresult .result-preview{color:var(--ink)!important;border-color:var(--line)!important}
+#resultscreen #maxorderstatus:not(.hidden){background:var(--white);color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
 }
 </style>
 <style id="flowera-direct-checkout-current">
@@ -1246,7 +1248,7 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
 #checkout .checkout-dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);background:var(--white)!important;color:var(--ink);border-top:1px solid var(--line);box-shadow:0 -4px 20px #0002;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:35}
 #checkout .checkout-dock .checkout-summary{border:0;padding:0 0 7px!important;font-size:14px!important;margin:0}#checkout .checkout-dock .primary{width:100%;min-height:48px!important;border-radius:999px!important;background:#253326!important;color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important;margin:0!important;font-size:16px!important}#checkout .checkout-dock small{display:block;text-align:center;font-size:11px;margin-top:4px;color:var(--muted)}
 #checkout #directorderstatus:not(.hidden){max-height:90px;overflow:auto;margin:0 0 6px}
-@media(prefers-color-scheme:dark){.recipient-segments input:checked+span,#checkout .checkout-dock .primary{background:#c88a58!important;color:#253326!important;-webkit-text-fill-color:#253326!important;border-color:#c88a58}}
+@media(prefers-color-scheme:dark){.recipient-segments input:checked+span,#checkout .checkout-dock .primary{background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important;border-color:var(--terra)}}
 @media(max-height:420px){body.checkout-active .checkout-dock{position:static;transform:none;width:100%;border-radius:14px;box-shadow:none}body.checkout-active{padding-bottom:24px!important}}
 </style>
 <style id="flowera-approved-brand-20261219">
@@ -1283,21 +1285,21 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
 @layer flowera-adaptive{
  @media(prefers-color-scheme:dark){
   #homeheader .brand-lockup .brand-logo{filter:none!important}
-  #homeheader .brand-slogan,#homeheader .hero-copy h1{color:#EFE8D8!important;-webkit-text-fill-color:#EFE8D8!important}
-  #homeheader .home-doodle{color:#C88A58!important;-webkit-text-fill-color:#C88A58!important}
-  #homeheader .home-favorite{background:#303D31!important;border-color:#526052!important;color:#EFE8D8!important}
-  #homeheader .home-favorite svg{color:#EFE8D8!important}
-  #checkout .method-choices legend,#checkout .method-choice strong{color:#EFE8D8!important;-webkit-text-fill-color:#EFE8D8!important}
-  #checkout .method-choice{background:#303D31!important;border-color:#526052!important;color:#EFE8D8!important}
-  #checkout .method-choice small,#checkout #deliverynote p{color:#D2CDBE!important;-webkit-text-fill-color:#D2CDBE!important}
+  #homeheader .brand-slogan,#homeheader .hero-copy h1{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  #homeheader .home-doodle{color:var(--dark-accent)!important;-webkit-text-fill-color:var(--dark-accent)!important}
+  #homeheader .home-favorite{background:var(--white)!important;border-color:var(--line)!important;color:var(--ink)!important}
+  #homeheader .home-favorite svg{color:var(--ink)!important}
+  #checkout .method-choices legend,#checkout .method-choice strong{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+  #checkout .method-choice{background:var(--white)!important;border-color:var(--line)!important;color:var(--ink)!important}
+  #checkout .method-choice small,#checkout #deliverynote p{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
   #checkout #orderform .recipient-segments input[type=radio]{opacity:0!important;background:transparent!important;box-shadow:none!important}
-  #checkout .recipient-segments label span{background:#303D31!important;color:#EFE8D8!important;-webkit-text-fill-color:#EFE8D8!important;border-color:#526052!important}
-  #checkout .recipient-segments input:checked+span{background:#C88A58!important;color:#253326!important;-webkit-text-fill-color:#253326!important;border-color:#C88A58!important}
+  #checkout .recipient-segments label span{background:var(--white)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--line)!important}
+  #checkout .recipient-segments input:checked+span{background:var(--terra)!important;color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important;border-color:var(--terra)!important}
 
-  #checkout #orderform .method-choice input[type=radio]{border-color:#9CB29C!important;background:transparent!important}
-  #checkout #orderform .method-choice input[type=radio]::before{background:#9CC0A3}
-  #checkout .method-choice:has(input:checked){border-color:#9CC0A3!important;box-shadow:inset 0 0 0 1px #9CC0A3!important}
-  #checkout #deliverynote{background:#253326!important;color:#EFE8D8!important}
+  #checkout #orderform .method-choice input[type=radio]{border-color:var(--selected-outline)!important;background:transparent!important}
+  #checkout #orderform .method-choice input[type=radio]::before{background:var(--selected-outline)}
+  #checkout .method-choice:has(input:checked){border-color:var(--selected-outline)!important;box-shadow:inset 0 0 0 1px var(--selected-outline)!important}
+  #checkout #deliverynote{background:var(--brand-moss)!important;color:var(--ink)!important;border:1px solid var(--brand-border)!important}
  }
 }
 </style>
