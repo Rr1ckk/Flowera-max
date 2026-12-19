@@ -444,3 +444,60 @@ test("checkout draft contains contact data only in tab session storage; legacy c
  assert.equal((script.match(/sessionStorage\.removeItem\(ORDER_DRAFT_STORAGE_KEY\)/g)||[]).length,2);
  assert.match(script,/const DIRECT_ORDER_ENABLED=false;/);
 });
+
+test("approved brand uses explicit light and dark image assets with the original vector fallback",()=>{
+ assert.match(html,/<picture class="brand-picture"><source media="\(prefers-color-scheme: dark\)" srcset="assets\/flowera-brand-dark.png"><source srcset="assets\/flowera-brand-light.png"><img class="brand-logo" src="assets\/flowera-logo-horizontal.svg"/);
+ assert.match(html,/#homeheader \.brand-lockup \.brand-logo\{filter:none!important\}/);
+ for(const name of ["flowera-brand-light.png","flowera-brand-dark.png","flowera-delivery-light.png","flowera-delivery-dark.png"]){
+  const png=readFileSync(new URL("../assets/"+name,import.meta.url));
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.ok(png.length<100000);
+ }
+});
+
+test("receipt method choices require explicit selection and keep the existing select as the source of truth",()=>{
+ const screen=html.slice(html.indexOf('<section id="checkout"'),html.indexOf('<section id="resultscreen"'));
+ assert.match(screen,/<fieldset id="methodchoices" class="method-choices hidden" disabled>/);
+ assert.match(screen,/<select id="method" required><option value="">/);
+ assert.match(screen,/<input id="methoddelivery" type="radio" name="receipt-method" value="Доставка"[^>]+ required>/);
+ assert.match(screen,/<input id="methodpickup" type="radio" name="receipt-method" value="Самовывоз" required>/);
+ assert.doesNotMatch(screen,/<input id="method(?:delivery|pickup)"[^>]+ checked/);
+ assert.match(screen,/id="deliverynote" class="delivery-note hidden"/);
+ const fields={};const listeners={};
+ const el=(id,extra={})=>{
+  const classes=new Set(["hidden"]);
+  return fields[id]={...extra,classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),toggle:(c,yes)=>yes?classes.add(c):classes.delete(c),contains:c=>classes.has(c)},addEventListener:(type,fn)=>listeners[type]=fn};
+ };
+ el("method",{value:"",required:true});el("methodfallback").classList.remove("hidden");
+ el("methodchoices",{disabled:true});
+ const delivery=el("methoddelivery",{id:"methoddelivery",value:"Доставка",checked:false});
+ const pickup=el("methodpickup",{id:"methodpickup",value:"Самовывоз",checked:false});
+ el("deliverynote");
+ const state={field:id=>fields[id],directOrderBusy:false};
+ vm.runInNewContext(slice("function syncMethodChoices()","function syncDelivery()")+"\nthis.init=initMethodChoices;this.sync=syncMethodChoices;",state);
+ state.init();state.sync();
+ assert.equal(fields.method.required,false);
+ assert.equal(fields.methodchoices.disabled,false);
+ assert.equal(fields.methodchoices.classList.contains("hidden"),false);
+ assert.equal(fields.methodfallback.classList.contains("hidden"),true);
+ assert.equal(delivery.checked,false);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+ // Target/fieldset input event occurs before the existing order form sync.
+ delivery.checked=true;listeners.input({target:delivery});state.sync();
+ assert.equal(fields.method.value,"Доставка");
+ assert.equal(fields.deliverynote.classList.contains("hidden"),false);
+ pickup.checked=true;listeners.change({target:pickup});state.sync();
+ assert.equal(fields.method.value,"Самовывоз");
+ assert.equal(delivery.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+ // Draft restore uses the select, not an independent radio state.
+ fields.method.value="Доставка";state.sync();
+ assert.equal(delivery.checked,true);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),false);
+ state.directOrderBusy=true;pickup.checked=true;listeners.change({target:pickup});state.sync();
+ assert.equal(fields.method.value,"Доставка");
+ // Reset must clear both choices and conceal the delivery note.
+ state.directOrderBusy=false;fields.method.value="";state.sync();
+ assert.equal(delivery.checked,false);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+});
