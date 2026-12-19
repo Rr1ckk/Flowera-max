@@ -53,6 +53,54 @@ function reportRows(data) {
   if (!Array.isArray(data?.data) || data.data.some(r=>!Array.isArray(r.dimensions)||rowCount(r)===null)) throw Error("UNAVAILABLE");
   return data.data;
 }
+function searchEngine(dimension) {
+  const values=[normalize(dimension?.name),normalize(dimension?.id)];
+  for(const [pattern,label] of [
+    [/^(yandex|yandex\.ru|яндекс|organic\.yandex)$/,"Яндекс"],
+    [/^(google|google\.com|гугл|organic\.google)$/,"Google"],
+    [/^(bing|bing\.com|organic\.bing)$/,"Bing"],
+    [/^(mail\.ru|mailru|поиск mail\.ru)$/,"Mail.ru"],
+    [/^(rambler|rambler\.ru|рамблер)$/,"Рамблер"],
+    [/^(duckduckgo|duckduckgo\.com)$/,"DuckDuckGo"]
+  ]) if(values.some(value=>pattern.test(value)))return label;
+  return values.some(Boolean)?"Другая / не распознана":"Не определена";
+}
+function phraseValue(dimension) {
+  const raw=dimension?.name;
+  if(typeof raw!=="string")return {state:"missing"};
+  const value=raw.trim().replace(/\s+/gu," ");
+  if(!value||/^(?:\(not set\)|not set|не задано|\(не задано\)|не определено|не определена|—)$/iu.test(value))
+    return {state:"missing"};
+  // Keep aggregate text useful for owners without reproducing obvious contact
+  // identifiers, long strings or URLs that can be embedded in search phrases.
+  if(value.length>120||/[<>@]|https?:\/\/|www\.|(?:\d[ ()+-]*){7,}|[\u0000-\u001f\u007f]/iu.test(value))
+    return {state:"withheld"};
+  return {state:"known",label:value};
+}
+function searchDetails(data) {
+  const rows=reportRows(data),total=data?.totals;
+  if(!Array.isArray(total)||total.length!==1||!finite(total[0]))throw Error("UNAVAILABLE");
+  const visits=total[0], engines=new Map(),phrases=new Map();
+  let noPhraseVisits=0,withheldVisits=0,represented=0;
+  for(const row of rows){
+    if(row.dimensions.length!==2)throw Error("UNAVAILABLE");
+    const count=rowCount(row);
+    represented+=count;
+    const engine=searchEngine(row.dimensions[0]);
+    engines.set(engine,(engines.get(engine)||0)+count);
+    const phrase=phraseValue(row.dimensions[1]);
+    if(phrase.state==="known")phrases.set(phrase.label,(phrases.get(phrase.label)||0)+count);
+    else if(phrase.state==="missing")noPhraseVisits+=count;
+    else withheldVisits+=count;
+  }
+  if(visits>0&&represented===0 || visits===0&&represented>0)throw Error("UNAVAILABLE");
+  const sorted=counts=>[...counts].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label,"ru"));
+  const partial=!Number.isSafeInteger(data.total_rows)||data.total_rows!==rows.length||represented!==visits;
+  if(visits===0&&partial)throw Error("UNAVAILABLE");
+  const phraseRows=sorted(phrases);
+  return {visits,engines:{rows:sorted(engines)},phrases:{rows:phraseRows.slice(0,15)},
+    noPhraseVisits,withheldVisits,morePhrases:phraseRows.length>15,partial,sampled:data.sampled===true};
+}
 function goalsFor(data) {
   const goals=Array.isArray(data?.goals)?data.goals:[];
   return Object.fromEntries(Object.entries(goalCodes).map(([key,code])=>{
@@ -82,6 +130,7 @@ export function createCatalogMarketingReader({token,loadCatalog,fetcher=fetch,cl
       for(const row of rows) {const label=trafficLabel(row);sums.set(label,(sums.get(label)||0)+rowCount(row));}
       return {rows:[...sums].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count),partial:Number(d.total_rows)>rows.length,sampled:d.sampled===true};
     });
+    const search = report({metrics:"ym:s:visits",dimensions:"ym:s:lastSearchEngineRoot,ym:s:lastSearchPhrase",filters:"ym:s:lastTrafficSource=='organic'",include_undefined:true,sort:"-ym:s:visits",limit:100,lang:"ru"}).then(searchDetails);
     const products = Promise.all([report({metrics:"ym:s:paramsNumber",dimensions:"ym:s:paramsLevel1,ym:s:paramsLevel2",filters:"ym:s:paramsLevel1=='bouquet_view'",sort:"-ym:s:paramsNumber",limit:50}),loadCatalog()]).then(([d,catalog])=>{
       if(!Array.isArray(catalog?.products)) throw Error("UNAVAILABLE");
       const known=new Set(catalog.products.filter(p=>/^\d+$/.test(String(p?.productId))&&typeof p.name==="string"&&p.reviewStatus==="price_approved").map(p=>p.name.trim().slice(0,120)));
@@ -102,13 +151,13 @@ export function createCatalogMarketingReader({token,loadCatalog,fetcher=fetch,cl
       keys.forEach((k,i)=>values[k]=d.totals[i]);
       return {values,sampled:d.sampled===true};
     });
-    const results=await Promise.allSettled([summary,sources,products,contacts]);
-    const [totals,sourceReport,bouquets,goals]=results.map(r=>r.status==="fulfilled"?r.value:null);
+    const results=await Promise.allSettled([summary,sources,products,contacts,search]);
+    const [totals,sourceReport,bouquets,goals,searchReport]=results.map(r=>r.status==="fulfilled"?r.value:null);
     // Separate API requests may return inconsistent or incomplete results.
     // Only show an empty state when visits are confirmed to be zero.
     const traffic=sourceReport?.rows.length || (totals?.visits===0 && !sourceReport?.partial)
       ? sourceReport : null;
-    return {period,totals,traffic,bouquets,goals,updatedAt:clock().toISOString()};
+    return {period,totals,traffic,bouquets,goals,search:searchReport,updatedAt:clock().toISOString()};
   }
   return function readCatalog(days) {
     const period=catalogMarketingPeriod(days,clock()),key=days+":"+period.to,now=clock().getTime();

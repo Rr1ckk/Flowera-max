@@ -7,7 +7,7 @@ const now=()=>new Date("2026-12-15T21:30:00Z");
 const token="synthetic-secret";
 const owner={id:"owner",role:"owner"}, founder={id:"founder",role:"owner"};
 const row=(dimensions,count)=>({dimensions:dimensions.map(d=>typeof d==="string"?{name:d}:d),metrics:[count]});
-function fixture({trafficRows,zeroVisits=false,unavailable=false,missingGoals=false,partial=false}={}) {
+function fixture({trafficRows,zeroVisits=false,unavailable=false,missingGoals=false,partial=false,searchReport,searchUnavailable=false}={}) {
   const calls=[];
   const fetcher=async(url,options)=>{
     calls.push(url.href);
@@ -22,6 +22,13 @@ function fixture({trafficRows,zeroVisits=false,unavailable=false,missingGoals=fa
     assert.equal(url.pathname,"/stat/v1/data");assert.equal(url.searchParams.get("ids"),"115131815");
     const metrics=url.searchParams.get("metrics");
     if(metrics==="ym:s:users,ym:s:visits,ym:s:pageviews")return Response.json({totals:zeroVisits?[0,0,0]:[10,12,15]});
+    if(metrics==="ym:s:visits"&&url.searchParams.get("dimensions")==="ym:s:lastSearchEngineRoot,ym:s:lastSearchPhrase"){
+      assert.equal(url.searchParams.get("filters"),"ym:s:lastTrafficSource=='organic'");
+      assert.equal(url.searchParams.get("include_undefined"),"true");
+      assert.equal(url.searchParams.get("limit"),"100");
+      if(searchUnavailable)return new Response("not available",{status:403});
+      return Response.json(searchReport??{data:[],total_rows:0,totals:[0]});
+    }
     if(metrics==="ym:s:visits")return Response.json({data:trafficRows??[row([{id:"social",name:"Соцсети"},"ВКонтакте","vk"],5),row([{id:"direct",name:"Прямые заходы"},"",""],3),row([{id:"other",name:"unknown"},"private raw name",""],4)],total_rows:(trafficRows?.length??3)+(partial?2:0)});
     if(metrics==="ym:s:paramsNumber")return Response.json({data:[row(["bouquet_view","Живая ёлочка"],6),row(["bouquet_view","private arbitrary text"],100),row(["unknown","Живая ёлочка"],20)]});
     assert.equal(metrics,"ym:s:goal12reaches,ym:s:goal13reaches");return Response.json({totals:[1,0]});
@@ -35,17 +42,17 @@ test("Samara today and completed periods",()=>{
 });
 test("fixed counter and safe aggregate results, five-minute cache",async()=>{
   const f=fixture(),[a,b]=await Promise.all([f.read(1),f.read(1)]);
-  assert.deepEqual(a,b);assert.equal(f.calls.length,5);
+  assert.deepEqual(a,b);assert.equal(f.calls.length,6);
   assert.deepEqual(a.totals,{users:10,visits:12,views:15,sampled:false});
   assert.deepEqual(a.traffic.rows,[{label:"ВКонтакте",count:5},{label:"Другие / не определено",count:4},{label:"Прямые заходы",count:3}]);
   assert.deepEqual(a.bouquets.rows,[{label:"Живая ёлочка",count:6}]);
   assert.deepEqual(a.goals.values,{call:1,max:0});
   assert.doesNotMatch(JSON.stringify(a),/synthetic-secret|private/);
-  assert.deepEqual(await f.read(1),a);assert.equal(f.calls.length,5);
+  assert.deepEqual(await f.read(1),a);assert.equal(f.calls.length,6);
 });
 test("denied API access is unknown, not zero; missing goals do not hide visits",async()=>{
   const a=await fixture({unavailable:true}).read(1);
-  assert.equal(a.totals,null);assert.equal(a.traffic,null);assert.equal(a.bouquets,null);assert.equal(a.goals,null);
+  assert.equal(a.totals,null);assert.equal(a.traffic,null);assert.equal(a.bouquets,null);assert.equal(a.goals,null);assert.equal(a.search,null);
   const b=await fixture({missingGoals:true,partial:true}).read(1);
   assert.equal(b.totals.users,10);assert.deepEqual(b.goals.values,{call:null,max:null});assert.equal(b.traffic.partial,true);
 });
@@ -106,7 +113,7 @@ test("cabinet aggregates tagged visits without leaking raw dimensions or guessin
     row([null,null,null,null],1)
   ]});
   const result=await catalogMarketingResponse({actor:owner,query:"days=1",read:f.read});
-  const query=f.calls.map(url=>new URL(url).searchParams).find(q=>q.get("metrics")==="ym:s:visits");
+  const query=f.calls.map(url=>new URL(url).searchParams).find(q=>q.get("dimensions")?.startsWith("ym:s:lastTrafficSource,"));
   assert.equal(query.get("dimensions"),"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource,ym:s:lastUTMMedium");
   assert.equal(query.get("include_undefined"),"true");
   for(const [label,n] of [["Яндекс Карты — органика по метке",5],["Яндекс Карты — реклама",3],
@@ -139,4 +146,55 @@ test("paid variants and ID-only Metrika dimensions keep their attribution",()=>{
   }
   assert.equal(trafficLabel(row([null,{id:"yandex_direct"},"yandex_maps","organic"],1)),"Яндекс Карты — реклама");
   assert.equal(trafficLabel(row([null,null,{id:"yandex_business"},{id:"product_feed"}],1)),"Яндекс Бизнес — товары");
+});
+
+
+test("search detail keeps classified engines, exact aggregate phrases and missing phrase counts",async()=>{
+  const f=fixture({searchReport:{data:[
+    row(["Яндекс","цветы Ульяновск"],2),
+    row(["Google","букеты рядом"],1),
+    row(["Яндекс",null],3),
+    row(["Яндекс","цветы Ульяновск"],1),
+    row(["other raw engine","customer@example.invalid"],1),
+    row(["Яндекс","букет 89001234567"],1),
+  ],total_rows:6,totals:[9]}});
+  const a=await f.read(1);
+  assert.equal(a.search.visits,9);
+  assert.deepEqual(a.search.engines.rows,[{label:"Яндекс",count:7},
+    {label:"Другая / не распознана",count:1},{label:"Google",count:1}]);
+  assert.deepEqual(a.search.phrases.rows,[{label:"цветы Ульяновск",count:3},{label:"букеты рядом",count:1}]);
+  assert.equal(a.search.noPhraseVisits,3);
+  assert.equal(a.search.withheldVisits,2);
+  assert.equal(a.search.partial,false);
+  const r=await catalogMarketingResponse({actor:founder,query:"days=1",read:f.read});
+  assert.match(r.body,/Поисковый трафик/);
+  assert.match(r.body,/Яндекс<\/dt><dd>7/);
+  assert.match(r.body,/цветы Ульяновск<\/dt><dd>3/);
+  assert.match(r.body,/Визиты без переданной фразы: 3/);
+  assert.doesNotMatch(r.body,/customer@example|89001234567|other raw engine|synthetic-secret/);
+  assert.match(r.body,/не подтверждают индексацию/);
+});
+test("an empty phrase, an empty report and a denied report are different states",async()=>{
+  const blank=fixture({searchReport:{data:[row(["Яндекс",null],2)],total_rows:1,totals:[2]}});
+  const missing=await catalogMarketingResponse({actor:owner,query:"days=1",read:blank.read});
+  assert.match(missing.body,/Визиты из поиска по Метрике<\/dt><dd>2/);
+  assert.match(missing.body,/Доступных поисковых фраз нет/);
+  assert.match(missing.body,/Визиты без переданной фразы: 2/);
+  const zero=await catalogMarketingResponse({actor:owner,query:"days=1",read:fixture().read});
+  assert.match(zero.body,/не зарегистрировала поисковых визитов/);
+  const denied=await catalogMarketingResponse({actor:owner,query:"days=1",read:fixture({searchUnavailable:true}).read});
+  assert.match(denied.body,/Детализация поиска пока недоступна/);
+  assert.match(denied.body,/Посетители<\/dt><dd>10/);
+  assert.doesNotMatch(denied.body,/не зарегистрировала поисковых визитов/);
+});
+test("partial search results are explicitly marked, invalid totals remain unavailable",async()=>{
+  const f=fixture({searchReport:{data:[row(["Яндекс","цветы"],1)],total_rows:3,totals:[4],sampled:true}});
+  const r=await catalogMarketingResponse({actor:owner,query:"days=1",read:f.read});
+  assert.match(r.body,/Показана часть данных о поиске/);
+  assert.match(r.body,/Часть отчётов построена с выборкой/);
+  for(const bad of [{data:[],total_rows:1,totals:[0]},{data:[],total_rows:0,totals:[2]},
+    {data:[row(["Яндекс","цветы"],1)],total_rows:1,totals:[0]},
+    {data:[],total_rows:0,totals:[]}]){
+    assert.equal((await fixture({searchReport:bad}).read(1)).search,null);
+  }
 });
