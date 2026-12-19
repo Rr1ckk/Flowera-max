@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'scripts/build-storefront-seo.py'
       - 'manager.html'
       - 'season.html'
       - 'florist-demo.html'
@@ -75,6 +76,8 @@ jobs:
           cmp "$verification_file" "_site/$verification_file"
           touch _site/.nojekyll
           test -s _site/index.html
+      - name: Build public product pages and sitemap
+        run: python3 scripts/build-storefront-seo.py _site
       - name: Upload storefront
         uses: actions/upload-pages-artifact@v3
         with:
