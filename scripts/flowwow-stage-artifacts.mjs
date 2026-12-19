@@ -11,6 +11,14 @@ const exec=promisify(execFile);
 const categoryIds=new Map([["Авторские букеты",1],["Монобукеты",2],["Свадебные букеты",3],["Композиции",4],["Цветы поштучно",5],["Открытки",6]]);
 const json=v=>JSON.stringify(v,null,2)+"\n";
 const sha=v=>createHash("sha256").update(v).digest("hex");
+// The storefront and VK retain the original category; only Yandex uses the
+// curated seasonal category. Check each channel against its own policy.
+async function yandexExpectedOffers(expected){
+  const search=JSON.parse(await readFile(new URL("../assets/seasonal/search-compositions.json",import.meta.url),"utf8"));
+  const seasonalIds=new Set(search.productIds);
+  return new Map([...expected].map(([id,[price,category]])=>[id,[price,
+    category===categoryIds.get("Композиции") && seasonalIds.has(id) ? search.yandexCategoryId : category]]));
+}
 function expectedOffers(d){
   const hidden=new Set(d.hiddenProductIds.map(String));
   return new Map(d.products.filter(p=>p.isActive===true && p.isArchived!==true &&
@@ -47,6 +55,7 @@ export async function stageFlowwowArtifacts({candidate,previousDraft,seasonalSet
   const expected=expectedOffers(draft),oldOffers=expectedOffers(old);
   if(!expected.size || (oldOffers.size && [...oldOffers.keys()].filter(id=>expected.has(id)).length/oldOffers.size<minRetainedFraction))
     throw new Error("Unexpected loss of exportable products");
+  const expectedYandex=await yandexExpectedOffers(expected);
   const artifacts={"data/flowwow-products.json":json(feed),"data/flowera-catalog-draft.json":json(draft)};
   const dir=await mkdtemp(join(tmpdir(),"flowera-flowwow-stage-"));
   try{
@@ -60,7 +69,7 @@ export async function stageFlowwowArtifacts({candidate,previousDraft,seasonalSet
       catch{throw new Error("Failed to generate "+name+" feed");}
       const path=name+".yml";
       artifacts[path]=await readFile(join(dir,path),"utf8");
-      verifyGeneratedOffers(artifacts[path],expected);
+      verifyGeneratedOffers(artifacts[path],name==="yandex"?expectedYandex:expected);
     }
     return {artifacts,hashes:Object.fromEntries(Object.entries(artifacts).map(([k,v])=>[k,sha(v)])),offers:expected.size};
   }finally{await rm(dir,{recursive:true,force:true});}
