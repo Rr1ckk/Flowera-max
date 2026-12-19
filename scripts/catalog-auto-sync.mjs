@@ -1,4 +1,5 @@
 // Flowera catalog publication policy. No network or file access in this module.
+import {validateDescriptionOverride} from "./catalog-edit-core.mjs";
 const heldLegacyIds = new Set(["77528849","77759477","76677800","77986139","78059619","77575908","78061850","78044174","76677629","75992384","78112764","75982937","77687440","77863470","76560686","77415695","77820594","75282218","77645234"]);
 const excludedBulbIds = new Set(["78013929","78013956","78013906"]);
 const allowedCategories = new Set(["Авторские букеты","Монобукеты","Свадебные букеты","Композиции","Цветы поштучно","Открытки"]);
@@ -28,14 +29,6 @@ export function autoPrice(p) {
 const hasPhoto = p => Array.isArray(p.images) && p.images.some(u => typeof u === "string" && /^https:\/\//i.test(u));
 const validName = p => typeof p.name === "string" && p.name.trim().length > 0 && p.name.trim().length <= 120;
 const approved = p => p && Number.isFinite(Number(p.floweraPrice)) && Number(p.floweraPrice)>0 && (p.reviewStatus === "price_approved" || ["manual","manual_approved","approved_flowwow_ratio"].includes(p.priceMode));
-// Only an explicit, published override is authoritative. Never infer one from
-// the existing source description. Both XML feeds cap descriptions at 3000.
-export function validateDescriptionOverride(value){
-  if(typeof value!=="string" || !value.trim() || value.length>3000 ||
-      /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u.test(value))
-    throw new Error("Invalid manual description override");
-  return value;
-}
 const descriptionSettings = p => Object.hasOwn(p,"descriptionOverride") ? {descriptionOverride:validateDescriptionOverride(p.descriptionOverride)} : {};
 const settings = p => ({productId:p.productId,floweraCategory:p.floweraCategory,floweraPrice:p.floweraPrice,priceMode:p.priceMode,priceSource:p.priceSource,reviewStatus:p.reviewStatus,...(validTimestamp(p.firstPublishedAt)?{firstPublishedAt:p.firstPublishedAt}:{}),...descriptionSettings(p)});
 export function buildCatalog(normalized, previousDraft, syncedAt) {

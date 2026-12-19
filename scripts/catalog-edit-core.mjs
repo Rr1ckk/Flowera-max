@@ -1,3 +1,11 @@
+// Only an explicit, published override is authoritative. Never infer one from
+// the existing source description. Both XML feeds cap descriptions at 3000.
+export function validateDescriptionOverride(value){
+  if(typeof value!=="string" || !value.trim() || value.length>3000 ||
+      /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u.test(value))
+    throw new Error("Invalid manual description override");
+  return value;
+}
 export const categories=["Авторские букеты","Монобукеты","Свадебные букеты","Композиции","Цветы поштучно","Открытки"];
 export function hiddenIds(catalog){return new Set((Array.isArray(catalog?.hiddenProductIds)?catalog.hiddenProductIds:[]).map(String).filter(id=>/^\d+$/.test(id)))}
 export function editProduct(catalog,{id,price="",category="",hidden}){

@@ -1,6 +1,5 @@
 // Validate the existing draft before a future synchronization may build a replacement.
-import {categories} from "./catalog-edit-core.mjs";
-import {validateDescriptionOverride} from "./catalog-auto-sync.mjs";
+import {categories,validateDescriptionOverride} from "./catalog-edit-core.mjs";
 const topKeys = new Set(["note","syncedAt","total","hiddenProductIds","retainedApprovals","products"]);
 const settingKeys = ["productId","floweraCategory","floweraPrice","priceMode","priceSource","reviewStatus","firstPublishedAt","descriptionOverride"];
 const productKeys = new Set([...settingKeys,"name","description","isActive","isArchived","available","stock","sourceCategoryId","sourceSubCategoryId","flowwowPrice","flowwowPriceNumeric","flowwowDiscount","flowwowDiscountFraction","flowwowCurrency","images","flowwowUrl"]);
