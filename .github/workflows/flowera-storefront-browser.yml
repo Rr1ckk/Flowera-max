@@ -1,0 +1,45 @@
+name: Flowera — мобильный браузер
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'scripts/storefront-browser-check.mjs'
+      - '.github/workflows/flowera-storefront-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Locate runner Chromium
+        run: |
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
+          "$CHROME" --version
+      - name: Install pinned browser test client (no browser download)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/flowera-browser" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+          echo "PLAYWRIGHT_CORE=$RUNNER_TEMP/flowera-browser/node_modules/playwright-core" >> "$GITHUB_ENV"
+      - name: Test mobile storefront locally without network orders
+        env:
+          BROWSER_ARTIFACTS: browser-check-output
+        run: node scripts/storefront-browser-check.mjs
+      - name: Save mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowera-mobile-browser-preview
+          path: browser-check-output/
+          if-no-files-found: warn
+          retention-days: 7
