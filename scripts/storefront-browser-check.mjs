@@ -85,16 +85,24 @@ async function scenario(width,theme,season){
    const box=await node.boundingBox();
    assert.ok(box&&box.height>=44&&box.x>=-1&&box.x+box.width<=width+1,"method card is clipped or too small");
   }
+  assert.ok(await page.locator("#methodchoices .method-choice").first().evaluate(el=>getComputedStyle(el).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"),"card touch highlight must not replace the brand selection color");
   await page.locator("#methodchoices .method-choice").first().tap();
   const delivery=await inspect(page);
   assert.deepEqual(delivery,{method:"Доставка",delivery:true,pickup:false,note:true,address:true,recipientPhone:true,requiredFallback:false,fallbackHidden:true});
   const deliveryImg=page.locator("#deliverynote img");
   await deliveryImg.scrollIntoViewIfNeeded();
   assert.ok(await deliveryImg.evaluate(async el=>{await el.decode();return el.currentSrc.endsWith("/assets/flowera-delivery-"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")+".png")&&el.naturalWidth===327;}));
-  await within(page,"#deliverynote",width);await within(page,"#deliverynote img",width);
+  // Scroll to the whole receipt section, not just into the image; the fixed
+  // checkout dock must not cover the brand mark in the captured viewport.
+  await page.locator("#methodchoices").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
+  const note=await within(page,"#deliverynote",width);
+  await within(page,"#deliverynote img",width);
+  const dock=await page.locator(".checkout-dock").boundingBox();
+  assert.ok(dock&&note.y>=0&&note.y+note.height<=dock.y+1,"delivery note under the checkout dock");
   if(width===390)await screenshot(page,"delivery-"+label);
   await page.locator("#methodchoices .method-choice").last().tap();
   assert.deepEqual(await inspect(page),{method:"Самовывоз",delivery:false,pickup:true,note:false,address:false,recipientPhone:false,requiredFallback:false,fallbackHidden:true});
+  await page.locator("#methodchoices").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
   if(width===390)await screenshot(page,"pickup-"+label);
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator('.bottom-nav button[data-screen="cart"]').tap();
