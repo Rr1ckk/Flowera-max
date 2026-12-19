@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-19T16:58:45.451Z",
-  "total": 276,
+  "syncedAt": "2026-12-19T21:13:29.255Z",
+  "total": 287,
   "products": [
     {
       "productId": 77701685,
@@ -1010,6 +1010,117 @@
       "flowwowUrl": "https://flowwow.com/duo-buket-8271"
     },
     {
+      "productId": 78281146,
+      "name": "Ёлочка из нобилиса без украшений",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "4400.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/61/1797704345_29826661.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1797704349_65995250.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1797704352_75481639.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1797704341_86583698.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-bez--9928"
+    },
+    {
+      "productId": 78281158,
+      "name": "Ёлочка из нобилиса с деревянными игрушками",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "6500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/34/1797704693_97068634.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/13/1797704697_28206813.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/38/1797704701_13112138.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1797704689_86861388.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-s-derevya"
+    },
+    {
+      "productId": 78281188,
+      "name": "Ёлочка из нобилиса с птичками",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "6500.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/93/1797705028_69075193.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1797705032_38504725.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797705025_60832754.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-s-ptichka"
+    },
+    {
+      "productId": 78281169,
+      "name": "Ёлочка из нобилиса с ретро гирляндой",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "5950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797704872_78631684.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1797704876_75826946.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1797704868_63095150.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-s-retro-g"
+    },
+    {
+      "productId": 78281206,
+      "name": "Елочка из нобилиса с сушеными апельсинами",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "5950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1797705277_79724446.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1797705272_96559474.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/elochka-iz-nobilisa-5466"
+    },
+    {
       "productId": 77767458,
       "name": "Желтое облачко",
       "description": "",
@@ -1185,6 +1296,27 @@
       "flowwowUrl": "https://flowwow.com/zefirniy"
     },
     {
+      "productId": 78280925,
+      "name": "Зимнее солнце",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3520.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/47/1797702609_47630447.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/87/1797702606_12342687.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/buket-8573"
+    },
+    {
       "productId": 78030466,
       "name": "Зимнее утро",
       "description": "",
@@ -1230,6 +1362,27 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/58/1797353089_41593458.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zimniy-ranunkulyus"
+    },
+    {
+      "productId": 78280993,
+      "name": "Зимний рассвет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "3930.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/97/1797702799_62882097.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/75/1797702795_56563975.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zimniy-rassvet-8983"
     },
     {
       "productId": 78200141,
@@ -2078,6 +2231,49 @@
       "flowwowUrl": "https://flowwow.com/miloy-mame-1544"
     },
     {
+      "productId": 78281082,
+      "name": "Мини ёлочка",
+      "description": "ёлочка из пинуса (кедра), украшена гирляндой (3 режима) и сушеными кольцами апельсина. Чудесный запах кедровой смолы и апельсина - запах нового года!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "1850.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1797703313_82112740.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1797703317_21249467.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1797703308_85872830.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/mini-yolochka-7541"
+    },
+    {
+      "productId": 78281103,
+      "name": "Мини ёлочка 2",
+      "description": "ёлочка из туи и нобилиса, украшена гирляндой (3 режима) и палочками корицы. Чудесный запах нобилиса и корицы - запах нового года!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "1190.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1797703686_82278566.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/86/1797703682_93509286.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/mini-yolochka-2"
+    },
+    {
       "productId": 76909987,
       "name": "Мини сумочка желтая",
       "description": "Яркая сумочка",
@@ -2814,6 +3010,28 @@
       "flowwowUrl": "https://flowwow.com/novogodniy-amarillis"
     },
     {
+      "productId": 78281128,
+      "name": "Новогодний гном",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "1950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797704066_71328984.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1797704069_72668600.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1797704062_33384505.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/novogodniy-gnom-3679"
+    },
+    {
       "productId": 78197976,
       "name": "Новогодний мишка",
       "description": "",
@@ -2834,6 +3052,27 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1797174698_13154148.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/novogodniy-mishka"
+    },
+    {
+      "productId": 78280897,
+      "name": "Новогодний Мишка 2",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "2190.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1797702371_99310799.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1797702368_67664457.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/novogodniy-mishka-2-2225"
     },
     {
       "productId": 78126581,

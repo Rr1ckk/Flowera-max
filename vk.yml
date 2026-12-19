@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-19 16:58">
+<yml_catalog date="2026-12-19 21:13">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -12,6 +12,56 @@
         <category id="4">Композиции</category>
     </categories>
     <offers>
+      <offer id="78281146" available="true">
+        <name>Ёлочка из нобилиса без украшений</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281146</vendorCode>
+        <price>3150</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/61/1797704345_29826661.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
+      <offer id="78281158" available="true">
+        <name>Ёлочка из нобилиса с деревянными игрушками</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281158</vendorCode>
+        <price>4650</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/34/1797704693_97068634.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
+      <offer id="78281188" available="true">
+        <name>Ёлочка из нобилиса с птичками</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281188</vendorCode>
+        <price>4650</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/93/1797705028_69075193.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
+      <offer id="78281169" available="true">
+        <name>Ёлочка из нобилиса с ретро гирляндой</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281169</vendorCode>
+        <price>4250</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797704872_78631684.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
+      <offer id="78281206" available="true">
+        <name>Елочка из нобилиса с сушеными апельсинами</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281206</vendorCode>
+        <price>4250</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/46/1797705277_79724446.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
       <offer id="78106704" available="true">
         <name>Живая ёлочка</name>
         <vendor>Flowera</vendor>
@@ -21,6 +71,26 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg</picture>
         <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
+      </offer>
+      <offer id="78281082" available="true">
+        <name>Мини ёлочка</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281082</vendorCode>
+        <price>1300</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/40/1797703313_82112740.jpg</picture>
+        <description>ёлочка из пинуса (кедра), украшена гирляндой (3 режима) и сушеными кольцами апельсина. Чудесный запах кедровой смолы и апельсина - запах нового года!</description>
+      </offer>
+      <offer id="78281103" available="true">
+        <name>Мини ёлочка 2</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281103</vendorCode>
+        <price>850</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1797703686_82278566.jpg</picture>
+        <description>ёлочка из туи и нобилиса, украшена гирляндой (3 режима) и палочками корицы. Чудесный запах нобилиса и корицы - запах нового года!</description>
       </offer>
       <offer id="78130362" available="true">
         <name>Новогоднее чудо</name>
@@ -62,6 +132,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796882760_15234902.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
+      <offer id="78281128" available="true">
+        <name>Новогодний гном</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78281128</vendorCode>
+        <price>1400</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797704066_71328984.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
       <offer id="78197976" available="true">
         <name>Новогодний мишка</name>
         <vendor>Flowera</vendor>
@@ -70,6 +150,16 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
+      <offer id="78280897" available="true">
+        <name>Новогодний Мишка 2</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78280897</vendorCode>
+        <price>1550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1797702371_99310799.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="78239957" available="true">
@@ -92,6 +182,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
+      <offer id="78280925" available="true">
+        <name>Зимнее солнце</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78280925</vendorCode>
+        <price>2500</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/47/1797702609_47630447.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
       <offer id="78229654" available="true">
         <name>Зимний ранункулюс</name>
         <vendor>Flowera</vendor>
@@ -101,6 +201,16 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797352443_54617420.jpg</picture>
         <description>букет из ранункулюсов с нежнейшим запахом - больше, чем подарок!</description>
+      </offer>
+      <offer id="78280993" available="true">
+        <name>Зимний рассвет</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78280993</vendorCode>
+        <price>2800</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/97/1797702799_62882097.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="78200185" available="true">
         <name>Яркая зима</name>
