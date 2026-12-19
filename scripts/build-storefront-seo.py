@@ -4,6 +4,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -64,17 +65,17 @@ def rub(price):
     return f"{price:,}".replace(",", "\u00a0") + "\u00a0₽"
 
 
-def metadata(title, description, url, entity, image=None):
+def metadata(title, description, url, entity, image=None, preserve=()):
     # JSON-LD belongs in a raw text element. HTML escaping would break JSON.
     schema = json.dumps({"@context": "https://schema.org", **entity},
                         ensure_ascii=False).replace("<", r"\u003c")
     tags = [
         f'<title>{escape(title)}</title>',
         f'<meta name="description" content="{escape(description)}">',
-        f'<link rel="canonical" href="{url}">',
-        f'<meta property="og:url" content="{url}">',
-        f'<meta property="og:title" content="{escape(title)}">',
-        f'<meta property="og:description" content="{escape(description)}">',
+        *([] if "canonical" in preserve else [f'<link rel="canonical" href="{url}">']),
+        *[f'<meta property="{key}" content="{escape(value)}">'
+          for key, value in (("og:url", url), ("og:title", title), ("og:description", description))
+          if key not in preserve],
         f'<link rel="stylesheet" href="{BASE}assets/storefront-seo.css">',
         f'<script type="application/ld+json">{schema}</script>',
     ]
@@ -143,13 +144,54 @@ def directory(items):
             f'{lists}<p>{NOTICE}</p></details>')
 
 
+class HomeHead(HTMLParser):
+    """Collect relevant real head tags without reading script strings or comments."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.tags = {}
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        key = None
+        if tag == "meta":
+            if (attrs.get("name") or "").lower() == "description":
+                key = "description"
+            elif (attrs.get("property") or "").lower() in ("og:url", "og:title", "og:description"):
+                key = attrs["property"].lower()
+        elif tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
+            key = "canonical"
+        if key is not None:
+            if key in self.tags:
+                raise ValueError("Duplicate home metadata: " + key)
+            self.tags[key] = (self.get_starttag_text(), attrs)
+
+
 def homepage(html, items):
     title = "<title>Flowera — цветы рядом</title>"
     marker = '<div class="home-service">'
-    if html.count(title) != 1 or html.count(marker) != 1:
+    head = re.search(r"<head\b[^>]*>(.*?)</head\s*>", html, re.S | re.I)
+    if (not head or html.count(title) != 1 or html.count(marker) != 1
+            or title not in head.group(1)):
         raise ValueError("Unexpected home template")
-    # Keep the application and its launch parameters intact.
-    page = html.replace(title, metadata(TITLE, DESCRIPTION, BASE, SHOP))
+    original_head = head.group(1)
+    tags = HomeHead(original_head).tags
+    # The design's social-card text, image, favicon and Twitter tags are retained.
+    # Search metadata belongs to the generated page and must occur only once.
+    updated_head = original_head
+    if "description" in tags:
+        raw, _ = tags.pop("description")
+        if original_head.count(raw) != 1:
+            raise ValueError("Ambiguous home description")
+        updated_head = updated_head.replace(raw, "", 1)
+    for key, field in (("canonical", "href"), ("og:url", "content")):
+        if key in tags and tags[key][1].get(field) != BASE:
+            raise ValueError("Unexpected home URL metadata: " + key)
+    updated_head = updated_head.replace(title, metadata(TITLE, DESCRIPTION, BASE, SHOP,
+                                                        preserve=tags))
+    page = html[:head.start(1)] + updated_head + html[head.end(1):]
     return page.replace(marker, directory(items) + "\n " + marker)
 
 

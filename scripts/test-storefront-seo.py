@@ -66,9 +66,20 @@ class StorefrontTest(unittest.TestCase):
         home = Page(self.site / "index.html")
         self.assertEqual(home.schema()["@type"], "Florist")
         self.assertEqual(home.schema()["telephone"], "+79050351489")
-        self.assertIn("Ульяновске", home.find("meta", name="description")[0]["content"])
+        self.assertEqual([x["content"] for x in home.find("meta", name="description")],
+                         [SEO["DESCRIPTION"]])
+        self.assertEqual(len(home.find("title")), 1)
+        for key in ("og:title", "og:description", "og:url"):
+            self.assertEqual(len(home.find("meta", property=key)), 1)
         self.assertEqual([x["href"] for x in home.find("link", rel="canonical")], [BASE])
         self.assertFalse(home.find("meta", name="robots"))
+        # Keep all approved link-preview and icon metadata from the source.
+        source_page = Page(ROOT / "index.html")
+        for tag, attrs in source_page.tags:
+            if (tag == "meta" and (attrs.get("property", "").startswith("og:")
+                                   or attrs.get("name", "").startswith("twitter:"))
+                    or tag == "link" and attrs.get("rel") in ("icon", "apple-touch-icon")):
+                self.assertEqual(home.tags.count((tag, attrs)), 1)
         # Original app scripts, including order handling and consent, must stay intact.
         original = (ROOT / "index.html").read_text(encoding="utf-8")
         scripts = r"<script>(.*?)</script>"
@@ -103,6 +114,45 @@ class StorefrontTest(unittest.TestCase):
                 self.assertEqual(data["offers"]["url"], canonical)
                 self.assertNotIn("availability", data["offers"])
                 self.assertEqual(page.html.split("<body", 1)[1].count(SEO["NOTICE"]), 1)
+
+    def test_preserves_designed_social_card_and_replaces_search_description(self):
+        self.fixture(self.sample)
+        index = self.site / "index.html"
+        # Test the layout even when the source branch predates the social metadata.
+        head_tags = """<meta name="description" content="Old search summary">
+<meta property="og:title" content="Flowera — цветы рядом">
+<meta property="og:description" content="Цветы по поводу. Цветы без повода.">
+<meta property="og:image" content="https://example.invalid/card.png">
+<meta name="twitter:title" content="Flowera — цветы рядом">
+<link rel="icon" href="assets/flowera-catalog-icon-v1.png">"""
+        # Use a minimal independent fixture so no assumptions about a particular
+        # version of the design are needed.
+        html = ('<!doctype html><html><head><title>Flowera — цветы рядом</title>\n'
+                + head_tags + '</head><body><div class="home-service"></div></body></html>')
+        index.write_text(html, encoding="utf-8")
+        self.build()
+        page = Page(index)
+        self.assertEqual([m["content"] for m in page.find("meta", name="description")],
+                         [SEO["DESCRIPTION"]])
+        self.assertNotIn("Old search summary", page.html)
+        for raw in head_tags.splitlines()[1:]:
+            self.assertEqual(page.html.count(raw), 1)
+        for key in ("og:title", "og:description", "og:url", "og:image"):
+            self.assertEqual(len(page.find("meta", property=key)), 1)
+        self.assertEqual(page.find("meta", property="og:url")[0]["content"], BASE)
+
+    def test_duplicate_metadata_and_wrong_canonical_fail_before_output(self):
+        self.fixture(self.sample)
+        index = self.site / "index.html"
+        original = ('<html><head><title>Flowera — цветы рядом</title>{}'
+                    '</head><body><div class="home-service"></div></body></html>')
+        for tags in ('<meta name="description" content="a"><meta name="description" content="b">',
+                     '<link rel="canonical" href="https://example.invalid/">'):
+            index.write_text(original.format(tags), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                self.build()
+            self.assertFalse((self.site / "sitemap.xml").exists())
+            self.assertFalse((self.site / "bouquets").exists())
 
     def test_hidden_unapproved_archived_and_invalid_are_not_published(self):
         changes = [{"isActive": False}, {"isArchived": True}, {"reviewStatus": "needs_review"},
