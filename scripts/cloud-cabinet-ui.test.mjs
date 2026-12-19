@@ -55,3 +55,22 @@ test("orders present useful status and totals without exposing florist prices",a
  if(actor.role==="owner")assert.ok(result.body.indexOf("Готовые букеты и остатки")>result.body.indexOf("Заказ · 8ADF7C90"));
  }
 });
+
+test("catalog editor is available from the home of both authenticated owners only",()=>{
+ const editorUrl="https://rr1ckk.github.io/Flowera-max/manager.html";
+ const link='class="fl-tile" href="'+editorUrl+'" rel="noreferrer"';
+ for(const actor of [owner,founder,florist,{id:"manager",role:"manager",name:"Менеджер"},{id:"founder",role:"florist",name:"Флорист"},{id:"other",role:"owner",name:"Другой"}]){
+  const response=homeResponse(actor),html=response.body;
+  const allowed=actor.role==="owner"&&["owner","founder"].includes(actor.id);
+  assert.equal(html.includes(link),allowed);
+  assert.equal(html.includes(editorUrl),allowed);
+  assert.equal(html.includes("Публикация отдельно."),allowed);
+  if(allowed){
+   assert.ok(html.indexOf('class="fl-tile" href="/cabinet/orders"')<html.indexOf(link));
+   assert.ok(html.indexOf(link)<html.indexOf('class="fl-tile" href="/cabinet/finance"'));
+   assert.match(html,/<strong>Ассортимент<\/strong>/);
+  }
+  assert.match(response.headers["Content-Security-Policy"],/form-action 'self'/);
+  assert.equal(response.headers["Referrer-Policy"],"same-origin");
+ }
+});
