@@ -13,17 +13,20 @@ export function useLegacyOverview(actor, query="") {
   const params = new URLSearchParams(typeof query === "string" ? query : "");
   return params.get("view") === "overview" || ["7","30","90"].includes(params.get("marketing"));
 }
+const catalogEditorUrl="https://rr1ckk.github.io/Flowera-max/manager.html";
 const icons={
+  [catalogEditorUrl]:'<path d="M4 6h16v15H4zM4 10h16M9 3v6m6-6v6M8 14h8m-8 4h5"/>',
   "/cabinet/orders":'<path d="M5 7h14l1 14H4L5 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',
   "/cabinet/finance":'<path d="M4 20V10m5 10V6m5 14v-8m5 8V3M3 20h18"/>',
   "/cabinet/staff":'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5v2"/>',
   "/cabinet?view=overview":'<path d="M3 20h18M5 16l5-5 4 3 6-8m-5 0h5v5"/>'
 };
-const tile=([path,label,description])=>'<a class="fl-tile" href="'+path+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[path]+'</svg><span class="fl-arrow" aria-hidden="true">↗</span><strong>'+esc(label)+'</strong><span>'+esc(description)+'</span></a>';
+const tile=([path,label,description])=>'<a class="fl-tile" href="'+path+'"'+(path===catalogEditorUrl?' rel="noreferrer"':"")+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[path]+'</svg><span class="fl-arrow" aria-hidden="true">↗</span><strong>'+esc(label)+'</strong><span>'+esc(description)+'</span></a>';
 export function cabinetHome(actor){
  const title=actor.id==="founder"?"Основатель и хозяйка":actor.role==="manager"?"Менеджер":actor.role==="florist"?"Флорист":"Владелец";
  const greeting=actor.role==="owner"&&actor.id==="owner"?"Привет, Макс!":actor.role==="owner"&&actor.id==="founder"?"Привет, Аня!":"Здравствуйте, "+actor.name+"!";
  const links=allowed(actor.role).slice(1).map(([path,label,description])=>[path,label,actor.role==="florist"?"Ваши назначенные заказы":description]);
+ if(actor.role==="owner"&&["owner","founder"].includes(actor.id))links.splice(1,0,[catalogEditorUrl,"Ассортимент","Подготовить изменения цен, категорий и показа на витрине. Публикация отдельно."]);
  if(actor.id==="owner"&&actor.role==="owner")links.push(["/cabinet?view=overview","Маркетинг","Статистика Яндекс Бизнеса"]);
  return cabinetDocument("Главная",'<div class="fl-hero"><p class="fl-eyebrow">'+title+'</p><h1>'+esc(greeting)+'</h1><p>Все дела Flowera под рукой</p></div><h2>Рабочие разделы</h2><div class="fl-tiles">'+links.map(tile).join("")+'</div><form method="post" action="/cabinet/logout"><button class="fl-logout">Выйти из кабинета</button></form>',{role:actor.role,current:"/cabinet"});
 }
