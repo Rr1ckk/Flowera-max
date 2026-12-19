@@ -1263,6 +1263,12 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
 #checkout .method-choice:has(input:checked){border-color:#5E8C6A;box-shadow:inset 0 0 0 1px #5E8C6A}
 #checkout .method-choice,#checkout .method-choice *{-webkit-tap-highlight-color:transparent}
 #checkout .method-choice:has(input:focus-visible){outline:2px solid #C88A58;outline-offset:2px}
+/* Recipient segments use an intentionally transparent native radio. The
+   older generic form styling must not paint an opaque layer over the text. */
+#checkout #orderform .recipient-segments input[type=radio]{opacity:0!important;position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+#checkout .recipient-segments label span{background:#FFFCF6;color:#253326!important;-webkit-text-fill-color:#253326!important}
+#checkout .recipient-segments input:checked+span{background:#253326!important;color:#EFE8D8!important;-webkit-text-fill-color:#EFE8D8!important;border-color:#253326}
+
 #checkout #deliverynote{display:flex;align-items:center;gap:14px;margin:3px 0 14px;padding:10px 12px;border-radius:14px;background:#EFE8D8;color:#253326}
 #checkout #deliverynote.hidden{display:none!important}
 #checkout #deliverynote picture{flex:0 0 76px;display:block}
@@ -1279,6 +1285,10 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
   #checkout .method-choices legend,#checkout .method-choice strong{color:#EFE8D8!important;-webkit-text-fill-color:#EFE8D8!important}
   #checkout .method-choice{background:#303D31!important;border-color:#526052!important;color:#EFE8D8!important}
   #checkout .method-choice small,#checkout #deliverynote p{color:#D2CDBE!important;-webkit-text-fill-color:#D2CDBE!important}
+  #checkout #orderform .recipient-segments input[type=radio]{opacity:0!important;background:transparent!important;box-shadow:none!important}
+  #checkout .recipient-segments label span{background:#303D31!important;color:#EFE8D8!important;-webkit-text-fill-color:#EFE8D8!important;border-color:#526052!important}
+  #checkout .recipient-segments input:checked+span{background:#C88A58!important;color:#253326!important;-webkit-text-fill-color:#253326!important;border-color:#C88A58!important}
+
   #checkout #orderform .method-choice input[type=radio]{border-color:#9CB29C!important;background:transparent!important}
   #checkout #orderform .method-choice input[type=radio]::before{background:#9CC0A3}
   #checkout .method-choice:has(input:checked){border-color:#9CC0A3!important;box-shadow:inset 0 0 0 1px #9CC0A3!important}

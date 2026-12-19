@@ -100,6 +100,18 @@ async function scenario(width,theme,season){
   const dock=await page.locator(".checkout-dock").boundingBox();
   assert.ok(dock&&note.y>=0&&note.y+note.height<=dock.y+1,"delivery note under the checkout dock");
   if(width===390)await screenshot(page,"delivery-"+label);
+  assert.ok(await page.locator("#recipientself").evaluate(el=>getComputedStyle(el).opacity==="0"),"recipient radio must not conceal its text");
+  assert.ok(await page.locator("#recipientother").evaluate(el=>getComputedStyle(el).opacity==="0"));
+  for(const name of ["Себя","Другого человека"]){
+   const segment=page.locator("#recipientchoice .recipient-segments span").filter({hasText:name});
+   assert.equal(await segment.innerText(),name);
+   assert.ok(await segment.evaluate(el=>getComputedStyle(el).color!==getComputedStyle(el).backgroundColor),"recipient text matches background");
+  }
+  await page.locator("#recipientchoice .recipient-segments label").first().tap();
+  assert.equal((await inspect(page)).recipientPhone,false,"self delivery uses buyer contacts");
+  await page.locator("#recipientchoice .recipient-segments label").last().tap();
+  assert.equal((await inspect(page)).recipientPhone,true);
+
   await page.locator("#methodchoices .method-choice").last().tap();
   assert.deepEqual(await inspect(page),{method:"Самовывоз",delivery:false,pickup:true,note:false,address:false,recipientPhone:false,requiredFallback:false,fallbackHidden:true});
   await page.locator("#methodchoices").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
