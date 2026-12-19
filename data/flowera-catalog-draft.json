@@ -1,6 +1,6 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-18T21:55:19.431Z",
+  "syncedAt": "2026-12-19T05:03:32.317Z",
   "total": 96,
   "hiddenProductIds": [],
   "retainedApprovals": [
