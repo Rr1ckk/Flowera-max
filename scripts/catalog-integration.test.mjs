@@ -285,6 +285,20 @@ test("offline replay of current checked-in catalog and Flowwow snapshot is compa
   assert.deepEqual(result.draft.retainedApprovals,baseline.retainedApprovals);
   const settings=p=>[p.productId,p.floweraCategory,p.floweraPrice,p.priceMode,p.priceSource,p.reviewStatus,p.firstPublishedAt];
   assert.deepEqual(result.draft.products.map(settings),baseline.products.map(settings));
+  // Replay the entire synchronization staging, not just its candidate builder.
+  // The current published catalog deliberately has different categories in Yandex and VK.
+  const seasonalSettings=JSON.parse(await readFile(new URL("../assets/seasonal/settings.json",import.meta.url),"utf8"));
+  const staged=await stageFlowwowArtifacts({candidate:result,previousDraft:baseline,seasonalSettings,minRetainedFraction:1});
+  const offerMap=xml=>new Map([...xml.matchAll(/<offer id="(\d+)"(?: available="true")?>([\s\S]*?)<\/offer>/g)].map(([,id,body])=>[id,{
+    price:body.match(/<price>([^<]+)<\/price>/)?.[1],
+    category:body.match(/<categoryId>(\d+)<\/categoryId>/)?.[1]
+  }]));
+  for(const name of ["yandex","vk"]){
+    const published=offerMap(await readFile(new URL("../"+name+".yml",import.meta.url),"utf8"));
+    const generated=offerMap(staged.artifacts[name+".yml"]);
+    assert.equal(generated.size,staged.offers);
+    assert.deepEqual(generated,published);
+  }
 });
 
 
