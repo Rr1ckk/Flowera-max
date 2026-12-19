@@ -526,3 +526,24 @@ test("shared switch tokens retain contrast against both reference themes",()=>{
  assert.match(html,/\.toggle-line input\[type=checkbox\]:checked::before\{background:var\(--switch-thumb-on\)!important\}/);
  assert.match(html,/prefers-reduced-motion: reduce/);
 });
+
+test("link previews use opaque standalone Flowera brand artwork, not delivery artwork",()=>{
+ const head=html.split("</head>")[0];
+ const imageUrl="https://rr1ckk.github.io/Flowera-max/assets/flowera-social-card-v1.png";
+ for(const property of ["og:image","twitter:image"]){
+  const name=property.startsWith("og:")?"property":"name";
+  assert.ok(head.includes(`<meta ${name}="${property}" content="${imageUrl}">`));
+ }
+ assert.ok(head.includes('<meta property="og:title" content="Flowera — цветы рядом">'));
+ assert.ok(head.includes('<meta property="og:image:width" content="1200">'));
+ assert.ok(head.includes('<meta property="og:image:height" content="630">'));
+ assert.ok(head.includes('<link rel="icon" type="image/png" sizes="192x192" href="assets/flowera-catalog-icon-v1.png">'));
+ assert.doesNotMatch(head.match(/<meta (?:property|name)="(?:og:|twitter:)[^"]+"[^>]*>/g).join(" "),/flowera-delivery|цветы в пути/);
+ for(const [file,w,h] of [["flowera-social-card-v1.png",1200,630],["flowera-catalog-icon-v1.png",192,192]]){
+  const png=readFileSync(new URL("../assets/"+file,import.meta.url));
+  assert.equal(png.subarray(1,4).toString(),"PNG");
+  assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
+  assert.equal(png[25],2,"truecolor RGB without alpha channel");
+  assert.equal(png.includes(Buffer.from("tRNS")),false);
+ }
+});
