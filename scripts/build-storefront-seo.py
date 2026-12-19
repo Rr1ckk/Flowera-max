@@ -20,6 +20,10 @@ TITLE = "Flowera — доставка цветов и букетов в Улья
 DESCRIPTION = ("Цветы в Ульяновске с круглосуточной доставкой по городу и области. "
                "Авторские букеты, розы и композиции Flowera. Цены, фотографии и самовывоз.")
 NOTICE = "Наличие и окончательную цену подтвердит менеджер."
+SEARCH = json.loads((Path(__file__).resolve().parents[1] / "assets/seasonal/search-compositions.json").read_text(encoding="utf-8"))
+SEASONAL_CATEGORY = SEARCH["category"]
+SEASONAL_IDS = set(SEARCH["productIds"])
+SEASONAL_URL = BASE + "new-year/"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
@@ -54,6 +58,7 @@ def products(data):
             raise ValueError("Invalid or duplicate public product ID")
         seen.add(sku)
         description = raw.get("description")
+        category = SEASONAL_CATEGORY if category == "Композиции" and sku in SEASONAL_IDS else category
         yield {"id": sku, "name": name.strip(), "category": category.strip(),
                "price": price, "image": image, "url": BASE + "bouquets/" + sku + "/",
                "text": description.strip() if isinstance(description, str) else ""}
@@ -87,7 +92,8 @@ def metadata(title, description, url, entity, image=None, preserve=()):
 def product_page(item):
     name, sku, photo = item["name"], item["id"], item["image"]
     price, url, category = item["price"], item["url"], item["category"]
-    title = f"{name} — {rub(price)} в Ульяновске | Flowera"
+    title = (f"{name} — новогодняя композиция в Ульяновске | Flowera"
+             if category == SEASONAL_CATEGORY else f"{name} — {rub(price)} в Ульяновске | Flowera")
     description = (f"{category} · {name} за {rub(price)}. Доставка 24/7 по Ульяновску и области "
                    "или самовывоз. " + NOTICE)
     product = {
@@ -130,6 +136,38 @@ def product_page(item):
 """
 
 
+def seasonal_page(items):
+    title = "Новогодние композиции в Ульяновске | Flowera"
+    description = "Новогодние композиции Flowera: фотографии и актуальные цены каталога. Доставка или самовывоз в Ульяновске."
+    entity = {"@type": "CollectionPage", "name": title, "url": SEASONAL_URL,
+              "mainEntity": {"@type": "ItemList", "itemListElement": [
+                  {"@type": "ListItem", "position": i, "url": item["url"]}
+                  for i, item in enumerate(items, 1)]}}
+    tiles = "".join(
+        f'<li><a href="{item["url"]}"><img src="{escape(item["image"])}" '
+        f'alt="{escape(item["name"])}" loading="lazy" width="400" height="400" referrerpolicy="no-referrer">'
+        f'<span>{escape(item["name"])}</span><span>{rub(item["price"])}</span></a></li>'
+        for item in items)
+    return f"""<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{metadata(title, description, SEASONAL_URL, entity)}
+</head><body class="flowera-product flowera-seasonal">
+<header><a href="{BASE}"><img width="148" height="30" src="{BASE}assets/flowera-logo-horizontal.svg" alt="Flowera"></a>
+<a href="{BASE}">Весь каталог</a></header>
+<h1>Новогодние композиции в Ульяновске</h1>
+<p>Праздничные композиции и подарки к Новому году. Доставка по Ульяновску или самовывоз.</p>
+<ul class="seasonal-grid">{tiles}</ul>
+<p>{NOTICE}</p><a class="open" href="{BASE}">Открыть каталог Flowera</a>
+</body></html>"""
+
+
+def seasonal_link(items):
+    if any(item["category"] == SEASONAL_CATEGORY for item in items):
+        return f'<p><a href="{SEASONAL_URL}">Новогодние композиции в Ульяновске</a></p>'
+    return ""
+
+
 def directory(items):
     groups = {}
     for item in items:
@@ -141,7 +179,7 @@ def directory(items):
     return (f'<details class="flowera-directory">'
             f'<summary>Все букеты и композиции · {len(items)}</summary>'
             f'<p id="bouquets">Цветы в Ульяновске с доставкой по городу и области или самовывозом.</p>'
-            f'{lists}<p>{NOTICE}</p></details>')
+            f'{seasonal_link(items)}{lists}<p>{NOTICE}</p></details>')
 
 
 class HomeHead(HTMLParser):
@@ -196,7 +234,7 @@ def homepage(html, items):
 
 
 def build(site):
-    if site.name != "_site" or site.is_symlink() or (site / "bouquets").exists():
+    if site.name != "_site" or site.is_symlink() or (site / "bouquets").exists() or (site / "new-year").exists():
         raise ValueError("Use a fresh _site staging directory")
     for asset in ["storefront-seo.css", "nunito-variable.ttf", "flowera-logo-horizontal.svg"]:
         if not (site / "assets" / asset).is_file():
@@ -206,12 +244,18 @@ def build(site):
     index = site / "index.html"
     home = homepage(index.read_text(encoding="utf-8"), items)
     sitemap = ET.Element("urlset", xmlns=SITEMAP_NS)
-    for url in [BASE, *(item["url"] for item in items)]:
+    seasonal = sorted((item for item in items if item["category"] == SEASONAL_CATEGORY),
+                      key=lambda item: SEARCH["productIds"].index(item["id"]))
+    for url in [BASE, *(item["url"] for item in items), *([SEASONAL_URL] if seasonal else [])]:
         ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
     for item in items:
         target = site / "bouquets" / item["id"]
         target.mkdir(parents=True)
         (target / "index.html").write_text(product_page(item), encoding="utf-8")
+    if seasonal:
+        target = site / "new-year"
+        target.mkdir()
+        (target / "index.html").write_text(seasonal_page(seasonal), encoding="utf-8")
     index.write_text(home, encoding="utf-8")
     ET.ElementTree(sitemap).write(site / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     print(f"Generated {len(items)} product pages and {len(sitemap)} canonical sitemap URLs.")

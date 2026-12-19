@@ -87,8 +87,18 @@ class StorefrontTest(unittest.TestCase):
         links = [a["href"] for a in home.find("a") if a.get("href", "").startswith(BASE + "bouquets/")]
         expected = {o.attrib["id"]: o for o in ET.parse(ROOT / "yandex.yml").findall("./shop/offers/offer")}
         self.assertTrue(expected)
-        self.assertCountEqual(urls, [BASE] + [BASE + f"bouquets/{sku}/" for sku in expected])
-        self.assertCountEqual(links, urls[1:])
+        product_urls = [BASE + f"bouquets/{sku}/" for sku in expected]
+        seasonal_ids = {sku for sku, offer in expected.items() if offer.findtext("categoryId") == str(SEO["SEARCH"]["yandexCategoryId"])}
+        seasonal_url = SEO["SEASONAL_URL"]
+        self.assertCountEqual(urls, [BASE, *product_urls, *([seasonal_url] if seasonal_ids else [])])
+        self.assertCountEqual(links, product_urls)
+        if seasonal_ids:
+            self.assertTrue(home.find("a", href=seasonal_url))
+            landing = Page(self.site / "new-year/index.html")
+            self.assertEqual(landing.find("link", rel="canonical")[0]["href"], seasonal_url)
+            self.assertCountEqual([a["href"] for a in landing.find("a") if a.get("href", "").startswith(BASE + "bouquets/")],
+                                  [BASE + f"bouquets/{sku}/" for sku in seasonal_ids])
+            self.assertEqual(len(landing.find("img", loading="lazy")), len(seasonal_ids))
         self.assertEqual(len(set(urls)), len(urls))
         for sku, offer in expected.items():
             with self.subTest(sku=sku):
@@ -114,6 +124,23 @@ class StorefrontTest(unittest.TestCase):
                 self.assertEqual(data["offers"]["url"], canonical)
                 self.assertNotIn("availability", data["offers"])
                 self.assertEqual(page.html.split("<body", 1)[1].count(SEO["NOTICE"]), 1)
+
+    def test_seasonal_category_is_curated_and_never_exposes_hidden_items(self):
+        chosen = sorted(SEO["SEASONAL_IDS"])
+        self.fixture(dict(self.sample, productId=chosen[0], name="Ёлочка", floweraCategory="Композиции", description="Точный состав"),
+                     dict(self.sample, productId=chosen[1], floweraCategory="Композиции"),
+                     dict(self.sample, productId=chosen[2], floweraCategory="Монобукеты"),
+                     dict(self.sample, productId="999", floweraCategory="Композиции"),
+                     hidden=[chosen[1]])
+        urls = self.build()
+        self.assertIn(SEO["SEASONAL_URL"], urls)
+        landing = Page(self.site / "new-year/index.html")
+        self.assertEqual([a["href"] for a in landing.find("a") if a.get("href", "").startswith(BASE + "bouquets/")], [BASE + f"bouquets/{chosen[0]}/"])
+        page = Page(self.site / f"bouquets/{chosen[0]}/index.html")
+        self.assertIn("новогодняя композиция в Ульяновске", page.html)
+        self.assertEqual(page.schema()["description"], "Точный состав")
+        self.assertEqual(page.schema()["name"], "Ёлочка")
+        self.assertEqual(Page(self.site / f"bouquets/{chosen[2]}/index.html").schema()["category"], "Монобукеты")
 
     def test_google_verification_file_remains_unchanged_and_outside_sitemap(self):
         verification = "google0ca178c0de6cfcab.html"

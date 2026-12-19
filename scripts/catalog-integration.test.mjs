@@ -660,3 +660,28 @@ test("assembled active runtime connects journal and verified token to single dis
  assert.equal(opened,2);assert.equal(closed,2);assert.equal(tokens,1);assert.equal(posts,1);
  assert.deepEqual([...claims.values()],["accepted"]);
 });
+
+test("Yandex search category preserves approved names, prices, photos and hides excluded products",()=>sandbox(async dir=>{
+ const products=fixture().products;
+ products.push({...products[0],productId:78106704,name:"Живая ёлочка",floweraCategory:"Композиции",floweraPrice:2200},
+               {...products[0],productId:78126530,floweraCategory:"Композиции"},
+               {...products[0],productId:78130362,floweraCategory:"Монобукеты"},
+               {...products[0],productId:999,floweraCategory:"Композиции"});
+ const raw=JSON.stringify({products,hiddenProductIds:["78126530"]});
+ await writeFile(join(dir,"data","flowera-catalog-draft.json"),raw);
+ cli(dir,"generate-yandex-yml.mjs");
+ const xml=await readFile(join(dir,"yandex.yml"),"utf8");
+ const offer=id=>xml.match(new RegExp('<offer id="'+id+'">([\\s\\S]*?)</offer>'))?.[1];
+ assert.match(xml,/<category id="7">Новогодние композиции<\/category>/);
+ assert.match(offer(78106704),/<name>Живая ёлочка<\/name>/);
+ assert.match(offer(78106704),/<price>2200<\/price>/);
+ assert.match(offer(78106704),/<categoryId>7<\/categoryId>/);
+ assert.match(offer(78106704),/<description>Тест &lt;описание&gt;<\/description>/);
+ assert.match(offer(78106704),/<picture>https:\/\/example.invalid\/a.jpg<\/picture>/);
+ assert.equal(offer(78126530),undefined);
+ assert.match(offer(78130362),/<categoryId>2<\/categoryId>/);
+ assert.match(offer(999),/<categoryId>4<\/categoryId>/);
+ assert.equal(await readCatalog(dir),raw);
+ cli(dir,"generate-vk-yml.mjs");
+ assert.doesNotMatch(await readFile(join(dir,"vk.yml"),"utf8"),/Новогодние композиции/);
+}));

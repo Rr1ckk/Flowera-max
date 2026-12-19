@@ -18,13 +18,20 @@ const seasonalRank = p => {
   return rank < 0 ? seasonalPriority.length : rank;
 };
 
+// A curated search category; keep canonical product names and all catalog data unchanged.
+const search = JSON.parse(await readFile(new URL("../assets/seasonal/search-compositions.json", import.meta.url), "utf8"));
+const seasonalIds = new Set(search.productIds);
+const searchCategory = p => p.floweraCategory === "Композиции" && seasonalIds.has(String(p.productId))
+  ? search.category : p.floweraCategory;
+
 const categoryIds = new Map([
   ["Авторские букеты", 1],
   ["Монобукеты", 2],
   ["Свадебные букеты", 3],
   ["Композиции", 4],
   ["Цветы поштучно", 5],
-  ["Открытки", 6]
+  ["Открытки", 6],
+  [search.category, search.yandexCategoryId]
 ]);
 
 const escapeXml = (value) => String(value ?? "")
@@ -62,7 +69,7 @@ const offers = (Array.isArray(catalog.products) ? catalog.products : [])
       `        <vendor>Flowera</vendor>`,
       `        <price>${Number(p.floweraPrice)}</price>`,
       `        <currencyId>RUB</currencyId>`,
-      `        <categoryId>${categoryIds.get(p.floweraCategory)}</categoryId>`,
+      `        <categoryId>${categoryIds.get(searchCategory(p))}</categoryId>`,
       `        <picture>${escapeXml(picture)}</picture>`,
       description ? `        <description>${escapeXml(description)}</description>` : "",
       /^\d{1,20}$/.test(String(p.productId)) ? `        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=${escapeXml(p.productId)}</url>` : "",
