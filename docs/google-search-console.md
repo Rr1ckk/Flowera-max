@@ -25,3 +25,25 @@ Before integrating into the protected owner dashboard:
 - The first integration should report totals and optionally check known published
   product IDs. Do not persist raw queries, automatically submit URLs or enable a
   scheduler until the owner agrees and the credential flow has been verified.
+
+## Isolated owner UI candidate
+
+The separate overlay reconstructs the previously approved #97 package, verifies
+its pinned marketing sources and changes one route import only. Two Google
+modules are added; all other package entries must match the baseline. The new
+wrapper checks both role and user ID before any network access. It keeps the existing
+Yandex report and response headers, shows separately labeled Google dates, and
+caches its 7/30-day totals for up to ten minutes. Missing credentials and Google
+outages cannot turn into zero metrics or prevent the Yandex response.
+
+This is not a release package for an assumed current production version: before
+release, verify the actual active cabinet version and re-evaluate compatibility
+with other pending marketing changes (including #102). No deployment workflow,
+release manifest, production environment, secret references, or IAM rules have
+been changed. A separate explicit approval and integration review are required.
+
+Proposed secret environment references (values never in source code):
+`FLOWERA_GOOGLE_SEARCH_CLIENT_ID`, `FLOWERA_GOOGLE_SEARCH_CLIENT_SECRET`,
+`FLOWERA_GOOGLE_SEARCH_REFRESH_TOKEN`. Provision them through the existing
+protected secret storage only; scopes and actual connectivity should be checked
+in a protected test session before activating the live reader.
