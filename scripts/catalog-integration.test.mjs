@@ -74,6 +74,78 @@ import {editProduct} from "./catalog-edit-core.mjs";
 const syncFixture=(productId,overrides={})=>({productId,name:"Fixture bouquet",isActive:true,isArchived:false,sourceCategoryId:1,sourceSubCategoryId:1,flowwowPrice:2800,flowwowCurrency:"RUB",images:["https://example.invalid/fixture.jpg"],...overrides});
 const syncT1="2026-12-01T10:00:00Z",syncT2="2026-12-02T10:00:00Z",syncT3="2026-12-03T10:00:00Z";
 const syncEmpty={products:[],hiddenProductIds:[],retainedApprovals:[]};
+// Synthetic approved descriptions only; never modify the checked-in offers.
+test("manual description survives sync and other edits without affecting neighboring products",()=>{
+  const manual="Описание & <цветы> 🌷";
+  const old=buildCatalog([syncFixture(101,{description:"Source 1"}),syncFixture(102,{description:"Source 2"})],syncEmpty,syncT1);
+  Object.assign(old.products[0],{description:manual,descriptionOverride:manual});
+  const edited=editProduct(old,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const source=[syncFixture(101,{description:"Fresh source 1"}),syncFixture(102,{description:"Fresh source 2"})];
+  const before=JSON.stringify({source,edited});
+  const next=validatePreviousDraft(buildCatalog(source,edited,syncT2));
+  assert.equal(next.products[0].description,manual);
+  assert.equal(next.products[0].descriptionOverride,manual);
+  assert.equal(next.products[0].floweraPrice,2300);
+  assert.equal(next.products[0].floweraCategory,"Композиции");
+  assert.deepEqual(next.hiddenProductIds,["101"]);
+  assert.equal(next.products[1].description,"Fresh source 2");
+  assert.equal(Object.hasOwn(next.products[1],"descriptionOverride"),false);
+  assert.equal(JSON.stringify({source,edited}),before);
+});
+test("explicit description survives missing, inactive and archived offers, and can return",()=>{
+  const manual="Согласованный текст";
+  for(const gone of [[],[syncFixture(101,{isActive:false})],[syncFixture(101,{isArchived:true})]]){
+    const old=buildCatalog([syncFixture(101,{description:"Source"}),syncFixture(102)],syncEmpty,syncT1);
+    Object.assign(old.products[0],{description:manual,descriptionOverride:manual});
+    const absent=validatePreviousDraft(buildCatalog([...gone,syncFixture(102)],old,syncT2));
+    assert.deepEqual(absent.products.map(p=>p.productId),[102]);
+    assert.equal(absent.retainedApprovals.find(p=>p.productId===101).descriptionOverride,manual);
+    const returned=validatePreviousDraft(buildCatalog([syncFixture(101,{description:"New source"}),syncFixture(102)],absent,syncT3));
+    assert.equal(returned.products[0].description,manual);
+    assert.equal(returned.products[0].descriptionOverride,manual);
+    assert.equal(returned.retainedApprovals.some(p=>p.productId===101),false);
+  }
+});
+test("description override guard rejects invalid or inconsistent published settings",()=>{
+  for(const invalid of [null,undefined,0,{},"", "  ","x".repeat(3001),"bad\u0000","bad\uD800","bad\uFFFE"]){
+    const old=validDraftFixture();
+    Object.assign(old.products[0],{description:invalid,descriptionOverride:invalid});
+    assert.throws(()=>validatePreviousDraft(old),/Invalid manual description override/);
+  }
+  const old=validDraftFixture();
+  Object.assign(old.products[0],{description:"Source",descriptionOverride:"Different manual"});
+  assert.throws(()=>validatePreviousDraft(old),/Inconsistent manual description override/);
+  old.products[0].description="Different manual";
+  const absent=buildCatalog([syncFixture(102)],old,syncT2);
+  absent.retainedApprovals[0].descriptionOverride="";
+  assert.throws(()=>validatePreviousDraft(absent),/Invalid manual description override/);
+});
+test("no explicit override means source stays unchanged and cannot supply an override",()=>{
+  const original="  Источник 🌷\n";
+  const source=syncFixture(101,{description:original,descriptionOverride:"not an approved edit"});
+  const next=buildCatalog([source],syncEmpty,syncT1);
+  assert.equal(next.products[0].description,original);
+  assert.equal(Object.hasOwn(next.products[0],"descriptionOverride"),false);
+  const revised=buildCatalog([syncFixture(101,{description:""})],next,syncT2);
+  assert.equal(revised.products[0].description,"");
+});
+test("isolated candidate keeps source snapshot and exports approved override in both YML feeds",async()=>{
+  const previous=validDraftFixture(),manual="Проверка & <цветы> 🌷";
+  Object.assign(previous.products[0],{description:manual,descriptionOverride:manual});
+  const before=JSON.stringify(previous);
+  const candidate=await prepareFlowwowCandidate({readDraft:async()=>before,loadPage:async()=>({total:2,items:[candidateRaw(101,{description:"Source only"}),candidateRaw(102,{description:"Other offer"})]}),shopId:123,syncedAt:syncT2,minRetainedFraction:1,pagination:{limit:2}});
+  assert.equal(candidate.feed.products[0].description,"Source only");
+  assert.equal(Object.hasOwn(candidate.feed.products[0],"descriptionOverride"),false);
+  assert.equal(candidate.draft.products[0].description,manual);
+  assert.equal(JSON.stringify(previous),before);
+  const staged=await stageFlowwowArtifacts({candidate,previousDraft:previous,seasonalSettings:settings,minRetainedFraction:1});
+  for(const name of ["vk","yandex"]){
+    const xml=staged.artifacts[name+".yml"];
+    assert.match(xml,/<description>Проверка &amp; &lt;цветы&gt; 🌷<\/description>/u);
+    assert.doesNotMatch(xml,/Source only/);
+    assert.match(xml,/<description>Other offer<\/description>/);
+  }
+});
 test("Flowwow sync preserves manual price and category, updates only automatic price",()=>{
   const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
   const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
