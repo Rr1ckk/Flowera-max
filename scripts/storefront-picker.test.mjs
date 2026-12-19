@@ -501,3 +501,16 @@ test("receipt method choices require explicit selection and keep the existing se
  assert.equal(delivery.checked,false);assert.equal(pickup.checked,false);
  assert.equal(fields.deliverynote.classList.contains("hidden"),true);
 });
+
+test("Samsung contrast fallback is separate from the approved light and dark logos",()=>{
+ assert.match(html,/SamsungBrowser\\\//);
+ assert.match(html,/flowera-samsung-contrast/);
+ assert.match(html,/\.brand-adaptive\{display:block!important;mix-blend-mode:difference!important/);
+ assert.match(html,/\.delivery-adaptive-mark\{mix-blend-mode:difference!important/);
+ assert.match(html,/class="delivery-adaptive-arrow" src="assets\/flowera-delivery-arrow.png"/);
+ for(const name of ["flowera-brand-contrast.png","flowera-delivery-contrast.png","flowera-delivery-arrow.png"]){
+  const png=readFileSync(new URL("../assets/"+name,import.meta.url));
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.ok(png.length<100000);
+ }
+});

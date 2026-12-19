@@ -48,8 +48,8 @@ async function inspect(page){
   fallbackHidden:getComputedStyle(document.getElementById("methodfallback")).display==="none"
  }));
 }
-async function scenario(width,theme,season){
- const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:theme,locale:"ru-RU",timezoneId:"Europe/Ulyanovsk"});
+async function scenario(width,theme,season,samsung=false,forcedBackdrop=false){
+ const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:theme,locale:"ru-RU",timezoneId:"Europe/Ulyanovsk",...(samsung?{userAgent:"Mozilla/5.0 (Linux; Android 16; SM-G990E) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36"}:{})});
  let page;
  try{
   // Fail closed: no third-party fetches (MAX, analytics, photos, order API).
@@ -61,14 +61,24 @@ async function scenario(width,theme,season){
   });
   page=await context.newPage();
   const errors=[];page.on("pageerror",e=>errors.push(String(e)));
-  const label=width+"-"+theme+"-"+season;
+  const label=width+"-"+theme+"-"+season+(samsung?"-samsung":"")+(forcedBackdrop?"-forced-backdrop":"");
   const url=origin+"/?season="+season;
   await page.goto(url,{waitUntil:"domcontentloaded"});
   await page.locator("#newarrivals .shelf-card, #flowerapicks .shelf-card").first().waitFor({state:"visible"});
-  const logo=page.locator("#homeheader .brand-logo");
-  assert.ok(await logo.evaluate(async el=>{await el.decode();return el.currentSrc.endsWith("/assets/flowera-brand-"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")+".png")&&el.naturalWidth===720;}));
+  if(forcedBackdrop){
+   // Deterministic reproduction of the reported mismatch: dark painted
+   // background while prefers-color-scheme still reports light. Not a real
+   // Samsung engine; the phone remains the final device-level check.
+   await page.addStyleTag({content:"html,body,#homeheader,main,.home-shortcuts{background:#241e0f!important;color:#efe8d8!important} #checkout #deliverynote{background:#241e0f!important;color:#efe8d8!important} #checkout #deliverynote p{color:#efe8d8!important}"});
+  }
+  const logo=page.locator(samsung?"#homeheader .brand-adaptive":"#homeheader .brand-picture .brand-logo");
+  assert.ok(await logo.evaluate(async(el,compat)=>{await el.decode();return el.currentSrc.endsWith("/assets/flowera-brand-"+(compat?"contrast":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")+".png")&&el.naturalWidth===720;},samsung));
+  if(samsung){
+   assert.equal(await page.locator("#homeheader .brand-picture").isVisible(),false);
+   assert.equal(await logo.evaluate(el=>getComputedStyle(el).mixBlendMode),"difference");
+  }
   assert.equal(await page.evaluate(()=>matchMedia("(prefers-color-scheme: dark)").matches),theme==="dark");
-  const mark=await within(page,"#homeheader .brand-logo",width);
+  const mark=await within(page,samsung?"#homeheader .brand-adaptive":"#homeheader .brand-picture .brand-logo",width);
   const favorite=await within(page,"#homeheader .home-favorite",width);
   assert.ok(mark.width>=145&&mark.x+mark.width<=favorite.x+1,"logo and favorite overlap");
   if(season==="newyear")await page.locator('#homeheader[data-season="newyear"]').waitFor({state:"visible"});
@@ -89,14 +99,20 @@ async function scenario(width,theme,season){
   await page.locator("#methodchoices .method-choice").first().tap();
   const delivery=await inspect(page);
   assert.deepEqual(delivery,{method:"Доставка",delivery:true,pickup:false,note:true,address:true,recipientPhone:true,requiredFallback:false,fallbackHidden:true});
-  const deliveryImg=page.locator("#deliverynote img");
+  const deliverySelector=samsung?"#deliverynote .delivery-adaptive-mark":"#deliverynote .delivery-picture img";
+  const deliveryImg=page.locator(deliverySelector);
   await deliveryImg.scrollIntoViewIfNeeded();
-  assert.ok(await deliveryImg.evaluate(async el=>{await el.decode();return el.currentSrc.endsWith("/assets/flowera-delivery-"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")+".png")&&el.naturalWidth===327;}));
+  assert.ok(await deliveryImg.evaluate(async(el,compat)=>{await el.decode();return el.currentSrc.endsWith("/assets/flowera-delivery-"+(compat?"contrast":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")+".png")&&el.naturalWidth===327;},samsung));
+  if(samsung){
+   assert.equal(await page.locator("#deliverynote .delivery-picture").isVisible(),false);
+   assert.equal(await deliveryImg.evaluate(el=>getComputedStyle(el).mixBlendMode),"difference");
+   assert.ok(await page.locator("#deliverynote .delivery-adaptive-arrow").evaluate(async el=>{await el.decode();return el.naturalWidth===327&&getComputedStyle(el).mixBlendMode==="normal";}));
+  }
   // Scroll to the whole receipt section, not just into the image; the fixed
   // checkout dock must not cover the brand mark in the captured viewport.
   await page.locator("#methodchoices").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
   const note=await within(page,"#deliverynote",width);
-  await within(page,"#deliverynote img",width);
+  await within(page,deliverySelector,width);
   const dock=await page.locator(".checkout-dock").boundingBox();
   assert.ok(dock&&note.y>=0&&note.y+note.height<=dock.y+1,"delivery note under the checkout dock");
   if(width===390)await screenshot(page,"delivery-"+label);
@@ -131,7 +147,7 @@ async function scenario(width,theme,season){
   report.push(label+" OK: correct images, no clipped cards, delivery/pickup + draft and reset");
   console.log(report.at(-1));
  }catch(error){
-  if(page)await screenshot(page,"FAIL-"+width+"-"+theme+"-"+season).catch(()=>{});
+  if(page)await screenshot(page,"FAIL-"+width+"-"+theme+"-"+season+(samsung?"-samsung":"")+(forcedBackdrop?"-forced-backdrop":"")).catch(()=>{});
   throw error;
  }finally{await context.close();}
 }
@@ -140,5 +156,8 @@ try{
   for(const width of [320,390,430])await scenario(width,theme,"off");
   await scenario(390,theme,"newyear");
  }
- console.log("Mobile storefront browser: "+report.length+"/8 scenarios passed. No order submitted.");
+ await scenario(390,"light","newyear",true,false);
+ await scenario(390,"light","newyear",true,true);
+ await scenario(390,"dark","newyear",true,false);
+ console.log("Mobile storefront browser: "+report.length+"/11 scenarios passed. No order submitted.");
 }finally{await browser.close();await new Promise(r=>server.close(r));}

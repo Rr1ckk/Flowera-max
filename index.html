@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F3EBDD">
 <meta name="color-scheme" content="light dark">
+<script id="flowera-samsung-contrast-detection">
+/* Samsung Internet may force-dark the rendered page while still reporting
+   a light media query. Do not infer the effective theme from that query. */
+if(/SamsungBrowser\//i.test(navigator.userAgent))document.documentElement.classList.add("flowera-samsung-contrast");
+</script>
 <title>Flowera — цветы рядом</title>
 
 <style>
@@ -1296,11 +1301,36 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
  }
 }
 </style>
+<style id="flowera-samsung-auto-dark-compat">
+/* Normal browsers retain the exact approved light/dark PNG pair. The Samsung
+   fallback composites a near-white copy of the ORIGINAL alpha geometry with
+   the actual painted backdrop, so its contrast is independent of the media
+   query. The ochre delivery arrow is composed separately, unchanged. */
+#homeheader .brand-lockup .brand-adaptive,#checkout #deliverynote .delivery-adaptive{display:none!important}
+@supports(mix-blend-mode:difference){
+ html.flowera-samsung-contrast #homeheader .brand-lockup .brand-picture,
+ html.flowera-samsung-contrast #checkout #deliverynote .delivery-picture{display:none!important}
+ html.flowera-samsung-contrast #homeheader .top{background-color:inherit!important}
+ html.flowera-samsung-contrast #homeheader .brand-lockup .brand-adaptive{display:block!important;mix-blend-mode:difference!important;filter:none!important}
+ html.flowera-samsung-contrast #checkout #deliverynote .delivery-adaptive{display:grid!important;grid-template-columns:1fr;flex:0 0 76px;min-width:0}
+ html.flowera-samsung-contrast #checkout #deliverynote .delivery-adaptive img{grid-area:1/1;display:block;width:76px;height:auto}
+ html.flowera-samsung-contrast #checkout #deliverynote .delivery-adaptive-mark{mix-blend-mode:difference!important;filter:none!important}
+ @media(max-width:350px){
+  html.flowera-samsung-contrast #checkout #deliverynote .delivery-adaptive{flex-basis:65px}
+  html.flowera-samsung-contrast #checkout #deliverynote .delivery-adaptive img{width:65px}
+ }
+ @layer flowera-adaptive {
+  @media(prefers-color-scheme:dark){
+   html.flowera-samsung-contrast #homeheader .brand-lockup .brand-adaptive{filter:none!important}
+  }
+ }
+}
+</style>
 </head>
 <body>
 <header id="homeheader">
  <div class="top">
-  <div class="brand-lockup"><picture class="brand-picture"><source media="(prefers-color-scheme: dark)" srcset="assets/flowera-brand-dark.png"><source srcset="assets/flowera-brand-light.png"><img class="brand-logo" src="assets/flowera-logo-horizontal.svg" alt="Flowera" width="720" height="149"></picture><span class="brand-slogan">цветы рядом</span></div>
+  <div class="brand-lockup"><picture class="brand-picture"><source media="(prefers-color-scheme: dark)" srcset="assets/flowera-brand-dark.png"><source srcset="assets/flowera-brand-light.png"><img class="brand-logo" src="assets/flowera-logo-horizontal.svg" alt="Flowera" width="720" height="149"></picture><img class="brand-logo brand-adaptive" src="assets/flowera-brand-contrast.png" alt="Flowera" width="720" height="149"><span class="brand-slogan">цветы рядом</span></div>
   <button class="home-favorite" type="button" aria-label="Избранное" onclick="showSection('favorites')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>
  </div>
  <div class="hero-copy">
@@ -1448,7 +1478,8 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
     <label class="method-choice"><span><strong>Самовывоз</strong><small>Проспект Столыпина, 3</small></span><input id="methodpickup" type="radio" name="receipt-method" value="Самовывоз" required></label>
    </fieldset>
    <div id="deliverynote" class="delivery-note hidden">
-    <picture><source media="(prefers-color-scheme: dark)" srcset="assets/flowera-delivery-dark.png"><img src="assets/flowera-delivery-light.png" alt="цветы в пути" width="327" height="400" loading="lazy"></picture>
+    <picture class="delivery-picture"><source media="(prefers-color-scheme: dark)" srcset="assets/flowera-delivery-dark.png"><img src="assets/flowera-delivery-light.png" alt="цветы в пути" width="327" height="400" loading="lazy"></picture>
+    <span class="delivery-adaptive" role="img" aria-label="цветы в пути"><img class="delivery-adaptive-mark" src="assets/flowera-delivery-contrast.png" alt="" width="327" height="400" loading="lazy"><img class="delivery-adaptive-arrow" src="assets/flowera-delivery-arrow.png" alt="" width="327" height="400" loading="lazy"></span>
     <p>Уточним адрес и стоимость доставки перед подтверждением.</p>
    </div>
    <div id="recipientchoice" class="hidden"><fieldset class="recipient-choice"><legend>Кого порадуем?</legend><div class="recipient-segments"><label><input type="radio" name="recipientmode" value="self" id="recipientself"><span>Себя</span></label><label><input type="radio" name="recipientmode" value="other" id="recipientother" checked><span>Другого человека</span></label></div></fieldset></div><div id="recipientcoordination" class="hidden"><label class="toggle-line"><span><strong>Уточнить адрес у получателя</strong><small>Свяжемся и согласуем доставку, не раскрывая сюрприз.</small></span><input id="coordinateaddress" type="checkbox"></label><label class="toggle-line"><span><strong>Согласовать дату и время с получателем</strong></span><input id="coordinatetime" type="checkbox"></label></div><div id="addresswrap" class="hidden"><div class="order-field"><label for="address">Адрес доставки *</label><div class="order-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><input id="address" maxlength="240" placeholder="Улица, дом, квартира"></div></div></div>
