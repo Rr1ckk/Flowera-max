@@ -115,6 +115,15 @@ class StorefrontTest(unittest.TestCase):
                 self.assertNotIn("availability", data["offers"])
                 self.assertEqual(page.html.split("<body", 1)[1].count(SEO["NOTICE"]), 1)
 
+    def test_google_verification_file_remains_unchanged_and_outside_sitemap(self):
+        verification = "google0ca178c0de6cfcab.html"
+        target = self.site / verification
+        original = (ROOT / verification).read_bytes()
+        target.write_bytes(original)
+        urls = self.build()
+        self.assertEqual(target.read_bytes(), original)
+        self.assertNotIn(BASE + verification, urls)
+
     def test_preserves_designed_social_card_and_replaces_search_description(self):
         self.fixture(self.sample)
         index = self.site / "index.html"

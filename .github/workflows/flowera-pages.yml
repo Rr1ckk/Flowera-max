@@ -15,6 +15,7 @@ on:
       - 'data/flowera-catalog-draft.json'
       - 'yandex.yml'
       - 'vk.yml'
+      - 'google0ca178c0de6cfcab.html'
   workflow_run:
     workflows: ["Sync Flowwow catalog", "Flowera — изменить товар", "Flowera — пакет изменений", "Flowera — сезонное оформление"]
     types: [completed]
@@ -68,6 +69,11 @@ jobs:
           cp index.html manager.html season.html florist-demo.html yandex.yml vk.yml _site/
           cp -R assets _site/assets
           cp data/flowera-catalog-draft.json _site/data/
+          # Google Search Console URL-prefix ownership proof (public verification file).
+          verification_file='google0ca178c0de6cfcab.html'
+          printf '%s' "google-site-verification: $verification_file" | cmp -s - "$verification_file"
+          cp "$verification_file" "_site/$verification_file"
+          cmp "$verification_file" "_site/$verification_file"
           touch _site/.nojekyll
           test -s _site/index.html
       - name: Build public product pages and sitemap
