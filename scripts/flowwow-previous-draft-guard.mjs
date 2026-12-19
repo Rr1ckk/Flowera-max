@@ -1,7 +1,8 @@
 // Validate the existing draft before a future synchronization may build a replacement.
 import {categories} from "./catalog-edit-core.mjs";
+import {validateDescriptionOverride} from "./catalog-auto-sync.mjs";
 const topKeys = new Set(["note","syncedAt","total","hiddenProductIds","retainedApprovals","products"]);
-const settingKeys = ["productId","floweraCategory","floweraPrice","priceMode","priceSource","reviewStatus","firstPublishedAt"];
+const settingKeys = ["productId","floweraCategory","floweraPrice","priceMode","priceSource","reviewStatus","firstPublishedAt","descriptionOverride"];
 const productKeys = new Set([...settingKeys,"name","description","isActive","isArchived","available","stock","sourceCategoryId","sourceSubCategoryId","flowwowPrice","flowwowPriceNumeric","flowwowDiscount","flowwowDiscountFraction","flowwowCurrency","images","flowwowUrl"]);
 const retainedKeys = new Set(settingKeys);
 const statuses = new Set(["price_approved","price_approved_category_needed","category_approved_price_needed","needs_review"]);
@@ -19,6 +20,10 @@ export function validatePreviousDraft(draft) {
   for (const [entries,keys] of [[draft.products,productKeys],[draft.retainedApprovals,retainedKeys]]) {
     for (const p of entries) {
       if (!known(p,keys)) throw new Error("Unknown previous catalog fields");
+      if (Object.hasOwn(p,"descriptionOverride")) {
+        const description=validateDescriptionOverride(p.descriptionOverride);
+        if (keys===productKeys && p.description!==description) throw new Error("Inconsistent manual description override");
+      }
       const id = idOf(p.productId);
       if (!id || ids.has(id)) throw new Error("Invalid or duplicate previous catalog ID");
       ids.add(id);
