@@ -833,3 +833,98 @@ test('shared draft does not mistake database failure or malformed rows for an em
 test('shared draft schema is additive and construction performs no database activity',()=>{
  assert.equal(catalogDraftSchema.length,1);assert.match(catalogDraftSchema[0],/^CREATE TABLE IF NOT EXISTS flowera_catalog_drafts /);assert.doesNotMatch(catalogDraftSchema[0],/DROP|DELETE|ALTER/);let called=false;createYdbCatalogDrafts({run:()=>{called=true}});assert.equal(called,false);
 });
+
+// Protected draft HTTP contract: no network or publication, synthetic data.
+import {catalogDraftApi,catalogDraftPath,catalogSnapshot,fetchCatalogSnapshot} from "./catalog-draft-api.mjs";
+const apiOrigin="https://cabinet.example.invalid";
+const apiCatalog=()=>({products:[
+ {productId:101,name:"Тестовый букет",description:"Текст источника",floweraPrice:2000,floweraCategory:"Монобукеты",isActive:true,isArchived:false,reviewStatus:"price_approved"},
+ {productId:102,name:"Согласованный",description:"Исходник",descriptionOverride:"Ручной текст",floweraPrice:2200,floweraCategory:"Композиции",isActive:true,isArchived:false,reviewStatus:"price_approved"},
+ {productId:103,name:"Новый",isActive:true,reviewStatus:"needs_review"},
+ {productId:104,name:"Неактивный",isActive:false,reviewStatus:"price_approved"}
+],hiddenProductIds:["102"]});
+const apiSource=()=>Buffer.from(JSON.stringify(apiCatalog()));
+const apiSnapshot=()=>catalogSnapshot(apiSource());
+const apiPatch=()=>({baseCatalogSha:apiSnapshot().baseCatalogSha,changes:[{id:"101",before:{price:2000,descriptionOverride:null},after:{price:2300,descriptionOverride:"Состав: розы"}}]});
+const apiEvent=(method="GET",extra={})=>({version:"2.0",rawPath:catalogDraftPath,requestContext:{http:{method}},headers:method==="POST"?{origin:apiOrigin,"content-type":"application/json"}:{},...extra});
+const apiBody=(draft=apiPatch(),expectedVersion=0)=>JSON.stringify({draft,expectedVersion});
+function apiFixture(){
+ const calls=[],state={draft:null,version:0,updatedBy:null};
+ const owner=ownerHash,founder=founderHash;
+ const authorize=session=>{if(session!==owner&&session!==founder)throw Object.assign(Error("FORBIDDEN"),{code:"FORBIDDEN"})};
+ const store={async get(session){calls.push("get");authorize(session);return structuredClone(state)},async save(session,draft,{expectedVersion}){calls.push("save");authorize(session);if(state.version!==expectedVersion)throw Object.assign(Error("CONFLICT"),{code:"CONFLICT"});Object.assign(state,{version:state.version+1,draft,updatedBy:session===owner?"owner":"founder"});return structuredClone(state)}};
+ const loadSnapshot=async()=>{calls.push("snapshot");return apiSnapshot()};
+ const request=(event,session=owner,extra={})=>catalogDraftApi({event,origin:apiOrigin,session,store,loadSnapshot,...extra});
+ return {calls,state,request,store,owner,founder};
+}
+test("draft API projects only editable approved products and pins exact catalog bytes",async()=>{
+ const bytes=apiSource(),snapshot=catalogSnapshot(bytes);
+ assert.deepEqual(snapshot.products.map(p=>p.id),["101","102"]);
+ assert.equal(snapshot.products[0].description,"Текст источника");
+ assert.equal(snapshot.products[0].descriptionOverride,null);
+ assert.equal(snapshot.products[1].descriptionOverride,"Ручной текст");
+ assert.equal(snapshot.products[1].hidden,true);
+ assert.notEqual(catalogSnapshot(Buffer.concat([bytes,Buffer.from("\n")])).baseCatalogSha,snapshot.baseCatalogSha);
+ assert.equal((await fetchCatalogSnapshot({fetcher:async()=>new Response(bytes)})).baseCatalogSha,snapshot.baseCatalogSha);
+ await assert.rejects(fetchCatalogSnapshot({fetcher:async()=>new Response("unavailable",{status:503})}),{code:"UNAVAILABLE"});
+ await assert.rejects(fetchCatalogSnapshot({fetcher:async()=>new Response(" ".repeat(2*1024*1024+1))}),{code:"UNAVAILABLE"});
+ const dup=apiCatalog();dup.products.push(dup.products[0]);assert.throws(()=>catalogSnapshot(Buffer.from(JSON.stringify(dup))),{code:"UNAVAILABLE"});
+});
+test("draft API denies invalid sessions, cross-origin writes, query parameters and other methods",async()=>{
+ const {calls,request}=apiFixture();
+ assert.equal(await request(apiEvent("GET",{rawPath:"/cabinet/api/other"})),null);
+ for(const event of [apiEvent("PUT"),apiEvent("POST",{headers:{"content-type":"application/json"},body:apiBody()}),apiEvent("POST",{headers:{origin:"https://other.invalid","content-type":"application/json"},body:apiBody()}),apiEvent("POST",{headers:{origin:apiOrigin,"content-type":"text/plain"},body:apiBody()}),apiEvent("GET",{headers:{"sec-fetch-site":"cross-site"}}),apiEvent("GET",{rawQueryString:"session=abc"})]){
+  const resp=await request(event);assert.ok([400,403,405].includes(resp.statusCode));assert.match(resp.headers["Cache-Control"],/no-store/);
+ }
+ assert.equal((await request(apiEvent(),"invalid")).statusCode,401);assert.equal(calls.length,0);
+ assert.equal((await request(apiEvent(),otherHash)).statusCode,403);assert.deepEqual(calls,["get"]);
+ assert.equal((await request(apiEvent("POST",{body:apiBody()}),otherHash)).statusCode,403);assert.deepEqual(calls,["get","get"]);
+});
+test("owner can save draft and founder can retrieve it but published bytes are unchanged",async()=>{
+ const {request,founder,state}=apiFixture(),original=apiSource();
+ const get=await request(apiEvent());assert.equal(get.statusCode,200);assert.equal(JSON.parse(get.body).version,0);
+ const save=await request(apiEvent("POST",{body:apiBody()}));assert.equal(save.statusCode,200);assert.equal(JSON.parse(save.body).version,1);assert.equal(state.updatedBy,"owner");
+ const other=await request(apiEvent(),founder);assert.equal(other.statusCode,200);assert.deepEqual(JSON.parse(other.body).draft,normalizeCatalogDraft(apiPatch()));assert.equal(JSON.parse(other.body).stale,false);
+ const stale=await request(apiEvent("POST",{body:apiBody()}),founder);assert.equal(stale.statusCode,409);assert.equal(JSON.parse(stale.body).error,"CONFLICT");
+ const next=apiBody({...apiPatch(),changes:[]},1);
+ const result=await request(apiEvent("POST",{body:Buffer.from(next).toString("base64"),isBase64Encoded:true}),founder);
+ assert.equal(result.statusCode,200);assert.equal(state.updatedBy,"founder");assert.equal(state.version,2);assert.deepEqual(state.draft.changes,[]);assert.deepEqual(apiSource(),original);
+});
+test("draft API rejects outdated base SHA, changed before values and unapproved items without writes",async()=>{
+ const {request,calls,state}=apiFixture();
+ for(const draft of [{...apiPatch(),baseCatalogSha:"a".repeat(64)},{...apiPatch(),changes:[{id:"101",before:{price:1999},after:{price:2400}}]},{...apiPatch(),changes:[{id:"103",before:{price:2000},after:{price:2400}}]}]){
+  const reply=await request(apiEvent("POST",{body:apiBody(draft)}));assert.equal(reply.statusCode,409);assert.equal(JSON.parse(reply.body).error,"STALE_CATALOG");
+ }
+ assert.ok(!calls.includes("save"));assert.equal(state.version,0);
+ const save=await request(apiEvent("POST",{body:apiBody()}));assert.equal(save.statusCode,200);
+ const newSnapshot={...apiSnapshot(),baseCatalogSha:"b".repeat(64)};
+ const read=await request(apiEvent(),ownerHash,{loadSnapshot:async()=>newSnapshot});
+ assert.equal(JSON.parse(read.body).stale,true);
+});
+test("draft API limits request bytes and rejects forged actor, invalid JSON, and unavailable catalog",async()=>{
+ const {request,calls,state}=apiFixture();
+ for(const body of ["{",JSON.stringify({expectedVersion:0,draft:apiPatch(),actor:"founder"})," ".repeat(70000),apiBody(apiPatch(),-1)]){
+  assert.equal((await request(apiEvent("POST",{body}))).statusCode,400);
+ }
+ assert.equal((await request(apiEvent("POST",{body:"!!!!",isBase64Encoded:true}))).statusCode,400);
+ assert.equal(calls.length,0);
+ const unavailable=async()=>{throw Error("private diagnostic detail")};
+ const response=await request(apiEvent("POST",{body:apiBody()}),ownerHash,{loadSnapshot:unavailable});
+ assert.equal(response.statusCode,503);assert.equal(JSON.parse(response.body).error,"UNAVAILABLE");assert.doesNotMatch(response.body,/private diagnostic/);
+ assert.equal(state.version,0);
+});
+test("draft API respects an in-flight CAS or authorization failure from actual store",async()=>{
+ const {request,store}=apiFixture();
+ for(const code of ["CONFLICT","FORBIDDEN"]){
+  const response=await request(apiEvent("POST",{body:apiBody()}),ownerHash,{store:{...store,save:async()=>{throw Object.assign(Error(code),{code})}}});
+  assert.equal(response.statusCode,code==="CONFLICT"?409:403);
+ }
+});
+test("draft endpoint gate defaults closed and candidate package includes its dependencies",async()=>{
+ const entry=await readFile(join(root,"orders-entry.mjs"),"utf8"),builder=await readFile(join(root,"build-orders-cloud-candidate.py"),"utf8");
+ assert.match(entry,/if \(event\.rawPath === catalogDraftPath\)/);
+ assert.match(entry,/FLOWERA_CATALOG_DRAFTS_ENABLED !== "1"/);
+ assert.match(entry,/const session = hashToken\(tokenOf\(event\)\)/);
+ assert.match(entry,/createYdbCatalogDrafts\(\{run:createOrderQuery\(driver,sdk,\{allResults:true\}\)\}\)/);
+ for(const name of ["catalog-draft-api.mjs","catalog-draft-core.mjs","catalog-edit-core.mjs","ydb-catalog-drafts.mjs"])assert.ok(builder.includes('"'+name+'"'));
+});

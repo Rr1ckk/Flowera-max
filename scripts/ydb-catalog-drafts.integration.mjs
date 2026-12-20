@@ -5,6 +5,7 @@ import {setTimeout as delay} from "node:timers/promises";
 import {createOrderQuery} from "./ydb-orders.mjs";
 import {createYdbCatalogDrafts,catalogDraftSchema} from "./ydb-catalog-drafts.mjs";
 import {normalizeCatalogDraft} from "./catalog-draft-core.mjs";
+import {catalogDraftApi,catalogDraftPath,catalogSnapshot} from "./catalog-draft-api.mjs";
 
 assert.equal(process.env.FLOWERA_ISOLATED_DRAFT_TEST,"1","Explicit disposable runner required");
 for(const name of ["YDB_ENDPOINT","YDB_CONNECTION_STRING","YDB_DATABASE","YDB_TOKEN","YC_TOKEN","YDB_IAM_TOKEN"]) {
@@ -96,15 +97,32 @@ UPSERT INTO staff_accounts (employee_id,role,active,password_version) VALUES
   const cleared=await db.save(owner,{...draft(2700),changes:[]},{expectedVersion:2});
   assert.equal(cleared.version,3);assert.deepEqual(await db.get(founder),cleared);
   await assert.rejects(db.save(founder,draft(2300),{expectedVersion:0}),{code:"CONFLICT"});
+  // Exercise the new HTTP contract against the same disposable YDB.
+  const snapshot=catalogSnapshot(Buffer.from(JSON.stringify({products:[{productId:101,name:"Fixture",description:"Source description",floweraPrice:2000,floweraCategory:"Монобукеты",isActive:true,isArchived:false,reviewStatus:"price_approved"}]})));
+  const origin="https://cabinet.example.invalid";
+  const request=(session,method,body,headers={origin,"content-type":"application/json"})=>catalogDraftApi({event:{rawPath:catalogDraftPath,requestContext:{http:{method}},headers,...(body===undefined?{}:{body:JSON.stringify(body)})},origin,session,store:db,loadSnapshot:async()=>snapshot});
+  const read=await request(founder,"GET");
+  assert.equal(read.statusCode,200);assert.equal(JSON.parse(read.body).version,3);assert.equal(JSON.parse(read.body).stale,true);
+  const apiDraft={...draft(2800),baseCatalogSha:snapshot.baseCatalogSha};
+  const form={expectedVersion:3,draft:apiDraft};
+  assert.equal((await request(manager,"POST",form)).statusCode,403);
+  assert.equal((await request(owner,"POST",form,{origin:"https://other.invalid","content-type":"application/json"})).statusCode,403);
+  const saved=await request(founder,"POST",form);
+  assert.equal(saved.statusCode,200);assert.equal(JSON.parse(saved.body).version,4);
+  assert.equal((await request(owner,"POST",form)).statusCode,409);
+  assert.deepEqual(JSON.parse((await request(owner,"GET")).body).draft,normalizeCatalogDraft(apiDraft));
+  const finalClear=await db.save(owner,{...apiDraft,changes:[]},{expectedVersion:4});
+  assert.equal(finalClear.version,5);
+  console.log("PASS: private HTTP API backed by real YDB, origin checks, shared reads and stale writes.");
   await baseRun("UPDATE staff_accounts SET password_version=2ul WHERE employee_id='founder'u;");
   await assert.rejects(db.get(founder),{code:"FORBIDDEN"});
-  await assert.rejects(db.save(founder,draft(2700),{expectedVersion:3}),{code:"FORBIDDEN"});
+  await assert.rejects(db.save(founder,draft(2700),{expectedVersion:5}),{code:"FORBIDDEN"});
   await baseRun("UPDATE staff_accounts SET active=false WHERE employee_id='owner'u;");
   await assert.rejects(db.get(owner),{code:"FORBIDDEN"});
-  await assert.rejects(db.save(owner,draft(2700),{expectedVersion:3}),{code:"FORBIDDEN"});
+  await assert.rejects(db.save(owner,draft(2700),{expectedVersion:5}),{code:"FORBIDDEN"});
   const rows=await baseRun("SELECT draft_key,version,updated_by,payload_json FROM flowera_catalog_drafts;");
-  assert.equal(rows.length,1);assert.equal(rows[0].draft_key,"catalog");assert.equal(Number(rows[0].version),3);assert.equal(rows[0].updated_by,"owner");
-  assert.deepEqual(JSON.parse(rows[0].payload_json),cleared.draft);
+  assert.equal(rows.length,1);assert.equal(rows[0].draft_key,"catalog");assert.equal(Number(rows[0].version),5);assert.equal(rows[0].updated_by,"owner");
+  assert.deepEqual(JSON.parse(rows[0].payload_json),finalClear.draft);
   console.log("PASS: clear increments revision; revoked password or disabled account cannot read or write; stored document unchanged.");
 }finally{
   await driver.destroy();

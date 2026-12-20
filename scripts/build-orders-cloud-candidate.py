@@ -31,7 +31,8 @@ source = source.replace(old, """const query=q=>driver.tableClient.withSession(s=
 files["index.js"] = source.encode()
 for name in ("orders-entry.mjs", "cloud-cabinet-ui.mjs", "order-service.mjs", "cloud-orders.mjs", "ydb-orders.mjs",
              "ydb-staff.mjs", "password-auth.mjs", "cloud-staff-page.mjs", "cloud-founder-setup.mjs", "finance-page.mjs", "finance-core.mjs", "access-policy.mjs", "ydb-finance.mjs", "max-order-inbox.mjs", "max-tls.mjs", "max-russiantrustedca.pem",
-             "catalog-notices-runtime.mjs", "catalog-notices-core.mjs", "ydb-catalog-notices.mjs"):
+             "catalog-notices-runtime.mjs", "catalog-notices-core.mjs", "ydb-catalog-notices.mjs",
+             "catalog-draft-api.mjs", "catalog-draft-core.mjs", "catalog-edit-core.mjs", "ydb-catalog-drafts.mjs"):
     files[name] = (root / "scripts" / name).read_bytes()
 
 with zipfile.ZipFile(args.output, "x", zipfile.ZIP_DEFLATED) as archive:
