@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-20 14:34">
+<yml_catalog date="2026-12-20 14:46">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -111,6 +111,16 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/95/1797103677_34130195.jpg</picture>
         <description>рождественский венок из живого нобилиса</description>
+      </offer>
+      <offer id="78188472" available="true">
+        <name>Снежинка</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78188472</vendorCode>
+        <price>1550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797102765_45841224.jpg</picture>
+        <description>композиция в шляпной коробке с нобилисом</description>
       </offer>
       <offer id="78126530" available="true">
         <name>Снежный нобилис</name>
