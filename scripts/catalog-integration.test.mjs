@@ -771,3 +771,65 @@ test("Yandex search category preserves approved names, prices, photos and hides 
  cli(dir,"generate-vk-yml.mjs");
  assert.doesNotMatch(await readFile(join(dir,"vk.yml"),"utf8"),/Новогодние композиции/);
 }));
+
+// Shared draft core and YDB transaction contract (simulated runner, no live DB).
+import {normalizeCatalogDraft,maxDraftBytes} from './catalog-draft-core.mjs';
+import {createYdbCatalogDrafts,catalogDraftSchema} from './ydb-catalog-drafts.mjs';
+const ownerHash='a'.repeat(64),founderHash='b'.repeat(64),otherHash='c'.repeat(64);
+const sharedDraft=()=>({baseCatalogSha:'d'.repeat(64),changes:[{id:'101',before:{price:2000,hidden:false,descriptionOverride:null},after:{price:2300,hidden:true,descriptionOverride:'Состав: розы & тюльпаны'}}]});
+test('shared draft is a fresh validated patch, not a mutation or publication',()=>{
+ const input=sharedDraft(),snapshot=structuredClone(input),draft=normalizeCatalogDraft(input);assert.deepEqual(draft,input);assert.deepEqual(input,snapshot);draft.changes[0].after.price=999;assert.deepEqual(input,snapshot);
+ const reset={...input,changes:[{id:'101',before:{descriptionOverride:'Розы'},after:{descriptionOverride:null}}]};assert.deepEqual(normalizeCatalogDraft(reset),reset);assert.deepEqual(normalizeCatalogDraft({...input,changes:[]}).changes,[]);
+});
+test('shared draft rejects unrecognized, stale-shaped or malformed patch data',()=>{
+ const input=sharedDraft(),change=input.changes[0];
+ const invalid=[null,[],{...input,actorId:'owner'},{...input,baseCatalogSha:'bad'},{...input,changes:[change,change]},{...input,changes:Array.from({length:101},(_,i)=>({...change,id:String(i+1)}))},...[
+ {...change,id:'01'},{...change,id:101},{...change,id:'1 OR 1=1'},{...change,price:1},
+ {...change,before:{price:0},after:{price:1}},{...change,before:{price:1},after:{price:1}},
+ {...change,before:{price:1},after:{price:'2'}},{...change,before:{price:1},after:{hidden:true}},
+ {...change,before:{category:'Монобукеты'},after:{category:'Other'}},{...change,before:{hidden:true},after:{hidden:1}},
+ {...change,before:{descriptionOverride:null},after:{descriptionOverride:' '}},{...change,before:{descriptionOverride:null},after:{descriptionOverride:'\u0000'}},{...change,before:{descriptionOverride:null},after:{descriptionOverride:'а'.repeat(3001)}},
+ {...change,before:{},after:{}},{...change,before:{images:[]},after:{images:['evil']}}].map(c=>({...input,changes:[c]}))];
+ for(const v of invalid)assert.throws(()=>normalizeCatalogDraft(v),{code:'BAD_REQUEST'});
+});
+test('shared draft payload cap counts UTF-8 bytes',()=>{
+ const input={...sharedDraft(),changes:Array.from({length:12},(_,i)=>({id:String(i+1),before:{descriptionOverride:null},after:{descriptionOverride:'я'.repeat(3000)}}))};
+ assert.ok(Buffer.byteLength(JSON.stringify(input))>maxDraftBytes);assert.throws(()=>normalizeCatalogDraft(input),{code:'BAD_REQUEST'});
+});
+function simulatedDraftDb(){
+ let row=null,tail=Promise.resolve();const accounts=new Map([[ownerHash,'owner'],[founderHash,'founder']]);const calls=[];
+ const run=(sql,p)=>{
+  const operation=tail.then(()=>{
+   calls.push({sql,p});const actor=accounts.get(p.$session),auth=[{n:actor?1n:0n}];
+   assert.equal(p.$key,'catalog');assert.match(sql,/a\.role='owner'u AND \(a\.employee_id='owner'u OR a\.employee_id='founder'u\)/);assert.match(sql,/s\.expires_at>CurrentUtcTimestamp\(\)/);assert.match(sql,/a\.password_version=s\.password_version/);assert.match(sql,/a\.active=true/);assert.match(sql,/s\.auth_method='password'u/);assert.match(sql,/WHERE c\.n=1ul/);assert.doesNotMatch(sql,/manager|florist/);
+   if(!sql.includes('UPSERT')){assert.match(sql,/CROSS JOIN \$authorized/);return [auth,actor&&row?[structuredClone(row)]:[]]}
+   assert.match(sql,/WHERE c\.n=0ul AND CAST\(\$expected AS Uint64\)=0ul/);assert.match(sql,/d\.version=CAST\(\$expected AS Uint64\) AND d\.version>0ul/);assert.match(sql,/FROM \$allowed;/);assert.ok(!sql.includes(p.$payload));assert.ok(!sql.includes(p.$session));
+   if(!actor||Number(p.$expected)!==Number(row?.version??0))return [auth,[]];
+   row={draft_key:p.$key,payload_json:p.$payload,version:BigInt(p.$expected)+1n,updated_by:actor};return [auth,[{actor_id:actor}]];
+  });tail=operation.catch(()=>{});return operation;
+ };return {store:createYdbCatalogDrafts({run}),accounts,calls};
+}
+test('two owners share one draft; concurrent stale saves cannot silently replace it',async()=>{
+ const {store}=simulatedDraftDb();assert.deepEqual(await store.get(ownerHash),{draft:null,version:0,updatedBy:null});
+ const input=sharedDraft(),other=structuredClone(input);other.changes[0].after.price=2400;
+ const results=await Promise.allSettled([store.save(ownerHash,input,{expectedVersion:0}),store.save(founderHash,other,{expectedVersion:0})]);
+ assert.equal(results[0].status,'fulfilled');assert.equal(results[1].status,'rejected');assert.equal(results[1].reason.code,'CONFLICT');
+ assert.deepEqual(await store.get(founderHash),{draft:normalizeCatalogDraft(input),version:1,updatedBy:'owner'});
+ assert.equal((await store.save(founderHash,other,{expectedVersion:1})).version,2);assert.equal((await store.get(ownerHash)).updatedBy,'founder');
+ const cleared={...other,changes:[]};assert.equal((await store.save(ownerHash,cleared,{expectedVersion:2})).version,3);assert.deepEqual(await store.get(founderHash),{draft:cleared,version:3,updatedBy:'owner'});await assert.rejects(store.save(founderHash,other,{expectedVersion:0}),{code:'CONFLICT'});
+});
+test('shared draft refuses unauthorized, revoked and malformed sessions plus invalid versions',async()=>{
+ const {store,accounts,calls}=simulatedDraftDb(),input=sharedDraft();await assert.rejects(store.get('bad'),{code:'FORBIDDEN'});assert.equal(calls.length,0);
+ await assert.rejects(store.get(otherHash),{code:'FORBIDDEN'});await assert.rejects(store.save(otherHash,input,{expectedVersion:0}),{code:'FORBIDDEN'});
+ await store.save(ownerHash,input,{expectedVersion:0});accounts.delete(founderHash);await assert.rejects(store.get(founderHash),{code:'FORBIDDEN'});await assert.rejects(store.save(founderHash,input,{expectedVersion:1}),{code:'FORBIDDEN'});
+ const before=calls.length;for(const v of [-1,1.5,'1',undefined,Number.MAX_SAFE_INTEGER])await assert.rejects(store.save(ownerHash,input,{expectedVersion:v}),{code:'BAD_REQUEST'});assert.equal(calls.length,before);
+});
+test('shared draft does not mistake database failure or malformed rows for an empty draft',async()=>{
+ const input=sharedDraft(),getStore=sets=>createYdbCatalogDrafts({run:async()=>sets});
+ for(const sets of [null,[],[[{n:null}],[]],[[{n:1}],null],[[{n:1}],[{draft_key:'catalog',version:0,updated_by:'owner',payload_json:JSON.stringify(input)}]],[[{n:1}],[{draft_key:'catalog',version:1,updated_by:'florist',payload_json:JSON.stringify(input)}]],[[{n:1}],[{draft_key:'catalog',version:1,updated_by:'owner',payload_json:'{}'}]]])await assert.rejects(getStore(sets).get(ownerHash),{code:'UNAVAILABLE'});
+ const unavailable=createYdbCatalogDrafts({run:async()=>{throw Error('private database error')}});await assert.rejects(unavailable.get(ownerHash),{code:'UNAVAILABLE'});await assert.rejects(unavailable.save(ownerHash,input,{expectedVersion:0}),{code:'UNAVAILABLE'});
+ await assert.rejects(getStore([[{n:1}],[{actor_id:'florist'}]]).save(ownerHash,input,{expectedVersion:0}),{code:'UNAVAILABLE'});
+});
+test('shared draft schema is additive and construction performs no database activity',()=>{
+ assert.equal(catalogDraftSchema.length,1);assert.match(catalogDraftSchema[0],/^CREATE TABLE IF NOT EXISTS flowera_catalog_drafts /);assert.doesNotMatch(catalogDraftSchema[0],/DROP|DELETE|ALTER/);let called=false;createYdbCatalogDrafts({run:()=>{called=true}});assert.equal(called,false);
+});
