@@ -5,8 +5,6 @@ import {founderSetup, founderSetupPath} from "./cloud-founder-setup.mjs";
 import {staffPage} from "./cloud-staff-page.mjs";
 import {createFinancePage} from "./finance-page.mjs";
 import {createYdbFinance} from "./ydb-finance.mjs";
-import {createYdbCatalogDrafts} from "./ydb-catalog-drafts.mjs";
-import {catalogDraftApi,catalogDraftPath,fetchCatalogSnapshot} from "./catalog-draft-api.mjs";
 import {createCloudOrders} from "./cloud-orders.mjs";
 import {createOrderQuery, createYdbOrders} from "./ydb-orders.mjs";
 import {createYdbStaff} from "./ydb-staff.mjs";
@@ -112,17 +110,6 @@ export async function routeOrders({event, driver, baseStore, origin, tokenOf, ro
     }
   }
   if (event.version !== "2.0") return route(event, baseStore, origin);
-  // Draft data only; flag defaults OFF. Enable only after migration and
-  // separate owner authorization. No publish route or catalog write exists.
-  if (event.rawPath === catalogDraftPath) {
-    if (process.env.FLOWERA_CATALOG_DRAFTS_ENABLED !== "1") {
-      return {statusCode:404,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"},body:"Not found"};
-    }
-    const session = hashToken(tokenOf(event));
-    const store = createYdbCatalogDrafts({run:createOrderQuery(driver,sdk,{allResults:true})});
-    return catalogDraftApi({event,origin,session,store,
-      loadSnapshot:()=>fetchCatalogSnapshot({url:process.env.FLOWERA_ORDER_CATALOG_URL||undefined})});
-  }
   const handled = await orders.route(event);
   if (handled) return handled;
 

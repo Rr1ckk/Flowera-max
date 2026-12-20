@@ -921,10 +921,51 @@ test("draft API respects an in-flight CAS or authorization failure from actual s
  }
 });
 test("draft endpoint gate defaults closed and candidate package includes its dependencies",async()=>{
- const entry=await readFile(join(root,"orders-entry.mjs"),"utf8"),builder=await readFile(join(root,"build-orders-cloud-candidate.py"),"utf8");
- assert.match(entry,/if \(event\.rawPath === catalogDraftPath\)/);
+ const entry=await readFile(join(root,"orders-catalog-draft-entry.mjs"),"utf8"),builder=await readFile(join(root,"build-orders-draft-candidate.py"),"utf8");
+ const legacyEntry=await readFile(join(root,"orders-entry.mjs"),"utf8"),legacyBuilder=await readFile(join(root,"build-orders-cloud-candidate.py"),"utf8");
+ assert.doesNotMatch(legacyEntry,/catalogDraftPath|FLOWERA_CATALOG_DRAFTS_ENABLED/);assert.doesNotMatch(legacyBuilder,/catalog-draft-api.mjs|orders-catalog-draft-entry/);
+ assert.match(entry,/event.rawPath !== catalogDraftPath\) return legacyRouteOrders\(args\)/);
  assert.match(entry,/FLOWERA_CATALOG_DRAFTS_ENABLED !== "1"/);
  assert.match(entry,/const session = hashToken\(tokenOf\(event\)\)/);
  assert.match(entry,/createYdbCatalogDrafts\(\{run:createOrderQuery\(driver,sdk,\{allResults:true\}\)\}\)/);
  for(const name of ["catalog-draft-api.mjs","catalog-draft-core.mjs","catalog-edit-core.mjs","ydb-catalog-drafts.mjs"])assert.ok(builder.includes('"'+name+'"'));
 });
+test("experimental package only changes index routing and adds five modules, preserving legacy package",()=>sandbox(async dir=>{
+ const result=spawnSync("python3",["-c",String.raw`
+import pathlib,re,shutil,subprocess,sys,zipfile
+source=pathlib.Path(sys.argv[1])
+root=pathlib.Path(sys.argv[2])
+scripts=root/"scripts"
+scripts.mkdir()
+legacy="build-orders-cloud-candidate.py"
+draft="build-orders-draft-candidate.py"
+for builder in (legacy,draft):
+    shutil.copyfile(source/builder,scripts/builder)
+# Synthetic legacy package files exercise the real builders without cloud access.
+for name in re.findall(r'"([\w-]+\.(?:mjs|pem))"',(scripts/legacy).read_text()):
+    (scripts/name).write_text("legacy:"+name)
+added={"orders-catalog-draft-entry.mjs","catalog-draft-api.mjs","catalog-draft-core.mjs","catalog-edit-core.mjs","ydb-catalog-drafts.mjs"}
+for name in added:
+    shutil.copyfile(source/name,scripts/name)
+baseline=root/"baseline.zip"
+with zipfile.ZipFile(baseline,"w") as archive:
+    archive.writestr("index.js","function tokenOf(){} function makeStore(){} const redirect=0; async attempt(){} exports.handler=async(event,context)=>{return await route(event,makeStore(q=>driver.tableClient.withSession(s=>s.executeQuery(q)),s=>TypedData.createNativeObjects(s)),origin);}")
+    archive.writestr("unrelated.txt","keep")
+old=root/"old.zip"
+new=root/"new.zip"
+for builder,output in ((legacy,old),(draft,new)):
+    subprocess.run([sys.executable,str(scripts/builder),str(baseline),str(output)],check=True)
+def read(path):
+    with zipfile.ZipFile(path) as archive:
+        assert len(archive.namelist())==len(set(archive.namelist()))
+        return {name:archive.read(name) for name in archive.namelist()}
+a,b=read(old),read(new)
+assert set(b)-set(a)==added
+assert not set(a)-set(b)
+assert {name for name in a if a[name]!=b[name]}=={"index.js"}
+assert b["index.js"]==a["index.js"].replace(b"./orders-entry.mjs",b"./orders-catalog-draft-entry.mjs")
+assert all(b[name]==(source/name).read_bytes() for name in added)
+`,root,dir],{encoding:"utf8",timeout:10000});
+ assert.equal(result.error,undefined);
+ assert.equal(result.status,0,result.stderr);
+}));
