@@ -10,14 +10,14 @@ const css=`
 .fc-tools{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.fc-tools label{flex:1;min-width:130px;margin:6px 0}
 .fc-list{display:grid;gap:7px;max-height:58vh;overflow:auto;overscroll-behavior:contain}
 .fl-shell .fc-item{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;width:100%;margin:0;padding:12px;background:var(--fl-paper);border-color:var(--fl-line)}
-.fc-item span:first-child{min-width:0;overflow-wrap:anywhere}.fc-item small{display:block;color:var(--fl-muted);font-weight:500;line-height:1.55}.fc-price{white-space:nowrap;font-variant-numeric:tabular-nums}
-.fc-dirty{color:var(--fl-muted);font-size:13px;font-weight:600}.fc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}.fc-head h1{margin:0}
-.fl-shell .fc-copy{font-size:14px;color:var(--fl-muted)}.fc-row{display:flex;gap:10px;align-items:center}.fc-row input{width:21px;min-height:21px;flex:none;accent-color:var(--fl-green)}
+.fc-item span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.fc-item small{display:block;color:var(--fl-muted);font-weight:500;line-height:1.55}.fc-price{flex:none;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.fc-dirty{color:var(--fl-muted);font-size:13px;font-weight:600}.fc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}.fc-head h1{margin:0}.fc-head>div,.fc-head>h2{min-width:0;overflow-wrap:anywhere}.fc-head button{flex:none;white-space:nowrap;overflow-wrap:normal}
+.fl-shell .fc-copy{font-size:14px;color:var(--fl-muted)}.fl-shell .fc-row{display:flex;gap:10px;align-items:center}.fc-row input{width:21px;min-height:21px;flex:none;accent-color:var(--fl-green)}
 .fl-shell textarea{min-height:150px;resize:vertical;line-height:1.5}.fl-shell textarea:read-only{color:var(--fl-muted)}.fc-actions{display:grid;gap:7px}.fc-actions button{width:100%;margin:0}
 .fl-shell .fc-primary{background:#253326;color:#f4f0e7;border-color:#5e8c6a}.fl-shell .fc-secondary{background:var(--fl-paper);border-color:var(--fl-line)}
 .fc-status{padding:10px 12px;border-radius:12px;background:var(--fl-soft);font-size:14px;min-height:42px}
 .fc-status[data-error="true"]{border:1px solid var(--fl-clay)}.fc-status:empty{display:none}.fc-label{font-size:13px;color:var(--fl-muted)}
-@media(max-width:340px){.fc-tools label{flex-basis:100%}.fc-price{white-space:normal}}
+@media(max-width:480px){.fl-shell .fl-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.fc-tools label{flex-basis:100%}.fc-item{flex-wrap:wrap}.fc-item span:first-child{flex-basis:50%}#fc-editor .fc-head{flex-direction:column;align-items:flex-start}#fc-editor .fc-head button{order:-1}}
 `;
 const markup=`<div class="fc-head"><div><h1>Каталог</h1><p class="fc-copy">Общий черновик Макса и Ани. Изменения не публикуются.</p></div><button id="fc-reload" class="fc-secondary" type="button">Обновить</button></div>
 <p id="fc-info" class="fc-label" aria-live="polite">Загрузка каталога…</p><p id="fc-status" class="fc-status" role="status" aria-live="polite"></p>

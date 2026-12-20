@@ -50,6 +50,13 @@ const shot=(page,name)=>page.screenshot({path:join(artifacts,name+".png"),fullPa
 async function fits(page){
  const layout=await page.evaluate(()=>({viewport:innerWidth,screen:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
  assert.ok(layout.scroll<=layout.viewport+1,JSON.stringify(layout));
+ const wrapped=await page.evaluate(()=>[...document.querySelectorAll(".fc-price,#fc-back,#fc-reload,.fl-nav a")].filter(e=>e.getClientRects().length).flatMap(e=>{
+  const r=document.createRange();r.selectNodeContents(e);
+  const lines=[...r.getClientRects()].filter(x=>x.width>0&&x.height>0);
+  const box=e.getBoundingClientRect();
+  return lines.length!==1||lines.some(x=>x.left<box.left-1||x.right>box.right+1)?[e.textContent]:[];
+ }));
+ assert.deepEqual(wrapped,[],"Price, action and navigation labels must stay on one line inside their controls");
 }
 const waitSaved=page=>page.getByText("Черновик сохранен. На витрине ничего не изменилось.",{exact:true}).waitFor();
 try{
