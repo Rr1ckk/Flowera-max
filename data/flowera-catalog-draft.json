@@ -1,6 +1,6 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-20T14:46:45.326Z",
+  "syncedAt": "2026-12-20T14:54:57.609Z",
   "total": 89,
   "hiddenProductIds": [],
   "retainedApprovals": [
@@ -600,13 +600,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/09/1789229632_79881809.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/belosnezhka-7232",
+      "descriptionOverride": "«Белоснежка» — букет для тех, кто предпочитает нежность без лишнего шума. Красивый комплимент, который не требует особого повода.",
       "firstPublishedAt": "2026-12-18T12:37:29.915Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3400,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "«Белоснежка» — букет для тех, кто предпочитает нежность без лишнего шума. Красивый комплимент, который не требует особого повода."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76271203,
@@ -767,13 +767,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/11/1793545563_25551611.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/goryachie-chuvstva",
+      "descriptionOverride": "Когда одного сердечка в переписке уже мало. Этот букет — для признаний, свиданий и чувств, которые лучше не держать при себе.",
       "firstPublishedAt": "2026-12-18T12:37:29.915Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2850,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Когда одного сердечка в переписке уже мало. Этот букет — для признаний, свиданий и чувств, которые лучше не держать при себе."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76653807,
@@ -852,12 +852,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/45/1795865993_79615345.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/dlya-samoy-nezhnoy-4703",
+      "descriptionOverride": "Иногда самый точный комплимент — тот, который можно поставить в вазу. Букет для неё, просто потому что хочется порадовать.",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1250,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Иногда самый точный комплимент — тот, который можно поставить в вазу. Букет для неё, просто потому что хочется порадовать."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77024022,
@@ -908,13 +908,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1797704341_86583698.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-bez--9928",
+      "descriptionOverride": "Ёлочка из нобилиса без украшений — для любителей новогодней классики и минимализма. Можно оставить как есть или нарядить по своему вкусу.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 3150,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Ёлочка из нобилиса без украшений — для любителей новогодней классики и минимализма. Можно оставить как есть или нарядить по своему вкусу."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78281158,
@@ -938,13 +938,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1797704689_86861388.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-s-derevya",
+      "descriptionOverride": "Ёлочка из нобилиса с деревянными игрушками. Новогоднее настроение без лишнего блеска — для тех, кому ближе уют и простые красивые детали.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 4650,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Ёлочка из нобилиса с деревянными игрушками. Новогоднее настроение без лишнего блеска — для тех, кому ближе уют и простые красивые детали."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78281188,
@@ -967,13 +967,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797705025_60832754.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-s-ptichka",
+      "descriptionOverride": "Ёлочка из нобилиса с декоративными птичками. Маленький праздничный сюжет прямо у вас дома — даже если за окном совсем не сказочная погода.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 4650,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Ёлочка из нобилиса с декоративными птичками. Маленький праздничный сюжет прямо у вас дома — даже если за окном совсем не сказочная погода."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78281169,
@@ -996,13 +996,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1797704868_63095150.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yolochka-iz-nobilisa-s-retro-g",
+      "descriptionOverride": "Ёлочка из нобилиса с ретро-гирляндой. Для тех, у кого Новый год ассоциируется с огоньками, уютными вечерами и любимыми праздничными традициями.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 4250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Ёлочка из нобилиса с ретро-гирляндой. Для тех, у кого Новый год ассоциируется с огоньками, уютными вечерами и любимыми праздничными традициями."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78281206,
@@ -1024,13 +1024,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1797705272_96559474.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/elochka-iz-nobilisa-5466",
+      "descriptionOverride": "Ёлочка из нобилиса, украшенная сушёными апельсинами. Немного природной красоты и новогоднего настроения для дома или в подарок.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 4250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Ёлочка из нобилиса, украшенная сушёными апельсинами. Немного природной красоты и новогоднего настроения для дома или в подарок."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78106704,
@@ -1080,12 +1080,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/08/1794675664_26882108.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zvyozdnoe-nebo-4248",
+      "descriptionOverride": "Не обязательно ждать ночи, чтобы подарить звёздное небо. Авторский букет для красивого сюрприза и моментов, которые хочется запомнить.",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3050,
       "priceMode": "manual",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Не обязательно ждать ночи, чтобы подарить звёздное небо. Авторский букет для красивого сюрприза и моментов, которые хочется запомнить."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77367528,
@@ -1107,13 +1107,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/60/1791800117_30845060.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zefirnye-oblaka-4824",
+      "descriptionOverride": "Зефирное настроение без похода в кондитерскую. Букет для нежных комплиментов, уютных встреч и маленьких радостей.",
       "firstPublishedAt": "2026-12-18T21:55:19.431Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 4250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Зефирное настроение без похода в кондитерскую. Букет для нежных комплиментов, уютных встреч и маленьких радостей."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78229654,
@@ -1167,13 +1167,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/75/1797702795_56563975.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zimniy-rassvet-8983",
+      "descriptionOverride": "Букет с настроением зимнего рассвета — для тёплого поздравления посреди холодных дней. Пусть утро начинается с приятного сюрприза.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2800,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Букет с настроением зимнего рассвета — для тёплого поздравления посреди холодных дней. Пусть утро начинается с приятного сюрприза."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78188484,
@@ -1196,13 +1196,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/10/1797102918_40466810.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zolotaya-romashka-8414",
+      "descriptionOverride": "«Золотая ромашка» — цветочный комплимент для хорошего настроения. Идея на случай, когда не хочется приходить с пустыми руками.",
       "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 900,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "«Золотая ромашка» — цветочный комплимент для хорошего настроения. Идея на случай, когда не хочется приходить с пустыми руками."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76925965,
@@ -1305,13 +1305,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/82/1790360884_34369682.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/lazurniy-7431",
+      "descriptionOverride": "«Лазурный» — авторский букет для тех, кому хочется подарить что-то небанальное. На день рождения, свидание или в качестве красивого знака внимания.",
       "firstPublishedAt": "2026-12-18T12:37:29.915Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3100,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "«Лазурный» — авторский букет для тех, кому хочется подарить что-то небанальное. На день рождения, свидание или в качестве красивого знака внимания."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78054913,
@@ -1334,12 +1334,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796326977_93137202.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/letnee-utro-4565",
+      "descriptionOverride": "Лето можно устроить и без отпуска. Этот букет — маленькое напоминание о тёплых утрах, солнце и приятных встречах.",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2250,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Лето можно устроить и без отпуска. Этот букет — маленькое напоминание о тёплых утрах, солнце и приятных встречах."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77767565,
@@ -1362,12 +1362,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1794676660_21428284.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/lugovye-cvety-1723",
+      "descriptionOverride": "Настроение прогулки по летнему лугу в цветочном подарке. Для тех, кто любит естественную красоту и комплименты без торжественных речей.",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 1900,
       "priceMode": "manual",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Настроение прогулки по летнему лугу в цветочном подарке. Для тех, кто любит естественную красоту и комплименты без торжественных речей."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76202008,
@@ -1389,13 +1389,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1781959840_64862325.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/lyubimaya-orhideya",
+      "descriptionOverride": "Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно.",
       "firstPublishedAt": "2026-12-15T07:03:55.579Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3000,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77575908,
@@ -1446,13 +1446,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1796326794_36740298.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/marsala-7366",
+      "descriptionOverride": "«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности.",
       "firstPublishedAt": "2026-12-15T07:03:55.579Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3000,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78281082,
@@ -1586,12 +1586,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/53/1796382882_14516053.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/minon-v-cvetah-4007",
+      "descriptionOverride": "Цветочная композиция с миньоном для тех, кто любит подарки с юмором. Серьёзный повод не обязателен — улыбка уже считается.",
       "floweraCategory": "Композиции",
       "floweraPrice": 3700,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Цветочная композиция с миньоном для тех, кто любит подарки с юмором. Серьёзный повод не обязателен — улыбка уже считается."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77190652,
@@ -1727,12 +1727,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/81/1795084405_53467081.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnaya-skazka-7526",
+      "descriptionOverride": "Нежная сказка в цветочном формате. Авторский букет для трогательного поздравления, свидания или просто приятного сюрприза.",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3950,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Нежная сказка в цветочном формате. Авторский букет для трогательного поздравления, свидания или просто приятного сюрприза."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 75654989,
@@ -1864,13 +1864,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1797704062_33384505.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/novogodniy-gnom-3679",
+      "descriptionOverride": "Новогодняя композиция с гномом — небольшой праздничный подарок с характером. Для дома, рабочего места или человека, которому пора добавить немного волшебства.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1400,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Новогодняя композиция с гномом — небольшой праздничный подарок с характером. Для дома, рабочего места или человека, которому пора добавить немного волшебства."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78280897,
@@ -1892,13 +1892,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1797702368_67664457.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/novogodniy-mishka-2-2225",
+      "descriptionOverride": "Новогодняя композиция с мишкой. Подарок, который помогает создать праздничное настроение без долгих поисков подходящего сюрприза.",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1550,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Новогодняя композиция с мишкой. Подарок, который помогает создать праздничное настроение без долгих поисков подходящего сюрприза."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76324072,
@@ -1946,13 +1946,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1794677363_44984867.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/orhideyniy-duet",
+      "descriptionOverride": "Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода.",
       "firstPublishedAt": "2026-12-18T21:55:19.431Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 2950,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77677739,
@@ -2087,13 +2087,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1792159144_47543316.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozovoe-sovershenstvo-1520",
+      "descriptionOverride": "Букет с настроением нежного комплимента. Когда хочется подарить что-то красивое, но не устраивать вокруг подарка целую церемонию.",
       "firstPublishedAt": "2026-12-15T07:03:55.579Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2050,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Букет с настроением нежного комплимента. Когда хочется подарить что-то красивое, но не устраивать вокруг подарка целую церемонию."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78126431,
@@ -2116,12 +2116,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1796882067_54086891.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romantichniy-ng",
+      "descriptionOverride": "Новый год — хороший повод напомнить о чувствах. Романтичная праздничная композиция для уютного вечера или неожиданного подарка.",
       "floweraCategory": "Композиции",
       "floweraPrice": 1950,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Новый год — хороший повод напомнить о чувствах. Романтичная праздничная композиция для уютного вечера или неожиданного подарка."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 75877970,
@@ -2171,13 +2171,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797104005_34757484.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/romashki-dlya-natashki-1184",
+      "descriptionOverride": "Ромашки для Наташки. И для Машки, и для Сашки, и вообще для всех, кто любит цветочные сюрпризы. Имя в паспорте проверять не будем.",
       "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 1700,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Ромашки для Наташки. И для Машки, и для Сашки, и вообще для всех, кто любит цветочные сюрпризы. Имя в паспорте проверять не будем."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77190639,
@@ -2282,12 +2282,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1794134144_36101084.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/sad-mechty-5839",
+      "descriptionOverride": "«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения.",
       "floweraCategory": "Композиции",
       "floweraPrice": 2850,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77863470,
@@ -2418,13 +2418,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/74/1793646667_21557174.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/svadebnoe-plate-7992",
+      "descriptionOverride": "Авторский букет с романтичным настроением. Навеян нежностью свадебного платья, но ждать свадьбы, чтобы его подарить, совершенно необязательно.",
       "firstPublishedAt": "2026-12-18T12:37:29.915Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 3550,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Авторский букет с романтичным настроением. Навеян нежностью свадебного платья, но ждать свадьбы, чтобы его подарить, совершенно необязательно."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76659267,
@@ -2530,12 +2530,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1796882757_84482394.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/snezhniy-nobilis-2962",
+      "descriptionOverride": "Новогодняя композиция из нобилиса с настроением снежного леса. Для дома, праздничного стола или подарка человеку, который любит зиму.",
       "floweraCategory": "Композиции",
       "floweraPrice": 1950,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Новогодняя композиция из нобилиса с настроением снежного леса. Для дома, праздничного стола или подарка человеку, который любит зиму."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77415695,
@@ -2557,12 +2557,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/65/1792158630_62660765.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/solnechnoe-utro-5488",
+      "descriptionOverride": "Солнечное настроение на случай, если прогноз погоды не радует. Цветочный подарок для доброго утра и приятного знака внимания.",
       "floweraCategory": "",
       "floweraPrice": null,
       "priceMode": null,
       "priceSource": null,
-      "reviewStatus": "needs_review",
-      "descriptionOverride": "Солнечное настроение на случай, если прогноз погоды не радует. Цветочный подарок для доброго утра и приятного знака внимания."
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77767501,
@@ -2666,12 +2666,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1797148019_78581476.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/stich-v-golubom",
+      "descriptionOverride": "Цветочная композиция со Стичем в голубом. Для поклонников необычных подарков и тех, кто умеет радоваться даже без особого повода.",
       "floweraCategory": "Композиции",
       "floweraPrice": 3900,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Цветочная композиция со Стичем в голубом. Для поклонников необычных подарков и тех, кто умеет радоваться даже без особого повода."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78054940,
@@ -2693,12 +2693,12 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/03/1796327229_44670303.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/buket-31111",
+      "descriptionOverride": "Не нужно покупать лотерейный билет, чтобы кому-то сегодня повезло. Авторский букет для неожиданного комплимента и счастливого момента.",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2850,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Не нужно покупать лотерейный билет, чтобы кому-то сегодня повезло. Авторский букет для неожиданного комплимента и счастливого момента."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78188505,
@@ -2721,13 +2721,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1797103229_26144807.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/syurpriz-dlya-dochki-3934",
+      "descriptionOverride": "Цветочный сюрприз для дочки — маленькое напоминание о том, что её любят. Поводом может стать праздник, достижение или обычный вторник.",
       "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1350,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Цветочный сюрприз для дочки — маленькое напоминание о том, что её любят. Поводом может стать праздник, достижение или обычный вторник."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77820477,
@@ -2805,13 +2805,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/24/1796209524_38420924.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/trio-2470",
+      "descriptionOverride": "«Трио» — букет для хорошего настроения и красивого знака внимания. Когда хочется порадовать человека просто так, без длинных объяснений.",
       "firstPublishedAt": "2026-12-15T07:03:55.579Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2050,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "«Трио» — букет для хорошего настроения и красивого знака внимания. Когда хочется порадовать человека просто так, без длинных объяснений."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 77767594,
@@ -2863,13 +2863,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795883606_59880423.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/cvetochniy-minon",
+      "descriptionOverride": "Цветочный миньон — авторский букет с весёлым характером. Для тех, кто предпочитает неожиданные комплименты и подарки, вызывающие улыбку.",
       "firstPublishedAt": "2026-12-15T07:03:55.579Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 4200,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Цветочный миньон — авторский букет с весёлым характером. Для тех, кто предпочитает неожиданные комплименты и подарки, вызывающие улыбку."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 76102860,
@@ -2972,13 +2972,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1797186278_32212157.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yarkaya-zima-5989",
+      "descriptionOverride": "Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза.",
       "firstPublishedAt": "2026-12-14T07:49:26.325Z",
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 2350,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза."
+      "reviewStatus": "price_approved"
     },
     {
       "productId": 78191952,
@@ -3002,13 +3002,13 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/26/1797146777_47866326.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yarkie-momenty-3670",
+      "descriptionOverride": "Букет для моментов, которые хочется сделать чуть ярче. Подарите его на праздник или просто превратите обычный день в приятное событие.",
       "firstPublishedAt": "2026-12-13T13:21:09.908Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 2700,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "descriptionOverride": "Букет для моментов, которые хочется сделать чуть ярче. Подарите его на праздник или просто превратите обычный день в приятное событие."
+      "reviewStatus": "price_approved"
     }
   ]
 }
