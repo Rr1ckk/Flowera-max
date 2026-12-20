@@ -21,7 +21,7 @@ def build(baseline, output):
         if files["index.js"].count(old) != 1:
             raise SystemExit("Unexpected legacy entry point.")
         files["index.js"] = files["index.js"].replace(old, new)
-        for name in ("orders-catalog-draft-entry.mjs", "catalog-draft-api.mjs", "catalog-draft-core.mjs", "catalog-edit-core.mjs", "ydb-catalog-drafts.mjs"):
+        for name in ("orders-catalog-draft-entry.mjs", "catalog-draft-api.mjs", "catalog-draft-core.mjs", "catalog-edit-core.mjs", "ydb-catalog-drafts.mjs", "catalog-draft-page.mjs"):
             if name in files:
                 raise SystemExit("Unexpected pre-existing draft module.")
             files[name] = (scripts / name).read_bytes()
