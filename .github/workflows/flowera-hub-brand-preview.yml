@@ -1,0 +1,44 @@
+name: Flowera — дизайн HUB
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/cloud-cabinet-ui.mjs'
+      - 'scripts/build-hub-brand-cloud-candidate.py'
+      - 'scripts/hub-brand-browser-check.mjs'
+      - '.github/workflows/flowera-hub-brand-preview.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reconstruct and test exact reviewed baseline plus visual changes
+        run: |
+          python3 scripts/build-hub-brand-cloud-candidate.py "$RUNNER_TEMP/hub-candidate.zip"
+          python3 -m zipfile -e "$RUNNER_TEMP/hub-candidate.zip" "$RUNNER_TEMP/hub-candidate"
+      - name: Locate runner Chromium and install pinned test client
+        run: |
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/hub-browser" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+          echo "PLAYWRIGHT_CORE=$RUNNER_TEMP/hub-browser/node_modules/playwright-core" >> "$GITHUB_ENV"
+      - name: Check mobile layout in both themes
+        run: node scripts/hub-brand-browser-check.mjs "$RUNNER_TEMP/hub-candidate"
+      - name: Save reviewed visual previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowera-hub-mobile-preview
+          path: hub-browser-output/
+          if-no-files-found: warn
+          retention-days: 7
