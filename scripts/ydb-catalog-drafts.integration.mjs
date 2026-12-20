@@ -42,6 +42,7 @@ try{
       }
     }
   }
+  console.log("READY: disposable schema created.");
   await baseRun(`
 UPSERT INTO staff_accounts (employee_id,role,active,password_version) VALUES
  ('owner'u,'owner'u,true,1ul),('founder'u,'owner'u,true,1ul),
@@ -65,11 +66,14 @@ UPSERT INTO staff_accounts (employee_id,role,active,password_version) VALUES
       UPSERT INTO staff_sessions (session_hash,employee_id,expires_at,auth_method,password_version)
       VALUES ($hash,$id,${expiry},$auth,$version);`,{hash,id,auth,version});
   }
+  console.log("READY: synthetic accounts and sessions seeded.");
   const empty={draft:null,version:0,updatedBy:null};
   assert.deepEqual(await db.get(owner),empty);assert.deepEqual(await db.get(founder),empty);
-  for(const bad of [manager,florist,expired,wrongVersion,inactive,fakeOwner,nonPassword,missing]){
+  console.log("PASS: both owners can read a missing draft.");
+  for(const [index,bad] of [manager,florist,expired,wrongVersion,inactive,fakeOwner,nonPassword,missing].entries()){
     await assert.rejects(db.get(bad),{code:"FORBIDDEN"});
     await assert.rejects(db.save(bad,draft(2500),{expectedVersion:0}),{code:"FORBIDDEN"});
+    console.log("PASS: unauthorized session case",index+1);
   }
   assert.deepEqual(await db.get(owner),empty);
   console.log("PASS: both owners have access; eight invalid or unauthorized sessions cannot read or write.");

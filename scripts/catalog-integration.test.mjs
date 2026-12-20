@@ -801,11 +801,11 @@ function simulatedDraftDb(){
  const run=(sql,p)=>{
   const operation=tail.then(()=>{
    calls.push({sql,p});const actor=accounts.get(p.$session),auth=[{n:actor?1n:0n}];
-   assert.equal(p.$key,'catalog');assert.match(sql,/a\.role='owner'u AND \(a\.employee_id='owner'u OR a\.employee_id='founder'u\)/);assert.match(sql,/s\.expires_at>CurrentUtcTimestamp\(\)/);assert.match(sql,/a\.password_version=s\.password_version/);assert.match(sql,/a\.active=true/);assert.match(sql,/s\.auth_method='password'u/);assert.match(sql,/WHERE c\.n=1ul/);assert.doesNotMatch(sql,/manager|florist/);
-   if(!sql.includes('UPSERT')){assert.match(sql,/CROSS JOIN \$authorized/);return [auth,actor&&row?[structuredClone(row)]:[]]}
-   assert.match(sql,/WHERE c\.n=0ul AND CAST\(\$expected AS Uint64\)=0ul/);assert.match(sql,/d\.version=CAST\(\$expected AS Uint64\) AND d\.version>0ul/);assert.match(sql,/FROM \$allowed;/);assert.ok(!sql.includes(p.$payload));assert.ok(!sql.includes(p.$session));
-   if(!actor||Number(p.$expected)!==Number(row?.version??0))return [auth,[]];
-   row={draft_key:p.$key,payload_json:p.$payload,version:BigInt(p.$expected)+1n,updated_by:actor};return [auth,[{actor_id:actor}]];
+   assert.equal(p.$key,'catalog');assert.match(sql,/a\.role='owner'u AND \(a\.employee_id='owner'u OR a\.employee_id='founder'u\)/);assert.match(sql,/s\.expires_at>CurrentUtcTimestamp\(\)/);assert.match(sql,/a\.password_version=s\.password_version/);assert.match(sql,/a\.active=true/);assert.match(sql,/s\.auth_method='password'u/);assert.match(sql,/s\.session_hash=\$session/);assert.match(sql,/s\.employee_id=a\.employee_id/);assert.doesNotMatch(sql,/manager|florist/);
+   if(!sql.includes('UPSERT')){assert.match(sql,/INNER JOIN \$actor AS a ON d\.draft_key=a\.draft_key/);return [auth,actor&&row?[structuredClone(row)]:[]]}
+   assert.match(sql,/LEFT JOIN flowera_catalog_drafts AS d ON a\.draft_key=d\.draft_key/);assert.match(sql,/COALESCE\(d\.version,0ul\)=Unwrap\(CAST\(\$expected AS Uint64\)\)/);assert.match(sql,/d\.draft_key IS NULL OR COALESCE\(d\.version,0ul\)>0ul/);assert.match(sql,/FROM \$decision WHERE allowed=true;/);assert.doesNotMatch(sql,/UNION ALL|CROSS JOIN/);assert.ok(!sql.includes(p.$payload));assert.ok(!sql.includes(p.$session));
+   if(!actor)return [[]];if(Number(p.$expected)!==Number(row?.version??0)||row&&Number(row.version)<=0)return [[{actor_id:actor,allowed:false}]];
+   row={draft_key:p.$key,payload_json:p.$payload,version:BigInt(p.$expected)+1n,updated_by:actor};return [[{actor_id:actor,allowed:true}]];
   });tail=operation.catch(()=>{});return operation;
  };return {store:createYdbCatalogDrafts({run}),accounts,calls};
 }
@@ -828,7 +828,7 @@ test('shared draft does not mistake database failure or malformed rows for an em
  const input=sharedDraft(),getStore=sets=>createYdbCatalogDrafts({run:async()=>sets});
  for(const sets of [null,[],[[{n:null}],[]],[[{n:1}],null],[[{n:1}],[{draft_key:'catalog',version:0,updated_by:'owner',payload_json:JSON.stringify(input)}]],[[{n:1}],[{draft_key:'catalog',version:1,updated_by:'florist',payload_json:JSON.stringify(input)}]],[[{n:1}],[{draft_key:'catalog',version:1,updated_by:'owner',payload_json:'{}'}]]])await assert.rejects(getStore(sets).get(ownerHash),{code:'UNAVAILABLE'});
  const unavailable=createYdbCatalogDrafts({run:async()=>{throw Error('private database error')}});await assert.rejects(unavailable.get(ownerHash),{code:'UNAVAILABLE'});await assert.rejects(unavailable.save(ownerHash,input,{expectedVersion:0}),{code:'UNAVAILABLE'});
- await assert.rejects(getStore([[{n:1}],[{actor_id:'florist'}]]).save(ownerHash,input,{expectedVersion:0}),{code:'UNAVAILABLE'});
+ for(const result of [null,[],[[{actor_id:'florist',allowed:true}]],[[{actor_id:'owner',allowed:null}]],[[{actor_id:'owner',allowed:true},{actor_id:'founder',allowed:true}]]])await assert.rejects(getStore(result).save(ownerHash,input,{expectedVersion:0}),{code:'UNAVAILABLE'});
 });
 test('shared draft schema is additive and construction performs no database activity',()=>{
  assert.equal(catalogDraftSchema.length,1);assert.match(catalogDraftSchema[0],/^CREATE TABLE IF NOT EXISTS flowera_catalog_drafts /);assert.doesNotMatch(catalogDraftSchema[0],/DROP|DELETE|ALTER/);let called=false;createYdbCatalogDrafts({run:()=>{called=true}});assert.equal(called,false);
