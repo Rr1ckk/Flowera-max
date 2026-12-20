@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-20T17:16:50.549Z",
-  "total": 282,
+  "syncedAt": "2026-12-20T21:32:11.959Z",
+  "total": 280,
   "products": [
     {
       "productId": 77701685,
@@ -2318,28 +2318,6 @@
       "flowwowUrl": "https://flowwow.com/mini-sumochka-romashki"
     },
     {
-      "productId": 76648534,
-      "name": "Мини счастье",
-      "description": "мини композиция из цветов в коробке-сердечке с бонусом в виде  конфет Рафаэлло (75 гр - 7 шт). размер коробки: высота 6см, ширина по самому широкому месту 18 см, длина 18 см.",
-      "isActive": false,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "2300.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1785658827_76185166.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/37/1785658833_54844837.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/94/1785658819_18037794.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/mini-schaste"
-    },
-    {
       "productId": 78061850,
       "name": "Миньон в цветах",
       "description": "",
@@ -3142,7 +3120,7 @@
       "productId": 78239957,
       "name": "Орхидея в новый год",
       "description": "",
-      "isActive": false,
+      "isActive": true,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -4126,7 +4104,7 @@
       "productId": 75877970,
       "name": "Ромашки",
       "description": "Нежный \"полевой\" букетик",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 1,
       "stock": 0,
@@ -4298,7 +4276,7 @@
       "productId": 76191345,
       "name": "Ромашковый чай",
       "description": "Нежный букет с ромашками",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
@@ -4358,28 +4336,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/07/1787848980_99670007.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/s-godovshchinoy-9452"
-    },
-    {
-      "productId": 76648611,
-      "name": "С любовью",
-      "description": "композиция из с цветов с бонусом в виде конфет рафаэлло (150 гр -14 шт) в коробке-сердечке. размер коробки: высота 7 см, ширина по самому широкому месту 22 см, длина 22 см.",
-      "isActive": false,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 480,
-      "flowwowPrice": "2550.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1785659243_36234566.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1785659246_61031849.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1785659239_53284142.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/s-lyubovyu-3614"
     },
     {
       "productId": 77687440,

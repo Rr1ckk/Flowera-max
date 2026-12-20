@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-20 17:16">
+<yml_catalog date="2026-12-20 21:32">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -151,6 +151,16 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1797702371_99310799.jpg</picture>
         <description>Новогодняя композиция с мишкой. Подарок, который помогает создать праздничное настроение без долгих поисков подходящего сюрприза.</description>
+      </offer>
+      <offer id="78239957" available="true">
+        <name>Орхидея в новый год</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78239957</vendorCode>
+        <price>3700</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="78126431" available="true">
         <name>Романтичный нг</name>
@@ -612,16 +622,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792159148_21228330.jpg</picture>
         <description>Букет с настроением нежного комплимента. Когда хочется подарить что-то красивое, но не устраивать вокруг подарка целую церемонию.</description>
       </offer>
-      <offer id="75877970" available="true">
-        <name>Ромашки</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>75877970</vendorCode>
-        <price>1200</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1779451641_75847199.jpg</picture>
-        <description>Нежный &quot;полевой&quot; букетик</description>
-      </offer>
       <offer id="78188570" available="true">
         <name>Ромашки для Наташки</name>
         <vendor>Flowera</vendor>
@@ -651,16 +651,6 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/58/1783747980_81275358.jpg</picture>
         <description>Композиция в розовом деревянном ящичке с ручкой. После цветов ящичек можно использовать для хранения мелочей — подарок с продолжением.</description>
-      </offer>
-      <offer id="76191345" available="true">
-        <name>Ромашковый чай</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76191345</vendorCode>
-        <price>2250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1781865399_88272320.jpg</picture>
-        <description>Букет с ромашками. Почти как чашка любимого чая: помогает сделать паузу и немного порадоваться.</description>
       </offer>
       <offer id="77687440" available="true">
         <name>Сад мечты</name>
