@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-20 12:05">
+<yml_catalog date="2026-12-20 14:34">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -179,7 +179,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/04/1792934469_54532504.jpg</picture>
-        <description>роза высота 70 см</description>
+        <description>Пятнадцать поводов улыбнуться — и ни одного лишнего слова. Роза высотой 70 см: выразительный жест, который говорит сам за себя.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77515701</url>
       </offer>
       <offer id="76848082">
@@ -189,7 +189,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/71/1787388856_89266471.jpg</picture>
-        <description>большой стойкий букет</description>
+        <description>Большой букет с характером. Для тех случаев, когда хочется подарить не просто цветы, а заметное впечатление.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76848082</url>
       </offer>
       <offer id="77065830">
@@ -218,6 +218,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg</picture>
+        <description>Название уже задаёт настроение. Букет для красивого вечера, важного повода или просто потому, что захотелось.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78030517</url>
       </offer>
       <offer id="77385727">
@@ -237,6 +238,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg</picture>
+        <description>Немного мечты в цветочном формате. Подойдёт, когда хочется удивить и добавить дню красивый акцент.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77974966</url>
       </offer>
       <offer id="76858694">
@@ -246,6 +248,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1787486948_78939799.jpg</picture>
+        <description>Букет с настроением ясного дня. Хороший способ напомнить человеку, что поводов для радости больше, чем кажется.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76858694</url>
       </offer>
       <offer id="77607671">
@@ -396,6 +399,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
+        <description>Яркий цветочный повод сменить режим с «обычный день» на «сегодня красиво».</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575908</url>
       </offer>
       <offer id="78054888">
@@ -414,7 +418,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/74/1787854912_27774074.jpg</picture>
-        <description>Яркая сумочка</description>
+        <description>Яркая сумочка — небольшой подарок с большим настроением. Удобный формат для комплимента без особого повода.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76909987</url>
       </offer>
       <offer id="76910003">
@@ -424,6 +428,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/69/1787854991_61650569.jpg</picture>
+        <description>Ромашковое настроение в мини-формате. Цветочная сумочка для небольшого, но очень приятного сюрприза.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76910003</url>
       </offer>
       <offer id="78061850">
@@ -442,7 +447,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1790275607_78391100.jpg</picture>
-        <description>размер мишки 8 см, размер сумочки 10 см+ ручка 20 см</description>
+        <description>Цветочная композиция в сумочке с плюшевым мишкой 8 см. Размер сумочки — 10 см, высота ручки — 20 см. Мишка здесь не случайный пассажир, а часть подарка.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77190652</url>
       </offer>
       <offer id="77027361">
@@ -452,7 +457,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/31/1788876371_38514431.jpg</picture>
-        <description>Нежная композиция с плюшевым медвежонком). Размер медвежонка 10 см. Размер шляпной коробки: высота 10 см, ширина 10 см.</description>
+        <description>Цветочная композиция в шляпной коробке с плюшевым мишкой 10 см. Размер коробки — 10×10 см. Маленький медвежонок, большой повод улыбнуться.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77027361</url>
       </offer>
       <offer id="76800471">
@@ -462,6 +467,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1786989681_82476555.jpg</picture>
+        <description>Свежий цветочный акцент для тех, кто любит небанальные решения. Повод не обязателен — достаточно желания порадовать.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76800471</url>
       </offer>
       <offer id="77036905">
@@ -539,6 +545,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794052220_95301168.jpg</picture>
+        <description>Цветочное настроение осени — для уютных встреч, тёплых слов и подарков без повода.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77677739</url>
       </offer>
       <offer id="75992384">
@@ -596,7 +603,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1790275449_71989908.jpg</picture>
-        <description>размер мишки 8 см, размер сумочки 10 см+ручка 20 см</description>
+        <description>Цветочная композиция в сумочке с плюшевым мишкой 8 см. Размер сумочки — 10 см, ручка — 20 см. Ромашки и мишка уже договорились, кому сегодня поднимать настроение.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77190639</url>
       </offer>
       <offer id="76416007">
@@ -606,7 +613,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/58/1783747980_81275358.jpg</picture>
-        <description>композиция в деревянном ящичке розового цвета, с ручкой, который в последующем можно использовать для хранения мелочей</description>
+        <description>Композиция в розовом деревянном ящичке с ручкой. После цветов ящичек можно использовать для хранения мелочей — подарок с продолжением.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76416007</url>
       </offer>
       <offer id="76191345">
@@ -616,7 +623,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1781865399_88272320.jpg</picture>
-        <description>Нежный букет с ромашками</description>
+        <description>Букет с ромашками. Почти как чашка любимого чая: помогает сделать паузу и немного порадоваться.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76191345</url>
       </offer>
       <offer id="77687440">
@@ -635,6 +642,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg</picture>
+        <description>Для самого близкого человека — без повода и длинных речей. Просто потому, что он родной.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77863470</url>
       </offer>
       <offer id="76324868">
@@ -654,7 +662,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1782557772_54905083.jpg</picture>
-        <description>нежный букет для самой нежной</description>
+        <description>«Сантини» — нежный букет с характером. Отличный способ добавить в день немного цветочной радости.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76270477</url>
       </offer>
       <offer id="76922416">
@@ -693,7 +701,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg</picture>
-        <description>Букет из крашеной хризантемы</description>
+        <description>Букет из окрашенной хризантемы. Необычный цвет для тех, кто любит, когда цветы немного удивляют.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76934434</url>
       </offer>
       <offer id="77767501">
@@ -703,7 +711,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/33/1794676180_79409833.jpg</picture>
-        <description>композиция в сумочке. размер сумочки 10*10 см</description>
+        <description>Композиция в сумочке 10×10 см. Небольшой солнечный подарок, который можно вручить сразу — ваза не понадобится.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767501</url>
       </offer>
       <offer id="76161182">
@@ -760,6 +768,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1795025080_36120563.jpg</picture>
+        <description>Подарок маме без сложного повода. Иногда самый правильный план — просто порадовать её цветами.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77820477</url>
       </offer>
       <offer id="77517422">
@@ -769,6 +778,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/32/1792946972_62496432.jpg</picture>
+        <description>Три желания — как минимум одно из них сегодня может исполниться. Начните с красивого букета.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77517422</url>
       </offer>
       <offer id="78036632">
@@ -787,6 +797,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/77/1794677012_47270677.jpg</picture>
+        <description>Цветочный комплимент с французским настроением. Для тех, кто любит красивые жесты и лёгкую романтику.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767594</url>
       </offer>
       <offer id="77995000">
