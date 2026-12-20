@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-20 14:46">
+<yml_catalog date="2026-12-20 14:49">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -20,6 +20,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/61/1797704345_29826661.jpg</picture>
+        <description>Ёлочка из нобилиса без украшений — для любителей новогодней классики и минимализма. Можно оставить как есть или нарядить по своему вкусу.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281146</url>
       </offer>
       <offer id="78281158">
@@ -29,6 +30,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/34/1797704693_97068634.jpg</picture>
+        <description>Ёлочка из нобилиса с деревянными игрушками. Новогоднее настроение без лишнего блеска — для тех, кому ближе уют и простые красивые детали.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281158</url>
       </offer>
       <offer id="78281188">
@@ -38,6 +40,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/93/1797705028_69075193.jpg</picture>
+        <description>Ёлочка из нобилиса с декоративными птичками. Маленький праздничный сюжет прямо у вас дома — даже если за окном совсем не сказочная погода.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281188</url>
       </offer>
       <offer id="78281169">
@@ -47,6 +50,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797704872_78631684.jpg</picture>
+        <description>Ёлочка из нобилиса с ретро-гирляндой. Для тех, у кого Новый год ассоциируется с огоньками, уютными вечерами и любимыми праздничными традициями.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281169</url>
       </offer>
       <offer id="78281206">
@@ -56,6 +60,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/46/1797705277_79724446.jpg</picture>
+        <description>Ёлочка из нобилиса, украшенная сушёными апельсинами. Немного природной красоты и новогоднего настроения для дома или в подарок.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281206</url>
       </offer>
       <offer id="78106704">
@@ -125,6 +130,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>7</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1796882760_15234902.jpg</picture>
+        <description>Новогодняя композиция из нобилиса с настроением снежного леса. Для дома, праздничного стола или подарка человеку, который любит зиму.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126530</url>
       </offer>
       <offer id="78281128">
@@ -134,6 +140,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797704066_71328984.jpg</picture>
+        <description>Новогодняя композиция с гномом — небольшой праздничный подарок с характером. Для дома, рабочего места или человека, которому пора добавить немного волшебства.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281128</url>
       </offer>
       <offer id="78280897">
@@ -143,6 +150,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1797702371_99310799.jpg</picture>
+        <description>Новогодняя композиция с мишкой. Подарок, который помогает создать праздничное настроение без долгих поисков подходящего сюрприза.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78280897</url>
       </offer>
       <offer id="78126431">
@@ -152,6 +160,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>7</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg</picture>
+        <description>Новый год — хороший повод напомнить о чувствах. Романтичная праздничная композиция для уютного вечера или неожиданного подарка.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126431</url>
       </offer>
       <offer id="78229654">
@@ -171,6 +180,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/97/1797702799_62882097.jpg</picture>
+        <description>Букет с настроением зимнего рассвета — для тёплого поздравления посреди холодных дней. Пусть утро начинается с приятного сюрприза.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78280993</url>
       </offer>
       <offer id="78200185">
@@ -180,6 +190,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg</picture>
+        <description>Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185</url>
       </offer>
       <offer id="77515701">
@@ -209,6 +220,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/18/1789229635_61881518.jpg</picture>
+        <description>«Белоснежка» — букет для тех, кто предпочитает нежность без лишнего шума. Красивый комплимент, который не требует особого повода.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77065830</url>
       </offer>
       <offer id="76271203">
@@ -268,6 +280,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/70/1793545567_75020870.jpg</picture>
+        <description>Когда одного сердечка в переписке уже мало. Этот букет — для признаний, свиданий и чувств, которые лучше не держать при себе.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77607671</url>
       </offer>
       <offer id="76653807">
@@ -297,6 +310,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/23/1795865997_97573023.jpg</picture>
+        <description>Иногда самый точный комплимент — тот, который можно поставить в вазу. Букет для неё, просто потому что хочется порадовать.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77986139</url>
       </offer>
       <offer id="77024022">
@@ -316,6 +330,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/15/1794675669_15585315.jpg</picture>
+        <description>Не обязательно ждать ночи, чтобы подарить звёздное небо. Авторский букет для красивого сюрприза и моментов, которые хочется запомнить.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767425</url>
       </offer>
       <offer id="77367528">
@@ -325,6 +340,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/53/1791800119_25929153.jpg</picture>
+        <description>Зефирное настроение без похода в кондитерскую. Букет для нежных комплиментов, уютных встреч и маленьких радостей.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77367528</url>
       </offer>
       <offer id="78188484">
@@ -334,6 +350,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797102922_41730920.jpg</picture>
+        <description>«Золотая ромашка» — цветочный комплимент для хорошего настроения. Идея на случай, когда не хочется приходить с пустыми руками.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188484</url>
       </offer>
       <offer id="76925965">
@@ -373,6 +390,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/82/1790360886_23252882.jpg</picture>
+        <description>«Лазурный» — авторский букет для тех, кому хочется подарить что-то небанальное. На день рождения, свидание или в качестве красивого знака внимания.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77202322</url>
       </offer>
       <offer id="78054913">
@@ -382,6 +400,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/85/1796326980_15659085.jpg</picture>
+        <description>Лето можно устроить и без отпуска. Этот букет — маленькое напоминание о тёплых утрах, солнце и приятных встречах.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054913</url>
       </offer>
       <offer id="77767565">
@@ -391,6 +410,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/67/1794676665_93490767.jpg</picture>
+        <description>Настроение прогулки по летнему лугу в цветочном подарке. Для тех, кто любит естественную красоту и комплименты без торжественных речей.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767565</url>
       </offer>
       <offer id="76202008">
@@ -400,6 +420,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/72/1781959841_48210872.jpg</picture>
+        <description>Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76202008</url>
       </offer>
       <offer id="77575908">
@@ -419,6 +440,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg</picture>
+        <description>«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054888</url>
       </offer>
       <offer id="76909987">
@@ -448,6 +470,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1796382884_56685754.jpg</picture>
+        <description>Цветочная композиция с миньоном для тех, кто любит подарки с юмором. Серьёзный повод не обязателен — улыбка уже считается.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78061850</url>
       </offer>
       <offer id="77190652">
@@ -497,6 +520,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/89/1795084408_30045989.jpg</picture>
+        <description>Нежная сказка в цветочном формате. Авторский букет для трогательного поздравления, свидания или просто приятного сюрприза.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77827946</url>
       </offer>
       <offer id="75654989">
@@ -546,6 +570,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1794677368_38666899.jpg</picture>
+        <description>Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767637</url>
       </offer>
       <offer id="77677739">
@@ -585,6 +610,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1792159148_21228330.jpg</picture>
+        <description>Букет с настроением нежного комплимента. Когда хочется подарить что-то красивое, но не устраивать вокруг подарка целую церемонию.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77415857</url>
       </offer>
       <offer id="75877970">
@@ -604,6 +630,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/05/1797104009_25097705.jpg</picture>
+        <description>Ромашки для Наташки. И для Машки, и для Сашки, и вообще для всех, кто любит цветочные сюрпризы. Имя в паспорте проверять не будем.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188570</url>
       </offer>
       <offer id="77190639">
@@ -643,6 +670,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/49/1794134148_33273849.jpg</picture>
+        <description>«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77687440</url>
       </offer>
       <offer id="77863470">
@@ -692,6 +720,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793646671_89927222.jpg</picture>
+        <description>Авторский букет с романтичным настроением. Навеян нежностью свадебного платья, но ждать свадьбы, чтобы его подарить, совершенно необязательно.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77622239</url>
       </offer>
       <offer id="76659267">
@@ -751,6 +780,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/14/1797148024_14807214.jpg</picture>
+        <description>Цветочная композиция со Стичем в голубом. Для поклонников необычных подарков и тех, кто умеет радоваться даже без особого повода.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78192132</url>
       </offer>
       <offer id="78054940">
@@ -760,6 +790,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/06/1796327232_86957706.jpg</picture>
+        <description>Не нужно покупать лотерейный билет, чтобы кому-то сегодня повезло. Авторский букет для неожиданного комплимента и счастливого момента.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054940</url>
       </offer>
       <offer id="78188505">
@@ -769,6 +800,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1797103233_30606725.jpg</picture>
+        <description>Цветочный сюрприз для дочки — маленькое напоминание о том, что её любят. Поводом может стать праздник, достижение или обычный вторник.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188505</url>
       </offer>
       <offer id="77820477">
@@ -798,6 +830,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/18/1796209529_72538718.jpg</picture>
+        <description>«Трио» — букет для хорошего настроения и красивого знака внимания. Когда хочется порадовать человека просто так, без длинных объяснений.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78036632</url>
       </offer>
       <offer id="77767594">
@@ -817,6 +850,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1795883608_92374408.jpg</picture>
+        <description>Цветочный миньон — авторский букет с весёлым характером. Для тех, кто предпочитает неожиданные комплименты и подарки, вызывающие улыбку.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77995000</url>
       </offer>
       <offer id="76102860">
@@ -856,6 +890,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/71/1797146780_59016071.jpg</picture>
+        <description>Букет для моментов, которые хочется сделать чуть ярче. Подарите его на праздник или просто превратите обычный день в приятное событие.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78191952</url>
       </offer>
     </offers>

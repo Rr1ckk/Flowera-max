@@ -582,7 +582,7 @@
     {
       "productId": 77065830,
       "name": "Белоснежка",
-      "description": "",
+      "description": "«Белоснежка» — букет для тех, кто предпочитает нежность без лишнего шума. Красивый комплимент, который не требует особого повода.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -605,7 +605,8 @@
       "floweraPrice": 3400,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "«Белоснежка» — букет для тех, кто предпочитает нежность без лишнего шума. Красивый комплимент, который не требует особого повода."
     },
     {
       "productId": 76271203,
@@ -749,7 +750,7 @@
     {
       "productId": 77607671,
       "name": "Горячие чувства",
-      "description": "",
+      "description": "Когда одного сердечка в переписке уже мало. Этот букет — для признаний, свиданий и чувств, которые лучше не держать при себе.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -771,7 +772,8 @@
       "floweraPrice": 2850,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Когда одного сердечка в переписке уже мало. Этот букет — для признаний, свиданий и чувств, которые лучше не держать при себе."
     },
     {
       "productId": 76653807,
@@ -830,7 +832,7 @@
     {
       "productId": 77986139,
       "name": "Для самой нежной",
-      "description": "",
+      "description": "Иногда самый точный комплимент — тот, который можно поставить в вазу. Букет для неё, просто потому что хочется порадовать.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -854,7 +856,8 @@
       "floweraPrice": 1250,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Иногда самый точный комплимент — тот, который можно поставить в вазу. Букет для неё, просто потому что хочется порадовать."
     },
     {
       "productId": 77024022,
@@ -886,7 +889,7 @@
     {
       "productId": 78281146,
       "name": "Ёлочка из нобилиса без украшений",
-      "description": "",
+      "description": "Ёлочка из нобилиса без украшений — для любителей новогодней классики и минимализма. Можно оставить как есть или нарядить по своему вкусу.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -910,12 +913,13 @@
       "floweraPrice": 3150,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Ёлочка из нобилиса без украшений — для любителей новогодней классики и минимализма. Можно оставить как есть или нарядить по своему вкусу."
     },
     {
       "productId": 78281158,
       "name": "Ёлочка из нобилиса с деревянными игрушками",
-      "description": "",
+      "description": "Ёлочка из нобилиса с деревянными игрушками. Новогоднее настроение без лишнего блеска — для тех, кому ближе уют и простые красивые детали.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -939,12 +943,13 @@
       "floweraPrice": 4650,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Ёлочка из нобилиса с деревянными игрушками. Новогоднее настроение без лишнего блеска — для тех, кому ближе уют и простые красивые детали."
     },
     {
       "productId": 78281188,
       "name": "Ёлочка из нобилиса с птичками",
-      "description": "",
+      "description": "Ёлочка из нобилиса с декоративными птичками. Маленький праздничный сюжет прямо у вас дома — даже если за окном совсем не сказочная погода.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -967,12 +972,13 @@
       "floweraPrice": 4650,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Ёлочка из нобилиса с декоративными птичками. Маленький праздничный сюжет прямо у вас дома — даже если за окном совсем не сказочная погода."
     },
     {
       "productId": 78281169,
       "name": "Ёлочка из нобилиса с ретро гирляндой",
-      "description": "",
+      "description": "Ёлочка из нобилиса с ретро-гирляндой. Для тех, у кого Новый год ассоциируется с огоньками, уютными вечерами и любимыми праздничными традициями.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -995,12 +1001,13 @@
       "floweraPrice": 4250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Ёлочка из нобилиса с ретро-гирляндой. Для тех, у кого Новый год ассоциируется с огоньками, уютными вечерами и любимыми праздничными традициями."
     },
     {
       "productId": 78281206,
       "name": "Елочка из нобилиса с сушеными апельсинами",
-      "description": "",
+      "description": "Ёлочка из нобилиса, украшенная сушёными апельсинами. Немного природной красоты и новогоднего настроения для дома или в подарок.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1022,7 +1029,8 @@
       "floweraPrice": 4250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Ёлочка из нобилиса, украшенная сушёными апельсинами. Немного природной красоты и новогоднего настроения для дома или в подарок."
     },
     {
       "productId": 78106704,
@@ -1054,7 +1062,7 @@
     {
       "productId": 77767425,
       "name": "Звёздное небо",
-      "description": "",
+      "description": "Не обязательно ждать ночи, чтобы подарить звёздное небо. Авторский букет для красивого сюрприза и моментов, которые хочется запомнить.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1076,12 +1084,13 @@
       "floweraPrice": 3050,
       "priceMode": "manual",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Не обязательно ждать ночи, чтобы подарить звёздное небо. Авторский букет для красивого сюрприза и моментов, которые хочется запомнить."
     },
     {
       "productId": 77367528,
       "name": "Зефирные облака",
-      "description": "",
+      "description": "Зефирное настроение без похода в кондитерскую. Букет для нежных комплиментов, уютных встреч и маленьких радостей.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1103,7 +1112,8 @@
       "floweraPrice": 4250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Зефирное настроение без похода в кондитерскую. Букет для нежных комплиментов, уютных встреч и маленьких радостей."
     },
     {
       "productId": 78229654,
@@ -1140,7 +1150,7 @@
     {
       "productId": 78280993,
       "name": "Зимний рассвет",
-      "description": "",
+      "description": "Букет с настроением зимнего рассвета — для тёплого поздравления посреди холодных дней. Пусть утро начинается с приятного сюрприза.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1162,12 +1172,13 @@
       "floweraPrice": 2800,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Букет с настроением зимнего рассвета — для тёплого поздравления посреди холодных дней. Пусть утро начинается с приятного сюрприза."
     },
     {
       "productId": 78188484,
       "name": "Золотая ромашка",
-      "description": "",
+      "description": "«Золотая ромашка» — цветочный комплимент для хорошего настроения. Идея на случай, когда не хочется приходить с пустыми руками.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1190,7 +1201,8 @@
       "floweraPrice": 900,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "«Золотая ромашка» — цветочный комплимент для хорошего настроения. Идея на случай, когда не хочется приходить с пустыми руками."
     },
     {
       "productId": 76925965,
@@ -1275,7 +1287,7 @@
     {
       "productId": 77202322,
       "name": "Лазурный",
-      "description": "",
+      "description": "«Лазурный» — авторский букет для тех, кому хочется подарить что-то небанальное. На день рождения, свидание или в качестве красивого знака внимания.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1298,12 +1310,13 @@
       "floweraPrice": 3100,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "«Лазурный» — авторский букет для тех, кому хочется подарить что-то небанальное. На день рождения, свидание или в качестве красивого знака внимания."
     },
     {
       "productId": 78054913,
       "name": "Летнее утро",
-      "description": "",
+      "description": "Лето можно устроить и без отпуска. Этот букет — маленькое напоминание о тёплых утрах, солнце и приятных встречах.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1325,12 +1338,13 @@
       "floweraPrice": 2250,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Лето можно устроить и без отпуска. Этот букет — маленькое напоминание о тёплых утрах, солнце и приятных встречах."
     },
     {
       "productId": 77767565,
       "name": "Луговые цветы",
-      "description": "",
+      "description": "Настроение прогулки по летнему лугу в цветочном подарке. Для тех, кто любит естественную красоту и комплименты без торжественных речей.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1352,12 +1366,13 @@
       "floweraPrice": 1900,
       "priceMode": "manual",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Настроение прогулки по летнему лугу в цветочном подарке. Для тех, кто любит естественную красоту и комплименты без торжественных речей."
     },
     {
       "productId": 76202008,
       "name": "Любимая орхидея",
-      "description": "",
+      "description": "Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1379,7 +1394,8 @@
       "floweraPrice": 3000,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно."
     },
     {
       "productId": 77575908,
@@ -1412,7 +1428,7 @@
     {
       "productId": 78054888,
       "name": "Марсала",
-      "description": "",
+      "description": "«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1435,7 +1451,8 @@
       "floweraPrice": 3000,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности."
     },
     {
       "productId": 78281082,
@@ -1552,7 +1569,7 @@
     {
       "productId": 78061850,
       "name": "Миньон в цветах",
-      "description": "",
+      "description": "Цветочная композиция с миньоном для тех, кто любит подарки с юмором. Серьёзный повод не обязателен — улыбка уже считается.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1573,7 +1590,8 @@
       "floweraPrice": 3700,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Цветочная композиция с миньоном для тех, кто любит подарки с юмором. Серьёзный повод не обязателен — улыбка уже считается."
     },
     {
       "productId": 77190652,
@@ -1691,7 +1709,7 @@
     {
       "productId": 77827946,
       "name": "Нежная сказка",
-      "description": "",
+      "description": "Нежная сказка в цветочном формате. Авторский букет для трогательного поздравления, свидания или просто приятного сюрприза.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1713,7 +1731,8 @@
       "floweraPrice": 3950,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Нежная сказка в цветочном формате. Авторский букет для трогательного поздравления, свидания или просто приятного сюрприза."
     },
     {
       "productId": 75654989,
@@ -1827,7 +1846,7 @@
     {
       "productId": 78281128,
       "name": "Новогодний гном",
-      "description": "",
+      "description": "Новогодняя композиция с гномом — небольшой праздничный подарок с характером. Для дома, рабочего места или человека, которому пора добавить немного волшебства.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1850,12 +1869,13 @@
       "floweraPrice": 1400,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Новогодняя композиция с гномом — небольшой праздничный подарок с характером. Для дома, рабочего места или человека, которому пора добавить немного волшебства."
     },
     {
       "productId": 78280897,
       "name": "Новогодний Мишка 2",
-      "description": "",
+      "description": "Новогодняя композиция с мишкой. Подарок, который помогает создать праздничное настроение без долгих поисков подходящего сюрприза.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1877,7 +1897,8 @@
       "floweraPrice": 1550,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Новогодняя композиция с мишкой. Подарок, который помогает создать праздничное настроение без долгих поисков подходящего сюрприза."
     },
     {
       "productId": 76324072,
@@ -1908,7 +1929,7 @@
     {
       "productId": 77767637,
       "name": "Орхидейный дуэт",
-      "description": "",
+      "description": "Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -1930,7 +1951,8 @@
       "floweraPrice": 2950,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода."
     },
     {
       "productId": 77677739,
@@ -2047,7 +2069,7 @@
     {
       "productId": 77415857,
       "name": "Розовое совершенство",
-      "description": "",
+      "description": "Букет с настроением нежного комплимента. Когда хочется подарить что-то красивое, но не устраивать вокруг подарка целую церемонию.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2070,12 +2092,13 @@
       "floweraPrice": 2050,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Букет с настроением нежного комплимента. Когда хочется подарить что-то красивое, но не устраивать вокруг подарка целую церемонию."
     },
     {
       "productId": 78126431,
       "name": "Романтичный нг",
-      "description": "",
+      "description": "Новый год — хороший повод напомнить о чувствах. Романтичная праздничная композиция для уютного вечера или неожиданного подарка.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2097,7 +2120,8 @@
       "floweraPrice": 1950,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Новый год — хороший повод напомнить о чувствах. Романтичная праздничная композиция для уютного вечера или неожиданного подарка."
     },
     {
       "productId": 75877970,
@@ -2129,7 +2153,7 @@
     {
       "productId": 78188570,
       "name": "Ромашки для Наташки",
-      "description": "",
+      "description": "Ромашки для Наташки. И для Машки, и для Сашки, и вообще для всех, кто любит цветочные сюрпризы. Имя в паспорте проверять не будем.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2152,7 +2176,8 @@
       "floweraPrice": 1700,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Ромашки для Наташки. И для Машки, и для Сашки, и вообще для всех, кто любит цветочные сюрпризы. Имя в паспорте проверять не будем."
     },
     {
       "productId": 77190639,
@@ -2239,7 +2264,7 @@
     {
       "productId": 77687440,
       "name": "Сад мечты",
-      "description": "",
+      "description": "«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2261,7 +2286,8 @@
       "floweraPrice": 2850,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения."
     },
     {
       "productId": 77863470,
@@ -2374,7 +2400,7 @@
     {
       "productId": 77622239,
       "name": "Свадебное платье",
-      "description": "",
+      "description": "Авторский букет с романтичным настроением. Навеян нежностью свадебного платья, но ждать свадьбы, чтобы его подарить, совершенно необязательно.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2397,7 +2423,8 @@
       "floweraPrice": 3550,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Авторский букет с романтичным настроением. Навеян нежностью свадебного платья, но ждать свадьбы, чтобы его подарить, совершенно необязательно."
     },
     {
       "productId": 76659267,
@@ -2485,7 +2512,7 @@
     {
       "productId": 78126530,
       "name": "Снежный нобилис",
-      "description": "",
+      "description": "Новогодняя композиция из нобилиса с настроением снежного леса. Для дома, праздничного стола или подарка человеку, который любит зиму.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2507,12 +2534,13 @@
       "floweraPrice": 1950,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Новогодняя композиция из нобилиса с настроением снежного леса. Для дома, праздничного стола или подарка человеку, который любит зиму."
     },
     {
       "productId": 77415695,
       "name": "Солнечное утро",
-      "description": "",
+      "description": "Солнечное настроение на случай, если прогноз погоды не радует. Цветочный подарок для доброго утра и приятного знака внимания.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2533,7 +2561,8 @@
       "floweraPrice": null,
       "priceMode": null,
       "priceSource": null,
-      "reviewStatus": "needs_review"
+      "reviewStatus": "needs_review",
+      "descriptionOverride": "Солнечное настроение на случай, если прогноз погоды не радует. Цветочный подарок для доброго утра и приятного знака внимания."
     },
     {
       "productId": 77767501,
@@ -2618,7 +2647,7 @@
     {
       "productId": 78192132,
       "name": "Стич в голубом",
-      "description": "",
+      "description": "Цветочная композиция со Стичем в голубом. Для поклонников необычных подарков и тех, кто умеет радоваться даже без особого повода.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2641,12 +2670,13 @@
       "floweraPrice": 3900,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Цветочная композиция со Стичем в голубом. Для поклонников необычных подарков и тех, кто умеет радоваться даже без особого повода."
     },
     {
       "productId": 78054940,
       "name": "Счастливый билет",
-      "description": "",
+      "description": "Не нужно покупать лотерейный билет, чтобы кому-то сегодня повезло. Авторский букет для неожиданного комплимента и счастливого момента.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2667,12 +2697,13 @@
       "floweraPrice": 2850,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Не нужно покупать лотерейный билет, чтобы кому-то сегодня повезло. Авторский букет для неожиданного комплимента и счастливого момента."
     },
     {
       "productId": 78188505,
       "name": "Сюрприз для дочки",
-      "description": "",
+      "description": "Цветочный сюрприз для дочки — маленькое напоминание о том, что её любят. Поводом может стать праздник, достижение или обычный вторник.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2695,7 +2726,8 @@
       "floweraPrice": 1350,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Цветочный сюрприз для дочки — маленькое напоминание о том, что её любят. Поводом может стать праздник, достижение или обычный вторник."
     },
     {
       "productId": 77820477,
@@ -2756,7 +2788,7 @@
     {
       "productId": 78036632,
       "name": "Трио",
-      "description": "",
+      "description": "«Трио» — букет для хорошего настроения и красивого знака внимания. Когда хочется порадовать человека просто так, без длинных объяснений.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2778,7 +2810,8 @@
       "floweraPrice": 2050,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "«Трио» — букет для хорошего настроения и красивого знака внимания. Когда хочется порадовать человека просто так, без длинных объяснений."
     },
     {
       "productId": 77767594,
@@ -2812,7 +2845,7 @@
     {
       "productId": 77995000,
       "name": "Цветочный миньон",
-      "description": "",
+      "description": "Цветочный миньон — авторский букет с весёлым характером. Для тех, кто предпочитает неожиданные комплименты и подарки, вызывающие улыбку.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2835,7 +2868,8 @@
       "floweraPrice": 4200,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Цветочный миньон — авторский букет с весёлым характером. Для тех, кто предпочитает неожиданные комплименты и подарки, вызывающие улыбку."
     },
     {
       "productId": 76102860,
@@ -2921,7 +2955,7 @@
     {
       "productId": 78200185,
       "name": "Яркая зима",
-      "description": "",
+      "description": "Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2943,12 +2977,13 @@
       "floweraPrice": 2350,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза."
     },
     {
       "productId": 78191952,
       "name": "Яркие моменты",
-      "description": "",
+      "description": "Букет для моментов, которые хочется сделать чуть ярче. Подарите его на праздник или просто превратите обычный день в приятное событие.",
       "isActive": true,
       "isArchived": false,
       "available": 3,
@@ -2972,7 +3007,8 @@
       "floweraPrice": 2700,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "Букет для моментов, которые хочется сделать чуть ярче. Подарите его на праздник или просто превратите обычный день в приятное событие."
     }
   ]
 }
