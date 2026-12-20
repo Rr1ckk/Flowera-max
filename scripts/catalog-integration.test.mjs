@@ -930,41 +930,51 @@ test("draft endpoint gate defaults closed and candidate package includes its dep
  assert.match(entry,/createYdbCatalogDrafts\(\{run:createOrderQuery\(driver,sdk,\{allResults:true\}\)\}\)/);
  for(const name of ["catalog-draft-api.mjs","catalog-draft-core.mjs","catalog-edit-core.mjs","ydb-catalog-drafts.mjs"])assert.ok(builder.includes('"'+name+'"'));
 });
-test("experimental package only changes index routing and adds six modules, preserving legacy package",()=>sandbox(async dir=>{
+test("experimental package preserves reviewed HUB and marketing, and rejects incorrect baselines",()=>sandbox(async dir=>{
  const result=spawnSync("python3",["-c",String.raw`
-import pathlib,re,shutil,subprocess,sys,zipfile
+import hashlib,pathlib,shutil,subprocess,sys,zipfile
 source=pathlib.Path(sys.argv[1])
 root=pathlib.Path(sys.argv[2])
 scripts=root/"scripts"
 scripts.mkdir()
-legacy="build-orders-cloud-candidate.py"
 draft="build-orders-draft-candidate.py"
-for builder in (legacy,draft):
-    shutil.copyfile(source/builder,scripts/builder)
-# Synthetic legacy package files exercise the real builders without cloud access.
-for name in re.findall(r'"([\w-]+\.(?:mjs|pem))"',(scripts/legacy).read_text()):
-    (scripts/name).write_text("legacy:"+name)
+shutil.copyfile(source/draft,scripts/draft)
 added={"orders-catalog-draft-entry.mjs","catalog-draft-api.mjs","catalog-draft-core.mjs","catalog-edit-core.mjs","ydb-catalog-drafts.mjs","catalog-draft-page.mjs"}
 for name in added:
     shutil.copyfile(source/name,scripts/name)
-baseline=root/"baseline.zip"
-with zipfile.ZipFile(baseline,"w") as archive:
-    archive.writestr("index.js","function tokenOf(){} function makeStore(){} const redirect=0; async attempt(){} exports.handler=async(event,context)=>{return await route(event,makeStore(q=>driver.tableClient.withSession(s=>s.executeQuery(q)),s=>TypedData.createNativeObjects(s)),origin);}")
-    archive.writestr("unrelated.txt","keep")
-old=root/"old.zip"
+baseline=root/"hub.zip"
+old={"index.js":b"const {routeOrders}=await import('./orders-entry.mjs'); // hub-lockup",
+     "orders-entry.mjs":b"catalogMarketingResponse",
+     "cloud-cabinet-ui.mjs":b"hub-word view=marketing",
+     "catalog-marketing-reader.mjs":b"reader",
+     "catalog-marketing-page.mjs":b"page",
+     "unrelated.txt":b"keep"}
+def write(path,files):
+    with zipfile.ZipFile(path,"w") as archive:
+        for n,v in files.items(): archive.writestr(n,v)
+def run(path,output,digest=None):
+    if digest is None:digest=hashlib.sha256(path.read_bytes()).hexdigest()
+    return subprocess.run([sys.executable,str(scripts/draft),str(path),str(output),"--baseline-sha256",digest],capture_output=True)
+write(baseline,old)
 new=root/"new.zip"
-for builder,output in ((legacy,old),(draft,new)):
-    subprocess.run([sys.executable,str(scripts/builder),str(baseline),str(output)],check=True)
-def read(path):
-    with zipfile.ZipFile(path) as archive:
-        assert len(archive.namelist())==len(set(archive.namelist()))
-        return {name:archive.read(name) for name in archive.namelist()}
-a,b=read(old),read(new)
-assert set(b)-set(a)==added
-assert not set(a)-set(b)
-assert {name for name in a if a[name]!=b[name]}=={"index.js"}
-assert b["index.js"]==a["index.js"].replace(b"./orders-entry.mjs",b"./orders-catalog-draft-entry.mjs")
-assert all(b[name]==(source/name).read_bytes() for name in added)
+result=run(baseline,new)
+assert result.returncode==0,result.stderr
+with zipfile.ZipFile(new) as archive:
+    assert len(archive.namelist())==len(set(archive.namelist()))
+    newfiles={name:archive.read(name) for name in archive.namelist()}
+assert set(newfiles)-set(old)==added
+assert not set(old)-set(newfiles)
+assert {name for name in old if old[name]!=newfiles[name]}=={"index.js"}
+assert newfiles["index.js"]==old["index.js"].replace(b"./orders-entry.mjs",b"./orders-catalog-draft-entry.mjs")
+assert all(newfiles[name]==(source/name).read_bytes() for name in added)
+bad=root/"bad.zip"
+assert run(baseline,bad,"0"*64).returncode!=0 and not bad.exists()
+for broken in ({k:v for k,v in old.items() if k!="catalog-marketing-page.mjs"},
+               {**old,"cloud-cabinet-ui.mjs":b"old view=marketing"},
+               {**old,"catalog-draft-page.mjs":b"already installed"},
+               {**old,"index.js":b"legacy"}):
+    altered=root/"altered.zip";write(altered,broken)
+    assert run(altered,bad).returncode!=0 and not bad.exists()
 `,root,dir],{encoding:"utf8",timeout:10000});
  assert.equal(result.error,undefined);
  assert.equal(result.status,0,result.stderr);
