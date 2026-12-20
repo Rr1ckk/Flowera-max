@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-20 12:05">
+<yml_catalog date="2026-12-20 14:34">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -190,7 +190,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/04/1792934469_54532504.jpg</picture>
-        <description>роза высота 70 см</description>
+        <description>Пятнадцать поводов улыбнуться — и ни одного лишнего слова. Роза высотой 70 см: выразительный жест, который говорит сам за себя.</description>
       </offer>
       <offer id="76848082" available="true">
         <name>Белое золото</name>
@@ -200,7 +200,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/71/1787388856_89266471.jpg</picture>
-        <description>большой стойкий букет</description>
+        <description>Большой букет с характером. Для тех случаев, когда хочется подарить не просто цветы, а заметное впечатление.</description>
       </offer>
       <offer id="77065830" available="true">
         <name>Белоснежка</name>
@@ -230,7 +230,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Название уже задаёт настроение. Букет для красивого вечера, важного повода или просто потому, что захотелось.</description>
       </offer>
       <offer id="77385727" available="true">
         <name>Воздушный поцелуй</name>
@@ -250,7 +250,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Немного мечты в цветочном формате. Подойдёт, когда хочется удивить и добавить дню красивый акцент.</description>
       </offer>
       <offer id="76858694" available="true">
         <name>Голубое небо</name>
@@ -260,7 +260,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1787486948_78939799.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Букет с настроением ясного дня. Хороший способ напомнить человеку, что поводов для радости больше, чем кажется.</description>
       </offer>
       <offer id="77607671" available="true">
         <name>Горячие чувства</name>
@@ -420,7 +420,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Яркий цветочный повод сменить режим с «обычный день» на «сегодня красиво».</description>
       </offer>
       <offer id="78054888" available="true">
         <name>Марсала</name>
@@ -440,7 +440,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/74/1787854912_27774074.jpg</picture>
-        <description>Яркая сумочка</description>
+        <description>Яркая сумочка — небольшой подарок с большим настроением. Удобный формат для комплимента без особого повода.</description>
       </offer>
       <offer id="76910003" available="true">
         <name>Мини сумочка ромашки</name>
@@ -450,7 +450,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/69/1787854991_61650569.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Ромашковое настроение в мини-формате. Цветочная сумочка для небольшого, но очень приятного сюрприза.</description>
       </offer>
       <offer id="78061850" available="true">
         <name>Миньон в цветах</name>
@@ -470,7 +470,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1790275607_78391100.jpg</picture>
-        <description>размер мишки 8 см, размер сумочки 10 см+ ручка 20 см</description>
+        <description>Цветочная композиция в сумочке с плюшевым мишкой 8 см. Размер сумочки — 10 см, высота ручки — 20 см. Мишка здесь не случайный пассажир, а часть подарка.</description>
       </offer>
       <offer id="77027361" available="true">
         <name>Мишка с сердечком</name>
@@ -480,7 +480,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/31/1788876371_38514431.jpg</picture>
-        <description>Нежная композиция с плюшевым медвежонком). Размер медвежонка 10 см. Размер шляпной коробки: высота 10 см, ширина 10 см.</description>
+        <description>Цветочная композиция в шляпной коробке с плюшевым мишкой 10 см. Размер коробки — 10×10 см. Маленький медвежонок, большой повод улыбнуться.</description>
       </offer>
       <offer id="76800471" available="true">
         <name>Мятно-зеленый</name>
@@ -490,7 +490,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/55/1786989681_82476555.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Свежий цветочный акцент для тех, кто любит небанальные решения. Повод не обязателен — достаточно желания порадовать.</description>
       </offer>
       <offer id="77036905" available="true">
         <name>Нежная розочка</name>
@@ -570,7 +570,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/68/1794052220_95301168.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Цветочное настроение осени — для уютных встреч, тёплых слов и подарков без повода.</description>
       </offer>
       <offer id="75992384" available="true">
         <name>Первое свидание</name>
@@ -630,7 +630,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1790275449_71989908.jpg</picture>
-        <description>размер мишки 8 см, размер сумочки 10 см+ручка 20 см</description>
+        <description>Цветочная композиция в сумочке с плюшевым мишкой 8 см. Размер сумочки — 10 см, ручка — 20 см. Ромашки и мишка уже договорились, кому сегодня поднимать настроение.</description>
       </offer>
       <offer id="76416007" available="true">
         <name>Ромашковое настроение</name>
@@ -640,7 +640,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/58/1783747980_81275358.jpg</picture>
-        <description>композиция в деревянном ящичке розового цвета, с ручкой, который в последующем можно использовать для хранения мелочей</description>
+        <description>Композиция в розовом деревянном ящичке с ручкой. После цветов ящичек можно использовать для хранения мелочей — подарок с продолжением.</description>
       </offer>
       <offer id="76191345" available="true">
         <name>Ромашковый чай</name>
@@ -650,7 +650,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1781865399_88272320.jpg</picture>
-        <description>Нежный букет с ромашками</description>
+        <description>Букет с ромашками. Почти как чашка любимого чая: помогает сделать паузу и немного порадоваться.</description>
       </offer>
       <offer id="77687440" available="true">
         <name>Сад мечты</name>
@@ -670,7 +670,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Для самого близкого человека — без повода и длинных речей. Просто потому, что он родной.</description>
       </offer>
       <offer id="76324868" available="true">
         <name>Самоцветы</name>
@@ -690,7 +690,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1782557772_54905083.jpg</picture>
-        <description>нежный букет для самой нежной</description>
+        <description>«Сантини» — нежный букет с характером. Отличный способ добавить в день немного цветочной радости.</description>
       </offer>
       <offer id="76922416" available="true">
         <name>Сборный комплимент</name>
@@ -730,7 +730,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/57/1788074528_10140957.jpg</picture>
-        <description>Букет из крашеной хризантемы</description>
+        <description>Букет из окрашенной хризантемы. Необычный цвет для тех, кто любит, когда цветы немного удивляют.</description>
       </offer>
       <offer id="77767501" available="true">
         <name>Солнечные лучики</name>
@@ -740,7 +740,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/33/1794676180_79409833.jpg</picture>
-        <description>композиция в сумочке. размер сумочки 10*10 см</description>
+        <description>Композиция в сумочке 10×10 см. Небольшой солнечный подарок, который можно вручить сразу — ваза не понадобится.</description>
       </offer>
       <offer id="76161182" available="true">
         <name>Солнечный лучик</name>
@@ -800,7 +800,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1795025080_36120563.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Подарок маме без сложного повода. Иногда самый правильный план — просто порадовать её цветами.</description>
       </offer>
       <offer id="77517422" available="true">
         <name>Три желания</name>
@@ -810,7 +810,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/32/1792946972_62496432.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Три желания — как минимум одно из них сегодня может исполниться. Начните с красивого букета.</description>
       </offer>
       <offer id="78036632" available="true">
         <name>Трио</name>
@@ -830,7 +830,7 @@
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/77/1794677012_47270677.jpg</picture>
-        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+        <description>Цветочный комплимент с французским настроением. Для тех, кто любит красивые жесты и лёгкую романтику.</description>
       </offer>
       <offer id="77995000" available="true">
         <name>Цветочный миньон</name>
