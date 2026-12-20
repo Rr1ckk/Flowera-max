@@ -369,75 +369,165 @@
     },
     {
       "productId": 77949254,
-      "descriptionOverride": "Цветы умеют договариваться лучше людей. Этот букет — на случай, когда хочется подарить настроение без лишних объяснений."
+      "descriptionOverride": "Цветы умеют договариваться лучше людей. Этот букет — на случай, когда хочется подарить настроение без лишних объяснений.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76904053,
-      "descriptionOverride": "Яркая сумочка с гипсофилой. Компактный подарок с понятным посланием: это всё — для тебя."
+      "descriptionOverride": "Яркая сумочка с гипсофилой. Компактный подарок с понятным посланием: это всё — для тебя.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77473833,
-      "descriptionOverride": "Букет с маттиолой и её узнаваемым ароматом. Цветы, которые радуют не только взгляд, но и настроение."
+      "descriptionOverride": "Букет с маттиолой и её узнаваемым ароматом. Цветы, которые радуют не только взгляд, но и настроение.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76910018,
-      "descriptionOverride": "Сумочка с фиолетовой хризантемой. Компактная композиция, которая точно не затеряется среди обычных подарков."
+      "descriptionOverride": "Сумочка с фиолетовой хризантемой. Компактная композиция, которая точно не затеряется среди обычных подарков.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76861344,
-      "descriptionOverride": "Композиция для особенного дня. Лаконичный цветочный акцент, который дополнит важный момент."
+      "descriptionOverride": "Композиция для особенного дня. Лаконичный цветочный акцент, который дополнит важный момент.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76036997,
-      "descriptionOverride": "Композиция в форме, которая говорит за себя. Для признания, благодарности или просто тёплого «я рядом»."
+      "descriptionOverride": "Композиция в форме, которая говорит за себя. Для признания, благодарности или просто тёплого «я рядом».",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77863504,
-      "descriptionOverride": "Композиция в шляпной коробке 10×10 см. Небольшой формат, который удобно подарить и приятно получить."
+      "descriptionOverride": "Композиция в шляпной коробке 10×10 см. Небольшой формат, который удобно подарить и приятно получить.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 78030305,
-      "descriptionOverride": "Название говорит само за себя: букет для даты, которую хочется отметить красиво."
+      "descriptionOverride": "Название говорит само за себя: букет для даты, которую хочется отметить красиво.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77986328,
-      "descriptionOverride": "Выразительный цветочный жест. Для тех, кто предпочитает говорить о чувствах не намёками."
+      "descriptionOverride": "Выразительный цветочный жест. Для тех, кто предпочитает говорить о чувствах не намёками.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 75962839,
-      "descriptionOverride": "Эустомы с розовыми колокольчиками, чьи бутоны напоминают розы. Цветочный комплимент, который легко запомнить."
+      "descriptionOverride": "Эустомы с розовыми колокольчиками, чьи бутоны напоминают розы. Цветочный комплимент, который легко запомнить.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77473761,
-      "descriptionOverride": "Большой букет в розовой гамме. Для красивого вечера, важного поздравления или эффекта «вау, это мне?»"
+      "descriptionOverride": "Большой букет в розовой гамме. Для красивого вечера, важного поздравления или эффекта «вау, это мне?»",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77297354,
-      "descriptionOverride": "Иногда лучшее решение — не усложнять. Букет для красивого жеста без длинных объяснений."
+      "descriptionOverride": "Иногда лучшее решение — не усложнять. Букет для красивого жеста без длинных объяснений.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77528416,
-      "descriptionOverride": "Букет из ароматной маттиолы. Здесь цветы работают сразу на два впечатления — визуальное и ароматное."
+      "descriptionOverride": "Букет из ароматной маттиолы. Здесь цветы работают сразу на два впечатления — визуальное и ароматное.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76775629,
-      "descriptionOverride": "Букет из пионовидных кустовых роз сорта «Павлова». Розы с характерной фактурой — для подарка, который хочется рассматривать."
+      "descriptionOverride": "Букет из пионовидных кустовых роз сорта «Павлова». Розы с характерной фактурой — для подарка, который хочется рассматривать.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76571878,
-      "descriptionOverride": "Мягкое цветочное настроение в сливочной гамме. Для подарка, который не нуждается в громких словах."
+      "descriptionOverride": "Мягкое цветочное настроение в сливочной гамме. Для подарка, который не нуждается в громких словах.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76323993,
-      "descriptionOverride": "Корзиночка, которая уже готова к вручению. Цветочный подарок без хлопот с вазой."
+      "descriptionOverride": "Корзиночка, которая уже готова к вручению. Цветочный подарок без хлопот с вазой.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 76859044,
-      "descriptionOverride": "Большой букет из кустовой хризантемы, французских роз и альстромерии. Разные фактуры и формы — в одном выразительном подарке."
+      "descriptionOverride": "Большой букет из кустовой хризантемы, французских роз и альстромерии. Разные фактуры и формы — в одном выразительном подарке.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     },
     {
       "productId": 77515593,
-      "descriptionOverride": "Немного парижского настроения — без билетов и пересадок. Просто цветы и повод сделать день красивее."
+      "descriptionOverride": "Немного парижского настроения — без билетов и пересадок. Просто цветы и повод сделать день красивее.",
+      "floweraCategory": "",
+      "floweraPrice": null,
+      "priceMode": null,
+      "priceSource": null,
+      "reviewStatus": "needs_review"
     }
   ],
   "products": [
