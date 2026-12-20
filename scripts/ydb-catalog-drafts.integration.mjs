@@ -1,0 +1,94 @@
+// Real YQL/transaction integration. Never point this at a cloud database.
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {createOrderQuery} from "./ydb-orders.mjs";
+import {createYdbCatalogDrafts,catalogDraftSchema} from "./ydb-catalog-drafts.mjs";
+import {normalizeCatalogDraft} from "./catalog-draft-core.mjs";
+
+assert.equal(process.env.FLOWERA_ISOLATED_DRAFT_TEST,"1","Explicit disposable runner required");
+for(const name of ["YDB_ENDPOINT","YDB_CONNECTION_STRING","YDB_DATABASE","YDB_TOKEN","YC_TOKEN","YDB_IAM_TOKEN"]) {
+  assert.ok(!process.env[name],"No external database or credentials allowed");
+}
+const sdk=createRequire(import.meta.url)("ydb-sdk");
+const driver=new sdk.Driver({endpoint:"grpc://localhost:2136",database:"/local",authService:new sdk.AnonymousAuthService()});
+const baseRun=createOrderQuery(driver,sdk);
+const allRun=createOrderQuery(driver,sdk,{allResults:true});
+const db=createYdbCatalogDrafts({run:async(sql,params)=>{
+  try{return await allRun(sql,params)}
+  catch(error){console.error("Local YQL failed:",error.issues??error.message);throw error}
+}});
+const session=c=>c.repeat(64);
+const owner=session("a"),founder=session("b"),manager=session("c"),florist=session("d"),expired=session("e"),wrongVersion=session("f"),inactive=session("0"),fakeOwner=session("1"),nonPassword=session("2"),missing=session("3");
+const draft=price=>({baseCatalogSha:"4".repeat(64),changes:[{id:"101",before:{price:2000,descriptionOverride:null},after:{price,descriptionOverride:"Тест: розы & тюльпаны"}}]});
+try{
+  assert.ok(await driver.ready(90000),"Disposable YDB unavailable");
+  for(const ddl of [
+    "CREATE TABLE staff_accounts (employee_id Utf8 NOT NULL, role Utf8, active Bool, password_version Uint64, PRIMARY KEY(employee_id));",
+    "CREATE TABLE staff_sessions (session_hash Utf8 NOT NULL, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));",
+    ...catalogDraftSchema
+  ]) {
+    await driver.queryClient.do({fn:async s=>{const result=await s.execute({text:ddl});await result.opFinished}});
+  }
+  await baseRun(`
+UPSERT INTO staff_accounts (employee_id,role,active,password_version) VALUES
+ ('owner'u,'owner'u,true,1ul),('founder'u,'owner'u,true,1ul),
+ ('fixture-manager'u,'manager'u,true,1ul),('fixture-florist'u,'florist'u,true,1ul),
+ ('fixture-inactive'u,'owner'u,false,1ul),('fixture-fake-owner'u,'owner'u,true,1ul);
+`);
+  const fixtures=[
+    [owner,"owner","PT1H","password",1],
+    [founder,"founder","PT1H","password",1],
+    [manager,"fixture-manager","PT1H","password",1],
+    [florist,"fixture-florist","PT1H","password",1],
+    [expired,"owner","expired","password",1],
+    [wrongVersion,"owner","PT1H","password",2],
+    [inactive,"fixture-inactive","PT1H","password",1],
+    [fakeOwner,"fixture-fake-owner","PT1H","password",1],
+    [nonPassword,"owner","PT1H","legacy",1]
+  ];
+  for(const [hash,id,lifetime,auth,version] of fixtures){
+    const expiry=lifetime==="expired"?"CurrentUtcTimestamp()-Interval('PT1H')":"CurrentUtcTimestamp()+Interval('PT1H')";
+    await baseRun(`DECLARE $hash AS Utf8; DECLARE $id AS Utf8; DECLARE $auth AS Utf8; DECLARE $version AS Uint64;
+      UPSERT INTO staff_sessions (session_hash,employee_id,expires_at,auth_method,password_version)
+      VALUES ($hash,$id,${expiry},$auth,$version);`,{hash,id,auth,version});
+  }
+  const empty={draft:null,version:0,updatedBy:null};
+  assert.deepEqual(await db.get(owner),empty);assert.deepEqual(await db.get(founder),empty);
+  for(const bad of [manager,florist,expired,wrongVersion,inactive,fakeOwner,nonPassword,missing]){
+    await assert.rejects(db.get(bad),{code:"FORBIDDEN"});
+    await assert.rejects(db.save(bad,draft(2500),{expectedVersion:0}),{code:"FORBIDDEN"});
+  }
+  assert.deepEqual(await db.get(owner),empty);
+  console.log("PASS: both owners have access; eight invalid or unauthorized sessions cannot read or write.");
+  const first=await Promise.allSettled([
+    db.save(owner,draft(2300),{expectedVersion:0}),
+    db.save(founder,draft(2400),{expectedVersion:0})
+  ]);
+  const success=first.filter(x=>x.status==="fulfilled");
+  const conflict=first.filter(x=>x.status==="rejected");
+  assert.equal(success.length,1);assert.equal(conflict.length,1);assert.equal(conflict[0].reason.code,"CONFLICT");
+  assert.equal(success[0].value.version,1);
+  assert.deepEqual(await db.get(owner),success[0].value);assert.deepEqual(await db.get(founder),success[0].value);
+  const later=success[0].value.updatedBy==="owner"?founder:owner;
+  const laterId=later===owner?"owner":"founder";
+  const second=await db.save(later,draft(2700),{expectedVersion:1});
+  assert.deepEqual(second,{draft:normalizeCatalogDraft(draft(2700)),version:2,updatedBy:laterId});
+  await assert.rejects(db.save(owner,draft(2600),{expectedVersion:1}),{code:"CONFLICT"});
+  assert.deepEqual(await db.get(founder),second);
+  console.log("PASS: concurrent first saves produce exactly one committed revision, one conflict; later stale save cannot overwrite.");
+  const cleared=await db.save(owner,{...draft(2700),changes:[]},{expectedVersion:2});
+  assert.equal(cleared.version,3);assert.deepEqual(await db.get(founder),cleared);
+  await assert.rejects(db.save(founder,draft(2300),{expectedVersion:0}),{code:"CONFLICT"});
+  await baseRun("UPDATE staff_accounts SET password_version=2ul WHERE employee_id='founder'u;");
+  await assert.rejects(db.get(founder),{code:"FORBIDDEN"});
+  await assert.rejects(db.save(founder,draft(2700),{expectedVersion:3}),{code:"FORBIDDEN"});
+  await baseRun("UPDATE staff_accounts SET active=false WHERE employee_id='owner'u;");
+  await assert.rejects(db.get(owner),{code:"FORBIDDEN"});
+  await assert.rejects(db.save(owner,draft(2700),{expectedVersion:3}),{code:"FORBIDDEN"});
+  const rows=await baseRun("SELECT draft_key,version,updated_by,payload_json FROM flowera_catalog_drafts;");
+  assert.equal(rows.length,1);assert.equal(rows[0].draft_key,"catalog");assert.equal(Number(rows[0].version),3);assert.equal(rows[0].updated_by,"owner");
+  assert.deepEqual(JSON.parse(rows[0].payload_json),cleared.draft);
+  console.log("PASS: clear increments revision; revoked password or disabled account cannot read or write; stored document unchanged.");
+}finally{
+  await driver.destroy();
+}
