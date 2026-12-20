@@ -32,7 +32,6 @@ jobs:
           python3 -m py_compile scripts/release-hub-brand.py
           python3 scripts/test-release-hub-brand.py
           PYTHONPATH=scripts python3 -c "from runpy import run_path; run_path('scripts/release-hub-brand.py')['verified_source']()"
-      - 'scripts/test-release-hub-brand.py'
           node --test scripts/cloud-cabinet-ui.test.mjs
           python3 scripts/build-hub-brand-cloud-candidate.py "$RUNNER_TEMP/hub-candidate.zip"
   cloud:
