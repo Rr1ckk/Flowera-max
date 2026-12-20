@@ -1,6 +1,7 @@
 // Real YQL/transaction integration. Never point this at a cloud database.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
+import {setTimeout as delay} from "node:timers/promises";
 import {createOrderQuery} from "./ydb-orders.mjs";
 import {createYdbCatalogDrafts,catalogDraftSchema} from "./ydb-catalog-drafts.mjs";
 import {normalizeCatalogDraft} from "./catalog-draft-core.mjs";
@@ -23,11 +24,23 @@ const draft=price=>({baseCatalogSha:"4".repeat(64),changes:[{id:"101",before:{pr
 try{
   assert.ok(await driver.ready(90000),"Disposable YDB unavailable");
   for(const ddl of [
-    "CREATE TABLE staff_accounts (employee_id Utf8 NOT NULL, role Utf8, active Bool, password_version Uint64, PRIMARY KEY(employee_id));",
-    "CREATE TABLE staff_sessions (session_hash Utf8 NOT NULL, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));",
+    "CREATE TABLE IF NOT EXISTS staff_accounts (employee_id Utf8 NOT NULL, role Utf8, active Bool, password_version Uint64, PRIMARY KEY(employee_id));",
+    "CREATE TABLE IF NOT EXISTS staff_sessions (session_hash Utf8 NOT NULL, employee_id Utf8, expires_at Timestamp, auth_method Utf8, password_version Uint64, PRIMARY KEY(session_hash));",
     ...catalogDraftSchema
   ]) {
-    await driver.queryClient.do({fn:async s=>{const result=await s.execute({text:ddl});await result.opFinished}});
+    // driver.ready() only proves discovery/connectivity, not storage readiness.
+    // Retry just the documented startup race on the disposable database.
+    for(let attempt=0;;attempt++){
+      try{
+        await driver.queryClient.do({fn:async s=>{const result=await s.execute({text:ddl});await result.opFinished}});
+        break;
+      }catch(error){
+        const waiting=error.issues?.some(issue=>issue.message?.includes("database doesn't have storage pools at all"));
+        if(!waiting||attempt>=29)throw error;
+        if(attempt===0)console.log("Waiting for disposable YDB storage pools...");
+        await delay(1000);
+      }
+    }
   }
   await baseRun(`
 UPSERT INTO staff_accounts (employee_id,role,active,password_version) VALUES
