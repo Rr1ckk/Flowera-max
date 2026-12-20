@@ -3,6 +3,8 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'scripts/prepare_catalog_draft_gateway.py'
+      - 'scripts/test_catalog_draft_gateway.py'
       - 'scripts/build-orders-draft-candidate.py'
       - 'scripts/catalog-integration.test.mjs'
       - 'scripts/catalog-draft-page.mjs'
@@ -27,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Test offline closed gateway candidate
+        run: python3 scripts/test_catalog_draft_gateway.py
       - name: Install isolated Playwright test driver
         run: |
           npm install --prefix "$RUNNER_TEMP/flowera-browser" --ignore-scripts --no-save --package-lock=false playwright@1.62.1
