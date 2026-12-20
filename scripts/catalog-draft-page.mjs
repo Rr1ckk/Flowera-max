@@ -145,7 +145,16 @@ const denied=(statusCode,message)=>({statusCode,headers:{"Content-Type":"text/pl
 // Called only in the explicitly enabled experimental candidate.
 export async function routeDraftCabinet({event,origin,session,createStore,legacy,loadSnapshot}){
  const path=event.rawPath,method=event.requestContext?.http?.method;
- if(path===catalogDraftPath)return catalogDraftApi({event,origin,session,store:createStore(),loadSnapshot});
+ if(path===catalogDraftPath){
+  // Do not construct SDK/DB access before the API checks method, Origin, body
+  // and session; construction failure is handled by the API as UNAVAILABLE.
+  let store;
+  const getStore=()=>store??=createStore();
+  return catalogDraftApi({event,origin,session,store:{
+   get:async(...args)=>getStore().get(...args),
+   save:async(...args)=>getStore().save(...args)
+  },loadSnapshot});
+ }
  if(path===catalogPagePath){
   if(method!=="GET")return {...denied(405,"Метод не поддерживается"),headers:{...denied(405,"").headers,Allow:"GET"}};
   if(event.rawQueryString||event.queryStringParameters&&Object.keys(event.queryStringParameters).length)return denied(400,"Некорректный запрос");

@@ -1002,6 +1002,26 @@ test("private page and home tile require a current owner session; unrelated and 
  assert.equal(await invoke("/cabinet/orders",ownerHash,{createStore:()=>{throw Error("must not access DB")}}),owner);
  assert.equal((await invoke(catalogDraftPath)).statusCode,200);
 });
+test("draft API rejects unauthenticated or malformed requests before constructing YDB access and sanitizes initialization errors",async()=>{
+ let constructions=0,snapshots=0;
+ const ask=(event,session)=>routeDraftCabinet({event,origin:apiOrigin,session,
+  createStore:()=>{constructions++;throw Error("private SDK detail")},
+  loadSnapshot:async()=>{snapshots++;return apiSnapshot()},legacy:async()=>{throw Error("unexpected legacy route")}});
+ for(const [event,session,status] of [
+  [apiEvent(),null,401],[apiEvent("PUT"),ownerHash,405],
+  [apiEvent("POST",{headers:{origin:"https://other.invalid","content-type":"application/json"},body:apiBody()}),ownerHash,403],
+  [apiEvent("POST",{body:"{"}),ownerHash,400]
+ ]){
+  assert.equal((await ask(event,session)).statusCode,status);
+ }
+ assert.equal(constructions,0);assert.equal(snapshots,0);
+ for(const event of [apiEvent(),apiEvent("POST",{body:apiBody()})]){
+  const result=await ask(event,ownerHash);
+  assert.equal(result.statusCode,503);assert.equal(JSON.parse(result.body).error,"UNAVAILABLE");
+  assert.doesNotMatch(result.body,/private SDK detail/);assert.match(result.headers["Cache-Control"],/no-store/);
+ }
+ assert.equal(constructions,2);assert.equal(snapshots,0);
+});
 test("one product save retains other shared patches, original descriptions and all unchanged fields",()=>{
  const snap={...apiSnapshot(),draft:{baseCatalogSha:apiSnapshot().baseCatalogSha,changes:[{id:"102",before:{price:2200},after:{price:2300}}]}};
  const p=snap.products[0],v=materializeProduct(p,snap.draft);
