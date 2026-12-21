@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-21 05:30">
+<yml_catalog date="2026-12-21 15:03">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -92,16 +92,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1797703686_82278566.jpg</picture>
         <description>ёлочка из туи и нобилиса, украшена гирляндой (3 режима) и палочками корицы. Чудесный запах нобилиса и корицы - запах нового года!</description>
       </offer>
-      <offer id="78130362" available="true">
-        <name>Новогоднее чудо</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>78130362</vendorCode>
-        <price>3500</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1797174325_94523063.jpg</picture>
-        <description>композиция в шляпной коробке из живого нобилиса, луковицы амариллиса и елочных игрушек - стойкий и интересный подарок на Новый год, который будет радовать продолжительное время</description>
-      </offer>
       <offer id="78188540" available="true">
         <name>Рождественский венок</name>
         <vendor>Flowera</vendor>
@@ -142,6 +132,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1797704066_71328984.jpg</picture>
         <description>Новогодняя композиция с гномом — небольшой праздничный подарок с характером. Для дома, рабочего места или человека, которому пора добавить немного волшебства.</description>
       </offer>
+      <offer id="78197976" available="true">
+        <name>Новогодний мишка</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78197976</vendorCode>
+        <price>1400</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
       <offer id="78280897" available="true">
         <name>Новогодний Мишка 2</name>
         <vendor>Flowera</vendor>
@@ -161,16 +161,6 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
-      </offer>
-      <offer id="78126431" available="true">
-        <name>Романтичный нг</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>78126431</vendorCode>
-        <price>1950</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg</picture>
-        <description>Новый год — хороший повод напомнить о чувствах. Романтичная праздничная композиция для уютного вечера или неожиданного подарка.</description>
       </offer>
       <offer id="78229654" available="true">
         <name>Зимний ранункулюс</name>
@@ -671,16 +661,6 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg</picture>
         <description>Для самого близкого человека — без повода и длинных речей. Просто потому, что он родной.</description>
-      </offer>
-      <offer id="76324868" available="true">
-        <name>Самоцветы</name>
-        <vendor>Flowera</vendor>
-        <vendorCode>76324868</vendorCode>
-        <price>2000</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/81/1783060956_33073381.jpg</picture>
-        <description>яркий микс альстромерий</description>
       </offer>
       <offer id="76270477" available="true">
         <name>Сантини</name>

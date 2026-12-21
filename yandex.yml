@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-21 05:30">
+<yml_catalog date="2026-12-21 15:03">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -93,16 +93,6 @@
         <description>ёлочка из туи и нобилиса, украшена гирляндой (3 режима) и палочками корицы. Чудесный запах нобилиса и корицы - запах нового года!</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281103</url>
       </offer>
-      <offer id="78130362">
-        <name>Новогоднее чудо</name>
-        <vendor>Flowera</vendor>
-        <price>3500</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>7</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1797174325_94523063.jpg</picture>
-        <description>композиция в шляпной коробке из живого нобилиса, луковицы амариллиса и елочных игрушек - стойкий и интересный подарок на Новый год, который будет радовать продолжительное время</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78130362</url>
-      </offer>
       <offer id="78188540">
         <name>Рождественский венок</name>
         <vendor>Flowera</vendor>
@@ -143,6 +133,15 @@
         <description>Новогодняя композиция с гномом — небольшой праздничный подарок с характером. Для дома, рабочего места или человека, которому пора добавить немного волшебства.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281128</url>
       </offer>
+      <offer id="78197976">
+        <name>Новогодний мишка</name>
+        <vendor>Flowera</vendor>
+        <price>1400</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>7</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/17/1797174702_53258317.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78197976</url>
+      </offer>
       <offer id="78280897">
         <name>Новогодний Мишка 2</name>
         <vendor>Flowera</vendor>
@@ -161,16 +160,6 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78239957</url>
-      </offer>
-      <offer id="78126431">
-        <name>Романтичный нг</name>
-        <vendor>Flowera</vendor>
-        <price>1950</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>7</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/51/1796882069_40586551.jpg</picture>
-        <description>Новый год — хороший повод напомнить о чувствах. Романтичная праздничная композиция для уютного вечера или неожиданного подарка.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126431</url>
       </offer>
       <offer id="78229654">
         <name>Зимний ранункулюс</name>
@@ -671,16 +660,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1795278670_69757400.jpg</picture>
         <description>Для самого близкого человека — без повода и длинных речей. Просто потому, что он родной.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77863470</url>
-      </offer>
-      <offer id="76324868">
-        <name>Самоцветы</name>
-        <vendor>Flowera</vendor>
-        <price>2000</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/81/1783060956_33073381.jpg</picture>
-        <description>яркий микс альстромерий</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76324868</url>
       </offer>
       <offer id="76270477">
         <name>Сантини</name>
