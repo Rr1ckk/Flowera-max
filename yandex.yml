@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-22 00:29">
+<yml_catalog date="2026-12-22 13:55">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -69,7 +69,7 @@
         <price>2200</price>
         <currencyId>RUB</currencyId>
         <categoryId>7</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg</picture>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/47/1797923379_99267947.jpg</picture>
         <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704</url>
       </offer>
@@ -251,16 +251,6 @@
         <description>большой букет воздушных гортензий!</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77385727</url>
       </offer>
-      <offer id="77974966">
-        <name>Голубая мечта</name>
-        <vendor>Flowera</vendor>
-        <price>1250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg</picture>
-        <description>Немного мечты в цветочном формате. Подойдёт, когда хочется удивить и добавить дню красивый акцент.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77974966</url>
-      </offer>
       <offer id="76858694">
         <name>Голубое небо</name>
         <vendor>Flowera</vendor>
@@ -431,16 +421,6 @@
         <description>Яркий цветочный повод сменить режим с «обычный день» на «сегодня красиво».</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575908</url>
       </offer>
-      <offer id="78054888">
-        <name>Марсала</name>
-        <vendor>Flowera</vendor>
-        <price>3000</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg</picture>
-        <description>«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054888</url>
-      </offer>
       <offer id="76909987">
         <name>Мини сумочка желтая</name>
         <vendor>Flowera</vendor>
@@ -590,6 +570,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/34/1780380578_92564934.jpg</picture>
         <description>композиция в шляпной коробке</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75992384</url>
+      </offer>
+      <offer id="77990185">
+        <name>Розовое детство</name>
+        <vendor>Flowera</vendor>
+        <price>3750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/73/1795873328_54671173.jpg</picture>
+        <description>Мягкая игрушка размером 22 см.</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77990185</url>
       </offer>
       <offer id="76934415">
         <name>Розовое нежное счастье</name>

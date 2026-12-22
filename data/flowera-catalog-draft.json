@@ -1,7 +1,7 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-22T00:29:15.807Z",
-  "total": 86,
+  "syncedAt": "2026-12-22T13:55:17.090Z",
+  "total": 85,
   "hiddenProductIds": [],
   "retainedApprovals": [
     {
@@ -279,15 +279,6 @@
       "descriptionOverride": "Букет с осенним настроением. Хороший способ добавить красок в день, даже если за окном совсем не открытка."
     },
     {
-      "productId": 77990185,
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3750,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "firstPublishedAt": "2026-12-15T07:03:55.579Z"
-    },
-    {
       "productId": 76416473,
       "floweraCategory": "Композиции",
       "floweraPrice": 4400,
@@ -545,6 +536,26 @@
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved",
       "firstPublishedAt": "2026-12-19T11:57:16.999Z"
+    },
+    {
+      "productId": 77974966,
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 1250,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
+      "descriptionOverride": "Немного мечты в цветочном формате. Подойдёт, когда хочется удивить и добавить дню красивый акцент."
+    },
+    {
+      "productId": 78054888,
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 3000,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
+      "descriptionOverride": "«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности."
     }
   ],
   "products": [
@@ -712,34 +723,6 @@
       "firstPublishedAt": "2026-12-13T13:21:09.908Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 4000,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77974966,
-      "name": "Голубая мечта",
-      "description": "Немного мечты в цветочном формате. Подойдёт, когда хочется удивить и добавить дню красивый акцент.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "1750.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1795848025_60022398.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1795848023_94969932.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/golubaya-mechta-7449",
-      "descriptionOverride": "Немного мечты в цветочном формате. Подойдёт, когда хочется удивить и добавить дню красивый акцент.",
-      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 1250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
@@ -921,7 +904,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 41,
-      "sourceSubCategoryId": 452,
+      "sourceSubCategoryId": 465,
       "flowwowPrice": "4400.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -951,7 +934,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 41,
-      "sourceSubCategoryId": 452,
+      "sourceSubCategoryId": 465,
       "flowwowPrice": "6500.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -981,7 +964,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 41,
-      "sourceSubCategoryId": 452,
+      "sourceSubCategoryId": 465,
       "flowwowPrice": "6500.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -1010,7 +993,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 41,
-      "sourceSubCategoryId": 452,
+      "sourceSubCategoryId": 465,
       "flowwowPrice": "5950.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -1039,7 +1022,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 41,
-      "sourceSubCategoryId": 452,
+      "sourceSubCategoryId": 465,
       "flowwowPrice": "5950.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -1074,9 +1057,9 @@
       "flowwowDiscountFraction": null,
       "flowwowCurrency": null,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/66/1796723679_17611566.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/40/1796723681_28209340.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/77/1796723677_65853277.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/47/1797923379_99267947.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1797923382_29011591.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1797923377_11064105.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/yolochka-5077",
       "floweraCategory": "Композиции",
@@ -1452,35 +1435,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 78054888,
-      "name": "Марсала",
-      "description": "«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "4200.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/23/1796326801_26080023.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1796326794_36740298.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/marsala-7366",
-      "descriptionOverride": "«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности.",
-      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 3000,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 78281082,
       "name": "Мини ёлочка",
       "description": "ёлочка из пинуса (кедра), украшена гирляндой (3 режима) и сушеными кольцами апельсина. Чудесный запах кедровой смолы и апельсина - запах нового года!",
@@ -1517,7 +1471,7 @@
       "available": 3,
       "stock": 1,
       "sourceCategoryId": 41,
-      "sourceSubCategoryId": 452,
+      "sourceSubCategoryId": 465,
       "flowwowPrice": "1190.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
@@ -2089,6 +2043,34 @@
       "firstPublishedAt": "2026-12-13T07:24:48.026Z",
       "floweraCategory": "Композиции",
       "floweraPrice": 1950,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 77990185,
+      "name": "Розовое детство",
+      "description": "Мягкая игрушка размером 22 см.",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "5250.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1795873328_54671173.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1795873330_98766436.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1795873326_68647850.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/rozovoe-detstvo",
+      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3750,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
