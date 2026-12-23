@@ -1696,9 +1696,9 @@
       "flowwowUrl": "https://flowwow.com/mini-yolochka-7541",
       "firstPublishedAt": "2026-12-19T21:13:29.255Z",
       "floweraCategory": "Композиции",
-      "floweraPrice": 1300,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
+      "floweraPrice": 1190,
+      "priceMode": "manual_approved",
+      "priceSource": "manual_approved",
       "reviewStatus": "price_approved"
     },
     {
