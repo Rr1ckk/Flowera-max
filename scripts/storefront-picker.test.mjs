@@ -291,6 +291,29 @@ test("browser order has combined copy and chat navigation, no false submission, 
  assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
 });
 
+
+test("browser handoff recovers from copy and navigation failure and never claims receipt",async()=>{
+ const nodes=new Map();
+ const field=id=>{
+  if(!nodes.has(id))nodes.set(id,{value:"synthetic order",open:false,disabled:false,
+   classList:{toggle(){},contains(){return false}},
+   querySelector(){return this},addEventListener(k,v){this[k]=v},closest(){return field("orderalternatives")},focus(){},select(){},setSelectionRange(a,z){this.selectionEnd=z}});
+  return nodes.get(id);
+ };
+ let copied="",opened=0,failCopy=false,failNav=false;
+ const navigator={clipboard:{async writeText(t){if(failCopy)throw Error();copied=t}}};
+ const document={hidden:false,execCommand(){return false},addEventListener(k,v){this[k]=v}};
+ const window={location:{assign(url){assert.equal(url,"https://max.ru/id732811954585_bot");if(failNav)throw Error();opened++}},addEventListener(k,v){this[k]=v}};
+ vm.runInNewContext(slice("async function copyOrderText()","field(\"shareordermax\").addEventListener"),{field,navigator,document,window,toast(){}});
+ const click=()=>field("copyopenmax").click(),status=()=>field("maxorderstatus").textContent;
+ await click();assert.equal(copied,"synthetic order");assert.equal(opened,1);assert.match(status(),/ещё не отправлена/);
+ document.hidden=true;document.visibilitychange();assert.match(status(),/ещё не отправлена/);
+ document.hidden=false;document.visibilitychange();assert.match(status(),/Проверьте чат Flowera/);
+ failNav=true;await click();assert.match(status(),/Не удалось открыть MAX/);assert.equal(field("orderalternatives").open,true);
+ failCopy=true;field("orderalternatives").open=false;await click();assert.equal(opened,1);assert.equal(field("orderalternatives").open,true);assert.match(status(),/вручную/);
+ assert.equal(field("copyopenmax").disabled,false);
+});
+
 test("flower fate obeys budget and avoids repeating the last bouquet when alternatives exist",()=>{
  const choose=vm.runInNewContext(slice("function chooseFlowerFate(","let pickerSelection=")+"\nchooseFlowerFate");
  const items=[{id:"1",name:"Маме",description:"Нежные розы",price:2000,image:"https://example.invalid/a.jpg"},{id:"2",name:"Нежный",price:3000,image:"https://example.invalid/b.jpg"},{id:"3",name:"Маме",price:6000,image:"https://example.invalid/c.jpg"},{id:"4",name:"Яркий",price:2000,image:"https://example.invalid/d.jpg"}];
@@ -331,8 +354,8 @@ test("order finish prioritizes one primary action and collapses fallback control
  const result=html.slice(html.indexOf('<section id="resultscreen"'),html.indexOf('<section class="panel" id="about"'));
  const details=result.slice(result.indexOf('<details class="result-preview"'),result.indexOf("</details>"));
  assert.match(result,/Заявка готова, но ещё не отправлена/);
- assert.match(result,/id="copyopenmax" type="button">Отправить через MAX/);
- assert.match(result,/id="shareordermax" class="primary hidden" type="button">Отправить через MAX/);
+ assert.match(result,/id="copyopenmax" type="button">Скопировать и открыть MAX/);
+ assert.match(result,/id="shareordermax" class="primary hidden" type="button">Выбрать чат в MAX/);
  assert.match(details,/id="copybtn"/);assert.match(details,/Открыть чат Flowera/);assert.match(details,/id="ordertext"/);
  assert.doesNotMatch(details,/<details[^>]*\sopen(?:\s|>)/);
  assert.match(result,/class="finish-call" href="tel:/);
