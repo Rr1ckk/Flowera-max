@@ -1524,9 +1524,9 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
    <div class="result-flower"><svg viewBox="0 0 94 98" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M45 37C18 40 14 12 33 12c12 0 15 13 12 25 6-29 31-31 34-13 3 14-13 19-28 15 24 4 29 28 11 31-13 3-17-12-17-27-1 23-25 34-32 19-6-13 12-23 32-19Z"/><path d="M46 47c-6 14-7 29-1 44m-4-13c-11-3-18-13-24-11 0 8 12 15 24 11Zm2 9c10-1 16-11 22-10-1 8-10 13-22 10Z"/><circle cx="46" cy="40" r="5"/></svg></div>
    <h2>Остался один шаг</h2>
    <p class="result-lead">Заявка готова, но ещё не отправлена.</p>
-   <button class="primary" id="copyopenmax" type="button">Отправить через MAX</button>
-   <button id="shareordermax" class="primary hidden" type="button">Отправить через MAX</button>
-   <p id="maxorderhint" class="note">Скопируем заявку и откроем чат Flowera. Вставьте её и нажмите «Отправить».</p>
+   <button class="primary" id="copyopenmax" type="button">Скопировать и открыть MAX</button>
+   <button id="shareordermax" class="primary hidden" type="button">Выбрать чат в MAX</button>
+   <p id="maxorderhint" class="note">В чате Flowera вставьте текст и нажмите «Отправить».</p>
    <p id="maxorderstatus" class="note hidden" role="status" aria-live="polite"></p>
    <a class="finish-call" href="tel:+79050351489">Нет MAX? Позвонить в Flowera</a>
    <details class="result-preview" id="orderalternatives"><summary>Другие способы отправки</summary><label for="ordertext">Текст заявки</label><textarea id="ordertext" readonly aria-label="Текст подготовленной заявки"></textarea><button class="secondary" id="copybtn" type="button">Скопировать текст</button><a class="result-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera</a></details>
@@ -1961,22 +1961,42 @@ field("copyopenmax").addEventListener("click",async()=>{
  const button=field("copyopenmax");if(button.disabled)return;
  button.disabled=true;
  try{
-  if(!await copyOrderText()){setMaxOrderStatus("Не удалось скопировать заявку. Скопируйте выделенный текст вручную и откройте чат Flowera.");return;}
+  if(!field("ordertext").value.trim())return;
+  if(!await copyOrderText()){field("orderalternatives").open=true;setMaxOrderStatus("Не удалось скопировать заявку. Скопируйте выделенный текст вручную и откройте чат Flowera.");return;}
   setMaxOrderStatus("Заявка скопирована, но ещё не отправлена. Вставьте её в чат Flowera и нажмите «Отправить».");
+  waitingForMaxReturn=true;
   window.location.assign("https://max.ru/id732811954585_bot");
+ }catch{
+  waitingForMaxReturn=false;
+  showMaxFallback();
  }finally{button.disabled=false}
 });
+let waitingForMaxReturn=false;
+function showMaxFallback(){
+ field("orderalternatives").open=true;
+ setMaxOrderStatus("Не удалось открыть MAX. Откройте чат по ссылке ниже или позвоните в Flowera.");
+}
+function checkMaxReturn(){
+ if(!waitingForMaxReturn||document.hidden)return;
+ waitingForMaxReturn=false;
+ if(field("resultscreen").classList.contains("hidden"))return;
+ setMaxOrderStatus("Проверьте чат Flowera. Если сообщение уже там, дождитесь ответа менеджера. Если нет, вставьте текст и нажмите «Отправить».");
+}
+document.addEventListener("visibilitychange",checkMaxReturn);
+window.addEventListener("pageshow",checkMaxReturn);
 
 function canShareOrderInMax(bridge){
  return Boolean(bridge&&typeof bridge.initData==="string"&&bridge.initData.length>0&&typeof bridge.shareMaxContent==="function");
 }
 function syncMaxOrderActions(){
+ waitingForMaxReturn=false;
  const enabled=canShareOrderInMax(window.WebApp);
  field("shareordermax").classList.toggle("hidden",!enabled);
  field("copyopenmax").classList.toggle("hidden",enabled);
- field("maxorderhint").textContent=enabled?"Выберите только чат Flowera и подтвердите отправку. В заявке есть ваши контактные данные.":"Скопируем заявку и откроем чат Flowera. Вставьте её и нажмите «Отправить».";
+ field("maxorderhint").textContent=enabled?"Выберите только чат Flowera и подтвердите отправку. В заявке есть ваши контактные данные.":"В чате Flowera вставьте текст и нажмите «Отправить».";
 }
 function setMaxOrderStatus(message){
+ field("sendresult").querySelector(".result-lead").classList.toggle("hidden",Boolean(message));
  const status=field("maxorderstatus");status.textContent=message;status.classList.toggle("hidden",!message);
 }
 document.addEventListener("DOMContentLoaded",syncMaxOrderActions,{once:true});
@@ -1996,7 +2016,7 @@ field("shareordermax").addEventListener("click",async()=>{
  try{
   const result=await bridge.shareMaxContent({text});
   if(result?.status==="shared")setMaxOrderStatus("Текст передан в выбранный чат. Проверьте, что это чат Flowera. Подтверждение заказа даст менеджер.");
-  else if(result?.status==="cancelled")setMaxOrderStatus("Ничего страшного. Заявка и корзина сохранены.");
+  else if(result?.status==="cancelled")setMaxOrderStatus("Отправка отменена. Заявка и корзина сохранены. Выберите чат Flowera, чтобы отправить заявку.");
   else {field("orderalternatives").open=true;setMaxOrderStatus("Проверьте результат в MAX. При необходимости воспользуйтесь копированием заявки.");}
  }catch(error){
   field("orderalternatives").open=true;
