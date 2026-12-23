@@ -1963,7 +1963,7 @@ field("copyopenmax").addEventListener("click",async()=>{
  try{
   if(!field("ordertext").value.trim())return;
   if(!await copyOrderText()){field("orderalternatives").open=true;setMaxOrderStatus("Не удалось скопировать заявку. Скопируйте выделенный текст вручную и откройте чат Flowera.");return;}
-  setMaxOrderStatus("Текст скопирован. Если уже отправили его в чат Flowera, дождитесь ответа менеджера. Повторять не нужно.");
+  setMaxOrderStatus("Заявка скопирована, но ещё не отправлена. Вставьте её в чат Flowera и нажмите «Отправить».");
   waitingForMaxReturn=true;
   window.location.assign("https://max.ru/id732811954585_bot");
  }catch{
