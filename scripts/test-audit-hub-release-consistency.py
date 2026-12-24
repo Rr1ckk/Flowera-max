@@ -48,10 +48,13 @@ class Checks(unittest.TestCase):
         b={"index.html":b'const DIRECT_ORDER_ENABLED=false; "./data/flowera-catalog-draft.json"',
            "manager.html":b'"./data/flowera-catalog-draft.json"',
            "data/flowera-catalog-draft.json":b'{"products":[],"syncedAt":"2026-12-24T00:00:00Z"}'}
-        self.assertTrue(all(a["snapshot_check"](b,b).values()))
-        changed={**b,"index.html":b["index.html"].replace(b"false",b"true")}
-        result=a["snapshot_check"](changed,b)
-        self.assertFalse(result["storefrontMatchesCheckout"]);self.assertFalse(result["directOrderFlagDisabled"])
+        generated=b["index.html"]+b'<script type="application/ld+json">{}</script>'
+        published={**b,"index.html":generated}
+        self.assertTrue(all(a["snapshot_check"](published,b,generated).values()))
+        self.assertFalse(a["snapshot_check"](b,b,generated)["storefrontMatchesGenerated"])
+        changed={**published,"index.html":generated.replace(b"false",b"true")}
+        result=a["snapshot_check"](changed,b,generated)
+        self.assertFalse(result["storefrontMatchesGenerated"]);self.assertFalse(result["directOrderFlagDisabled"])
         self.assertTrue(result["bothReferenceCatalog"])
     def test_cloud_only_reads_and_rollback_settings_match(self):
         v=version(a["ACTIVE"],a["ACTIVE_DESCRIPTION"]);p=version(a["PREVIOUS"],a["PREVIOUS_DESCRIPTION"])
