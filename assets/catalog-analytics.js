@@ -86,6 +86,15 @@
     if (link.getAttribute("href") === "tel:+79050351489") send("reachGoal", "flowera_call");
     if (link.getAttribute("href") === "https://max.ru/id732811954585_bot") send("reachGoal", "flowera_max");
   }, true);
+  // This deferred script may run after the inline storefront has already
+  // opened the linked item. Seed the same consent-gated path before start().
+  const initialId = page.searchParams.get("bouquet");
+  if (initialId && typeof detailProductId === "string" && detailProductId === initialId &&
+      typeof products !== "undefined" && Array.isArray(products) &&
+      document.getElementById("productdetail")?.classList.contains("hidden") === false) {
+    const item = products.find(p => p.id === initialId);
+    if (item) window.FloweraCatalogAnalytics.product(item.id, item.name);
+  }
   render();
   start();
 })();

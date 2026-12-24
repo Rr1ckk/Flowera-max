@@ -12,23 +12,94 @@ export function catalogMarketingPeriod(days, now = new Date()) {
   }
   return marketingPeriods(days,now).current;
 }
-const names = row => row?.dimensions?.map(d => String(d?.name ?? "").toLowerCase().trim()) ?? [];
-function trafficLabel(row) {
-  const values = names(row), category = String(row?.dimensions?.[0]?.id ?? "").toLowerCase();
-  if (values.some(s=>/^(vk|vk\.com|vk\.ru|vkontakte|вконтакте|вк|vk_ads|vkads)$/.test(s))) return "ВКонтакте";
-  if (values.some(s=>/^(max|max\.ru|макс)$/.test(s))) return "MAX";
-  if (values.some(s=>/^(yandex|yandex\.ru|яндекс|яндекс директ|yandex_direct|yandex maps|яндекс карты)$/.test(s))) return "Яндекс";
-  if (category==="direct" || values.includes("прямые заходы")) return "Прямые заходы";
-  if (category==="organic" || values.includes("переходы из поисковых систем")) return "Поиск";
-  if (category==="ad" || values.includes("переходы по рекламе")) return "Реклама (прочая)";
-  if (category==="social" || values.includes("переходы из социальных сетей")) return "Другие соцсети";
-  if (category==="referral" || values.includes("переходы по ссылкам на сайтах")) return "Другие сайты";
+const normalize = value => String(value ?? "").trim().toLowerCase();
+export function trafficLabel(row) {
+  const [traffic, engine, utmSource, utmMedium] = row?.dimensions ?? [];
+  const category = normalize(traffic?.id), name = normalize(traffic?.name);
+  const source = normalize(utmSource?.name || utmSource?.id), medium = normalize(utmMedium?.name || utmMedium?.id);
+  const provider = normalize(engine?.name), engineId = normalize(engine?.id);
+  const directAd = /^(yandex[ ._-]direct|яндекс[ ._-]директ)$/;
+  const vkAd = /^(vk_ads|vkads)$/;
+  const paid = category === "ad" || name === "переходы по рекламе" ||
+    /^(cpc|ppc|cpm|cpa|paid|paid[_-](social|search|display))$/.test(medium) ||
+    [provider,engineId].some(value=>directAd.test(value) || vkAd.test(value));
+  const maps = /^(yandex_maps|yandex maps|яндекс карты)$/;
+  if (maps.test(source)) return paid ? "Яндекс Карты — реклама" :
+    medium === "organic" ? "Яндекс Карты — органика по метке" : "Яндекс Карты — не определено";
+  if (source === "yandex_business") return paid ? "Яндекс Бизнес — реклама" :
+    medium === "product_feed" ? "Яндекс Бизнес — товары" : "Яндекс Бизнес — не определено";
+
+  // The medium is never evidence of a provider. Prefer explicit tags over a referrer.
+  const search = category === "organic" || name === "переходы из поисковых систем";
+  for (const value of [source, provider, engineId]) {
+    if (directAd.test(value)) return "Яндекс — реклама";
+    if (vkAd.test(value)) return "ВКонтакте — реклама";
+    if (maps.test(value)) return paid ? "Яндекс Карты — реклама" : "Яндекс Карты — не определено";
+    if (/^(yandex|yandex\.ru|яндекс|organic\.yandex)$/.test(value))
+      return paid ? "Яндекс — реклама" : search ? "Яндекс Поиск" : "Яндекс";
+    if (/^(vk|vk\.com|vk\.ru|vkontakte|вконтакте|вк|social\.vk)$/.test(value))
+      return paid ? "ВКонтакте — реклама" : medium === "organic" ? "ВКонтакте — бесплатно" : "ВКонтакте";
+    if (/^(max|max\.ru|макс)$/.test(value)) return "MAX";
+  }
+  if (paid) return "Реклама (прочая)";
+  if (category==="direct" || name==="прямые заходы") return "Прямые заходы";
+  if (search) return "Поиск";
+  if (category==="social" || name==="переходы из социальных сетей") return "Другие соцсети";
+  if (category==="referral" || name==="переходы по ссылкам на сайтах") return "Другие сайты";
   return "Другие / не определено";
 }
 const rowCount = row=>finite(row?.metrics?.[0]) ? row.metrics[0] : null;
 function reportRows(data) {
   if (!Array.isArray(data?.data) || data.data.some(r=>!Array.isArray(r.dimensions)||rowCount(r)===null)) throw Error("UNAVAILABLE");
   return data.data;
+}
+function searchEngine(dimension) {
+  const values=[normalize(dimension?.name),normalize(dimension?.id)];
+  for(const [pattern,label] of [
+    [/^(yandex|yandex\.ru|яндекс|organic\.yandex)$/,"Яндекс"],
+    [/^(google|google\.com|гугл|organic\.google)$/,"Google"],
+    [/^(bing|bing\.com|organic\.bing)$/,"Bing"],
+    [/^(mail\.ru|mailru|поиск mail\.ru)$/,"Mail.ru"],
+    [/^(rambler|rambler\.ru|рамблер)$/,"Рамблер"],
+    [/^(duckduckgo|duckduckgo\.com)$/,"DuckDuckGo"]
+  ]) if(values.some(value=>pattern.test(value)))return label;
+  return values.some(Boolean)?"Другая / не распознана":"Не определена";
+}
+function phraseValue(dimension) {
+  const raw=dimension?.name;
+  if(typeof raw!=="string")return {state:"missing"};
+  const value=raw.trim().replace(/\s+/gu," ");
+  if(!value||/^(?:\(not set\)|not set|не задано|\(не задано\)|не определено|не определена|—)$/iu.test(value))
+    return {state:"missing"};
+  // Keep aggregate text useful for owners without reproducing obvious contact
+  // identifiers, long strings or URLs that can be embedded in search phrases.
+  if(value.length>120||/[<>@]|https?:\/\/|www\.|(?:\d[ ()+-]*){7,}|[\u0000-\u001f\u007f]/iu.test(value))
+    return {state:"withheld"};
+  return {state:"known",label:value};
+}
+function searchDetails(data) {
+  const rows=reportRows(data),total=data?.totals;
+  if(!Array.isArray(total)||total.length!==1||!finite(total[0]))throw Error("UNAVAILABLE");
+  const visits=total[0], engines=new Map(),phrases=new Map();
+  let noPhraseVisits=0,withheldVisits=0,represented=0;
+  for(const row of rows){
+    if(row.dimensions.length!==2)throw Error("UNAVAILABLE");
+    const count=rowCount(row);
+    represented+=count;
+    const engine=searchEngine(row.dimensions[0]);
+    engines.set(engine,(engines.get(engine)||0)+count);
+    const phrase=phraseValue(row.dimensions[1]);
+    if(phrase.state==="known")phrases.set(phrase.label,(phrases.get(phrase.label)||0)+count);
+    else if(phrase.state==="missing")noPhraseVisits+=count;
+    else withheldVisits+=count;
+  }
+  if(visits>0&&represented===0 || visits===0&&represented>0)throw Error("UNAVAILABLE");
+  const sorted=counts=>[...counts].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label,"ru"));
+  const partial=!Number.isSafeInteger(data.total_rows)||data.total_rows!==rows.length||represented!==visits;
+  if(visits===0&&partial)throw Error("UNAVAILABLE");
+  const phraseRows=sorted(phrases);
+  return {visits,engines:{rows:sorted(engines)},phrases:{rows:phraseRows.slice(0,15)},
+    noPhraseVisits,withheldVisits,morePhrases:phraseRows.length>15,partial,sampled:data.sampled===true};
 }
 function goalsFor(data) {
   const goals=Array.isArray(data?.goals)?data.goals:[];
@@ -54,11 +125,12 @@ export function createCatalogMarketingReader({token,loadCatalog,fetcher=fetch,cl
       if(!Array.isArray(d?.totals)||d.totals.length!==3||!d.totals.every(finite)) throw Error("UNAVAILABLE");
       return {users:d.totals[0],visits:d.totals[1],views:d.totals[2],sampled:d.sampled===true};
     });
-    const sources = report({metrics:"ym:s:visits",dimensions:"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource",sort:"-ym:s:visits",limit:100}).then(d=>{
+    const sources = report({metrics:"ym:s:visits",dimensions:"ym:s:lastTrafficSource,ym:s:lastSourceEngine,ym:s:lastUTMSource,ym:s:lastUTMMedium",include_undefined:true,sort:"-ym:s:visits",limit:100}).then(d=>{
       const sums=new Map(),rows=reportRows(d);
       for(const row of rows) {const label=trafficLabel(row);sums.set(label,(sums.get(label)||0)+rowCount(row));}
       return {rows:[...sums].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count),partial:Number(d.total_rows)>rows.length,sampled:d.sampled===true};
     });
+    const search = report({metrics:"ym:s:visits",dimensions:"ym:s:lastSearchEngineRoot,ym:s:lastSearchPhrase",filters:"ym:s:lastTrafficSource=='organic'",include_undefined:true,sort:"-ym:s:visits",limit:100,lang:"ru"}).then(searchDetails);
     const products = Promise.all([report({metrics:"ym:s:paramsNumber",dimensions:"ym:s:paramsLevel1,ym:s:paramsLevel2",filters:"ym:s:paramsLevel1=='bouquet_view'",sort:"-ym:s:paramsNumber",limit:50}),loadCatalog()]).then(([d,catalog])=>{
       if(!Array.isArray(catalog?.products)) throw Error("UNAVAILABLE");
       const known=new Set(catalog.products.filter(p=>/^\d+$/.test(String(p?.productId))&&typeof p.name==="string"&&p.reviewStatus==="price_approved").map(p=>p.name.trim().slice(0,120)));
@@ -79,9 +151,13 @@ export function createCatalogMarketingReader({token,loadCatalog,fetcher=fetch,cl
       keys.forEach((k,i)=>values[k]=d.totals[i]);
       return {values,sampled:d.sampled===true};
     });
-    const results=await Promise.allSettled([summary,sources,products,contacts]);
-    const [totals,traffic,bouquets,goals]=results.map(r=>r.status==="fulfilled"?r.value:null);
-    return {period,totals,traffic,bouquets,goals,updatedAt:clock().toISOString()};
+    const results=await Promise.allSettled([summary,sources,products,contacts,search]);
+    const [totals,sourceReport,bouquets,goals,searchReport]=results.map(r=>r.status==="fulfilled"?r.value:null);
+    // Separate API requests may return inconsistent or incomplete results.
+    // Only show an empty state when visits are confirmed to be zero.
+    const traffic=sourceReport?.rows.length || (totals?.visits===0 && !sourceReport?.partial)
+      ? sourceReport : null;
+    return {period,totals,traffic,bouquets,goals,search:searchReport,updatedAt:clock().toISOString()};
   }
   return function readCatalog(days) {
     const period=catalogMarketingPeriod(days,clock()),key=days+":"+period.to,now=clock().getTime();
