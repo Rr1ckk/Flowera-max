@@ -13,13 +13,33 @@ def metadata(stage, request, url, token):
     # Only the two GETs below. No retry of OIDC or a mutation.
     for attempt in range(3):
         try:
-            return request(url, token)
+            value = request(url, token)
+            if not isinstance(value, dict):
+                raise SystemExit(f"{stage}: invalid metadata response. Inconclusive.")
+            return value
         except urllib.error.HTTPError as error:
             if error.code not in (502, 503, 504) or attempt == 2:
                 raise SystemExit(f"{stage}: HTTP {error.code}. Inconclusive.") from None
             time.sleep(2 ** attempt)
         except Exception:
             raise SystemExit(f"{stage}: metadata unavailable. Inconclusive.") from None
+
+
+def logging_state(resource):
+    """Return only fixed labels, never destination, headers, or response data."""
+    options = resource.get("logOptions")
+    if options is None:
+        return "unspecified"
+    if not isinstance(options, dict):
+        return "invalid"
+    disabled = options.get("disabled")
+    if disabled is True:
+        return "disabled"
+    if disabled is False:
+        return "enabled"
+    if disabled is None:
+        return "unspecified"
+    return "invalid"
 
 
 def main():
@@ -34,12 +54,17 @@ def main():
     url = release["FUNCTION"] + "/versions:byTag?" + urllib.parse.urlencode(
         {"functionId": release["FID"], "tag": "$latest"})
     version = metadata("Function version", release["request"], url, token)
-    if version.get("id") != BASELINE or version.get("description") != DESCRIPTION:
+    if (version.get("id") != BASELINE or version.get("description") != DESCRIPTION
+            or version.get("functionId") != release["FID"] or version.get("status") != "ACTIVE"):
         raise SystemExit("Release differs from baseline. Inconclusive.")
+    print("Function release identity and status verified against recorded baseline.")
     gateway = metadata("Gateway", release["request"], GATEWAY_URL, token)
     if gateway.get("id") != GATEWAY or gateway.get("status") != "ACTIVE":
         raise SystemExit("Gateway identity or status differs. Inconclusive.")
-    if (gateway.get("logOptions") or {}).get("disabled") is True:
+    print("Gateway identity and status verified.")
+    print("Function logging: " + logging_state(version))
+    print("Gateway logging: " + logging_state(gateway))
+    if logging_state(gateway) == "disabled":
         raise SystemExit("Gateway logging disabled. Historical and order privacy unverified.")
     # https://yandex.cloud/ru/docs/logging/migration-to-monium
     raise SystemExit("Logging not confirmed disabled. Legacy Cloud Logging API unavailable. "
