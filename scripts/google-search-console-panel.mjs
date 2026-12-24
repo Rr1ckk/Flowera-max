@@ -3,7 +3,7 @@
 import {catalogMarketingResponse,canReadCatalogMarketing} from "./catalog-marketing-page.mjs";
 import {createGoogleSearchConsoleReader,searchConsolePeriod} from "./google-search-console-reader.mjs";
 
-const marker='<footer class="fl-footer">Flowera · цветы рядом</footer>';
+const markers=['<footer class="fl-footer">Flowera HUB</footer>','<footer class="fl-footer">Flowera · цветы рядом</footer>'];
 const number=(value,options={})=>typeof value==="number"&&Number.isFinite(value)&&value>=0?
   new Intl.NumberFormat("ru-RU",options).format(value):"—";
 const date=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)?
@@ -69,7 +69,10 @@ export async function googleMarketingResponse({actor,query,loadCatalog,read,read
   // In particular, a manager, guest or unknown owner must not trigger network reads.
   if(!canReadCatalogMarketing(actor))return catalogMarketingResponse({actor,query,loadCatalog,read});
   const base=await catalogMarketingResponse({actor,query,loadCatalog,read});
-  if(base.statusCode!==200||typeof base.body!=="string"||base.body.split(marker).length!==2)return base;
+  if(base.statusCode!==200||typeof base.body!=="string")return base;
+  const matching=markers.filter(marker=>base.body.includes(marker));
+  if(matching.length!==1||base.body.split(matching[0]).length!==2)return base;
+  const marker=matching[0];
   const requested=new URLSearchParams(query??"").get("days");
   const days=requested==="30"||requested==="90"?30:7;
   let report;

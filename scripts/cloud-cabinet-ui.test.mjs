@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {homeResponse, useLegacyOverview, cabinetCss, cabinetStyleHash} from "./cloud-cabinet-ui.mjs";
+import {homeResponse, useLegacyOverview, cabinetCss, cabinetStyleHash, cabinetBrand} from "./cloud-cabinet-ui.mjs";
 import {createHash} from "node:crypto";
 import {createCloudOrders} from "./cloud-orders.mjs";
 const owner={id:"owner",role:"owner",name:"Макс"},founder={id:"founder",role:"owner",name:"Анна"},florist={id:"florist1",role:"florist",name:"Флорист"};
@@ -54,4 +54,15 @@ test("orders present useful status and totals without exposing florist prices",a
  assert.ok(!result.body.includes('name="to" value="cancelled"')||actor.role==="owner");
  if(actor.role==="owner")assert.ok(result.body.indexOf("Готовые букеты и остатки")>result.body.indexOf("Заказ · 8ADF7C90"));
  }
+});
+
+test("HUB branding is scoped to the private cabinet and keeps the original mark",()=>{
+ const brand=cabinetBrand();
+ assert.match(brand,/class="hub-lockup"><svg[^>]+viewBox="0 0 1179 240"/);
+ assert.match(brand,/<span class="hub-word">HUB<\/span>/);
+ assert.match(brand,/<small>Рабочий кабинет<\/small>/);
+ assert.match(cabinetCss,/\.hub-word\{[^}]+color:#995a34/);
+ assert.match(cabinetCss,/prefers-color-scheme:dark\)\{\.hub-word\{color:#edb480/);
+ const html=homeResponse(owner).body;assert.match(html,/<title>Главная · Flowera HUB<\/title>/);
+ assert.ok(!html.includes("flowera-delivery"));
 });

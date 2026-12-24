@@ -1,4 +1,4 @@
-"""Offline-only overlay on the reviewed #97 marketing package. No cloud calls."""
+"""Offline-only overlay on the reviewed #115 HUB branding package. No cloud calls."""
 from pathlib import Path
 import runpy
 import subprocess
@@ -13,6 +13,8 @@ OLD_SOURCES = (
     "scripts/catalog-marketing-reader.mjs",
     "scripts/catalog-marketing-page.mjs",
 )
+BRAND_APPROVED = "7c25720877ead5451cfaf9728b8ac98b631119cb"
+BRAND_SOURCES = ("scripts/build-hub-brand-cloud-candidate.py", "scripts/cloud-cabinet-ui.mjs")
 ADDED = {"google-search-console-reader.mjs", "google-search-console-panel.mjs"}
 ANCHOR = 'import {catalogMarketingResponse} from "./catalog-marketing-page.mjs";'
 REPLACEMENT = 'import {googleMarketingResponse as catalogMarketingResponse} from "./google-search-console-panel.mjs";'
@@ -51,10 +53,14 @@ def build(output=None):
         previous = subprocess.check_output(["git", "show", APPROVED + ":" + name], cwd=ROOT)
         if previous != (ROOT / name).read_bytes():
             raise SystemExit("Reviewed marketing source changed; rebase a new candidate explicitly.")
+    for name in BRAND_SOURCES:
+        previous = subprocess.check_output(["git", "show", BRAND_APPROVED + ":" + name], cwd=ROOT)
+        if previous != (ROOT / name).read_bytes():
+            raise SystemExit("Reviewed HUB branding source changed; rebase explicitly.")
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
-        baseline = work / "marketing.zip"
-        runpy.run_path(str(ROOT / OLD_SOURCES[0]))["build"](baseline)
+        baseline = work / "hub-brand.zip"
+        runpy.run_path(str(ROOT / BRAND_SOURCES[0]))["build"](baseline)
         proposed = overlay(entries(baseline))
         check = work / "check"
         check.mkdir()
@@ -68,6 +74,14 @@ def build(output=None):
         for name in tests:
             (check / name).write_bytes((ROOT / "scripts" / name).read_bytes())
         subprocess.run(["node", "--test", *tests], cwd=check, check=True)
+        subprocess.run(["node", "--input-type=module", "-e", """
+import assert from 'node:assert/strict';
+import {googleMarketingResponse} from './google-search-console-panel.mjs';
+for(const id of ['owner','founder']) {
+ const r=await googleMarketingResponse({actor:{id,role:'owner'},query:'days=7',read:async()=>null,readGoogle:async()=>({state:'no_data'})});
+ assert.equal(r.statusCode,200);assert.match(r.body,/class="hub-word">HUB/);assert.match(r.body,/Google Поиск/);assert.match(r.body,/<footer class="fl-footer">Flowera HUB<\\/footer>/);
+}
+"""], cwd=check, check=True)
         target = Path(output).resolve() if output else work / "candidate.zip"
         with zipfile.ZipFile(target, "x", zipfile.ZIP_DEFLATED) as archive:
             for name, content in proposed.items():

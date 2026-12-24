@@ -28,8 +28,8 @@ Before integrating into the protected owner dashboard:
 
 ## Isolated owner UI candidate
 
-The separate overlay reconstructs the previously approved #97 package, verifies
-its pinned marketing sources and changes one route import only. Two Google
+The separate overlay reconstructs the reviewed #115 HUB branding package on top of #97, verifies
+its pinned branding and marketing sources and changes one route import only. Two Google
 modules are added; all other package entries must match the baseline. The new
 wrapper checks both role and user ID before any network access. It keeps the existing
 Yandex report and response headers, shows separately labeled Google dates, and
@@ -47,3 +47,5 @@ Proposed secret environment references (values never in source code):
 `FLOWERA_GOOGLE_SEARCH_REFRESH_TOKEN`. Provision them through the existing
 protected secret storage only; scopes and actual connectivity should be checked
 in a protected test session before activating the live reader.
+
+The branded archive test verifies that both owners see the Google block and the existing HUB logo and footer. This candidate does not attest to the active cloud version. Verify deployment metadata and protected secret references separately before any release.

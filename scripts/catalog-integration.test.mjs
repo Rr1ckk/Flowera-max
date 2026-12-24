@@ -74,6 +74,78 @@ import {editProduct} from "./catalog-edit-core.mjs";
 const syncFixture=(productId,overrides={})=>({productId,name:"Fixture bouquet",isActive:true,isArchived:false,sourceCategoryId:1,sourceSubCategoryId:1,flowwowPrice:2800,flowwowCurrency:"RUB",images:["https://example.invalid/fixture.jpg"],...overrides});
 const syncT1="2026-12-01T10:00:00Z",syncT2="2026-12-02T10:00:00Z",syncT3="2026-12-03T10:00:00Z";
 const syncEmpty={products:[],hiddenProductIds:[],retainedApprovals:[]};
+// Synthetic approved descriptions only; never modify the checked-in offers.
+test("manual description survives sync and other edits without affecting neighboring products",()=>{
+  const manual="Описание & <цветы> 🌷";
+  const old=buildCatalog([syncFixture(101,{description:"Source 1"}),syncFixture(102,{description:"Source 2"})],syncEmpty,syncT1);
+  Object.assign(old.products[0],{description:manual,descriptionOverride:manual});
+  const edited=editProduct(old,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
+  const source=[syncFixture(101,{description:"Fresh source 1"}),syncFixture(102,{description:"Fresh source 2"})];
+  const before=JSON.stringify({source,edited});
+  const next=validatePreviousDraft(buildCatalog(source,edited,syncT2));
+  assert.equal(next.products[0].description,manual);
+  assert.equal(next.products[0].descriptionOverride,manual);
+  assert.equal(next.products[0].floweraPrice,2300);
+  assert.equal(next.products[0].floweraCategory,"Композиции");
+  assert.deepEqual(next.hiddenProductIds,["101"]);
+  assert.equal(next.products[1].description,"Fresh source 2");
+  assert.equal(Object.hasOwn(next.products[1],"descriptionOverride"),false);
+  assert.equal(JSON.stringify({source,edited}),before);
+});
+test("explicit description survives missing, inactive and archived offers, and can return",()=>{
+  const manual="Согласованный текст";
+  for(const gone of [[],[syncFixture(101,{isActive:false})],[syncFixture(101,{isArchived:true})]]){
+    const old=buildCatalog([syncFixture(101,{description:"Source"}),syncFixture(102)],syncEmpty,syncT1);
+    Object.assign(old.products[0],{description:manual,descriptionOverride:manual});
+    const absent=validatePreviousDraft(buildCatalog([...gone,syncFixture(102)],old,syncT2));
+    assert.deepEqual(absent.products.map(p=>p.productId),[102]);
+    assert.equal(absent.retainedApprovals.find(p=>p.productId===101).descriptionOverride,manual);
+    const returned=validatePreviousDraft(buildCatalog([syncFixture(101,{description:"New source"}),syncFixture(102)],absent,syncT3));
+    assert.equal(returned.products[0].description,manual);
+    assert.equal(returned.products[0].descriptionOverride,manual);
+    assert.equal(returned.retainedApprovals.some(p=>p.productId===101),false);
+  }
+});
+test("description override guard rejects invalid or inconsistent published settings",()=>{
+  for(const invalid of [null,undefined,0,{},"", "  ","x".repeat(3001),"bad\u0000","bad\uD800","bad\uFFFE"]){
+    const old=validDraftFixture();
+    Object.assign(old.products[0],{description:invalid,descriptionOverride:invalid});
+    assert.throws(()=>validatePreviousDraft(old),/Invalid manual description override/);
+  }
+  const old=validDraftFixture();
+  Object.assign(old.products[0],{description:"Source",descriptionOverride:"Different manual"});
+  assert.throws(()=>validatePreviousDraft(old),/Inconsistent manual description override/);
+  old.products[0].description="Different manual";
+  const absent=buildCatalog([syncFixture(102)],old,syncT2);
+  absent.retainedApprovals[0].descriptionOverride="";
+  assert.throws(()=>validatePreviousDraft(absent),/Invalid manual description override/);
+});
+test("no explicit override means source stays unchanged and cannot supply an override",()=>{
+  const original="  Источник 🌷\n";
+  const source=syncFixture(101,{description:original,descriptionOverride:"not an approved edit"});
+  const next=buildCatalog([source],syncEmpty,syncT1);
+  assert.equal(next.products[0].description,original);
+  assert.equal(Object.hasOwn(next.products[0],"descriptionOverride"),false);
+  const revised=buildCatalog([syncFixture(101,{description:""})],next,syncT2);
+  assert.equal(revised.products[0].description,"");
+});
+test("isolated candidate keeps source snapshot and exports approved override in both YML feeds",async()=>{
+  const previous=validDraftFixture(),manual="Проверка & <цветы> 🌷";
+  Object.assign(previous.products[0],{description:manual,descriptionOverride:manual});
+  const before=JSON.stringify(previous);
+  const candidate=await prepareFlowwowCandidate({readDraft:async()=>before,loadPage:async()=>({total:2,items:[candidateRaw(101,{description:"Source only"}),candidateRaw(102,{description:"Other offer"})]}),shopId:123,syncedAt:syncT2,minRetainedFraction:1,pagination:{limit:2}});
+  assert.equal(candidate.feed.products[0].description,"Source only");
+  assert.equal(Object.hasOwn(candidate.feed.products[0],"descriptionOverride"),false);
+  assert.equal(candidate.draft.products[0].description,manual);
+  assert.equal(JSON.stringify(previous),before);
+  const staged=await stageFlowwowArtifacts({candidate,previousDraft:previous,seasonalSettings:settings,minRetainedFraction:1});
+  for(const name of ["vk","yandex"]){
+    const xml=staged.artifacts[name+".yml"];
+    assert.match(xml,/<description>Проверка &amp; &lt;цветы&gt; 🌷<\/description>/u);
+    assert.doesNotMatch(xml,/Source only/);
+    assert.match(xml,/<description>Other offer<\/description>/);
+  }
+});
 test("Flowwow sync preserves manual price and category, updates only automatic price",()=>{
   const first=buildCatalog([syncFixture(101),syncFixture(102)],syncEmpty,syncT1);
   const edited=editProduct(first,{id:101,price:2300,category:"Композиции",hidden:true}).catalog;
@@ -285,6 +357,20 @@ test("offline replay of current checked-in catalog and Flowwow snapshot is compa
   assert.deepEqual(result.draft.retainedApprovals,baseline.retainedApprovals);
   const settings=p=>[p.productId,p.floweraCategory,p.floweraPrice,p.priceMode,p.priceSource,p.reviewStatus,p.firstPublishedAt];
   assert.deepEqual(result.draft.products.map(settings),baseline.products.map(settings));
+  // Replay the entire synchronization staging, not just its candidate builder.
+  // The current published catalog deliberately has different categories in Yandex and VK.
+  const seasonalSettings=JSON.parse(await readFile(new URL("../assets/seasonal/settings.json",import.meta.url),"utf8"));
+  const staged=await stageFlowwowArtifacts({candidate:result,previousDraft:baseline,seasonalSettings,minRetainedFraction:1});
+  const offerMap=xml=>new Map([...xml.matchAll(/<offer id="(\d+)"(?: available="true")?>([\s\S]*?)<\/offer>/g)].map(([,id,body])=>[id,{
+    price:body.match(/<price>([^<]+)<\/price>/)?.[1],
+    category:body.match(/<categoryId>(\d+)<\/categoryId>/)?.[1]
+  }]));
+  for(const name of ["yandex","vk"]){
+    const published=offerMap(await readFile(new URL("../"+name+".yml",import.meta.url),"utf8"));
+    const generated=offerMap(staged.artifacts[name+".yml"]);
+    assert.equal(generated.size,staged.offers);
+    assert.deepEqual(generated,published);
+  }
 });
 
 
@@ -660,3 +746,28 @@ test("assembled active runtime connects journal and verified token to single dis
  assert.equal(opened,2);assert.equal(closed,2);assert.equal(tokens,1);assert.equal(posts,1);
  assert.deepEqual([...claims.values()],["accepted"]);
 });
+
+test("Yandex search category preserves approved names, prices, photos and hides excluded products",()=>sandbox(async dir=>{
+ const products=fixture().products;
+ products.push({...products[0],productId:78106704,name:"Живая ёлочка",floweraCategory:"Композиции",floweraPrice:2200},
+               {...products[0],productId:78126530,floweraCategory:"Композиции"},
+               {...products[0],productId:78130362,floweraCategory:"Монобукеты"},
+               {...products[0],productId:999,floweraCategory:"Композиции"});
+ const raw=JSON.stringify({products,hiddenProductIds:["78126530"]});
+ await writeFile(join(dir,"data","flowera-catalog-draft.json"),raw);
+ cli(dir,"generate-yandex-yml.mjs");
+ const xml=await readFile(join(dir,"yandex.yml"),"utf8");
+ const offer=id=>xml.match(new RegExp('<offer id="'+id+'">([\\s\\S]*?)</offer>'))?.[1];
+ assert.match(xml,/<category id="7">Новогодние композиции<\/category>/);
+ assert.match(offer(78106704),/<name>Живая ёлочка<\/name>/);
+ assert.match(offer(78106704),/<price>2200<\/price>/);
+ assert.match(offer(78106704),/<categoryId>7<\/categoryId>/);
+ assert.match(offer(78106704),/<description>Тест &lt;описание&gt;<\/description>/);
+ assert.match(offer(78106704),/<picture>https:\/\/example.invalid\/a.jpg<\/picture>/);
+ assert.equal(offer(78126530),undefined);
+ assert.match(offer(78130362),/<categoryId>2<\/categoryId>/);
+ assert.match(offer(999),/<categoryId>4<\/categoryId>/);
+ assert.equal(await readCatalog(dir),raw);
+ cli(dir,"generate-vk-yml.mjs");
+ assert.doesNotMatch(await readFile(join(dir,"vk.yml"),"utf8"),/Новогодние композиции/);
+}));
