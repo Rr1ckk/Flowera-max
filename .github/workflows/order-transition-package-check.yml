@@ -1,0 +1,25 @@
+name: Flowera — order transition package delta
+on:
+  pull_request:
+    paths:
+      - 'scripts/order-service.mjs'
+      - 'scripts/ydb-orders.mjs'
+      - 'scripts/cloud-orders.mjs'
+      - 'scripts/check-order-transition-package.py'
+      - 'scripts/build-orders-cloud-candidate.py'
+      - 'scripts/rebuild-orders-baseline.py'
+      - 'deploy/orders-baseline.json'
+      - '.github/workflows/order-transition-package-check.yml'
+permissions:
+  contents: read
+jobs:
+  offline-delta:
+    if: github.head_ref == 'fix/order-transition-storage-guard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check-order-transition-package.py
