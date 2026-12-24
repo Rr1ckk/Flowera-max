@@ -1,7 +1,8 @@
 """Offline-only four-module overlay of the last known successful HUB release.
 
-Run 50584842470 checkout 716c6be (20 Dec 2026). Never deploys, writes YDB,
-queries cloud metadata, sends notices or retains an archive. Historical source
+Run 50584842470 checkout 716c6be (20 Dec 2026). Never deploys, writes production YDB,
+queries cloud metadata, sends notices or retains an archive. Optional isolated
+integration targets ONLY a disposable localhost database. Historical source
 provenance is not live version parity or approval to launch.
 """
 import os
@@ -53,7 +54,7 @@ def overlay(before, source):
     return proposed
 
 
-def build():
+def build(*, isolated_ydb=False):
     subprocess.run(["git", "merge-base", "--is-ancestor", HUB_RELEASE_SOURCE, "HEAD"], cwd=ROOT, check=True)
     git_dir = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, text=True).strip()
     with tempfile.TemporaryDirectory() as temp:
@@ -102,9 +103,22 @@ def build():
         subprocess.run(["node", "--test", "--test-name-pattern=only an empty recipient lookup",
                         "ydb-staff.test.mjs"], cwd=package, check=True)
         print("Candidate package synthetic tests passed; no database, MAX or analytics API called.")
+        if isolated_ydb:
+            # The integration test uses the historical migration definitions;
+            # prevent unreviewed changes to order schema in the draft.
+            for ddl in ("flowera-orders.yql", "flowera-orders-launch.yql"):
+                path = Path("deploy") / ddl
+                if (historical / path).read_bytes() != (ROOT / path).read_bytes():
+                    raise ValueError("Unexpected order schema change: " + ddl)
+            harness = work / "check-hub-ydb-compatibility.mjs"
+            harness.write_bytes((ROOT / "scripts" / harness.name).read_bytes())
+            local_env = {key: os.environ[key] for key in ("PATH", "HOME", "NODE_PATH") if key in os.environ}
+            subprocess.run(["node", harness.name], cwd=work, env=local_env, timeout=180, check=True)
     print("Source reconstruction only. Live metadata/rollback and Gateway privacy unverified. No archive retained.")
 
 
 if __name__ == "__main__":
     CHECK["self_test"]()
-    build()
+    if sys.argv[1:] not in ([], ["--isolated-ydb"]):
+        raise SystemExit("Expected no arguments or --isolated-ydb")
+    build(isolated_ydb=sys.argv[1:] == ["--isolated-ydb"])
