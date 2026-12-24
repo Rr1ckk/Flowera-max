@@ -1,0 +1,51 @@
+name: Flowera — catalog notice backlog forecast
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/forecast-catalog-notices*'
+      - 'scripts/audit-catalog-notice-queue.py'
+      - 'scripts/test-audit-catalog-notice-queue.py'
+      - 'deploy/catalog-notice-forecast.json'
+      - '.github/workflows/flowera-catalog-notice-forecast.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/catalog-notice-forecast.json'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 scripts/test-audit-catalog-notice-queue.py
+          node --test scripts/forecast-catalog-notices.test.mjs
+  forecast:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - run: python3 scripts/audit-catalog-notice-queue.py --forecast
