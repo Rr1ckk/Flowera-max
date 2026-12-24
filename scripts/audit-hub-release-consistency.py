@@ -73,7 +73,7 @@ def read_public(opener, path):
         if len(raw)>LIMIT:raise ValueError("response too large")
         return raw
 
-def snapshot_check(blobs, expected):
+def snapshot_check(blobs, expected, generated_home):
     storefront=blobs["index.html"]
     editor=blobs["manager.html"]
     catalog=json.loads(blobs["data/flowera-catalog-draft.json"])
@@ -82,7 +82,7 @@ def snapshot_check(blobs, expected):
     stamp=dt.datetime.fromisoformat(catalog["syncedAt"].replace("Z","+00:00"))
     if stamp.tzinfo is None:raise ValueError("invalid time")
     flags=re.findall(rb"\bconst\s+DIRECT_ORDER_ENABLED\s*=\s*(true|false)\s*;",storefront)
-    return {"storefrontMatchesCheckout":storefront==expected["index.html"],
+    return {"storefrontMatchesGenerated":storefront==generated_home,
             "editorMatchesCheckout":editor==expected["manager.html"],
             "catalogMatchesCheckout":blobs[FILES[2]]==expected[FILES[2]],
             "directOrderFlagDisabled":flags==[b"false"],
@@ -132,7 +132,8 @@ def main():
     try:
         expected={p:Path(p).read_bytes() for p in FILES}
         first={p:read_public(r["opener"],p) for p in FILES}
-        pages=snapshot_check(first,expected)
+        reference=runpy.run_path(str(Path(__file__).with_name("storefront_release_reference.py")))["build_reference"](expected)
+        pages=snapshot_check(first,expected,reference["home"])
         second={p:read_public(r["opener"],p) for p in FILES}
         pages["pagesStableDuringCheck"]=first==second
         print("PAGES_CONSISTENCY "+json.dumps(pages,sort_keys=True),flush=True)
