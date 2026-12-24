@@ -6,6 +6,7 @@ on:
       - 'scripts/ydb-orders.mjs'
       - 'scripts/cloud-orders.mjs'
       - 'scripts/check-order-transition-package.py'
+      - 'scripts/check-order-transition-hub-package.py'
       - 'scripts/build-orders-cloud-candidate.py'
       - 'scripts/rebuild-orders-baseline.py'
       - 'deploy/orders-baseline.json'
@@ -22,4 +23,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 scripts/check-order-transition-package.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Historical source comparison (not current release)
+        run: python3 scripts/check-order-transition-package.py
+      - name: Verify actual HUB-based candidate and test its extracted modules
+        run: python3 scripts/check-order-transition-hub-package.py
