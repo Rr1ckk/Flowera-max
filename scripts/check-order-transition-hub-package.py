@@ -78,14 +78,20 @@ def build():
         # Run existing synthetic tests against the extracted candidate, rather
         # than the repository's pre-overlay modules. Test files are not packaged.
         package = work / "package-test"
-        package.mkdir()
-        for name, contents in proposed.items():
-            path = PurePosixPath(name)
-            if path.is_absolute() or ".." in path.parts or "\\" in name:
-                raise ValueError("Unexpected archive path")
-            target = package / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(contents)
+        baseline_package = work / "baseline-test"
+        for target_dir, entries in ((baseline_package, before), (package, proposed)):
+            target_dir.mkdir()
+            for name, contents in entries.items():
+                path = PurePosixPath(name)
+                if path.is_absolute() or ".." in path.parts or "\\" in name:
+                    raise ValueError("Unexpected archive path")
+                target = target_dir / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(contents)
+        # Compare both extracted archives; test harness never enters the ZIP.
+        compatibility = work / "order-version-compatibility.test.mjs"
+        compatibility.write_bytes((ROOT / "scripts/check-order-version-compatibility.mjs").read_bytes())
+        subprocess.run(["node", "--test", compatibility.name], cwd=work, check=True)
         for test in ("made-to-order.test.mjs", "catalog-marketing.test.mjs", "ydb-staff.test.mjs"):
             (package / test).write_bytes((ROOT / "scripts" / test).read_bytes())
         subprocess.run(["node", "--test", "made-to-order.test.mjs", "catalog-marketing.test.mjs"],
