@@ -5,6 +5,19 @@ export const orderError = code => Object.assign(new Error(code), {code});
 export const digestOrder = value => createHash("sha256").update(value).digest("hex");
 const phonePattern = /^\+?\d{10,15}$/;
 
+// The cabinet and persistence adapter share the same closed state machine.
+// In particular, terminal orders cannot release their reservation a second time.
+export const orderTransitions = Object.freeze({
+  received: Object.freeze(["confirmed", "cancelled"]),
+  confirmed: Object.freeze(["ready", "cancelled"]),
+  ready: Object.freeze(["courier", "delivered", "cancelled"]),
+  courier: Object.freeze(["delivered", "cancelled"])
+});
+export function canTransitionOrder(from, to) {
+  return typeof from === "string" && typeof to === "string" &&
+    Object.hasOwn(orderTransitions, from) && orderTransitions[from].includes(to);
+}
+
 export function catalogOffers(catalog) {
   const hidden = new Set((catalog.hiddenProductIds ?? []).map(String));
   const offers = new Map();
