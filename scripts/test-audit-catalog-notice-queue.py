@@ -35,5 +35,14 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m["validate_counts"]({**data,**patch})
 
+    def test_forecast_aggregate_and_conditional_bounds(self):
+        data={"events":3,"arrivalEvents":2,"staleEvents":1,"neverQueued":1,"eventsWithTwoAck":2,
+              "storedRows":4,"acknowledgedRows":4,"conditionalNewRowsLower":2,"conditionalNewRowsUpper":6}
+        self.assertEqual(m["validate_forecast"](data),data)
+        for patch in [{"recipient":"synthetic"},{"arrivalEvents":1},{"staleEvents":2},
+                      {"eventsWithTwoAck":3},{"acknowledgedRows":5},{"conditionalNewRowsLower":0},{"events":65}]:
+            with self.assertRaises(ValueError):
+                m["validate_forecast"]({**data,**patch})
+
 if __name__=="__main__":
     unittest.main()

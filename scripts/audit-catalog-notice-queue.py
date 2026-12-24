@@ -1,5 +1,7 @@
 """One-shot read-only aggregate on the pinned last known successful HUB version."""
+import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -14,6 +16,11 @@ DESCRIPTION = "Flowera orders 50584842470 catalog active HUB design"
 MANIFEST = {"purpose": "catalog-notice-aggregate-readonly", "reviewedRun": 50584842470,
             "expectedVersion": VERSION, "requestDate": "2026-12-24"}
 FIELDS = {"pending", "due", "notDueOrUnknown", "acknowledged", "controlAckRows"}
+FORECAST_MANIFEST = {**MANIFEST, "purpose": "catalog-notice-forecast-readonly"}
+# Exact module from b591c51, preserved by marketing and HUB package overlays.
+NOTICE_CORE_SHA = "ff29268a1c1b331dc0d1cf7bbd87a41cace41e31e95251b026e9034a374e8c19"
+FORECAST_FIELDS = {"events", "arrivalEvents", "staleEvents", "neverQueued", "eventsWithTwoAck",
+                   "storedRows", "acknowledgedRows", "conditionalNewRowsLower", "conditionalNewRowsUpper"}
 
 
 def connection_for(active, r, now):
@@ -53,11 +60,28 @@ def validate_counts(value):
     return value
 
 
-def main():
+def validate_forecast(value):
+    if (not isinstance(value, dict) or set(value) != FORECAST_FIELDS
+        or any(type(n) is not int or not 0 <= n <= 2**53-1 for n in value.values())
+        or value["events"] > 64 or value["staleEvents"] > 1
+        or value["arrivalEvents"] + value["staleEvents"] != value["events"]
+        or value["neverQueued"] + value["eventsWithTwoAck"] > value["events"]
+        or value["acknowledgedRows"] > value["storedRows"]
+        or value["conditionalNewRowsLower"] != 2 * value["neverQueued"]
+        or value["conditionalNewRowsUpper"] != 2 * value["events"]):
+        raise ValueError("invalid forecast aggregate")
+    return value
+
+
+def main(*, forecast=False):
     stage = "manifest"
     try:
-        if json.loads(Path("deploy/catalog-notice-queue-audit.json").read_text()) != MANIFEST:
+        manifest_path = "deploy/catalog-notice-forecast.json" if forecast else "deploy/catalog-notice-queue-audit.json"
+        expected = FORECAST_MANIFEST if forecast else MANIFEST
+        if json.loads(Path(manifest_path).read_text()) != expected:
             raise ValueError("unexpected manifest")
+        if forecast and hashlib.sha256(Path("scripts/catalog-notices-core.mjs").read_bytes()).hexdigest() != NOTICE_CORE_SHA:
+            raise ValueError("notice selector differs from reviewed HUB package")
         stage = "authentication"
         r = runpy.run_path("scripts/release-orders-oidc.py")
         token = r["oidc"]()
@@ -80,19 +104,25 @@ def main():
         child = {key: os.environ[key] for key in ("PATH","HOME","NODE_EXTRA_CA_CERTS","SSL_CERT_FILE") if key in os.environ}
         child.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                       "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
-        result = subprocess.run(["node", "scripts/audit-catalog-notice-queue.mjs"],
+        if forecast:
+            child["FLOWERA_NOTICE_CUTOFF"] = active["environment"]["FLOWERA_CATALOG_NOTICES_ENABLED_SINCE"]
+        script = "scripts/forecast-catalog-notices.mjs" if forecast else "scripts/audit-catalog-notice-queue.mjs"
+        result = subprocess.run(["node", script],
                                 env=child, timeout=60, capture_output=True, text=True)
         if result.returncode or len(result.stdout) > 1024:
             raise ValueError("aggregate unavailable")
-        counts = validate_counts(json.loads(result.stdout))
+        counts = (validate_forecast if forecast else validate_counts)(json.loads(result.stdout))
         stage = "release-recheck"
         after = latest()
         connection_for(after, r, dt.datetime.now(dt.timezone.utc))
         if r["settings"](after) != r["settings"](active):
             raise ValueError("concurrent release settings")
-        print("Verified pinned HUB metadata; aggregate query completed.")
+        print("Verified pinned HUB metadata; read-only forecast completed." if forecast else "Verified pinned HUB metadata; aggregate query completed.")
         print(json.dumps(counts, sort_keys=True))
-        print("Counts cover persisted queue rows only, not unqueued catalog events or actual owner receipt.")
+        if forecast:
+            print("Forecast uses the published snapshot and existing row counts only. Bounds assume two valid owners; current recipient identity and actual delivery are unverified.")
+        else:
+            print("Counts cover persisted queue rows only, not unqueued catalog events or actual owner receipt.")
         print("No data mutation, handler invocation, IAM change, real send or release.")
         return 0
     except urllib.error.HTTPError as error:
@@ -103,4 +133,6 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--forecast", action="store_true")
+    raise SystemExit(main(forecast=parser.parse_args().forecast))
