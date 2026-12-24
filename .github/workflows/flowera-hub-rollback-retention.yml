@@ -1,0 +1,43 @@
+name: Flowera — HUB rollback retention audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-hub-release-diff.py'
+      - 'scripts/audit-hub-rollback-retention.py'
+      - 'scripts/test-audit-hub-rollback-retention.py'
+      - 'docs/hub-rollback-retention.md'
+      - 'deploy/hub-rollback-retention-audit.json'
+      - '.github/workflows/flowera-hub-rollback-retention.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/hub-rollback-retention-audit.json'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-audit-hub-rollback-retention.py
+  audit:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-hub-rollback-retention.py

@@ -13,7 +13,8 @@ a=runpy.run_path(str(Path(__file__).with_name("audit-hub-release-consistency.py"
 MANIFEST={"purpose":"hub-release-difference-readonly","priorAuditRun":51617660143,
           "activeVersion":a["ACTIVE"],"previousVersion":a["PREVIOUS"],"requestDate":"2026-12-24"}
 METHODS={"get","post","put","patch","delete","options","head","trace","x-yc-apigateway-any-method"}
-STATUS={"ACTIVE","DEPRECATED","CREATING","CREATED","INACTIVE","ERROR","DELETING","DELETED"}
+STATUS={"CREATING","ACTIVE","OBSOLETE","DELETING"}
+# Documented Function.GetVersion statuses; unknown states remain blocked.
 SETTINGS_KEYS=("runtime","entrypoint","resources","executionTimeout","serviceAccountId","environment",
         "namedServiceAccounts","concurrency","connectivity","secrets","logOptions","storageMounts",
         "asyncInvocationConfig","tmpfsSize","mounts","metadataOptions")
