@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24 13:46">
+<yml_catalog date="2026-12-24 22:49">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -268,6 +268,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/79/1797186057_12910279.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200141</url>
       </offer>
+      <offer id="78363442">
+        <name>Зимняя лилия</name>
+        <vendor>Flowera</vendor>
+        <price>1900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/30/1798136381_68840130.jpg</picture>
+        <description>Ароматные лилии сорта Замбези - запах лета у вас дома!</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78363442</url>
+      </offer>
       <offer id="78200185">
         <name>Яркая зима</name>
         <vendor>Flowera</vendor>
@@ -297,6 +307,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1792921593_27581866.jpg</picture>
         <description>композиция из альстромерий и белой лилии с ароматным запахом, размер сумочки 22*13 см, ручка 20 см</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77513229</url>
+      </offer>
+      <offer id="78363466">
+        <name>Ароматы лета</name>
+        <vendor>Flowera</vendor>
+        <price>2800</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/70/1798136635_10591170.jpg</picture>
+        <description>Ароматные лилии сорта Замбези - запах лета у вас дома!</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78363466</url>
       </offer>
       <offer id="76848082">
         <name>Белое золото</name>
@@ -870,6 +890,16 @@
         <description>Нежный букет из 3 кустовых хризантем</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922406</url>
       </offer>
+      <offer id="78363488">
+        <name>Неземная красота</name>
+        <vendor>Flowera</vendor>
+        <price>3350</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/91/1798136928_59358291.jpg</picture>
+        <description>композиция в шляпной коробке из французских роз и орхидей - само совершенство!</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78363488</url>
+      </offer>
       <offer id="76324072">
         <name>Объятия цветов</name>
         <vendor>Flowera</vendor>
@@ -1394,16 +1424,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/08/1795883608_92374408.jpg</picture>
         <description>Цветочный миньон — авторский букет с весёлым характером. Для тех, кто предпочитает неожиданные комплименты и подарки, вызывающие улыбку.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77995000</url>
-      </offer>
-      <offer id="76102860">
-        <name>Шикарная орхидея</name>
-        <vendor>Flowera</vendor>
-        <price>2350</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/93/1781161084_99036793.jpg</picture>
-        <description>Большая коробочка . Нежная,элегантная и воздушная коробочка с орхидеей. Точно не оставит никого равнодушным!☺️</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76102860</url>
       </offer>
       <offer id="75282218">
         <name>Элегантность</name>

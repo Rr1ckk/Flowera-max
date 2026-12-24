@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-24T13:46:00.265Z",
-  "total": 286,
+  "syncedAt": "2026-12-24T22:49:12.472Z",
+  "total": 289,
   "products": [
     {
       "productId": 77701685,
@@ -206,6 +206,27 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/18/1790413112_69824818.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/aromatnye-lilii-3642"
+    },
+    {
+      "productId": 78363466,
+      "name": "Ароматы лета",
+      "description": "Ароматные лилии сорта Замбези - запах лета у вас дома!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "3950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/70/1798136635_10591170.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/62/1798136631_54082762.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/aromaty-leta-9939"
     },
     {
       "productId": 78128976,
@@ -1467,6 +1488,27 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/24/1797186053_90391924.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/zimniy-sad-8844"
+    },
+    {
+      "productId": 78363442,
+      "name": "Зимняя лилия",
+      "description": "Ароматные лилии сорта Замбези - запах лета у вас дома!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "2650.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/30/1798136381_68840130.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/96/1798136378_83838396.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zimnyaya-liliya"
     },
     {
       "productId": 78188484,
@@ -3006,6 +3048,28 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1787951867_70361127.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/nezhnyatinka-2309"
+    },
+    {
+      "productId": 78363488,
+      "name": "Неземная красота",
+      "description": "композиция в шляпной коробке из французских роз и орхидей - само совершенство!",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "4690.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1798136928_59358291.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1798136933_23045539.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1798136926_77985616.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/nezemnaya-krasota-2442"
     },
     {
       "productId": 78328197,
@@ -5798,10 +5862,10 @@
       "productId": 76102860,
       "name": "Шикарная орхидея",
       "description": "Большая коробочка . Нежная,элегантная и воздушная коробочка с орхидеей. Точно не оставит никого равнодушным!☺️",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
-      "available": 3,
-      "stock": 1,
+      "available": 2,
+      "stock": 0,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 3,
       "flowwowPrice": "3290.00",
