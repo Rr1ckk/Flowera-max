@@ -5,7 +5,13 @@ on:
     paths:
       - 'scripts/ydb-flowwow-fallback.mjs'
       - 'scripts/ydb-flowwow-fallback.integration.mjs'
-      - 'scripts/flowwow-fallback-runner.mjs'
+      - 'scripts/flowwow-fallback-*.mjs'
+      - 'scripts/private-fallback.integration.mjs'
+      - 'scripts/private-notice.integration.mjs'
+      - 'scripts/build-private-fallback.py'
+      - 'deploy/flowwow-test-target.json'
+      - 'scripts/cloud-timers.py'
+      - 'scripts/test-cloud-timers.py'
       - 'scripts/ydb-orders.mjs'
       - 'deploy/flowera-flowwow-fallback.yql'
       - '.github/workflows/flowera-flowwow-fallback-ydb.yml'
@@ -20,15 +26,54 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Read exact reviewed PR 82 sources separately
+        uses: actions/checkout@v4
+        with:
+          ref: 003a77f995d0c7a51dac7e0455c5b9fb03a265b1
+          path: notice82
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build private ZIP twice and check timer plan
+        run: |
+          python3 scripts/test-cloud-timers.py
+          for n in 1 2; do
+            python3 scripts/build-private-fallback.py deploy/flowwow-test-target.json notice82/scripts/notice-worker "$RUNNER_TEMP/private-$n.zip"
+          done
+          cmp "$RUNNER_TEMP/private-1.zip" "$RUNNER_TEMP/private-2.zip"
+          unzip -q "$RUNNER_TEMP/private-1.zip" -d "$RUNNER_TEMP/private"
+          npm ci --prefix "$RUNNER_TEMP/private" --ignore-scripts --no-audit --no-fund
       - name: Start disposable local YDB
         run: docker run -d --rm --name flowera-fallback-test --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
-      - name: Install pinned SDK
-        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
-      - name: Test durable reservations using only local synthetic data
-        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" node scripts/ydb-flowwow-fallback.integration.mjs
+      - name: Wait for local storage initialization before any DDL
+        run: |
+          for attempt in {1..60}; do
+            state=$(docker inspect -f '{{.State.Health.Status}}' flowera-fallback-test)
+            if [[ "$state" == healthy ]]; then break; fi
+            sleep 2
+          done
+          test "$state" = healthy
+      - name: Run both isolated builds with loopback YDB and synthetic HTTP only
+        run: |
+          isolated() { env -i PATH="$PATH" HOME="$RUNNER_TEMP" NODE_PATH="$RUNNER_TEMP/private/node_modules" node "$@"; }
+          isolated scripts/ydb-flowwow-fallback.integration.mjs
+          isolated scripts/private-fallback.integration.mjs "$RUNNER_TEMP/private"
+          root="$PWD"
+          cd notice82
+          python3 scripts/build-notice-worker.py "$RUNNER_TEMP/notice.zip"
+          echo "9e8914038fd64aa0f95b1942b37a29a67e9d28d8740a1750bd4543b0fdde6f6c  $RUNNER_TEMP/notice.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/notice.zip" -d "$RUNNER_TEMP/notice"
+          isolated --test scripts/notice-{clock,sandbox}.test.mjs
+          isolated scripts/ydb-catalog-notices.integration.mjs
+          isolated scripts/ydb-orders.integration.mjs
+          isolated scripts/notice-clock.integration.mjs
+          isolated scripts/notice-zip.integration.mjs "$RUNNER_TEMP/notice"
+          isolated scripts/notice-rollback.integration.mjs "$root/scripts"
+          python3 scripts/build-notice-sandbox.py "$RUNNER_TEMP/notice.zip" "$RUNNER_TEMP/sandbox.zip" \
+            --folder test0000000000000001 --database test0000000000000002
+          unzip -q "$RUNNER_TEMP/sandbox.zip" -d "$RUNNER_TEMP/sandbox"
+          isolated "$root/scripts/private-notice.integration.mjs" "$RUNNER_TEMP/sandbox"
       - name: Stop disposable database
         if: always()
         run: docker stop flowera-fallback-test || true
