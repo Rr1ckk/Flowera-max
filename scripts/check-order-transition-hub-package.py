@@ -1,0 +1,104 @@
+"""Offline-only four-module overlay of the last known successful HUB release.
+
+Run 50584842470 checkout 716c6be (20 Dec 2026). Never deploys, writes YDB,
+queries cloud metadata, sends notices or retains an archive. Historical source
+provenance is not live version parity or approval to launch.
+"""
+import os
+from pathlib import Path, PurePosixPath
+import runpy
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parent.parent
+HUB_RELEASE_SOURCE = "716c6beb1058f67ae602fa3a92449f57ff36bb19"
+EXPECTED = {
+    "cloud-orders.mjs": (
+        "560c42790876e8be1c4dc96860d19c553d7545d5b057df812451451921ace5a7",
+        "30b816d8650ebcc488b4a55e9be893cef4417ea0c2867597388cc4510c18a19e",
+    ),
+    "order-service.mjs": (
+        "307429fc020a27db388e1c56178e55c07431f8f6b9d9c3789eb67866402e1059",
+        "1b6cfeae8122fff82a955179f1e88bcbc1b8d6cfefa10bec9c6c2858e59687b9",
+    ),
+    "ydb-orders.mjs": (
+        "29db542e21398cef0b07645e0752b038a27c8c5b8d93df1cfa08a2b3e7619406",
+        "365a8c938559a75fe36c62f230897dc975bbc60e7ce9afd90364b7b04da4c173",
+    ),
+    "ydb-staff.mjs": (
+        "72595ba0321eca81e3f6b66b9682ad6133132e4cc41e0a3eaa55795f0a3b5327",
+        "ff0d4a302589f5c5bf39437cfc36b2d5e99de8187bddfda4b48a87548b16c801",
+    ),
+}
+PRESERVE = {
+    "index.js", "orders-entry.mjs", "cloud-cabinet-ui.mjs",
+    "catalog-marketing-reader.mjs", "catalog-marketing-page.mjs",
+    "catalog-notices-runtime.mjs", "catalog-notices-core.mjs", "ydb-catalog-notices.mjs",
+}
+CHECK = runpy.run_path(str(ROOT / "scripts/check-order-transition-package.py"))
+read_archive = CHECK["read_archive"]
+verify_delta = CHECK["verify_delta"]
+export_source = CHECK["export_source"]
+
+
+def overlay(before, source):
+    if not PRESERVE <= set(before) or not set(EXPECTED) <= set(before):
+        raise ValueError("Reviewed HUB archive lacks required modules")
+    if set(source) != set(EXPECTED):
+        raise ValueError("Overlay must contain exactly the four approved candidates")
+    proposed = {**before, **source}
+    verify_delta(before, proposed, EXPECTED)
+    return proposed
+
+
+def build():
+    subprocess.run(["git", "merge-base", "--is-ancestor", HUB_RELEASE_SOURCE, "HEAD"], cwd=ROOT, check=True)
+    git_dir = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, text=True).strip()
+    with tempfile.TemporaryDirectory() as temp:
+        work = Path(temp)
+        historical = export_source(HUB_RELEASE_SOURCE, work, "hub-release")
+        env = {**os.environ, "GIT_DIR": git_dir, "GIT_WORK_TREE": str(historical)}
+        baseline = work / "hub-recorded.zip"
+        subprocess.run([sys.executable, "scripts/build-hub-brand-cloud-candidate.py", str(baseline)],
+                       cwd=historical, env=env, check=True)
+        before = read_archive(baseline)
+        proposed = overlay(before, {name: (ROOT / "scripts" / name).read_bytes() for name in EXPECTED})
+        candidate = work / "candidate.zip"
+        with zipfile.ZipFile(candidate, "x", zipfile.ZIP_DEFLATED) as archive:
+            for name, contents in proposed.items():
+                archive.writestr(name, contents)
+        if read_archive(candidate) != proposed:
+            raise ValueError("Candidate archive read-back mismatch")
+        verify_delta(before, read_archive(candidate), EXPECTED)
+        print("Exact HUB-based delta verified: four changed modules; no added or removed entries.")
+        print("Login/HUB UI, marketing entrypoint and analytics modules, and notice runtime/queue unchanged byte-for-byte.")
+
+        # Run existing synthetic tests against the extracted candidate, rather
+        # than the repository's pre-overlay modules. Test files are not packaged.
+        package = work / "package-test"
+        package.mkdir()
+        for name, contents in proposed.items():
+            path = PurePosixPath(name)
+            if path.is_absolute() or ".." in path.parts or "\\" in name:
+                raise ValueError("Unexpected archive path")
+            target = package / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(contents)
+        for test in ("made-to-order.test.mjs", "catalog-marketing.test.mjs", "ydb-staff.test.mjs"):
+            (package / test).write_bytes((ROOT / "scripts" / test).read_bytes())
+        subprocess.run(["node", "--test", "made-to-order.test.mjs", "catalog-marketing.test.mjs"],
+                       cwd=package, check=True)
+        # Source-only staff UI tests assert the obsolete overview link; the
+        # actual historical HUB builder already verifies marketed role links.
+        # Run the recipient semantics test specifically on the candidate YDB adapter.
+        subprocess.run(["node", "--test", "--test-name-pattern=only an empty recipient lookup",
+                        "ydb-staff.test.mjs"], cwd=package, check=True)
+        print("Candidate package synthetic tests passed; no database, MAX or analytics API called.")
+    print("Source reconstruction only. Live metadata/rollback and Gateway privacy unverified. No archive retained.")
+
+
+if __name__ == "__main__":
+    CHECK["self_test"]()
+    build()
