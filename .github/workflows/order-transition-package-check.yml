@@ -7,6 +7,7 @@ on:
       - 'scripts/cloud-orders.mjs'
       - 'scripts/check-order-transition-package.py'
       - 'scripts/check-order-transition-hub-package.py'
+      - 'scripts/check-order-version-compatibility.mjs'
       - 'scripts/build-orders-cloud-candidate.py'
       - 'scripts/rebuild-orders-baseline.py'
       - 'deploy/orders-baseline.json'
