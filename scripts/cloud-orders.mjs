@@ -2,7 +2,7 @@ import {cabinetBrand, cabinetNav, cabinetCss} from "./cloud-cabinet-ui.mjs";
 import {MaxDeliveryError} from "./max-order-inbox.mjs";
 import {createHmac, randomBytes} from "node:crypto";
 import {isIP} from "node:net";
-import {createOrderService, digestOrder, orderKey} from "./order-service.mjs";
+import {createOrderService, digestOrder, orderKey, orderTransitions as transitions, canTransitionOrder} from "./order-service.mjs";
 
 const headers = {
   "Cache-Control": "no-store",
@@ -19,7 +19,6 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, char =>
   ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[char]);
 const money = value => new Intl.NumberFormat("ru-RU", {style:"currency", currency:"RUB"}).format(Number(value) / 100);
 const statuses = {received:"Принят", confirmed:"Подтверждён", ready:"Готов", courier:"Курьер в пути", delivered:"Доставлен", completed:"Доставлен", cancelled:"Отменён"};
-const transitions = {received:["confirmed", "cancelled"], confirmed:["ready", "cancelled"], ready:["courier", "delivered", "cancelled"], courier:["delivered", "cancelled"]};
 const actions = {confirmed:"Подтвердить", cancelled:"Отменить", ready:"Отметить готовность", courier:"Передать курьеру", delivered:"Завершить выдачу или доставку"};
 
 const pageSize = 25;
@@ -290,7 +289,7 @@ export function createCloudOrders({store, staff, catalog, loadCatalog, cabinetOr
       await notifyPending(id);
       return reply(303, "", {Location:"/cabinet/orders"});
     }
-    if (!Object.hasOwn(transitions, from) || !transitions[from].includes(to)) return html(400, "Недопустимый статус.");
+    if (!canTransitionOrder(from, to)) return html(400, "Недопустимый статус.");
     if (!await store.transition({session, id, from, to})) return html(409, 'Заказ уже изменился. <a href="/cabinet/orders">Обновить список</a>');
     return reply(303, "", {Location:"/cabinet/orders"});
   }
