@@ -1,5 +1,6 @@
 /** Isolated mobile Chromium smoke tests; never use the live catalog or order endpoint. */
 import assert from "node:assert/strict";
+import {createCloudOrders} from "./cloud-orders.mjs";
 import {createServer} from "node:http";
 import {readFile,mkdir} from "node:fs/promises";
 import {resolve,dirname,extname,join,sep} from "node:path";
@@ -180,7 +181,143 @@ async function scenario(width,theme,season,samsung=false,forcedBackdrop=false){
   throw error;
  }finally{await context.close();}
 }
+
+/** Enable direct intake only in a local in-memory HTML copy. No real API or MAX calls. */
+async function directCheckoutScenario(){
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:"ru-RU",timezoneId:"Europe/Ulyanovsk",serviceWorkers:"block"});
+ const rows=new Map(),notified=new Set(),receipts=[],attempts=[],requests=[],responses=[],errors=[];
+ let catalog=structuredClone(fixture),loseResponse=true,failNotice=true;
+ const {route:orderRoute}=createCloudOrders({
+  storefrontOrigin:origin,cabinetOrigin:"https://cabinet.example.invalid",rateSecret:"synthetic-only",
+  loadCatalog:async()=>catalog,
+  store:{
+   limit:async()=>true,
+   find:async key=>rows.get(key)?.row,
+   create:async input=>{
+    assert.ok(!rows.has(input.key),"duplicate order write");
+    const row={order_id:input.key,fingerprint:input.fingerprint,status:"received",total:input.total};
+    rows.set(input.key,{row,input});return row;
+   },
+   claim:async id=>rows.has(id)&&!notified.has(id)?{id}:null,
+   noticeReceipts:async id=>receipts.filter(r=>r.id===id),
+   recordNotice:async receipt=>receipts.push(receipt),
+   markNotified:async pending=>notified.add(pending.id)
+  },
+  notifications:{owners:[1,2],async send(id,message){
+   attempts.push({id,message});
+   if(id===2&&failNotice){failNotice=false;throw Error("synthetic notice outage");}
+  }}
+ });
+ const html=await readFile(join(root,"index.html"),"utf8");
+ assert.ok(html.includes("const DIRECT_ORDER_ENABLED=false;"),"live intake must remain disabled for this test");
+ assert.match(html,/const DIRECT_ORDER_ENDPOINT="[^"]+";/);
+ const testHtml=html.replace("const DIRECT_ORDER_ENABLED=false;","const DIRECT_ORDER_ENABLED=true;")
+  .replace(/const DIRECT_ORDER_ENDPOINT="[^"]+";/,"const DIRECT_ORDER_ENDPOINT="+JSON.stringify(origin+"/api/orders")+";");
+ let page;
+ try{
+  await context.route("**/*",async route=>{
+   const req=route.request(),url=req.url();
+   if(url===origin+"/?direct-test=1"&&req.method()==="GET")return route.fulfill({contentType:"text/html",body:testHtml});
+   if(url===origin+"/api/orders"&&req.method()==="POST"){
+    try{
+     const body=req.postData(),headers=await req.allHeaders();
+     requests.push(JSON.parse(body));
+     const response=await orderRoute({rawPath:"/api/orders",headers,requestContext:{http:{method:"POST",sourceIp:"192.0.2.42"}},body});
+     responses.push({status:response.statusCode,body:JSON.parse(response.body)});
+     if(loseResponse&&response.statusCode===200){loseResponse=false;return route.abort("connectionreset");}
+     return route.fulfill({status:response.statusCode,headers:response.headers,body:response.body});
+    }catch(error){errors.push(String(error));return route.abort("failed");}
+   }
+   if(url.startsWith(origin+"/")&&req.method()==="GET")return route.continue();
+   if(url==="https://fixture.flowera.invalid/bouquet.png")return route.fulfill({contentType:"image/png",body:fixturePNG});
+   return route.abort("blockedbyclient");
+  });
+  page=await context.newPage();page.on("pageerror",error=>errors.push(String(error)));
+  await page.goto(origin+"/?direct-test=1",{waitUntil:"domcontentloaded"});
+  await page.locator("#newarrivals .shelf-card, #flowerapicks .shelf-card").first().waitFor({state:"visible"});
+  const checkout=async(method)=>{
+   await page.evaluate(()=>quickCheckout(products[0].id));
+   await page.locator("#methodchoices").waitFor({state:"visible"});
+   await page.locator("#methodchoices .method-choice").nth(method==="Самовывоз"?1:0).tap();
+   await page.locator("#customer").fill("Тест");
+   await page.locator("#phone").fill("+70000000000");
+   if(method==="Доставка"){
+    await page.locator("#recipientchoice .recipient-segments label").first().tap();
+    await page.locator("#address").fill("Тестовая улица, 1");
+   }
+  };
+  const submit=()=>page.locator('#orderform button[type="submit"]').tap();
+  const status=page.locator("#directorderstatus");
+  const pending=()=>page.evaluate(()=>sessionStorage.getItem("flowera_direct_order_pending_v1"));
+  const waitStatus=async pattern=>{
+   await page.waitForFunction(p=>new RegExp(p).test(document.getElementById("directorderstatus").textContent),pattern);
+   await status.waitFor({state:"visible"});
+  };
+  await checkout("Самовывоз");
+  await submit();
+  await waitStatus("Пока не получили подтверждение");
+  assert.equal(rows.size,1);
+  assert.equal(requests.length,1);
+  assert.equal(responses[0].status,200);
+  assert.equal(JSON.parse(await pending()).key,requests[0].key);
+  assert.deepEqual(receipts.map(r=>r.recipient),["1"]);
+  assert.equal(notified.size,0);
+  // A changed request cannot accidentally become a second order after a lost response.
+  await page.locator("#customer").fill("Изменено");
+  await submit();
+  await waitStatus("Предыдущая заявка ещё не подтверждена");
+  assert.equal(requests.length,1);
+  await page.locator("#customer").fill("Тест");
+  await submit();
+  await page.locator("#receiptnumber").waitFor({state:"visible"});
+  assert.equal(rows.size,1);
+  assert.deepEqual(requests[0],requests[1]);
+  assert.deepEqual(responses[0],responses[1]);
+  assert.equal(await page.locator("#receiptnumber").textContent(),"Номер заявки: "+responses[0].body.number);
+  assert.equal(responses[0].body.total,250000);
+  assert.equal(notified.size,1);
+  assert.deepEqual(attempts.map(a=>a.id),[1,2,2]);
+  for(const a of attempts)assert.equal(a.message,"Новый заказ Flowera "+responses[0].body.number+"\nhttps://cabinet.example.invalid/cabinet/orders");
+  const pickup=rows.get(requests[0].key).input.contact;
+  assert.equal(pickup.method,"Самовывоз");assert.equal(pickup.address,"");assert.equal(pickup.recipientphone,"");
+  assert.equal(await pending(),null);
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("flowera_order_draft_v1")),null);
+  assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes("70000000000")),false);
+  assert.equal(await page.evaluate(()=>Object.keys(cart).length),0);
+  // Server-side price mismatch must keep the cart and not create another order.
+  catalog.products[0].floweraPrice=2600;
+  await checkout("Доставка");
+  await submit();
+  await waitStatus("Наличие или цена изменились");
+  assert.deepEqual(responses[2],{status:409,body:{error:"PRICE_CHANGED"}});
+  assert.equal(rows.size,1);
+  assert.equal(await pending(),null);
+  assert.equal(await page.evaluate(()=>Object.values(cart).reduce((a,b)=>a+b,0)),1);
+  // Restore fixture price and verify the delivery branch through the same endpoint.
+  catalog.products[0].floweraPrice=2500;
+  await submit();
+  await page.locator("#receiptnumber").waitFor({state:"visible"});
+  assert.equal(rows.size,2);
+  assert.equal(responses[3].status,200);
+  assert.notEqual(requests[2].key,requests[3].key);
+  const delivery=rows.get(requests[3].key).input.contact;
+  assert.equal(delivery.method,"Доставка");
+  assert.equal(delivery.address,"Тестовая улица, 1");
+  assert.equal(delivery.recipientphone,"+70000000000");
+  assert.equal(notified.size,2);
+  assert.deepEqual(attempts.map(a=>a.id),[1,2,2,1,2]);
+  assert.equal(await pending(),null);
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("flowera_order_draft_v1")),null);
+  assert.deepEqual(errors,[]);
+  console.log("Direct checkout (synthetic): pickup, lost receipt, safe replay, two-owner notice recovery, changed price, delivery and privacy OK.");
+ }catch(error){
+  if(page)await screenshot(page,"FAIL-direct-checkout").catch(()=>{});
+  throw error;
+ }finally{await context.close();}
+}
+
 try{
+ await directCheckoutScenario();
  for(const theme of ["light","dark"]){
   for(const width of [320,390,430])await scenario(width,theme,"off");
   await scenario(390,theme,"newyear");
@@ -188,5 +325,5 @@ try{
  await scenario(390,"light","newyear",true,false);
  await scenario(390,"light","newyear",true,true);
  await scenario(390,"dark","newyear",true,false);
- console.log("Mobile storefront browser: "+report.length+"/11 scenarios passed. No order submitted.");
+ console.log("Mobile storefront browser: "+report.length+"/11 scenarios passed, plus isolated direct checkout. No real order submitted.");
 }finally{await browser.close();await new Promise(r=>server.close(r));}
