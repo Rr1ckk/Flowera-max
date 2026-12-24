@@ -6,6 +6,7 @@ import {createCatalogNoticeQueue} from "./ydb-catalog-notices.mjs";
 import {processCatalogNotices} from "./catalog-notices-core.mjs";
 import {runCatalogControl} from "./catalog-notices-runtime.mjs";
 // Hard-coded local endpoint; no live cloud credentials, no real MAX transport.
+assert.ok(!process.env.YDB_ENDPOINT,"Refuse SDK discovery override in local tests");
 const sdk=createRequire(import.meta.url)("ydb-sdk");
 const driver=new sdk.Driver({endpoint:"grpc://localhost:2136",database:"/local",authService:new sdk.AnonymousAuthService()});
 try{
