@@ -1,6 +1,6 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-24T05:58:19.460Z",
+  "syncedAt": "2026-12-24T13:46:00.265Z",
   "total": 155,
   "hiddenProductIds": [],
   "retainedApprovals": [
@@ -408,7 +408,7 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 1,
-      "flowwowPrice": "6300.00",
+      "flowwowPrice": "4550.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
@@ -422,7 +422,7 @@
       "descriptionOverride": "25 российских роз высотой 50 см. Классика, которая не нуждается в сложной презентации: просто красиво и по делу.",
       "firstPublishedAt": "2026-12-15T07:03:55.579Z",
       "floweraCategory": "Монобукеты",
-      "floweraPrice": 4500,
+      "floweraPrice": 3250,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
