@@ -1,0 +1,39 @@
+name: Flowera — HUB tag quota inventory
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-hub-tag-quota.py'
+      - '.github/workflows/flowera-hub-tag-quota.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-hub-tag-quota.yml'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-hub-tag-quota.py --self-test
+  inspect:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-hub-tag-quota.py --read-only
