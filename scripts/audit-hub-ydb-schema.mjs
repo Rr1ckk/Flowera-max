@@ -62,7 +62,7 @@ async function live(){
     const result={};
     for(const name of names){
       try{
-        const d=await driver.tableClient.withSession(s=>s.describeTable(database+"/"+name));
+        const d=await driver.tableClient.withSession(s=>s.describeTable(name));
         result[name]=evaluate(d,contract[name]);
       }catch(error){
         const status=sdk.StatusCode[error.constructor?.status];
