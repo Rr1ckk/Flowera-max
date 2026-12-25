@@ -1,0 +1,105 @@
+name: Flowera — mobile catalog draft browser
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/prepare_catalog_draft_gateway.py'
+      - 'scripts/test_catalog_draft_gateway.py'
+      - 'scripts/build-orders-draft-candidate.py'
+      - 'scripts/catalog-integration.test.mjs'
+      - 'scripts/catalog-draft-page.mjs'
+      - 'scripts/catalog-draft-api.mjs'
+      - 'scripts/catalog-draft-core.mjs'
+      - 'scripts/catalog-edit-core.mjs'
+      - 'scripts/cloud-cabinet-ui.mjs'
+      - 'scripts/catalog-draft-browser-smoke.mjs'
+      - '.github/workflows/flowera-catalog-drafts-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test offline closed gateway candidate
+        run: python3 scripts/test_catalog_draft_gateway.py
+      - name: Install isolated Playwright test driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/flowera-browser" --ignore-scripts --no-save --package-lock=false playwright@1.62.1
+          echo "NODE_PATH=$RUNNER_TEMP/flowera-browser/node_modules" >> "$GITHUB_ENV"
+      - name: Select runner Chrome, or install test Chromium
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "FLOWERA_TEST_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            "$RUNNER_TEMP/flowera-browser/node_modules/.bin/playwright" install chromium
+          fi
+      - name: Test actual mobile browser with synthetic localhost data
+        run: node scripts/catalog-draft-browser-smoke.mjs
+      - name: Rebuild approved HUB release offline and overlay private editor
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/flowera-hub-compat"
+          mkdir -p "$work"
+          # PR #115 was merged at this exact commit; PR #116 deployed that branding candidate.
+          git worktree add --detach "$work/reviewed" 7c25720877ead5451cfaf9728b8ac98b631119cb
+          python3 "$work/reviewed/scripts/build-hub-brand-cloud-candidate.py" "$work/baseline.zip"
+          digest="$(sha256sum "$work/baseline.zip" | cut -d' ' -f1)"
+          python3 scripts/build-orders-draft-candidate.py "$work/baseline.zip" "$work/editor.zip" --baseline-sha256 "$digest"
+          mkdir -p "$work/editor"
+          unzip -q "$work/editor.zip" -d "$work/editor"
+          cp scripts/catalog-draft-browser-smoke.mjs "$work/editor/"
+          echo "HUB_DRAFT_TEST_DIR=$work/editor" >> "$GITHUB_ENV"
+      - name: Verify preserved HUB, marketing and owner-only editor paths
+        run: |
+          cd "$HUB_DRAFT_TEST_DIR"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {homeResponse,cabinetStyleHash} from './cloud-cabinet-ui.mjs';
+          import {catalogMarketingResponse} from './catalog-marketing-page.mjs';
+          import {catalogPagePath,routeDraftCabinet,catalogEditorResponse} from './catalog-draft-page.mjs';
+          import {routeOrders} from './orders-catalog-draft-entry.mjs';
+          delete process.env.FLOWERA_CATALOG_DRAFTS_ENABLED;
+          const event=(path,query='')=>({version:'2.0',rawPath:path,rawQueryString:query,requestContext:{http:{method:'GET'}}});
+          const disabled=await routeOrders({event:event(catalogPagePath)});
+          assert.equal(disabled.statusCode,404);
+          const editor=catalogEditorResponse();
+          assert.match(editor.body,/class="hub-word">HUB</);
+          assert.ok(editor.headers['Content-Security-Policy'].includes(cabinetStyleHash));
+          for(const [id,role] of [['owner','owner'],['founder','owner'],['florist','florist']]){
+            const actor={id,role};
+            const base=homeResponse(actor);
+            const allowed=role==='owner';
+            const store={get:async()=>{if(!allowed)throw Object.assign(Error('forbidden'),{code:'FORBIDDEN'});return {version:0,draft:null}}};
+            const args={origin:'https://example.invalid',session:'a'.repeat(64),createStore:()=>store,legacy:async()=>base};
+            const home=await routeDraftCabinet({...args,event:event('/cabinet')});
+            assert.match(home.body,/class="hub-word">HUB</);
+            assert.equal(home.body.includes('href="/cabinet/catalog"'),allowed);
+            assert.equal(home.body.includes('href="/cabinet?view=marketing"'),allowed);
+            assert.equal((await routeDraftCabinet({...args,event:event(catalogPagePath)})).statusCode,allowed?200:403);
+            const m=await catalogMarketingResponse({actor,query:'view=marketing&days=1',read:async()=>null});
+            assert.equal(m.statusCode,allowed?200:403);
+            if(allowed)assert.match(m.body,/class="hub-word">HUB</);
+            assert.equal(await routeDraftCabinet({...args,event:event('/cabinet','view=marketing')}),base);
+          }
+          console.log('PASS approved HUB baseline: brand, marketing, disabled default and owner-only route');
+          JS
+      - name: Test actual assembled HUB editor with synthetic browser data
+        run: |
+          FLOWERA_BROWSER_ARTIFACTS="$GITHUB_WORKSPACE/artifacts/catalog-draft-browser/hub" node "$HUB_DRAFT_TEST_DIR/catalog-draft-browser-smoke.mjs"
+      - name: Store synthetic screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowera-catalog-editor-mobile
+          path: artifacts/catalog-draft-browser/**/*.png
+          retention-days: 7
+          if-no-files-found: warn
