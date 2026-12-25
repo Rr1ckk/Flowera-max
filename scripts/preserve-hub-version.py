@@ -80,7 +80,10 @@ def reserve(read,write,wait,metadata,settings,gateway_ok,fid):
     return {"reserved":True,"tag":TAG,"latestUnchanged":True,"gatewayUnchanged":True,
             "createdNewVersion":False,"writePerformed":TAG not in initial}
 
-def live():
+class WouldWrite(Exception):
+    pass
+
+def live(*, readonly=False):
     a=runpy.run_path(str(ROOT/"audit-hub-release-consistency.py"))
     b=runpy.run_path(str(ROOT/"audit-hub-rollback-retention.py"))
     r=runpy.run_path(str(ROOT/"release-orders-oidc.py"))
@@ -95,6 +98,7 @@ def live():
             return json.loads(req(GATEWAY_URL+":spec?format=JSON",token)["openapiSpec"])
         return req(base+path,token)
     def write(path,body):
+        if readonly: raise WouldWrite("preflight passed, tag absent")
         if path!="/versions/"+TARGET+":setTag" or body!={"tag":TAG} or op:
             raise ValueError("unapproved write")
         response=req(base+path,token,body)
@@ -118,6 +122,12 @@ def live():
                 and result["rootAllStaticResponses"] and result["extraRouteCount"]==1
                 and not result["explicitApiOrdersRoute"] and not result["apiOrdersPrefixRoute"]
                 and result["dynamicRouteCount"]==0)
+    if readonly:
+        v=read("/versions/"+TARGET)
+        latest=read("/versions:byTag?"+urllib.parse.urlencode({"functionId":r["FID"],"tag":"$latest"}))
+        print("HUB_RESERVE_OBSERVATION "+json.dumps({"expectedVersion":v.get("id")==TARGET,
+             "active":v.get("status")=="ACTIVE","latestMatches":latest.get("id")==TARGET,
+             "expectedTagPresent":TAG in tags(v)},sort_keys=True),flush=True)
     return reserve(read,write,wait,lambda v:a["metadata_ok"](v,r,TARGET,a["ACTIVE_DESCRIPTION"],dt.datetime.now(dt.timezone.utc)),
                    r["settings"],gateway_ok,r["FID"])
 
@@ -163,6 +173,25 @@ def self_test():
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]:
         self_test()
+    elif sys.argv[1:]==["--read-only-inspection"]:
+        try:
+            print("HUB_RETENTION "+json.dumps(live(readonly=True),sort_keys=True),flush=True)
+        except WouldWrite:
+            print("Retention not present; preflight passed. No write attempted.")
+        except urllib.error.HTTPError as error:
+            print("Read-only inspection blocked: HTTP "+str(error.code)+".")
+            raise SystemExit(1)
+        except ValueError as error:
+            safe={"invalid tags","unexpected source","metadata drift","missing version list",
+                  "unexpected version list","duplicate tag","bad pagination","incomplete version list",
+                  "gateway not closed","listing differs","tag already assigned elsewhere",
+                  "conservative tag quota reached","preflight changed","post-check inconclusive",
+                  "approved version changed"}
+            print("Read-only inspection stopped: "+(str(error) if str(error) in safe else "unclassified validation")+".")
+            raise SystemExit(1)
+        except (Exception,SystemExit):
+            print("Read-only inspection inconclusive.")
+            raise SystemExit(1)
     elif sys.argv[1:]==["--approved-retention-only"]:
         try:
             print("HUB_RETENTION "+json.dumps(live(),sort_keys=True),flush=True)
