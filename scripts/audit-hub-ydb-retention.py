@@ -119,7 +119,6 @@ def live():
     except Exception:print("BACKUP_SCHEDULE unconfirmed.",flush=True)
     # Retry only DescribeTable, using the relative path convention of the
     # established migration scripts. Do not retry the already denied backup list.
-    backup_ok=False
     print("BACKUP_METADATA not retried: prior run 51797781469 HTTP 403.",flush=True)
     child={k:os.environ[k] for k in ("PATH","HOME","NODE_PATH","NODE_EXTRA_CA_CERTS","SSL_CERT_FILE") if k in os.environ}
     child.update({"YDB_IAM_TOKEN":token,"YDB_CONNECTION_STRING":connection})
@@ -130,7 +129,8 @@ def live():
     stable=a["metadata_ok"](after,r,MANIFEST["activeVersion"],a["ACTIVE_DESCRIPTION"],dt.datetime.now(dt.timezone.utc)) and r["settings"](active)==r["settings"](after)
     print("ACTIVE_METADATA_STABLE "+str(bool(stable)).lower(),flush=True)
     print("No data reads, DDL, backup creation, restoration, release, IAM or tag changes.",flush=True)
-    return 0 if code==0 and stable and backup_ok else 1
+    print("Schema-only retry result; backup coverage remains unverified.",flush=True)
+    return 0 if code==0 and stable else 1
 
 if __name__=="__main__":
     try:
