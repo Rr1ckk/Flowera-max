@@ -1,5 +1,6 @@
 {
   "purpose": "hub-ydb-schema-retention-readonly",
   "activeVersion": "d4etiqdbqomspldfkv4t",
-  "requestDate": "2026-12-25"
+  "requestDate": "2026-12-25",
+  "retry": "relative-table-path-after-51797781469"
 }
