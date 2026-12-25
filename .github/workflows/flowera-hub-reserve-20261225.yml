@@ -1,0 +1,43 @@
+name: Flowera — approved HUB reserve 2026-12-25
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/preserve-hub-version.py'
+      - '.github/workflows/flowera-hub-reserve-20261225.yml'
+      - 'deploy/hub-reserve-20261225.json'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/hub-reserve-20261225.json'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/preserve-hub-version.py --self-test
+  reserve:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the one-time authorization record and add only the exact retention tag
+        run: |
+          python3 -c 'import json; assert json.load(open("deploy/hub-reserve-20261225.json")) == {"purpose":"owner-approved-retention-only","version":"d4etiqdbqomspldfkv4t","tag":"hub-reserve-20261225","date":"2026-12-25"}'
+          python3 scripts/preserve-hub-version.py --approved-retention-only
