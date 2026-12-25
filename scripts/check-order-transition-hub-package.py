@@ -44,6 +44,34 @@ verify_delta = CHECK["verify_delta"]
 export_source = CHECK["export_source"]
 
 
+# Human-reviewed transformations from the actual historical HUB archive modules.
+# The pinned digests above remain mandatory. These independent, narrow anchors
+# also prove that no unrelated changes (including pickup contact handling,
+# recipient validation, database queries or login) are hidden in new digests.
+REVIEWED_REPLACEMENTS = (
+    ("order-service.mjs", "export function catalogOffers(catalog) {", "// The cabinet and persistence adapter share the same closed state machine.\n// In particular, terminal orders cannot release their reservation a second time.\nexport const orderTransitions = Object.freeze({\n  received: Object.freeze([\"confirmed\", \"cancelled\"]),\n  confirmed: Object.freeze([\"ready\", \"cancelled\"]),\n  ready: Object.freeze([\"courier\", \"delivered\", \"cancelled\"]),\n  courier: Object.freeze([\"delivered\", \"cancelled\"])\n});\nexport function canTransitionOrder(from, to) {\n  return typeof from === \"string\" && typeof to === \"string\" &&\n    Object.hasOwn(orderTransitions, from) && orderTransitions[from].includes(to);\n}\n\nexport function catalogOffers(catalog) {"),
+    ("cloud-orders.mjs", "import {createOrderService, digestOrder, orderKey} from \"./order-service.mjs\";", "import {createOrderService, digestOrder, orderKey, orderTransitions as transitions, canTransitionOrder} from \"./order-service.mjs\";"),
+    ("cloud-orders.mjs", "const transitions = {received:[\"confirmed\", \"cancelled\"], confirmed:[\"ready\", \"cancelled\"], ready:[\"courier\", \"delivered\", \"cancelled\"], courier:[\"delivered\", \"cancelled\"]};\n", ""),
+    ("cloud-orders.mjs", "    const florist = configuredFlorist ?? notifications.florists?.[pending.employee];", "    // A confirmed empty lookup permits the existing legacy route, if any.\n    // An ambiguous/invalid identity (null) must remain unresolved, not silently\n    // select a potentially stale recipient. A positive database route wins.\n    const legacyFlorist = pending.employee ? notifications.florists?.[pending.employee] : undefined;\n    const florist = configuredFlorist === null ? undefined :\n      configuredFlorist === false ? legacyFlorist : configuredFlorist ?? legacyFlorist;"),
+    ("cloud-orders.mjs", "    if (failures.length || (pending.employee && !florist) || new Set(notifications.owners.filter(Boolean)).size < 2) throw Error(\"Pending delivery\");", "    if (failures.length || (pending.employee && configuredFlorist !== false && !florist) || new Set(notifications.owners.filter(Boolean)).size < 2) throw Error(\"Pending delivery\");"),
+    ("cloud-orders.mjs", "    if (!Object.hasOwn(transitions, from) || !transitions[from].includes(to)) return html(400, \"Недопустимый статус.\");", "    if (!canTransitionOrder(from, to)) return html(400, \"Недопустимый статус.\");"),
+    ("ydb-orders.mjs", "import {randomUUID} from \"node:crypto\";", "import {randomUUID} from \"node:crypto\";\nimport {canTransitionOrder} from \"./order-service.mjs\";"),
+    ("ydb-orders.mjs", "    async transition({session, id, from, to}) {", "    async transition({session, id, from, to}) {\n      if (!canTransitionOrder(from, to)) return false;"),
+    ("ydb-staff.mjs", "  if(rows.length!==1||typeof rows[0].identity!=='string'||!rows[0].identity.startsWith(noticePrefix))return null;", "  // A successful empty lookup means browser-only. Keep ambiguous routes pending.\n  if(rows.length===0)return false;\n  if(rows.length!==1||typeof rows[0].identity!=='string'||!rows[0].identity.startsWith(noticePrefix))return null;"),
+)
+
+
+def verify_reviewed_delta(before, after):
+    expected = {name: before[name].decode("utf-8") for name in EXPECTED}
+    for name, old, new in REVIEWED_REPLACEMENTS:
+        if expected[name].count(old) != 1:
+            raise ValueError("Reviewed HUB change anchor differs: " + name)
+        expected[name] = expected[name].replace(old, new, 1)
+    for name, content in expected.items():
+        if content.encode("utf-8") != after[name]:
+            raise ValueError("Unexpected change outside reviewed HUB edits: " + name)
+
+
 def overlay(before, source):
     if not PRESERVE <= set(before) or not set(EXPECTED) <= set(before):
         raise ValueError("Reviewed HUB archive lacks required modules")
@@ -51,6 +79,7 @@ def overlay(before, source):
         raise ValueError("Overlay must contain exactly the four approved candidates")
     proposed = {**before, **source}
     verify_delta(before, proposed, EXPECTED)
+    verify_reviewed_delta(before, proposed)
     return proposed
 
 
@@ -74,6 +103,7 @@ def build(*, isolated_ydb=False):
             raise ValueError("Candidate archive read-back mismatch")
         verify_delta(before, read_archive(candidate), EXPECTED)
         print("Exact HUB-based delta verified: four changed modules; no added or removed entries.")
+        print("Nine reviewed source edits match; all remaining bytes in four modules unchanged.")
         print("Login/HUB UI, marketing entrypoint and analytics modules, and notice runtime/queue unchanged byte-for-byte.")
 
         # Run existing synthetic tests against the extracted candidate, rather
