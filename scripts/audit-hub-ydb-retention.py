@@ -11,7 +11,7 @@ import urllib.parse
 from pathlib import Path
 
 BASE="https://ydb.api.cloud.yandex.net/ydb/v1"
-MANIFEST={"purpose":"hub-ydb-schema-retention-readonly","activeVersion":"d4etiqdbqomspldfkv4t","requestDate":"2026-12-25"}
+MANIFEST={"purpose":"hub-ydb-schema-retention-readonly","activeVersion":"d4etiqdbqomspldfkv4t","requestDate":"2026-12-25","retry":"relative-table-path-after-51797781469"}
 MAX_PAGES=4
 
 def pages(request,url,params,key,token):
@@ -117,13 +117,10 @@ def live():
     try:
         print("BACKUP_SCHEDULE "+json.dumps({"configuredSchedules":schedule_config(db)}),flush=True)
     except Exception:print("BACKUP_SCHEDULE unconfirmed.",flush=True)
+    # Retry only DescribeTable, using the relative path convention of the
+    # established migration scripts. Do not retry the already denied backup list.
     backup_ok=False
-    try:
-        b=backup_report(request,token,r["FOLDER"],dbid,database,names,now)
-        print("BACKUP_METADATA "+json.dumps(b,sort_keys=True),flush=True)
-        backup_ok=b["listComplete"] and b["latestReadyTimestampVerified"] and b["pathsComplete"] and b["knownTablesCovered"]==len(names)
-    except urllib.error.HTTPError as error:print("BACKUP_METADATA blocked: HTTP "+str(error.code)+".",flush=True)
-    except Exception:print("BACKUP_METADATA inconclusive.",flush=True)
+    print("BACKUP_METADATA not retried: prior run 51797781469 HTTP 403.",flush=True)
     child={k:os.environ[k] for k in ("PATH","HOME","NODE_PATH","NODE_EXTRA_CA_CERTS","SSL_CERT_FILE") if k in os.environ}
     child.update({"YDB_IAM_TOKEN":token,"YDB_CONNECTION_STRING":connection})
     # Child receives only the short-lived IAM token, fixed connection, and basic runtime settings.
