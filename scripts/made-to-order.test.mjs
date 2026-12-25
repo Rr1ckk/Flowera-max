@@ -211,3 +211,67 @@ test("ambiguous identity stays pending despite legacy fallback; verified identit
   assert.equal(await deliver(),true);
   assert.deepEqual(sends,[1,2,4]);
 });
+
+test("closed order transition matrix: no replay, terminal reopen, or skipped state reaches YDB", async () => {
+  const valid = {
+    received:["confirmed","cancelled"],
+    confirmed:["ready","cancelled"],
+    ready:["courier","delivered","cancelled"],
+    courier:["delivered","cancelled"]
+  };
+  const states = ["received","confirmed","ready","courier","delivered","completed","cancelled","unknown","__proto__","constructor",null];
+  let calls = 0;
+  const store = createYdbOrders(async () => { calls++; return [{n:1}]; });
+  for (const from of states) for (const to of states) {
+    const expected = Object.hasOwn(valid,from) && valid[from].includes(to);
+    const before = calls;
+    assert.equal(await store.transition({session:"synthetic",id:key,from,to}),expected,JSON.stringify({from,to}));
+    assert.equal(calls-before,expected?1:0,"only legal transitions may reach the database");
+  }
+  assert.equal(await store.transition({session:"synthetic",id:key,from:["received"],to:"cancelled"}),false);
+  assert.equal(calls,9);
+});
+
+test("stock return and authorization are tied to the same eligible status update", async () => {
+  const calls = [];
+  let eligible = 1;
+  const store = createYdbOrders(async (sql, values) => { calls.push({sql,values}); return [{n:eligible}]; });
+  const input = {session:"synthetic",id:key,from:"confirmed",to:"cancelled"};
+  assert.equal(await store.transition(input),true);
+  eligible = 0;
+  assert.equal(await store.transition(input),false,"a stale state must report a conflict");
+  assert.deepEqual(calls[0],calls[1]);
+  const {sql,values} = calls[0];
+  assert.deepEqual(values,input);
+  assert.match(sql,/s\.expires_at>CurrentUtcTimestamp\(\)/);
+  assert.match(sql,/a\.active=true AND a\.password_version=s\.password_version/);
+  assert.match(sql,/o\.order_id=\$id AND o\.status=\$from/);
+  assert.match(sql,/a\.id=o\.assigned_florist_id AND \$to IN \('confirmed'u,'ready'u\)/);
+  assert.match(sql,/\$to!='courier'u OR JSON_VALUE\(CAST\(o\.details AS Json\), '\$\.contact\.method'\) = 'Доставка'u/);
+  assert.match(sql,/\$to!='delivered'u OR \$from='courier'u OR JSON_VALUE\(CAST\(o\.details AS Json\), '\$\.contact\.method'\) = 'Самовывоз'u/);
+  assert.match(sql,/UPDATE flowera_orders ON SELECT order_id,\$to AS status[\s\S]*?FROM \$eligible;/);
+  assert.match(sql,/UPDATE flowera_order_stock ON[\s\S]*?COALESCE\(s\.flowwow_debt,0ul\)[\s\S]*?INNER JOIN \$eligible AS o ON l\.order_id=o\.order_id WHERE \$to='cancelled'u;/);
+  assert.equal(await store.transition({...input,from:"cancelled"}),false);
+  assert.equal(calls.length,2,"terminal replay must never execute a stock return");
+});
+
+test("cabinet rejects terminal replay and reports stale-state conflict", async () => {
+  const origin="https://cabinet.example.invalid";
+  const calls=[];
+  const {route}=createCloudOrders({
+    catalog:{products:[]},cabinetOrigin:origin,tokenOf:()=>"synthetic-token",
+    staff:{session:async()=>({role:"owner",id:"synthetic-owner"})},
+    store:{transition:async input=>{calls.push(input);return false;}}
+  });
+  const request=(from,to)=>route({
+    rawPath:"/cabinet/orders",requestContext:{http:{method:"POST"}},
+    headers:{origin,"content-type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({id:key,from,to}).toString()
+  });
+  for(const [from,to] of [["cancelled","cancelled"],["delivered","cancelled"],["received","ready"],["__proto__","cancelled"]]){
+    assert.equal((await request(from,to)).statusCode,400);
+  }
+  assert.equal(calls.length,0);
+  assert.equal((await request("confirmed","cancelled")).statusCode,409);
+  assert.equal(calls.length,1);
+});

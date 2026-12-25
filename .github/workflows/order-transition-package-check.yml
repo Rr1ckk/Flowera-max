@@ -1,0 +1,59 @@
+name: Flowera — order transition package delta
+on:
+  pull_request:
+    paths:
+      - 'scripts/order-service.mjs'
+      - 'scripts/ydb-orders.mjs'
+      - 'scripts/cloud-orders.mjs'
+      - 'scripts/check-order-transition-package.py'
+      - 'scripts/check-order-transition-hub-package.py'
+      - 'scripts/check-order-version-compatibility.mjs'
+      - 'scripts/check-hub-ydb-compatibility.mjs'
+      - 'deploy/flowera-orders.yql'
+      - 'deploy/flowera-orders-launch.yql'
+      - 'scripts/build-orders-cloud-candidate.py'
+      - 'scripts/rebuild-orders-baseline.py'
+      - 'deploy/orders-baseline.json'
+      - '.github/workflows/order-transition-package-check.yml'
+permissions:
+  contents: read
+jobs:
+  offline-delta:
+    if: github.head_ref == 'fix/order-transition-storage-guard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Historical source comparison (not current release)
+        run: python3 scripts/check-order-transition-package.py
+      - name: Verify actual HUB-based candidate and test its extracted modules
+        run: python3 scripts/check-order-transition-hub-package.py
+  isolated-ydb:
+    if: github.head_ref == 'fix/order-transition-storage-guard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start disposable local YDB
+        run: |
+          docker run -d --rm --name flowera-hub-test-ydb --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
+          docker image inspect ydbplatform/local-ydb:26.2.1.16 --format '{{json .RepoDigests}}'
+      - name: Install pinned SDK
+        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - name: Exercise both pinned packages against one temporary database
+        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" python3 scripts/check-order-transition-hub-package.py --isolated-ydb
+      - name: Stop disposable database
+        if: always()
+        run: docker stop flowera-hub-test-ydb || true
