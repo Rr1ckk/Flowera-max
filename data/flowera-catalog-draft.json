@@ -1,7 +1,7 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-24T22:49:12.472Z",
-  "total": 157,
+  "syncedAt": "2026-12-25T05:54:21.968Z",
+  "total": 145,
   "hiddenProductIds": [],
   "retainedApprovals": [
     {
@@ -264,6 +264,105 @@
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved",
       "firstPublishedAt": "2026-12-18T21:55:19.431Z"
+    },
+    {
+      "productId": 76653807,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2700,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76209766,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 3750,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 76202008,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3000,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
+      "descriptionOverride": "Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно."
+    },
+    {
+      "productId": 76351554,
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 4950,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-19T11:57:16.999Z"
+    },
+    {
+      "productId": 77055082,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 4650,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-18T21:55:19.431Z"
+    },
+    {
+      "productId": 78363488,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 3350,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-24T22:49:12.472Z"
+    },
+    {
+      "productId": 77767637,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2950,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-18T21:55:19.431Z",
+      "descriptionOverride": "Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода."
+    },
+    {
+      "productId": 78239957,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 3700,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-16T17:09:05.723Z"
+    },
+    {
+      "productId": 77949046,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 4200,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2026-12-18T21:55:19.431Z",
+      "descriptionOverride": "Глубокое настроение и выразительный цветочный акцент. Для подарка, который не собирается оставаться незамеченным."
+    },
+    {
+      "productId": 77687440,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2850,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "descriptionOverride": "«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения."
+    },
+    {
+      "productId": 77645234,
+      "floweraCategory": "Композиции",
+      "floweraPrice": 2050,
+      "priceMode": "manual_approved",
+      "priceSource": "approved_flowwow_ratio",
+      "reviewStatus": "price_approved"
     }
   ],
   "products": [
@@ -655,32 +754,6 @@
       "floweraPrice": 2850,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 76653807,
-      "name": "Дари радость",
-      "description": "композиция в корзинке, связанной из хб шнура (ручная работа), в последующем можно использовать для хранения мелочей",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 4,
-      "flowwowPrice": "3750.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785688747_18445925.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1785688743_99135627.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/dari-radost-3528",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 2700,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -1443,33 +1516,6 @@
       "reviewStatus": "needs_review"
     },
     {
-      "productId": 76209766,
-      "name": "Корзинка радости",
-      "description": "композиция в вязаной  корзинке, в эко стиле. корзинку можно в последующем использовать как кашпо для цветов или для хранения мелочей",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 4,
-      "flowwowPrice": "5260.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/27/1782038055_74285527.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/05/1782038058_32163605.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/82/1782038051_70893082.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/korzinka-radosti-2318",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 3750,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 75363598,
       "name": "Корзинка Розовая Любовь",
       "description": "Нежно розовая сумка для самой милой девочки🌸",
@@ -1609,34 +1655,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 76202008,
-      "name": "Любимая орхидея",
-      "description": "Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "4180.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/72/1781959841_48210872.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/25/1781959840_64862325.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/lyubimaya-orhideya",
-      "descriptionOverride": "Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно.",
-      "firstPublishedAt": "2026-12-15T07:03:55.579Z",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3000,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77575744,
       "name": "Любимые лилии",
       "description": "большой букет с чудесным ароматом лилий",
@@ -1689,33 +1707,6 @@
       "floweraPrice": 2750,
       "priceMode": "manual_approved",
       "priceSource": "approved_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 76351554,
-      "name": "Малиновое сердце",
-      "description": "букет собран в виде сердца",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 1,
-      "flowwowPrice": "6950.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/00/1783248230_36202300.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/36/1783248229_55678136.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/malinovoe-serdce-4277",
-      "firstPublishedAt": "2026-12-19T11:57:16.999Z",
-      "floweraCategory": "Монобукеты",
-      "floweraPrice": 4950,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -2275,34 +2266,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77055082,
-      "name": "Нежные гортензии",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "6500.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1789127669_31794499.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/20/1789127672_10080020.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/98/1789127666_82968398.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nezhnye-gortenzii-9516",
-      "firstPublishedAt": "2026-12-18T21:55:19.431Z",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 4650,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77863504,
       "name": "Нежные руки",
       "description": "Композиция в шляпной коробке 10×10 см. Небольшой формат, который удобно подарить и приятно получить.",
@@ -2491,34 +2454,6 @@
       "floweraPrice": 1200,
       "priceMode": "manual_approved",
       "priceSource": "manual_approved",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78363488,
-      "name": "Неземная красота",
-      "description": "композиция в шляпной коробке из французских роз и орхидей - само совершенство!",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "4690.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1798136928_59358291.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/39/1798136933_23045539.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1798136926_77985616.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/nezemnaya-krasota-2442",
-      "firstPublishedAt": "2026-12-24T22:49:12.472Z",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 3350,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -2713,62 +2648,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77767637,
-      "name": "Орхидейный дуэт",
-      "description": "Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "4150.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1794677368_38666899.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1794677363_44984867.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/orhideyniy-duet",
-      "descriptionOverride": "Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода.",
-      "firstPublishedAt": "2026-12-18T21:55:19.431Z",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 2950,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 78239957,
-      "name": "Орхидея в новый год",
-      "description": "",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5150.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/50/1797421257_64355650.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1797421252_59379341.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/orhideya-v-noviy-god",
-      "firstPublishedAt": "2026-12-16T17:09:05.723Z",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 3700,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 77318704,
       "name": "Осенний букет",
       "description": "Букет с осенним настроением. Хороший способ добавить красок в день, даже если за окном совсем не открытка.",
@@ -2874,33 +2753,6 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1783506814_25018091.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozovoe-izobilie-2468",
-      "floweraCategory": "",
-      "floweraPrice": null,
-      "priceMode": null,
-      "priceSource": null,
-      "reviewStatus": "needs_review"
-    },
-    {
-      "productId": 77473980,
-      "name": "Признание в любви",
-      "description": "Шикарная корзина стойких цветов! размер корзины длина 35 см, высота 15 см, ручка 30 см, ширина 25 см",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 4,
-      "flowwowPrice": "8500.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1792652306_25043516.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/17/1792652309_61140417.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1792652304_36881984.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/priznanie-v-lyubvi-4927",
       "floweraCategory": "",
       "floweraPrice": null,
       "priceMode": null,
@@ -3355,35 +3207,6 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 77949046,
-      "name": "Роскошный бордо",
-      "description": "Глубокое настроение и выразительный цветочный акцент. Для подарка, который не собирается оставаться незамеченным.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 2,
-      "flowwowPrice": "5900.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1795759870_49735967.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/91/1795759873_29323491.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/52/1795759868_89205552.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/roskoshniy-bordo-5415",
-      "descriptionOverride": "Глубокое настроение и выразительный цветочный акцент. Для подарка, который не собирается оставаться незамеченным.",
-      "firstPublishedAt": "2026-12-18T21:55:19.431Z",
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 4200,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
       "productId": 76908680,
       "name": "С годовщиной",
       "description": "Огромный букет, диаметр 55 см!",
@@ -3409,34 +3232,6 @@
       "floweraPrice": 6750,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77687440,
-      "name": "Сад мечты",
-      "description": "«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения.",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "3990.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/49/1794134148_33273849.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/48/1794134152_24539248.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/84/1794134144_36101084.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/sad-mechty-5839",
-      "descriptionOverride": "«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения.",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 2850,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {
@@ -4553,33 +4348,6 @@
       "floweraPrice": 2800,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved"
-    },
-    {
-      "productId": 77645234,
-      "name": "Японский сад",
-      "description": "композиция в шляпной коробке. размер самой коробки 10*10 см",
-      "isActive": true,
-      "isArchived": false,
-      "available": 3,
-      "stock": 1,
-      "sourceCategoryId": 1,
-      "sourceSubCategoryId": 3,
-      "flowwowPrice": "2850.00",
-      "flowwowPriceNumeric": null,
-      "flowwowDiscount": "0",
-      "flowwowDiscountFraction": null,
-      "flowwowCurrency": null,
-      "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/76/1793811901_68828576.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/57/1793811905_89682757.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/71/1793811896_53553071.jpg"
-      ],
-      "flowwowUrl": "https://flowwow.com/yaponskiy-sad-5201",
-      "floweraCategory": "Композиции",
-      "floweraPrice": 2050,
-      "priceMode": "manual_approved",
-      "priceSource": "approved_flowwow_ratio",
       "reviewStatus": "price_approved"
     },
     {

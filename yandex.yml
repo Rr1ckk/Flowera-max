@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24 22:49">
+<yml_catalog date="2026-12-25 05:54">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -181,15 +181,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/31/1797969705_48099931.jpg</picture>
         <description>композиция для новогоднего настроения</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78328327</url>
-      </offer>
-      <offer id="78239957">
-        <name>Орхидея в новый год</name>
-        <vendor>Flowera</vendor>
-        <price>3700</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/54/1797421255_13946554.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78239957</url>
       </offer>
       <offer id="78126431">
         <name>Романтичный нг</name>
@@ -418,16 +409,6 @@
         <description>Когда одного сердечка в переписке уже мало. Этот букет — для признаний, свиданий и чувств, которые лучше не держать при себе.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77607671</url>
       </offer>
-      <offer id="76653807">
-        <name>Дари радость</name>
-        <vendor>Flowera</vendor>
-        <price>2700</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/25/1785688747_18445925.jpg</picture>
-        <description>композиция в корзинке, связанной из хб шнура (ручная работа), в последующем можно использовать для хранения мелочей</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76653807</url>
-      </offer>
       <offer id="77759477">
         <name>Для лучшей мамы на свете</name>
         <vendor>Flowera</vendor>
@@ -545,16 +526,6 @@
         <description>Нежный комплимент</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76925965</url>
       </offer>
-      <offer id="76209766">
-        <name>Корзинка радости</name>
-        <vendor>Flowera</vendor>
-        <price>3750</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/27/1782038055_74285527.jpg</picture>
-        <description>композиция в вязаной  корзинке, в эко стиле. корзинку можно в последующем использовать как кашпо для цветов или для хранения мелочей</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76209766</url>
-      </offer>
       <offer id="75363598">
         <name>Корзинка Розовая Любовь</name>
         <vendor>Flowera</vendor>
@@ -605,16 +576,6 @@
         <description>Настроение прогулки по летнему лугу в цветочном подарке. Для тех, кто любит естественную красоту и комплименты без торжественных речей.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767565</url>
       </offer>
-      <offer id="76202008">
-        <name>Любимая орхидея</name>
-        <vendor>Flowera</vendor>
-        <price>3000</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/72/1781959841_48210872.jpg</picture>
-        <description>Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76202008</url>
-      </offer>
       <offer id="77575744">
         <name>Любимые лилии</name>
         <vendor>Flowera</vendor>
@@ -634,16 +595,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
         <description>Яркий цветочный повод сменить режим с «обычный день» на «сегодня красиво».</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575908</url>
-      </offer>
-      <offer id="76351554">
-        <name>Малиновое сердце</name>
-        <vendor>Flowera</vendor>
-        <price>4950</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/00/1783248230_36202300.jpg</picture>
-        <description>букет собран в виде сердца</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76351554</url>
       </offer>
       <offer id="77943706">
         <name>Мама в восторге</name>
@@ -821,15 +772,6 @@
         <description>Очень нежный и стойкий букет.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78044174</url>
       </offer>
-      <offer id="77055082">
-        <name>Нежные гортензии</name>
-        <vendor>Flowera</vendor>
-        <price>4650</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1789127669_31794499.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77055082</url>
-      </offer>
       <offer id="77863504">
         <name>Нежные руки</name>
         <vendor>Flowera</vendor>
@@ -890,16 +832,6 @@
         <description>Нежный букет из 3 кустовых хризантем</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76922406</url>
       </offer>
-      <offer id="78363488">
-        <name>Неземная красота</name>
-        <vendor>Flowera</vendor>
-        <price>3350</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/91/1798136928_59358291.jpg</picture>
-        <description>композиция в шляпной коробке из французских роз и орхидей - само совершенство!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78363488</url>
-      </offer>
       <offer id="76324072">
         <name>Объятия цветов</name>
         <vendor>Flowera</vendor>
@@ -909,16 +841,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/09/1783013371_45549609.jpg</picture>
         <description>Нежнейшая стойкая корзиночка</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76324072</url>
-      </offer>
-      <offer id="77767637">
-        <name>Орхидейный дуэт</name>
-        <vendor>Flowera</vendor>
-        <price>2950</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1794677368_38666899.jpg</picture>
-        <description>Цветочная композиция с орхидеями — красивый способ сказать «ты особенный человек». Для поздравления или подарка без календарного повода.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767637</url>
       </offer>
       <offer id="77318704">
         <name>Осенний букет</name>
@@ -1078,16 +1000,6 @@
         <description>Композиция в розовом деревянном ящичке с ручкой. После цветов ящичек можно использовать для хранения мелочей — подарок с продолжением.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76416007</url>
       </offer>
-      <offer id="77949046">
-        <name>Роскошный бордо</name>
-        <vendor>Flowera</vendor>
-        <price>4200</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/67/1795759870_49735967.jpg</picture>
-        <description>Глубокое настроение и выразительный цветочный акцент. Для подарка, который не собирается оставаться незамеченным.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77949046</url>
-      </offer>
       <offer id="76908680">
         <name>С годовщиной</name>
         <vendor>Flowera</vendor>
@@ -1097,16 +1009,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/92/1787848984_85188092.jpg</picture>
         <description>Огромный букет, диаметр 55 см!</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76908680</url>
-      </offer>
-      <offer id="77687440">
-        <name>Сад мечты</name>
-        <vendor>Flowera</vendor>
-        <price>2850</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/49/1794134148_33273849.jpg</picture>
-        <description>«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77687440</url>
       </offer>
       <offer id="77297354">
         <name>Само совершенство</name>
@@ -1462,16 +1364,6 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/57/1793282778_93791457.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575706</url>
-      </offer>
-      <offer id="77645234">
-        <name>Японский сад</name>
-        <vendor>Flowera</vendor>
-        <price>2050</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/76/1793811901_68828576.jpg</picture>
-        <description>композиция в шляпной коробке. размер самой коробки 10*10 см</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77645234</url>
       </offer>
       <offer id="78191952">
         <name>Яркие моменты</name>
