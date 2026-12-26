@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-26 12:56">
+<yml_catalog date="2026-12-26 21:45">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -13,6 +13,16 @@
         <category id="7">Новогодние композиции</category>
     </categories>
     <offers>
+      <offer id="78281082">
+        <name>Мини ёлочка</name>
+        <vendor>Flowera</vendor>
+        <price>1190</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/40/1797703313_82112740.jpg</picture>
+        <description>ёлочка из пинуса (кедра), украшена гирляндой (3 режима) и сушеными кольцами апельсина. Чудесный запах кедровой смолы и апельсина - запах нового года!</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281082</url>
+      </offer>
       <offer id="78281146">
         <name>Ёлочка из нобилиса без украшений</name>
         <vendor>Flowera</vendor>
@@ -73,16 +83,6 @@
         <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704</url>
       </offer>
-      <offer id="78281082">
-        <name>Мини ёлочка</name>
-        <vendor>Flowera</vendor>
-        <price>1190</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/40/1797703313_82112740.jpg</picture>
-        <description>ёлочка из пинуса (кедра), украшена гирляндой (3 режима) и сушеными кольцами апельсина. Чудесный запах кедровой смолы и апельсина - запах нового года!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281082</url>
-      </offer>
       <offer id="78281103">
         <name>Мини ёлочка 2</name>
         <vendor>Flowera</vendor>
@@ -92,16 +92,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1797703686_82278566.jpg</picture>
         <description>ёлочка из туи и нобилиса, украшена гирляндой (3 режима) и палочками корицы. Чудесный запах нобилиса и корицы - запах нового года!</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281103</url>
-      </offer>
-      <offer id="78130362">
-        <name>Новогоднее чудо</name>
-        <vendor>Flowera</vendor>
-        <price>3500</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>7</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1797174325_94523063.jpg</picture>
-        <description>композиция в шляпной коробке из живого нобилиса, луковицы амариллиса и елочных игрушек - стойкий и интересный подарок на Новый год, который будет радовать продолжительное время</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78130362</url>
       </offer>
       <offer id="78188540">
         <name>Рождественский венок</name>
@@ -133,6 +123,53 @@
         <description>Новогодняя композиция из нобилиса с настроением снежного леса. Для дома, праздничного стола или подарка человеку, который любит зиму.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78126530</url>
       </offer>
+      <offer id="78328126">
+        <name>Голубая зима</name>
+        <vendor>Flowera</vendor>
+        <price>1900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/13/1797968549_38624313.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78328126</url>
+      </offer>
+      <offer id="78328274">
+        <name>Зимние забавы</name>
+        <vendor>Flowera</vendor>
+        <price>1900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/16/1797969345_65624216.jpg</picture>
+        <description>композиция с домиком-ночником на батарейках. Уютный теплый свет для приятного вечера.</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78328274</url>
+      </offer>
+      <offer id="78328197">
+        <name>Новогоднее настроение</name>
+        <vendor>Flowera</vendor>
+        <price>1350</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/65/1797968912_65563265.jpg</picture>
+        <description>композиция с запахом нового года!</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78328197</url>
+      </offer>
+      <offer id="78413947">
+        <name>Новогоднее поздравление</name>
+        <vendor>Flowera</vendor>
+        <price>1550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/36/1798294380_74040036.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78413947</url>
+      </offer>
+      <offer id="78415961">
+        <name>Новогодние бигуди</name>
+        <vendor>Flowera</vendor>
+        <price>2750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/26/1798307476_10051626.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78415961</url>
+      </offer>
       <offer id="78281128">
         <name>Новогодний гном</name>
         <vendor>Flowera</vendor>
@@ -162,6 +199,16 @@
         <description>Новогодняя композиция с мишкой. Подарок, который помогает создать праздничное настроение без долгих поисков подходящего сюрприза.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78280897</url>
       </offer>
+      <offer id="78328327">
+        <name>Новогодний праздник</name>
+        <vendor>Flowera</vendor>
+        <price>1900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/31/1797969705_48099931.jpg</picture>
+        <description>композиция для новогоднего настроения</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78328327</url>
+      </offer>
       <offer id="78126431">
         <name>Романтичный нг</name>
         <vendor>Flowera</vendor>
@@ -181,14 +228,23 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/76/1798288367_65227876.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78412851</url>
       </offer>
-      <offer id="78328126">
-        <name>Голубая зима</name>
+      <offer id="78414154">
+        <name>Сюрприз новогодний</name>
         <vendor>Flowera</vendor>
-        <price>1900</price>
+        <price>1400</price>
         <currencyId>RUB</currencyId>
         <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/13/1797968549_38624313.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78328126</url>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/59/1798295421_50870759.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78414154</url>
+      </offer>
+      <offer id="78414211">
+        <name>Ягодное настроение</name>
+        <vendor>Flowera</vendor>
+        <price>1550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/61/1798295676_81208261.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78414211</url>
       </offer>
       <offer id="78030466">
         <name>Зимнее утро</name>
@@ -219,16 +275,6 @@
         <description>букет из ранункулюсов с нежнейшим запахом - больше, чем подарок!</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78229654</url>
       </offer>
-      <offer id="78280993">
-        <name>Зимний рассвет</name>
-        <vendor>Flowera</vendor>
-        <price>2800</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/97/1797702799_62882097.jpg</picture>
-        <description>Букет с настроением зимнего рассвета — для тёплого поздравления посреди холодных дней. Пусть утро начинается с приятного сюрприза.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78280993</url>
-      </offer>
       <offer id="78200141">
         <name>Зимний сад</name>
         <vendor>Flowera</vendor>
@@ -237,16 +283,6 @@
         <categoryId>1</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/79/1797186057_12910279.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200141</url>
-      </offer>
-      <offer id="78200185">
-        <name>Яркая зима</name>
-        <vendor>Flowera</vendor>
-        <price>2350</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg</picture>
-        <description>Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185</url>
       </offer>
       <offer id="77513229">
         <name>Ароматное признание</name>
@@ -318,25 +354,15 @@
         <description>композиция в сумочке</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76271203</url>
       </offer>
-      <offer id="78030517">
-        <name>Вишневые сумерки</name>
+      <offer id="77528849">
+        <name>Восторг</name>
         <vendor>Flowera</vendor>
-        <price>2700</price>
+        <price>2550</price>
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1796152175_70723084.jpg</picture>
-        <description>Название уже задаёт настроение. Букет для красивого вечера, важного повода или просто потому, что захотелось.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78030517</url>
-      </offer>
-      <offer id="77385727">
-        <name>Воздушный поцелуй</name>
-        <vendor>Flowera</vendor>
-        <price>4000</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/32/1791920326_53647932.jpg</picture>
-        <description>большой букет воздушных гортензий!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77385727</url>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/22/1793040457_57174822.jpg</picture>
+        <description>Когда обычного «красиво» недостаточно. Букет, который создан для эффектного появления.</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77528849</url>
       </offer>
       <offer id="76858694">
         <name>Голубое небо</name>
@@ -388,16 +414,6 @@
         <description>Яркая сумочка с гипсофилой. Компактный подарок с понятным посланием: это всё — для тебя.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76904053</url>
       </offer>
-      <offer id="77024022">
-        <name>Дофаминовый букет</name>
-        <vendor>Flowera</vendor>
-        <price>3550</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/63/1788859299_16158863.jpg</picture>
-        <description>Огромный шикарный букет!Никого не оставит равнодушным!</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77024022</url>
-      </offer>
       <offer id="77767458">
         <name>Желтое облачко</name>
         <vendor>Flowera</vendor>
@@ -445,16 +461,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/61/1797185730_29311861.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200089</url>
       </offer>
-      <offer id="77367528">
-        <name>Зефирные облака</name>
-        <vendor>Flowera</vendor>
-        <price>4250</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/53/1791800119_25929153.jpg</picture>
-        <description>Зефирное настроение без похода в кондитерскую. Букет для нежных комплиментов, уютных встреч и маленьких радостей.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77367528</url>
-      </offer>
       <offer id="78188484">
         <name>Золотая ромашка</name>
         <vendor>Flowera</vendor>
@@ -464,6 +470,15 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797102922_41730920.jpg</picture>
         <description>«Золотая ромашка» — цветочный комплимент для хорошего настроения. Идея на случай, когда не хочется приходить с пустыми руками.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78188484</url>
+      </offer>
+      <offer id="78415976">
+        <name>Золотой</name>
+        <vendor>Flowera</vendor>
+        <price>2750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/02/1798307645_46568302.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78415976</url>
       </offer>
       <offer id="76925965">
         <name>Комплимент на праздник</name>
@@ -505,16 +520,6 @@
         <description>Сумка с крашеными гипсофилами микс синего цвета</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75562972</url>
       </offer>
-      <offer id="77202322">
-        <name>Лазурный</name>
-        <vendor>Flowera</vendor>
-        <price>3100</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/82/1790360886_23252882.jpg</picture>
-        <description>«Лазурный» — авторский букет для тех, кому хочется подарить что-то небанальное. На день рождения, свидание или в качестве красивого знака внимания.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77202322</url>
-      </offer>
       <offer id="78054913">
         <name>Летнее утро</name>
         <vendor>Flowera</vendor>
@@ -535,6 +540,15 @@
         <description>Настроение прогулки по летнему лугу в цветочном подарке. Для тех, кто любит естественную красоту и комплименты без торжественных речей.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767565</url>
       </offer>
+      <offer id="78415984">
+        <name>Любимая моя</name>
+        <vendor>Flowera</vendor>
+        <price>2750</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/66/1798307774_73991866.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78415984</url>
+      </offer>
       <offer id="76202008">
         <name>Любимая орхидея</name>
         <vendor>Flowera</vendor>
@@ -544,16 +558,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/72/1781959841_48210872.jpg</picture>
         <description>Букет с орхидеей для особенного человека. Не нужно искать идеальную фразу — иногда этот цветочный жест говорит достаточно.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76202008</url>
-      </offer>
-      <offer id="77575908">
-        <name>Малиновое настроение</name>
-        <vendor>Flowera</vendor>
-        <price>2750</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1793283737_84050283.jpg</picture>
-        <description>Яркий цветочный повод сменить режим с «обычный день» на «сегодня красиво».</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575908</url>
       </offer>
       <offer id="76351554">
         <name>Малиновое сердце</name>
@@ -573,6 +577,16 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/15/1795713743_56251015.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77943706</url>
+      </offer>
+      <offer id="78054888">
+        <name>Марсала</name>
+        <vendor>Flowera</vendor>
+        <price>3000</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/21/1796326797_65990621.jpg</picture>
+        <description>«Марсала» — букет с выразительным настроением. Подойдёт, когда хочется сделать уверенный комплимент без лишней сентиментальности.</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78054888</url>
       </offer>
       <offer id="76705827">
         <name>Мечты о любви</name>
@@ -710,16 +724,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/06/1780656526_30607606.jpg</picture>
         <description>Композиция в форме, которая говорит за себя. Для признания, благодарности или просто тёплого «я рядом».</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76036997</url>
-      </offer>
-      <offer id="78044174">
-        <name>Нежность гербер</name>
-        <vendor>Flowera</vendor>
-        <price>3050</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1796276434_68945183.jpg</picture>
-        <description>Очень нежный и стойкий букет.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78044174</url>
       </offer>
       <offer id="77055082">
         <name>Нежные гортензии</name>
@@ -890,6 +894,15 @@
         <description>Букет с настроением нежного комплимента. Когда хочется подарить что-то красивое, но не устраивать вокруг подарка целую церемонию.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77415857</url>
       </offer>
+      <offer id="78416007">
+        <name>Розовые звезды</name>
+        <vendor>Flowera</vendor>
+        <price>2350</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/03/1798307999_91852403.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78416007</url>
+      </offer>
       <offer id="76922607">
         <name>Розовый комплимент</name>
         <vendor>Flowera</vendor>
@@ -909,6 +922,15 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/41/1783752928_59031741.jpg</picture>
         <description>Композиция в шляпной коробке — оригинальный подарок, который не требует вазы и сразу готов занять своё место.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76416473</url>
+      </offer>
+      <offer id="77385705">
+        <name>Розовый Мэнсфилд</name>
+        <vendor>Flowera</vendor>
+        <price>3800</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/84/1791920037_39542084.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77385705</url>
       </offer>
       <offer id="77503800">
         <name>Розовый сон</name>
@@ -998,16 +1020,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/49/1794134148_33273849.jpg</picture>
         <description>«Сад мечты» — цветочная композиция для тех, кто любит маленькие красивые вещи вокруг себя. Подарок для уютного дома или хорошего настроения.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77687440</url>
-      </offer>
-      <offer id="77596188">
-        <name>Сакура и орхидея</name>
-        <vendor>Flowera</vendor>
-        <price>2100</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>4</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/75/1793443547_14925775.jpg</picture>
-        <description>композиция в шляпной коробке. размер коробки 10*10 см.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77596188</url>
       </offer>
       <offer id="77297354">
         <name>Само совершенство</name>
@@ -1345,16 +1357,6 @@
         <description>Шикарный элегантный букет</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75676698</url>
       </offer>
-      <offer id="75907204">
-        <name>Эустома</name>
-        <vendor>Flowera</vendor>
-        <price>3900</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/19/1779702022_97118319.jpg</picture>
-        <description>Нежный монобукет из эустомы</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=75907204</url>
-      </offer>
       <offer id="77767958">
         <name>Ягодка сладенькая</name>
         <vendor>Flowera</vendor>
@@ -1363,15 +1365,6 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/83/1794681088_42505583.jpg</picture>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77767958</url>
-      </offer>
-      <offer id="77575706">
-        <name>Ягодный</name>
-        <vendor>Flowera</vendor>
-        <price>2800</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/57/1793282778_93791457.jpg</picture>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575706</url>
       </offer>
       <offer id="77645234">
         <name>Японский сад</name>
@@ -1382,6 +1375,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/76/1793811901_68828576.jpg</picture>
         <description>композиция в шляпной коробке. размер самой коробки 10*10 см</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77645234</url>
+      </offer>
+      <offer id="78200185">
+        <name>Яркая зима</name>
+        <vendor>Flowera</vendor>
+        <price>2350</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg</picture>
+        <description>Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза.</description>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185</url>
       </offer>
       <offer id="78191952">
         <name>Яркие моменты</name>
