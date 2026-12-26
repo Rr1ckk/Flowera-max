@@ -314,6 +314,48 @@ test("browser handoff recovers from copy and navigation failure and never claims
  assert.equal(field("copyopenmax").disabled,false);
 });
 
+
+test("MAX history return rebuilds only a valid manual draft, once, with no contact data in history",()=>{
+ const state={DIRECT_ORDER_ENABLED:false,ORDER_DRAFT_STORAGE_KEY:"draft",orderDraftFields:["phone","address","method"],
+  fields:{phone:{type:"tel",value:"+70000000000"},address:{type:"text",value:"Synthetic address"},method:{type:"select-one",value:"Самовывоз"}},
+  entries:[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}],calls:[],valid:true,storageAvailable:true};
+ state.field=id=>state.fields[id];
+ state.sessionStorage={getItem:()=>state.storageAvailable?JSON.stringify(Object.fromEntries(Object.entries(state.fields).map(([id,el])=>[id,el.value]))):null};
+ state.window={history:{state:{unrelated:"keep"},replaceState(value){this.state=value}}};
+ state.cartEntries=()=>state.entries;
+ state.showSection=id=>state.calls.push("screen:"+id);
+ state.toast=message=>state.calls.push("toast:"+message);
+ state.syncDelivery=()=>{};state.validateOrder=()=>{};
+ state.orderForm={checkValidity:()=>state.valid};
+ state.prepareManualOrder=entries=>{state.calls.push("prepare:"+entries[0].p.id);return true};
+ state.setMaxOrderStatus=message=>state.calls.push("status:"+message);
+ vm.runInNewContext(slice("function maxReturnQuote(","function showMaxFallback()")+"\nthis.remember=rememberMaxReturn;this.restore=restoreMaxReturnAfterCatalog;this.take=takeMaxReturn;",state);
+ const history=state.window.history;
+ state.remember();
+ assert.ok(history.state.floweraMaxReturn);
+ assert.doesNotMatch(JSON.stringify(history.state),/70000000000|Synthetic address|Самовывоз/);
+ state.restore();state.restore();
+ assert.deepEqual(state.calls.slice(0,2),["screen:checkout","prepare:123"]);
+ assert.match(state.calls[2],/^status:Проверьте чат Flowera/);
+ assert.equal(state.calls.length,3);
+ assert.equal(history.state.unrelated,"keep");assert.equal(history.state.floweraMaxReturn,undefined);
+ for(const change of [
+  ()=>{state.entries[0].p.price=1390},
+  ()=>{state.entries[0].q=2},
+  ()=>{state.entries=[]},
+  ()=>{state.valid=false},
+  ()=>{state.DIRECT_ORDER_ENABLED=true}
+ ]){
+  state.entries=[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}];state.valid=true;state.DIRECT_ORDER_ENABLED=false;
+  state.calls=[];state.remember();change();state.restore();
+  assert.ok(!state.calls.some(x=>x.startsWith("prepare:")||x.startsWith("status:")));
+  assert.equal(history.state.floweraMaxReturn,undefined);
+ }
+ state.DIRECT_ORDER_ENABLED=false;state.entries=[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}];
+ state.calls=[];state.remember();history.state.floweraMaxReturn.at-=31*60*1000;state.restore();assert.deepEqual(state.calls,[]);
+ state.storageAvailable=false;state.remember();assert.equal(history.state.floweraMaxReturn,undefined);
+});
+
 test("flower fate obeys budget and avoids repeating the last bouquet when alternatives exist",()=>{
  const choose=vm.runInNewContext(slice("function chooseFlowerFate(","let pickerSelection=")+"\nchooseFlowerFate");
  const items=[{id:"1",name:"Маме",description:"Нежные розы",price:2000,image:"https://example.invalid/a.jpg"},{id:"2",name:"Нежный",price:3000,image:"https://example.invalid/b.jpg"},{id:"3",name:"Маме",price:6000,image:"https://example.invalid/c.jpg"},{id:"4",name:"Яркий",price:2000,image:"https://example.invalid/d.jpg"}];

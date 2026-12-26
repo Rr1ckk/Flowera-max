@@ -316,7 +316,64 @@ async function directCheckoutScenario(){
  }finally{await context.close();}
 }
 
+
+/** Synthetic MAX landing page and a real document reload; no live MAX or order calls. */
+async function manualMaxReturnScenario(){
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:"ru-RU",timezoneId:"Europe/Ulyanovsk",serviceWorkers:"block"});
+ let page;const errors=[],posts=[];
+ try{
+  await context.addInitScript(()=>{
+   Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{}}});
+  });
+  await context.route("**/*",route=>{
+   const {url,method}= {url:route.request().url(),method:route.request().method()};
+   if(method!=="GET"){posts.push(method);return route.abort("blockedbyclient")}
+   if(url.startsWith(origin+"/"))return route.continue();
+   if(url==="https://fixture.flowera.invalid/bouquet.png")return route.fulfill({status:200,contentType:"image/png",body:fixturePNG});
+   if(url==="https://max.ru/id732811954585_bot")return route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>Synthetic MAX</title>Offline fixture"});
+   return route.abort("blockedbyclient");
+  });
+  page=await context.newPage();page.on("pageerror",e=>errors.push(String(e)));
+  await page.goto(origin+"/?season=off",{waitUntil:"domcontentloaded"});
+  await page.locator("#newarrivals .shelf-card, #flowerapicks .shelf-card").first().waitFor({state:"visible"});
+  await page.locator('.bottom-nav button[data-screen="catalog"]').tap();
+  await page.locator("#products .add").first().tap();
+  await page.locator('.bottom-nav button[data-screen="cart"]').tap();
+  await page.locator("#checkoutbutton").tap();
+  await page.locator("#phone").fill("+70000000000");
+  await page.locator("#methodchoices .method-choice").last().tap();
+  await page.locator('#orderform button[type="submit"]').tap();
+  await page.locator("#copyopenmax").waitFor({state:"visible"});
+  const original=await page.locator("#ordertext").inputValue();
+  await Promise.all([page.waitForURL("https://max.ru/id732811954585_bot"),page.locator("#copyopenmax").tap()]);
+  await page.goBack({waitUntil:"domcontentloaded"});
+  await page.locator("#copyopenmax").waitFor({state:"visible"});
+  assert.equal(await page.locator("#ordertext").inputValue(),original);
+  assert.match(await page.locator("#maxorderstatus").innerText(),/Проверьте чат Flowera/);
+  assert.equal(await page.evaluate(()=>Boolean(history.state?.floweraMaxReturn)),false);
+  // Force the cold-document branch independently of BFCache behavior.
+  await page.evaluate(()=>rememberMaxReturn());
+  assert.ok(await page.evaluate(()=>Boolean(history.state?.floweraMaxReturn)));
+  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(history.state)),/70000000000/);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator("#copyopenmax").waitFor({state:"visible"});
+  assert.equal(await page.locator("#ordertext").inputValue(),original);
+  assert.match(await page.locator("#maxorderstatus").innerText(),/Проверьте чат Flowera/);
+  assert.equal(await page.evaluate(()=>Boolean(history.state?.floweraMaxReturn)),false);
+  // A consumed marker never reopens a checkout on a later ordinary reload.
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator("#newarrivals .shelf-card, #flowerapicks .shelf-card").first().waitFor({state:"visible"});
+  assert.equal(await page.locator("#resultscreen").isVisible(),false);
+  assert.deepEqual(posts,[]);assert.deepEqual(errors,[]);
+  console.log("Manual MAX (synthetic): navigation/back, cold reload, one-time restore, no contacts in history or real requests OK.");
+ }catch(error){
+  if(page)await screenshot(page,"FAIL-manual-max-return").catch(()=>{});
+  throw error;
+ }finally{await context.close();}
+}
+
 try{
+ await manualMaxReturnScenario();
  await directCheckoutScenario();
  for(const theme of ["light","dark"]){
   for(const width of [320,390,430])await scenario(width,theme,"off");
@@ -325,5 +382,5 @@ try{
  await scenario(390,"light","newyear",true,false);
  await scenario(390,"light","newyear",true,true);
  await scenario(390,"dark","newyear",true,false);
- console.log("Mobile storefront browser: "+report.length+"/11 scenarios passed, plus isolated direct checkout. No real order submitted.");
+ console.log("Mobile storefront browser: "+report.length+"/11 scenarios passed, plus isolated direct checkout and manual MAX return. No real order submitted.");
 }finally{await browser.close();await new Promise(r=>server.close(r));}
