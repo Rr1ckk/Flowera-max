@@ -42,7 +42,7 @@
   const preview=new URLSearchParams(location.search).get("season");
   let config=null;
   if(preview==="off")return;
-  const {holidayEnabled,holidayItems}=await import("./holiday-policy.mjs?v=1");
+  const {holidayEnabled,holidayItems}=await import("./holiday-policy.mjs?v=2");
   try{
    const response=await fetch("assets/seasonal/settings.json",{cache:"no-store"});
    if(response.ok)config=await response.json();
