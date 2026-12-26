@@ -612,3 +612,25 @@ test("link previews use opaque standalone Flowera brand artwork, not delivery ar
   assert.equal(png.includes(Buffer.from("tRNS")),false);
  }
 });
+
+
+// Regression: bounded image recovery and catalog freshness.
+test("photo recovery retries once, then uses only another same-offer photo",()=>{
+ const timers=[],assigned=[];
+ const state={setTimeout:fn=>timers.push(fn),products:[{id:"1",images:["https://example.test/a.jpg","https://example.test/b.jpg"]},{id:"2",images:["https://example.test/other.jpg"]}]};
+ const f=vm.runInNewContext(slice("const photoRetries=","function productCard(")+"\n({retryStorefrontPhoto,productCoverError,formatCatalogSync})",state);
+ const img={isConnected:true,getAttribute:()=>"https://example.test/a.jpg",set src(v){assigned.push(v)},parentElement:{classList:{add:v=>assigned.push(v)}},remove:()=>assigned.push("removed")};
+ f.productCoverError(img,"1","shelf");f.productCoverError(img,"1","shelf");assert.equal(timers.length,1);
+ timers.shift()();assert.deepEqual(assigned,["https://example.test/a.jpg"]);
+ f.productCoverError(img,"1","shelf");timers.shift()();assert.deepEqual(assigned,["https://example.test/a.jpg","https://example.test/b.jpg"]);
+ f.productCoverError(img,"1","shelf");f.productCoverError(img,"1","shelf");assert.deepEqual(assigned,["https://example.test/a.jpg","https://example.test/b.jpg","image-missing","removed"]);assert.equal(timers.length,0);
+ const detached={...img,isConnected:false};f.retryStorefrontPhoto(detached,[],()=>assert.fail("detached image should not render fallback"));timers.shift()();assert.equal(assigned.length,4);
+ assert.match(f.formatCatalogSync("2026-12-26T12:56:18.210Z"),/16:56/);
+ assert.equal(f.formatCatalogSync("bad"),"Дата обновления неизвестна");
+});
+test("budget cards hide counts, catalog uses actual sync timestamp and cache-busting URL",()=>{
+ assert.match(slice("function renderBudgetCollections(","function openBudgetCollection("),/note\.textContent=collection\.label;/);
+ assert.doesNotMatch(slice("function renderBudgetCollections(","function openBudgetCollection("),/list\.length\+.*поз/);
+ assert.match(script,/catalogsynctime.*formatCatalogSync\(data\.syncedAt\)/);
+ assert.match(script,/flowera-catalog-draft\.json\?v="\+Date\.now\(\),\{cache:"no-store"\}/);
+});
