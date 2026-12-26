@@ -1926,6 +1926,9 @@ orderForm.addEventListener("submit",async e=>{
  const entries=Object.entries(cart).map(([id,q])=>({p:products.find(x=>String(x.id)===String(id)),q})).filter(x=>x.p&&x.q>0);
  if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
  if(DIRECT_ORDER_ENABLED){await submitDirectCheckout(entries);return;}
+ prepareManualOrder(entries);
+});
+function prepareManualOrder(entries){
  const payload=buildDirectOrder(entries,id=>field(id)?.value??"",id=>!!field(id)?.checked,true);
  const value=id=>String(payload[id==="postcardtext"?"postcardText":id]??"").trim();
  if(field("postcard").checked&&value("postcardtext").length>300){toast("Текст открытки — не больше 300 символов.");return;}
@@ -1945,7 +1948,8 @@ orderForm.addEventListener("submit",async e=>{
  if(value("comment"))lines.push("Комментарий: "+value("comment"));
  if(lines.join("\n").length>4000){toast("Заявка слишком длинная для MAX. Сократите комментарий или разделите заказ.");return;}
  saveOrderDraft();field("ordertext").value=lines.join("\n");field("orderalternatives").open=false;setMaxOrderStatus("");syncMaxOrderActions();orderForm.classList.add("hidden");field("sendresult").classList.remove("hidden");showSection("resultscreen");
-});
+ return true;
+}
 async function copyOrderText(){
  const t=field("ordertext");if(!t.value)return false;
  try{await navigator.clipboard.writeText(t.value);return true}catch(error){}
@@ -1965,13 +1969,62 @@ field("copyopenmax").addEventListener("click",async()=>{
   if(!await copyOrderText()){field("orderalternatives").open=true;setMaxOrderStatus("Не удалось скопировать заявку. Скопируйте выделенный текст вручную и откройте чат Flowera.");return;}
   setMaxOrderStatus("Заявка скопирована, но ещё не отправлена. Вставьте её в чат Flowera и нажмите «Отправить».");
   waitingForMaxReturn=true;
+  rememberMaxReturn();
   window.location.assign("https://max.ru/id732811954585_bot");
  }catch{
   waitingForMaxReturn=false;
+  takeMaxReturn();
   showMaxFallback();
  }finally{button.disabled=false}
 });
 let waitingForMaxReturn=false;
+// Only a short-lived, public cart snapshot is kept in this history entry.
+// Contact data stays exclusively in the existing session draft.
+function maxReturnQuote(entries){
+ return JSON.stringify(entries.map(({p,q})=>[String(p.id),q,p.price,p.name]).sort((a,b)=>a[0].localeCompare(b[0])));
+}
+function rememberMaxReturn(){
+ try{
+  if(DIRECT_ORDER_ENABLED)return;
+  const draft=JSON.parse(sessionStorage.getItem(ORDER_DRAFT_STORAGE_KEY)||"null");
+  if(!draft||!orderDraftFields.every(id=>{
+   const el=field(id);return draft[id]===(["checkbox","radio"].includes(el.type)?el.checked:el.value);
+  }))return;
+  const entries=cartEntries();if(!entries.length)return;
+  const state=window.history.state;
+  window.history.replaceState({...state,floweraMaxReturn:{at:Date.now(),quote:maxReturnQuote(entries)}},"");
+ }catch{}
+}
+function takeMaxReturn(){
+ try{
+  const state=window.history.state;
+  if(!state||!Object.prototype.hasOwnProperty.call(state,"floweraMaxReturn"))return null;
+  const {floweraMaxReturn:marker,...rest}=state;
+  window.history.replaceState(rest,"");
+  const age=Date.now()-marker?.at;
+  return typeof marker?.quote==="string"&&Number.isFinite(age)&&age>=0&&age<=30*60*1000?marker:null;
+ }catch{return null}
+}
+function maxReturnMessage(){
+ setMaxOrderStatus("Проверьте чат Flowera. Если сообщение уже там, дождитесь ответа менеджера. Если нет, вставьте текст и нажмите «Отправить».");
+}
+function restoreMaxReturnAfterCatalog(){
+ const marker=takeMaxReturn();
+ if(!marker||DIRECT_ORDER_ENABLED)return;
+ const entries=cartEntries();
+ showSection("checkout");
+ if(!entries.length||marker.quote!==maxReturnQuote(entries)){
+  toast("Корзина или цена изменились. Проверьте заявку и чат Flowera перед повторной отправкой.");
+  return;
+ }
+ syncDelivery();validateOrder();
+ if(!orderForm.checkValidity()){
+  toast("Проверьте данные заявки и чат Flowera перед повторной отправкой.");
+  return;
+ }
+ // Never dispatch a submit event or invoke the direct order API while restoring.
+ if(prepareManualOrder(entries))maxReturnMessage();
+}
 function showMaxFallback(){
  field("orderalternatives").open=true;
  setMaxOrderStatus("Не удалось открыть MAX. Откройте чат по ссылке ниже или позвоните в Flowera.");
@@ -1979,8 +2032,9 @@ function showMaxFallback(){
 function checkMaxReturn(){
  if(!waitingForMaxReturn||document.hidden)return;
  waitingForMaxReturn=false;
+ takeMaxReturn();
  if(field("resultscreen").classList.contains("hidden"))return;
- setMaxOrderStatus("Проверьте чат Flowera. Если сообщение уже там, дождитесь ответа менеджера. Если нет, вставьте текст и нажмите «Отправить».");
+ maxReturnMessage();
 }
 document.addEventListener("visibilitychange",checkMaxReturn);
 window.addEventListener("pageshow",checkMaxReturn);
@@ -2407,6 +2461,8 @@ async function loadCatalog(){
   products=next;catalogState="ready";
   renderCategories();renderProducts();renderCart();renderFavorites();renderPicker();renderHomeShelves();setupReferenceHome();renderBudgetCollections();openInitialBouquet();
   if(next.length){const validIds=new Set(next.map(p=>p.id));Object.keys(cart).forEach(id=>{if(!validIds.has(id))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();}
+  // Restoration must not turn an otherwise valid catalog into a load error.
+  try{restoreMaxReturnAfterCatalog()}catch{}
  }catch(error){catalogState="error";renderProducts();renderCart();renderFavorites();renderPicker();renderBudgetCollections();for(const id of ["newarrivals","flowerapicks"])document.getElementById(id).innerHTML=loadingMessage("букеты");}
  finally{catalogRequestRunning=false;}
 }
