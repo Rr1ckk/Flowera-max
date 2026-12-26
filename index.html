@@ -1147,7 +1147,7 @@ button{appearance:none;-webkit-appearance:none}
  }
 }
 </style>
-<script defer src="assets/seasonal/season.js?v=9"></script>
+<script defer src="assets/seasonal/season.js?v=10"></script>
 <script defer src="assets/catalog-analytics.js?v=1"></script>
 <style>
 #catalog-analytics-consent[hidden],#catalog-analytics-settings[hidden]{display:none!important}
@@ -2393,7 +2393,7 @@ async function loadCatalog(){
   // Holiday selection uses the same policy as the home shelf and exports.
   let seasonalIds=[];
   try{
-   const {holidayPriority}=await import("./assets/seasonal/holiday-policy.mjs?v=1");
+   const {holidayPriority}=await import("./assets/seasonal/holiday-policy.mjs?v=2");
    const preview=new URLSearchParams(location.search).get("season");
    let config=null;
    if(preview!=="off"){
