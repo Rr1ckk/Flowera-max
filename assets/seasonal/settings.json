@@ -1,5 +1,12 @@
 {
   "mode": "auto",
   "from": "2026-12-05",
-  "through": "2027-01-14"
+  "through": "2027-01-14",
+  "excludedProductIds": [
+    "78280993",
+    "78200185"
+  ],
+  "preferredProductIds": [
+    "78281082"
+  ]
 }

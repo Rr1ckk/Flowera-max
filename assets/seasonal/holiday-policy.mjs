@@ -24,6 +24,9 @@ function seasonalRank(p){
 }
 export function holidayItems(items,hidden=new Set(),settings={}){
   const excluded=new Set((Array.isArray(settings?.excludedProductIds)?settings.excludedProductIds:[]).map(String));
+  // Owner-selected featured items are ranked only after the normal eligibility filter.
+  const preferred=new Map((Array.isArray(settings?.preferredProductIds)?settings.preferredProductIds:[]).map((id,index)=>[String(id),index]));
+  const preferredRank=p=>preferred.get(String(p.productId))??Number.MAX_SAFE_INTEGER;
   const seen=new Set();
   return (Array.isArray(items)?items:[]).filter(p=>{
     const id=String(p?.productId??"");
@@ -33,7 +36,7 @@ export function holidayItems(items,hidden=new Set(),settings={}){
       Number.isFinite(seasonalRank(p));
     if(ok)seen.add(id);
     return ok;
-  }).sort((a,b)=>seasonalRank(a)-seasonalRank(b));
+  }).sort((a,b)=>preferredRank(a)-preferredRank(b)||seasonalRank(a)-seasonalRank(b));
 }
 export function holidayPriority(items,hidden,settings,now=new Date(),preview=""){
   return holidayEnabled(settings,now,preview)?holidayItems(items,hidden,settings).map(p=>String(p.productId)):[];
