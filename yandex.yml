@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-27 05:38">
+<yml_catalog date="2026-12-27 22:11">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -72,16 +72,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/46/1797705277_79724446.jpg</picture>
         <description>Ёлочка из нобилиса, украшенная сушёными апельсинами. Немного природной красоты и новогоднего настроения для дома или в подарок.</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78281206</url>
-      </offer>
-      <offer id="78106704">
-        <name>Живая ёлочка</name>
-        <vendor>Flowera</vendor>
-        <price>2200</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>7</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/47/1797923379_99267947.jpg</picture>
-        <description>композиция &quot;Елочка&quot; в шляпной коробке.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78106704</url>
       </offer>
       <offer id="78281103">
         <name>Мини ёлочка 2</name>
@@ -1375,16 +1365,6 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/76/1793811901_68828576.jpg</picture>
         <description>композиция в шляпной коробке. размер самой коробки 10*10 см</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77645234</url>
-      </offer>
-      <offer id="78200185">
-        <name>Яркая зима</name>
-        <vendor>Flowera</vendor>
-        <price>2350</price>
-        <currencyId>RUB</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/37/1797186281_13691337.jpg</picture>
-        <description>Зима — не повод переходить на чёрно-белый режим. Авторский букет для яркого поздравления, приятной встречи или внезапного цветочного сюрприза.</description>
-        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78200185</url>
       </offer>
       <offer id="78191952">
         <name>Яркие моменты</name>
