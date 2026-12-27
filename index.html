@@ -961,6 +961,11 @@ button{appearance:none;-webkit-appearance:none}
 .budget-card small{font-size:12px;color:var(--muted)}
 .budget-card .budget-photo{display:block;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:var(--linen);width:100%}
 .budget-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.budget-card .budget-photo.image-missing{display:grid;place-items:center;text-align:center;font-size:12px;color:var(--muted)}
+.budget-photo.image-missing:after{content:"Фото пока не загрузилось"}
+.catalog-sync-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}
+.catalog-sync-row .note{margin:0;font-size:12px!important}
+.catalog-sync-row button{flex-shrink:0}
 /* The last tile fills an odd row without showing an empty collection. */
 .budget-grid>.budget-card:last-child:nth-child(odd){grid-column:1/-1}
 .budget-grid>.budget-card:last-child:nth-child(odd):has(.budget-photo){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:14px;row-gap:5px;align-items:center}
@@ -1147,7 +1152,7 @@ button{appearance:none;-webkit-appearance:none}
  }
 }
 </style>
-<script defer src="assets/seasonal/season.js?v=9"></script>
+<script defer src="assets/seasonal/season.js?v=11"></script>
 <script defer src="assets/catalog-analytics.js?v=1"></script>
 <style>
 #catalog-analytics-consent[hidden],#catalog-analytics-settings[hidden]{display:none!important}
@@ -1475,6 +1480,7 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
    <label>На какую сумму?<select id="catalogbudget"><option value="">Любой</option><option value="1500">До 1 500 ₽</option><option value="2000">До 2 000 ₽</option><option value="2500">До 2 500 ₽</option><option value="3000">До 3 000 ₽</option><option value="5000">До 5 000 ₽</option><option value="10000">До 10 000 ₽</option><option value="premium">Свыше 5 000 ₽</option></select></label>
   </div>
   <div class="catalog-filter-status"><p id="searchstatus" class="note" role="status" aria-live="polite"></p><button id="resetfilters" type="button" class="hidden">Сбросить фильтры</button></div>
+  <div class="catalog-sync-row"><p id="catalogsynctime" class="note" role="status" aria-live="polite">Проверяем обновление ассортимента…</p><button class="secondary" type="button" onclick="location.reload()">Обновить</button></div>
   <div class="grid" id="products"></div>
   <div class="price-notice" role="note">Цветы меняются в цене, иногда быстрее, чем мы успеваем обновить каталог. Наличие и окончательную стоимость подтвердит менеджер.</div>
  </section>
@@ -1524,9 +1530,9 @@ body.checkout-active .bottom-nav{display:none!important}body.checkout-active{pad
    <div class="result-flower"><svg viewBox="0 0 94 98" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M45 37C18 40 14 12 33 12c12 0 15 13 12 25 6-29 31-31 34-13 3 14-13 19-28 15 24 4 29 28 11 31-13 3-17-12-17-27-1 23-25 34-32 19-6-13 12-23 32-19Z"/><path d="M46 47c-6 14-7 29-1 44m-4-13c-11-3-18-13-24-11 0 8 12 15 24 11Zm2 9c10-1 16-11 22-10-1 8-10 13-22 10Z"/><circle cx="46" cy="40" r="5"/></svg></div>
    <h2>Остался один шаг</h2>
    <p class="result-lead">Заявка готова, но ещё не отправлена.</p>
-   <button class="primary" id="copyopenmax" type="button">Отправить через MAX</button>
-   <button id="shareordermax" class="primary hidden" type="button">Отправить через MAX</button>
-   <p id="maxorderhint" class="note">Скопируем заявку и откроем чат Flowera. Вставьте её и нажмите «Отправить».</p>
+   <button class="primary" id="copyopenmax" type="button">Скопировать и открыть MAX</button>
+   <button id="shareordermax" class="primary hidden" type="button">Выбрать чат в MAX</button>
+   <p id="maxorderhint" class="note">В чате Flowera вставьте текст и нажмите «Отправить».</p>
    <p id="maxorderstatus" class="note hidden" role="status" aria-live="polite"></p>
    <a class="finish-call" href="tel:+79050351489">Нет MAX? Позвонить в Flowera</a>
    <details class="result-preview" id="orderalternatives"><summary>Другие способы отправки</summary><label for="ordertext">Текст заявки</label><textarea id="ordertext" readonly aria-label="Текст подготовленной заявки"></textarea><button class="secondary" id="copybtn" type="button">Скопировать текст</button><a class="result-chat" href="https://max.ru/id732811954585_bot" target="_blank" rel="noopener">Открыть чат Flowera</a></details>
@@ -1594,7 +1600,37 @@ function renderCategories(){
  }));
 }
 let favorites=readSavedFavorites();
-function productCard(p){return `<article class="card"><div class="photo product-photo" onclick="openProduct('${escapeHtml(p.id)}')"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.remove()"><span class="photo-fallback">Фото пока не загрузилось</span><button class="favorite-toggle ${favorites.has(String(p.id))?'chosen':''}" aria-label="${favorites.has(String(p.id))?'Убрать из избранного':'В избранное'}" onclick="event.stopPropagation();toggleFavorite('${escapeHtml(p.id)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button></div><div class="cardbody" onclick="openProduct('${escapeHtml(p.id)}')"><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><button class="add" type="button" aria-label="Добавить букет ${escapeHtml(p.name)} в корзину" title="Добавить в корзину" onclick="event.stopPropagation();add('${escapeHtml(p.id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2.5 11h-13L3 9ZM7 9l5-6 5 6M9 13v4m6-4v4"/></svg></button></div></article>`}
+// One retry, then one different photo from the same offer; never substitute another bouquet.
+const photoRetries=new WeakMap();
+function retryStorefrontPhoto(img,urls,onExhausted){
+ let state=photoRetries.get(img);
+ if(!state){
+  const primary=img.getAttribute("src");
+  const alternative=(Array.isArray(urls)?urls:[]).find(url=>typeof url==="string"&&url.startsWith("https://")&&url!==primary);
+  state={queue:[primary,...(alternative?[alternative]:[])].filter(Boolean),pending:false,done:false};
+  photoRetries.set(img,state);
+ }
+ if(state.pending||state.done)return;
+ const next=state.queue.shift();
+ if(!next){state.done=true;onExhausted();return}
+ state.pending=true;
+ setTimeout(()=>{state.pending=false;if(!img.isConnected)return;img.src=next},350);
+}
+function productCoverError(img,id,mode){
+ const product=products.find(p=>String(p.id)===String(id));
+ retryStorefrontPhoto(img,product?.images,()=>{
+  if(mode==="shelf"||mode==="budget")img.parentElement?.classList.add("image-missing");
+  if(mode==="cart"){const fallback=document.createElement("span");fallback.className="cart-thumb cart-thumb-fallback";fallback.textContent="🌷";img.replaceWith(fallback)}
+  else img.remove();
+ });
+}
+function formatCatalogSync(value){
+ if(typeof value!=="string"||!value)return "Дата обновления неизвестна";
+ const date=new Date(value);
+ if(!Number.isFinite(date.getTime()))return "Дата обновления неизвестна";
+ return "Ассортимент обновлён: "+new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Ulyanovsk",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(date);
+}
+function productCard(p){return `<article class="card"><div class="photo product-photo" onclick="openProduct('${escapeHtml(p.id)}')"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="productCoverError(this,\'${escapeHtml(p.id)}\',\'card\')"><span class="photo-fallback">Фото пока не загрузилось</span><button class="favorite-toggle ${favorites.has(String(p.id))?'chosen':''}" aria-label="${favorites.has(String(p.id))?'Убрать из избранного':'В избранное'}" onclick="event.stopPropagation();toggleFavorite('${escapeHtml(p.id)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.3 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button></div><div class="cardbody" onclick="openProduct('${escapeHtml(p.id)}')"><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><button class="add" type="button" aria-label="Добавить букет ${escapeHtml(p.name)} в корзину" title="Добавить в корзину" onclick="event.stopPropagation();add('${escapeHtml(p.id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2.5 11h-13L3 9ZM7 9l5-6 5 6M9 13v4m6-4v4"/></svg></button></div></article>`}
 const normalizeSearch=value=>String(value??"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 function filterCatalog(items,category,query,budget,sort){
  const words=normalizeSearch(query).split(" ").filter(Boolean);
@@ -1639,7 +1675,7 @@ function showDetailPhoto(index){
  detailPhotoIndex=(index+detailPhotos.length)%detailPhotos.length;
  const frame=document.getElementById("detailphotoframe");if(!frame)return;
  frame.replaceChildren();
- const img=document.createElement("img");img.className="detail-image";img.alt="Фото букета "+(detailPhotoIndex+1);img.addEventListener("error",()=>{const fallback=document.createElement("div");fallback.className="detail-image-fallback";fallback.textContent="Фото пока не загрузилось";if(frame.contains(img))frame.replaceChildren(fallback)},{once:true});img.src=detailPhotos[detailPhotoIndex];frame.appendChild(img);
+ const img=document.createElement("img");img.className="detail-image";img.alt="Фото букета "+(detailPhotoIndex+1);img.addEventListener("error",()=>retryStorefrontPhoto(img,[],()=>{const fallback=document.createElement("div");fallback.className="detail-image-fallback";fallback.textContent="Фото пока не загрузилось";if(frame.contains(img))frame.replaceChildren(fallback)}));img.src=detailPhotos[detailPhotoIndex];frame.appendChild(img);
  document.querySelectorAll(".detail-dot").forEach((dot,i)=>{dot.classList.toggle("current",i===detailPhotoIndex);dot.setAttribute("aria-pressed",String(i===detailPhotoIndex))});
 }
 
@@ -1690,7 +1726,7 @@ function renderCart(){
  if(catalogState!=="ready"){document.getElementById("cartitems").innerHTML=loadingMessage("корзину");["cartfooter","clearcart","orderform"].forEach(id=>document.getElementById(id).classList.add("hidden"));return;}
  const entries=cartEntries(),count=entries.reduce((sum,x)=>sum+x.q,0),sum=entries.reduce((total,x)=>total+x.p.price*x.q,0);
  document.getElementById("navcount").textContent=count?String(count):"";
- document.getElementById("cartitems").innerHTML=entries.length?entries.map(({id,q,p})=>`<div class="cartrow"><button class="cart-photo-button" type="button" aria-label="Открыть букет ${escapeHtml(p.name)}" onclick="openProduct('${escapeHtml(id)}')"><img class="cart-thumb" loading="lazy" src="${escapeHtml(p.image)}" alt="" onerror="this.outerHTML='<span class=cart-thumb>🌷</span>'"></button><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="cart-item-price">${money(p.price*q)}</div><div class="cart-item-controls"><div class="qty"><button type="button" aria-label="Уменьшить количество" onclick="change('${escapeHtml(id)}',-1)">−</button><span aria-live="polite">${q}</span><button type="button" aria-label="Увеличить количество" onclick="change('${escapeHtml(id)}',1)">+</button></div><button class="cart-remove" type="button" aria-label="Удалить ${escapeHtml(p.name)}" onclick="removeCartItem('${escapeHtml(id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg></button></div></div></div>`).join(""):`<div class="cart-empty"><span>🌷</span><strong>Ни цветочка. Исправим?</strong><p>В каталоге есть с кем познакомиться.</p><button class="primary" type="button" onclick="showSection('catalog')">Выбрать букет</button></div>`;
+ document.getElementById("cartitems").innerHTML=entries.length?entries.map(({id,q,p})=>`<div class="cartrow"><button class="cart-photo-button" type="button" aria-label="Открыть букет ${escapeHtml(p.name)}" onclick="openProduct('${escapeHtml(id)}')"><img class="cart-thumb" loading="lazy" src="${escapeHtml(p.image)}" alt="" onerror="productCoverError(this,'${escapeHtml(id)}','cart')"></button><div class="cart-info"><strong>${escapeHtml(p.name)}</strong><div class="cart-item-price">${money(p.price*q)}</div><div class="cart-item-controls"><div class="qty"><button type="button" aria-label="Уменьшить количество" onclick="change('${escapeHtml(id)}',-1)">−</button><span aria-live="polite">${q}</span><button type="button" aria-label="Увеличить количество" onclick="change('${escapeHtml(id)}',1)">+</button></div><button class="cart-remove" type="button" aria-label="Удалить ${escapeHtml(p.name)}" onclick="removeCartItem('${escapeHtml(id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg></button></div></div></div>`).join(""):`<div class="cart-empty"><span>🌷</span><strong>Ни цветочка. Исправим?</strong><p>В каталоге есть с кем познакомиться.</p><button class="primary" type="button" onclick="showSection('catalog')">Выбрать букет</button></div>`;
  document.getElementById("total").textContent=money(sum);
  document.getElementById("checkouttotal").textContent=money(sum);
  ["cartfooter","clearcart","orderform"].forEach(id=>document.getElementById(id).classList.toggle("hidden",!entries.length));
@@ -1926,6 +1962,9 @@ orderForm.addEventListener("submit",async e=>{
  const entries=Object.entries(cart).map(([id,q])=>({p:products.find(x=>String(x.id)===String(id)),q})).filter(x=>x.p&&x.q>0);
  if(!entries.length){toast("Сначала выберите букет");renderCart();return;}
  if(DIRECT_ORDER_ENABLED){await submitDirectCheckout(entries);return;}
+ prepareManualOrder(entries);
+});
+function prepareManualOrder(entries){
  const payload=buildDirectOrder(entries,id=>field(id)?.value??"",id=>!!field(id)?.checked,true);
  const value=id=>String(payload[id==="postcardtext"?"postcardText":id]??"").trim();
  if(field("postcard").checked&&value("postcardtext").length>300){toast("Текст открытки — не больше 300 символов.");return;}
@@ -1945,7 +1984,8 @@ orderForm.addEventListener("submit",async e=>{
  if(value("comment"))lines.push("Комментарий: "+value("comment"));
  if(lines.join("\n").length>4000){toast("Заявка слишком длинная для MAX. Сократите комментарий или разделите заказ.");return;}
  saveOrderDraft();field("ordertext").value=lines.join("\n");field("orderalternatives").open=false;setMaxOrderStatus("");syncMaxOrderActions();orderForm.classList.add("hidden");field("sendresult").classList.remove("hidden");showSection("resultscreen");
-});
+ return true;
+}
 async function copyOrderText(){
  const t=field("ordertext");if(!t.value)return false;
  try{await navigator.clipboard.writeText(t.value);return true}catch(error){}
@@ -1961,22 +2001,92 @@ field("copyopenmax").addEventListener("click",async()=>{
  const button=field("copyopenmax");if(button.disabled)return;
  button.disabled=true;
  try{
-  if(!await copyOrderText()){setMaxOrderStatus("Не удалось скопировать заявку. Скопируйте выделенный текст вручную и откройте чат Flowera.");return;}
+  if(!field("ordertext").value.trim())return;
+  if(!await copyOrderText()){field("orderalternatives").open=true;setMaxOrderStatus("Не удалось скопировать заявку. Скопируйте выделенный текст вручную и откройте чат Flowera.");return;}
   setMaxOrderStatus("Заявка скопирована, но ещё не отправлена. Вставьте её в чат Flowera и нажмите «Отправить».");
+  waitingForMaxReturn=true;
+  rememberMaxReturn();
   window.location.assign("https://max.ru/id732811954585_bot");
+ }catch{
+  waitingForMaxReturn=false;
+  takeMaxReturn();
+  showMaxFallback();
  }finally{button.disabled=false}
 });
+let waitingForMaxReturn=false;
+// Only a short-lived, public cart snapshot is kept in this history entry.
+// Contact data stays exclusively in the existing session draft.
+function maxReturnQuote(entries){
+ return JSON.stringify(entries.map(({p,q})=>[String(p.id),q,p.price,p.name]).sort((a,b)=>a[0].localeCompare(b[0])));
+}
+function rememberMaxReturn(){
+ try{
+  if(DIRECT_ORDER_ENABLED)return;
+  const draft=JSON.parse(sessionStorage.getItem(ORDER_DRAFT_STORAGE_KEY)||"null");
+  if(!draft||!orderDraftFields.every(id=>{
+   const el=field(id);return draft[id]===(["checkbox","radio"].includes(el.type)?el.checked:el.value);
+  }))return;
+  const entries=cartEntries();if(!entries.length)return;
+  const state=window.history.state;
+  window.history.replaceState({...state,floweraMaxReturn:{at:Date.now(),quote:maxReturnQuote(entries)}},"");
+ }catch{}
+}
+function takeMaxReturn(){
+ try{
+  const state=window.history.state;
+  if(!state||!Object.prototype.hasOwnProperty.call(state,"floweraMaxReturn"))return null;
+  const {floweraMaxReturn:marker,...rest}=state;
+  window.history.replaceState(rest,"");
+  const age=Date.now()-marker?.at;
+  return typeof marker?.quote==="string"&&Number.isFinite(age)&&age>=0&&age<=30*60*1000?marker:null;
+ }catch{return null}
+}
+function maxReturnMessage(){
+ setMaxOrderStatus("Проверьте чат Flowera. Если сообщение уже там, дождитесь ответа менеджера. Если нет, вставьте текст и нажмите «Отправить».");
+}
+function restoreMaxReturnAfterCatalog(){
+ const marker=takeMaxReturn();
+ if(!marker||DIRECT_ORDER_ENABLED)return;
+ const entries=cartEntries();
+ showSection("checkout");
+ if(!entries.length||marker.quote!==maxReturnQuote(entries)){
+  toast("Корзина или цена изменились. Проверьте заявку и чат Flowera перед повторной отправкой.");
+  return;
+ }
+ syncDelivery();validateOrder();
+ if(!orderForm.checkValidity()){
+  toast("Проверьте данные заявки и чат Flowera перед повторной отправкой.");
+  return;
+ }
+ // Never dispatch a submit event or invoke the direct order API while restoring.
+ if(prepareManualOrder(entries))maxReturnMessage();
+}
+function showMaxFallback(){
+ field("orderalternatives").open=true;
+ setMaxOrderStatus("Не удалось открыть MAX. Откройте чат по ссылке ниже или позвоните в Flowera.");
+}
+function checkMaxReturn(){
+ if(!waitingForMaxReturn||document.hidden)return;
+ waitingForMaxReturn=false;
+ takeMaxReturn();
+ if(field("resultscreen").classList.contains("hidden"))return;
+ maxReturnMessage();
+}
+document.addEventListener("visibilitychange",checkMaxReturn);
+window.addEventListener("pageshow",checkMaxReturn);
 
 function canShareOrderInMax(bridge){
  return Boolean(bridge&&typeof bridge.initData==="string"&&bridge.initData.length>0&&typeof bridge.shareMaxContent==="function");
 }
 function syncMaxOrderActions(){
+ waitingForMaxReturn=false;
  const enabled=canShareOrderInMax(window.WebApp);
  field("shareordermax").classList.toggle("hidden",!enabled);
  field("copyopenmax").classList.toggle("hidden",enabled);
- field("maxorderhint").textContent=enabled?"Выберите только чат Flowera и подтвердите отправку. В заявке есть ваши контактные данные.":"Скопируем заявку и откроем чат Flowera. Вставьте её и нажмите «Отправить».";
+ field("maxorderhint").textContent=enabled?"Выберите только чат Flowera и подтвердите отправку. В заявке есть ваши контактные данные.":"В чате Flowera вставьте текст и нажмите «Отправить».";
 }
 function setMaxOrderStatus(message){
+ field("sendresult").querySelector(".result-lead").classList.toggle("hidden",Boolean(message));
  const status=field("maxorderstatus");status.textContent=message;status.classList.toggle("hidden",!message);
 }
 document.addEventListener("DOMContentLoaded",syncMaxOrderActions,{once:true});
@@ -1996,7 +2106,7 @@ field("shareordermax").addEventListener("click",async()=>{
  try{
   const result=await bridge.shareMaxContent({text});
   if(result?.status==="shared")setMaxOrderStatus("Текст передан в выбранный чат. Проверьте, что это чат Flowera. Подтверждение заказа даст менеджер.");
-  else if(result?.status==="cancelled")setMaxOrderStatus("Ничего страшного. Заявка и корзина сохранены.");
+  else if(result?.status==="cancelled")setMaxOrderStatus("Отправка отменена. Заявка и корзина сохранены. Выберите чат Flowera, чтобы отправить заявку.");
   else {field("orderalternatives").open=true;setMaxOrderStatus("Проверьте результат в MAX. При необходимости воспользуйтесь копированием заявки.");}
  }catch(error){
   field("orderalternatives").open=true;
@@ -2014,7 +2124,7 @@ function imageUploadTimestamp(url){
 }
 const FLOWERA_PICK_IDS=["78054872","78054913","78054888"];
 function renderShelfCards(list){
- return list.map(p=>`<button class="shelf-card" type="button" onclick="openProduct('${escapeHtml(p.id)}')" aria-label="Открыть букет ${escapeHtml(p.name)}"><span class="shelf-photo"><img src="${escapeHtml(p.image)}" alt="" loading="lazy" onerror="this.parentElement.classList.add('image-missing');this.remove()"></span><span class="shelf-card-name">${escapeHtml(p.name)}</span><strong class="shelf-card-price">${money(p.price)}</strong></button>`).join("");
+ return list.map(p=>`<button class="shelf-card" type="button" onclick="openProduct('${escapeHtml(p.id)}')" aria-label="Открыть букет ${escapeHtml(p.name)}"><span class="shelf-photo"><img src="${escapeHtml(p.image)}" alt="" loading="lazy" onerror="productCoverError(this,'${escapeHtml(p.id)}','shelf')"></span><span class="shelf-card-name">${escapeHtml(p.name)}</span><strong class="shelf-card-price">${money(p.price)}</strong></button>`).join("");
 }
 function renderHomeShelves(){
  const featured=products.find(p=>String(p.id)==="78054940");
@@ -2039,7 +2149,7 @@ function setupReferenceHome(){
   used.add(selected.image);
   const img=document.createElement("img");
   img.alt="";img.loading="lazy";img.src=selected.image;
-  img.addEventListener("error",()=>img.remove(),{once:true});
+  img.addEventListener("error",()=>productCoverError(img,selected.id,"shortcut"));
   photo.appendChild(img);
  });
 }
@@ -2213,7 +2323,7 @@ function drawFlowerFate(){
  const outcome=chooseFlowerFate(rankPicker(products,pickerSelection.budget,pickerSelection.who,pickerSelection.occasion),fateSeen);
  fateSeen=outcome.seen;fateId=outcome.choice?String(outcome.choice.id):null;renderPicker();
 }
-function renderFateCard(p){return `<article class="fate-card"><span class="fate-kicker">✳ Цветочная судьба</span><button class="fate-photo" type="button" onclick="openProduct(\'${escapeHtml(p.id)}\')" aria-label="Открыть букет ${escapeHtml(p.name)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.remove()"></button><h3>${escapeHtml(p.name)}</h3><strong>${money(p.price)}</strong><p class="note">Из каталога, в пределах вашего бюджета. Наличие уточним.</p><button class="primary picker-primary" type="button" onclick="quickCheckout(\'${escapeHtml(p.id)}\')">Заказать</button><button class="fate-trigger" type="button" onclick="drawFlowerFate()">Ещё вариант ↻</button></article>`;}
+function renderFateCard(p){return `<article class="fate-card"><span class="fate-kicker">✳ Цветочная судьба</span><button class="fate-photo" type="button" onclick="openProduct(\'${escapeHtml(p.id)}\')" aria-label="Открыть букет ${escapeHtml(p.name)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="productCoverError(this,'${escapeHtml(p.id)}','card')"></button><h3>${escapeHtml(p.name)}</h3><strong>${money(p.price)}</strong><p class="note">Из каталога, в пределах вашего бюджета. Наличие уточним.</p><button class="primary picker-primary" type="button" onclick="quickCheckout(\'${escapeHtml(p.id)}\')">Заказать</button><button class="fate-trigger" type="button" onclick="drawFlowerFate()">Ещё вариант ↻</button></article>`;}
 function renderPicker(){
  const status=document.getElementById("pickerstatus"),results=document.getElementById("pickerresults"),all=document.getElementById("pickerall");
  const fate=document.getElementById("fate-result");fate.classList.add("hidden");fate.innerHTML="";
@@ -2325,9 +2435,9 @@ function renderBudgetCollections(){
   const list=budgetMatches(products,collection.key);if(!list.length)continue;
   const chosen=list.filter(p=>p.image).sort((a,b)=>b.price-a.price)[0];
   const button=document.createElement("button");button.type="button";button.className="budget-card";
-  if(chosen){const frame=document.createElement("span");frame.className="budget-photo";const img=document.createElement("img");img.src=chosen.image;img.alt="";img.loading="lazy";img.addEventListener("error",()=>frame.remove(),{once:true});frame.append(img);button.append(frame)}
+  if(chosen){const frame=document.createElement("span");frame.className="budget-photo";const img=document.createElement("img");img.src=chosen.image;img.alt="";img.loading="lazy";img.addEventListener("error",()=>productCoverError(img,chosen.id,"budget"));frame.append(img);button.append(frame)}
   const title=document.createElement("strong");title.textContent=collection.title;
-  const note=document.createElement("small");note.textContent=collection.label+" · "+list.length+" поз.";
+  const note=document.createElement("small");note.textContent=collection.label;
   button.append(title,note);button.addEventListener("click",()=>openBudgetCollection(collection.key));target.append(button);
  }
 }
@@ -2356,7 +2466,7 @@ async function loadCatalog(){
  if(catalogRequestRunning)return;
  catalogRequestRunning=true;catalogState="loading";renderProducts();renderCart();renderFavorites();renderPicker();renderBudgetCollections();
  try{
-  const response=await fetch("./data/flowera-catalog-draft.json?v=20261205-2",{cache:"no-store"});
+  const response=await fetch("./data/flowera-catalog-draft.json?v="+Date.now(),{cache:"no-store"});
   if(!response.ok)throw new Error("catalog unavailable");
   const data=await response.json();
   if(!data||!Array.isArray(data.products))throw new Error("invalid catalog");
@@ -2373,7 +2483,7 @@ async function loadCatalog(){
   // Holiday selection uses the same policy as the home shelf and exports.
   let seasonalIds=[];
   try{
-   const {holidayPriority}=await import("./assets/seasonal/holiday-policy.mjs?v=1");
+   const {holidayPriority}=await import("./assets/seasonal/holiday-policy.mjs?v=2");
    const preview=new URLSearchParams(location.search).get("season");
    let config=null;
    if(preview!=="off"){
@@ -2385,9 +2495,12 @@ async function loadCatalog(){
   const rank=id=>{const i=priority.indexOf(id);return i<0?priority.length:i;};
   next.sort((a,b)=>rank(a.id)-rank(b.id));
   products=next;catalogState="ready";
+  document.getElementById("catalogsynctime").textContent=formatCatalogSync(data.syncedAt);
   renderCategories();renderProducts();renderCart();renderFavorites();renderPicker();renderHomeShelves();setupReferenceHome();renderBudgetCollections();openInitialBouquet();
   if(next.length){const validIds=new Set(next.map(p=>p.id));Object.keys(cart).forEach(id=>{if(!validIds.has(id))delete cart[id]});for(const id of [...favorites])if(!validIds.has(id))favorites.delete(id);saveCart();saveFavorites();}
- }catch(error){catalogState="error";renderProducts();renderCart();renderFavorites();renderPicker();renderBudgetCollections();for(const id of ["newarrivals","flowerapicks"])document.getElementById(id).innerHTML=loadingMessage("букеты");}
+  // Restoration must not turn an otherwise valid catalog into a load error.
+  try{restoreMaxReturnAfterCatalog()}catch{}
+ }catch(error){catalogState="error";document.getElementById("catalogsynctime").textContent="Не удалось обновить ассортимент";renderProducts();renderCart();renderFavorites();renderPicker();renderBudgetCollections();for(const id of ["newarrivals","flowerapicks"])document.getElementById(id).innerHTML=loadingMessage("букеты");}
  finally{catalogRequestRunning=false;}
 }
 document.getElementById("catalogsearch").addEventListener("input",renderProducts);

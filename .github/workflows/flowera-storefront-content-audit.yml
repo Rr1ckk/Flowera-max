@@ -1,0 +1,43 @@
+name: Flowera — storefront content provenance audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-storefront-content.py'
+      - 'scripts/test-audit-storefront-content.py'
+      - 'deploy/storefront-content-audit.json'
+      - '.github/workflows/flowera-storefront-content-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/storefront-content-audit.json'
+permissions: {}
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 scripts/test-audit-storefront-content.py
+          python3 -c "import runpy; from pathlib import Path; a=runpy.run_path('scripts/audit-storefront-content.py'); b=Path('index.html').read_bytes(); r=a['content_report'](b,b); assert set(r['criticalRegions'].values())=={'same'} and r['orderFormMarkup']=='same'"
+  audit:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/audit-storefront-content.py
+        env:
+          PAGES_AUDIT_TOKEN: ${{ github.token }}

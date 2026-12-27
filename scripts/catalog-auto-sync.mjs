@@ -1,4 +1,5 @@
 // Flowera catalog publication policy. No network or file access in this module.
+import {validateDescriptionOverride} from "./catalog-edit-core.mjs";
 const heldLegacyIds = new Set(["77528849","77759477","76677800","77986139","78059619","77575908","78061850","78044174","76677629","75992384","78112764","75982937","77687440","77863470","76560686","77415695","77820594","75282218","77645234"]);
 const excludedBulbIds = new Set(["78013929","78013956","78013906"]);
 const allowedCategories = new Set(["Авторские букеты","Монобукеты","Свадебные букеты","Композиции","Цветы поштучно","Открытки"]);
@@ -28,7 +29,8 @@ export function autoPrice(p) {
 const hasPhoto = p => Array.isArray(p.images) && p.images.some(u => typeof u === "string" && /^https:\/\//i.test(u));
 const validName = p => typeof p.name === "string" && p.name.trim().length > 0 && p.name.trim().length <= 120;
 const approved = p => p && Number.isFinite(Number(p.floweraPrice)) && Number(p.floweraPrice)>0 && (p.reviewStatus === "price_approved" || ["manual","manual_approved","approved_flowwow_ratio"].includes(p.priceMode));
-const settings = p => ({productId:p.productId,floweraCategory:p.floweraCategory,floweraPrice:p.floweraPrice,priceMode:p.priceMode,priceSource:p.priceSource,reviewStatus:p.reviewStatus,...(validTimestamp(p.firstPublishedAt)?{firstPublishedAt:p.firstPublishedAt}:{})});
+const descriptionSettings = p => Object.hasOwn(p,"descriptionOverride") ? {descriptionOverride:validateDescriptionOverride(p.descriptionOverride)} : {};
+const settings = p => ({productId:p.productId,floweraCategory:p.floweraCategory,floweraPrice:p.floweraPrice,priceMode:p.priceMode,priceSource:p.priceSource,reviewStatus:p.reviewStatus,...(validTimestamp(p.firstPublishedAt)?{firstPublishedAt:p.firstPublishedAt}:{}),...descriptionSettings(p)});
 export function buildCatalog(normalized, previousDraft, syncedAt) {
   if (!Array.isArray(normalized) || !previousDraft || !Array.isArray(previousDraft.products)) throw new Error("Invalid catalog snapshot");
   const previousById = new Map((Array.isArray(previousDraft.retainedApprovals)?previousDraft.retainedApprovals:[]).map(p=>[idOf(p),p]));
@@ -50,11 +52,13 @@ export function buildCatalog(normalized, previousDraft, syncedAt) {
       initialAutoPublished.has(idOf(p)) && old.reviewStatus === "price_approved" ? "2026-12-13T07:24:48.026Z" :
       secondAutoPublished.has(idOf(p)) && old.reviewStatus === "price_approved" ? "2026-12-13T13:21:09.908Z" :
       old.reviewStatus !== "price_approved" && price !== null && category && validName(p) && hasPhoto(p) && !hidden.has(idOf(p)) ? syncedAt : null;
-    return {...p,...(firstPublishedAt?{firstPublishedAt}:{}),floweraCategory:category,floweraPrice:price,priceMode,priceSource,reviewStatus:price !== null && category ? "price_approved" : price !== null ? "price_approved_category_needed" : category ? "category_approved_price_needed" : "needs_review"};
+    const manualDescription=descriptionSettings(old);
+    const {descriptionOverride: _sourceOverride,...source}=p;
+    return {...source,...manualDescription,...(Object.hasOwn(manualDescription,"descriptionOverride")?{description:manualDescription.descriptionOverride}:{}),...(firstPublishedAt?{firstPublishedAt}:{}),floweraCategory:category,floweraPrice:price,priceMode,priceSource,reviewStatus:price !== null && category ? "price_approved" : price !== null ? "price_approved_category_needed" : category ? "category_approved_price_needed" : "needs_review"};
   });
   // Inactive / absent products must not publish, but their manual choices should
   // survive temporary removal and reactivation.
   const liveIds = new Set(products.map(idOf));
-  const retainedApprovals = [...previousById.values()].filter(p=>!liveIds.has(idOf(p)) && (approved(p)||allowedCategories.has(p.floweraCategory))).map(settings);
+  const retainedApprovals = [...previousById.values()].filter(p=>!liveIds.has(idOf(p)) && (approved(p)||allowedCategories.has(p.floweraCategory)||Object.hasOwn(p,"descriptionOverride"))).map(settings);
   return {note:"New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",syncedAt,total:products.length,hiddenProductIds:[...hidden],retainedApprovals,products};
 }
