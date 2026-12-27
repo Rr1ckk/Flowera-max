@@ -40,6 +40,7 @@ jobs:
           FLOWERA_EDIT_MODE: ${{ inputs.mode }}
         run: |
           set -e
+          node --test scripts/season-settings.test.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
@@ -53,7 +54,10 @@ jobs:
               echo "No product changes."
               exit 0
             fi
-            git add assets/seasonal/settings.json
+            node scripts/generate-yandex-yml.mjs
+            node scripts/generate-vk-yml.mjs
+            python3 scripts/verify-season-feed-delta.py
+            git add assets/seasonal/settings.json yandex.yml vk.yml
             git commit -m "Update Flowera seasonal settings"
             if git push origin HEAD:main; then
               echo "Saved to repository. Pages deployment is a separate step."

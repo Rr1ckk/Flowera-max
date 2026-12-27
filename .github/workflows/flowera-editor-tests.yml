@@ -64,6 +64,10 @@ on:
       - 'scripts/flowwow-workflow-guard.test.mjs'
       - '.github/workflows/flowwow-sync.yml'
       - 'scripts/season-settings-core.mjs'
+      - 'scripts/season-settings.test.mjs'
+      - 'scripts/verify-season-feed-delta.py'
+      - 'scripts/test-verify-season-feed-delta.py'
+      - '.github/workflows/flowera-season-edit.yml'
       - 'scripts/edit-flowera-season.mjs'
       - 'scripts/generate-yandex-yml.mjs'
       - 'scripts/generate-vk-yml.mjs'
@@ -92,5 +96,13 @@ jobs:
         run: python3 scripts/test-release-orders-smoke.py
       - name: Verify Flowwow workflow source restrictions
         run: node --test scripts/flowwow-workflow-guard.test.mjs
+      - name: Test seasonal settings without changing catalog or feeds
+        run: |
+          node --test scripts/season-settings.test.mjs
+          python3 scripts/test-verify-season-feed-delta.py
+          node scripts/generate-yandex-yml.mjs
+          node scripts/generate-vk-yml.mjs
+          python3 scripts/verify-season-feed-delta.py
+          git restore -- yandex.yml vk.yml
       - name: Test editor without real catalog changes
         run: node --test scripts/cloud-cabinet-ui.test.mjs scripts/made-to-order.test.mjs scripts/order-readiness-core.test.mjs scripts/storefront-picker.test.mjs scripts/marketing-reader.test.mjs scripts/catalog-edit.test.mjs scripts/catalog-integration.test.mjs scripts/access-policy.test.mjs scripts/florist-tasks.test.mjs scripts/max-auth.test.mjs scripts/cabinet-api.test.mjs scripts/password-auth.test.mjs scripts/employee-accounts.test.mjs scripts/private-store.test.mjs scripts/cabinet-web.test.mjs scripts/cabinet-runtime.test.mjs scripts/max-order-inbox.test.mjs scripts/max-order-runtime.test.mjs scripts/ydb-staff.test.mjs scripts/finance-core.test.mjs scripts/ydb-finance.test.mjs scripts/finance-page.test.mjs
