@@ -1,0 +1,54 @@
+name: Flowera — closed HUB editor release candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build-hub-editor-release-candidate.py'
+      - 'scripts/test-hub-editor-release-candidate.py'
+      - 'scripts/hub-icon-response*.cjs'
+      - 'scripts/hub-assets/**'
+      - 'scripts/verify-hub-editor-release-candidate.mjs'
+      - '.github/workflows/flowera-hub-editor-release-candidate.yml'
+      - 'scripts/build-orders-draft-candidate.py'
+      - 'scripts/catalog-draft-*.mjs'
+      - 'scripts/orders-catalog-draft-entry.mjs'
+      - 'scripts/catalog-edit-core.mjs'
+      - 'scripts/ydb-catalog-drafts.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check isolated icon and exact deterministic archive delta
+        run: |
+          node --test scripts/hub-icon-response.test.cjs
+          python3 scripts/test-hub-editor-release-candidate.py
+      - name: Reconstruct the reviewed HUB baseline and package twice
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/hub-editor-candidate"
+          mkdir -p "$work"
+          git worktree add --detach "$work/reviewed" 7c25720877ead5451cfaf9728b8ac98b631119cb
+          python3 "$work/reviewed/scripts/build-hub-brand-cloud-candidate.py" "$work/baseline.zip"
+          digest="$(sha256sum "$work/baseline.zip" | cut -d' ' -f1)"
+          python3 scripts/build-hub-editor-release-candidate.py "$work/baseline.zip" "$work/candidate-a.zip" --baseline-sha256 "$digest"
+          python3 scripts/build-hub-editor-release-candidate.py "$work/baseline.zip" "$work/candidate-b.zip" --baseline-sha256 "$digest"
+          cmp "$work/candidate-a.zip" "$work/candidate-b.zip"
+          mkdir "$work/extracted"
+          unzip -q "$work/candidate-a.zip" -d "$work/extracted"
+          cp scripts/verify-hub-editor-release-candidate.mjs "$work/extracted/"
+          node --check "$work/extracted/index.js"
+          node "$work/extracted/verify-hub-editor-release-candidate.mjs"
+          echo "Exact reproducible archive tested; no cloud credentials, live data or deployments."
+      - name: Record candidate hash
+        run: sha256sum "$RUNNER_TEMP/hub-editor-candidate/candidate-a.zip"
