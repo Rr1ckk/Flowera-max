@@ -18,7 +18,7 @@ const server=createServer(async(req,res)=>{
   if(req.method!=="GET")return res.writeHead(405).end();
   const path=new URL(req.url,"http://127.0.0.1").pathname;
   if(path==="/data/flowera-catalog-draft.json")return res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(fixture));
-  if(path!=="/"&&path!=="/index.html"&&!path.startsWith("/assets/"))return res.writeHead(404).end();
+  if(path!=="/"&&path!=="/index.html"&&path!=="/season.html"&&!path.startsWith("/assets/"))return res.writeHead(404).end();
   const file=resolve(root,"."+ (path==="/"?"/index.html":path));
   if(!file.startsWith(root+sep))return res.writeHead(403).end();
   const bytes=await readFile(file);
@@ -372,7 +372,47 @@ async function manualMaxReturnScenario(){
  }finally{await context.close();}
 }
 
+async function seasonalDraftScenario(){
+ const context=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,locale:"ru-RU"});
+ try{
+  const cfg={mode:"auto",from:"2026-12-05",through:"2027-01-14",excludedProductIds:["1"],preferredProductIds:["2"]};
+  const seasonal={products:[1,2,3].map(id=>({...fixture.products[0],productId:id,name:"Новогодний букет "+id}))};
+  const requests=[];
+  await context.route("**/*",route=>{
+   const req=route.request(),url=req.url();requests.push({method:req.method(),url});
+   if(url===origin+"/assets/seasonal/settings.json")return route.fulfill({json:cfg});
+   if(url===origin+"/data/flowera-catalog-draft.json")return route.fulfill({json:seasonal});
+   if(url.startsWith(origin+"/")&&req.method()==="GET")return route.continue();
+   return route.abort("blockedbyclient");
+  });
+  const page=await context.newPage();
+  const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+  await page.goto(origin+"/season.html");
+  await page.locator("#selection").waitFor({state:"visible"});
+  const row=id=>page.locator(".season-product").filter({hasText:"Новогодний букет "+id});
+  assert.equal(await row(1).getByLabel("Исключить").isChecked(),true);
+  assert.equal(await row(2).getByLabel("В начало").isChecked(),true);
+  await page.locator("#mode").selectOption("off");
+  await page.locator("#review").click();
+  let packet=JSON.parse(await page.locator("#payload").inputValue());
+  assert.deepEqual(packet.before,cfg);assert.deepEqual(packet.after,{...cfg,mode:"off"});
+  await page.locator("#close").click();
+  await row(3).getByLabel("В начало").check();
+  await row(2).getByLabel("Исключить").check();
+  await page.locator("#review").click();
+  packet=JSON.parse(await page.locator("#payload").inputValue());
+  assert.deepEqual(packet.after,{...cfg,mode:"off",excludedProductIds:["1","2"],preferredProductIds:["3"]});
+  await page.locator("#close").click();await page.locator("#reset").click();
+  assert.equal(await page.locator("#review").isDisabled(),true);
+  assert.equal(await row(2).getByLabel("В начало").isChecked(),true);
+  assert.ok(requests.every(r=>r.method==="GET"));
+  assert.deepEqual(errors,[]);
+  console.log("Season local draft: existing selection preserved, exclusive selection, reset, no save request.");
+ }finally{await context.close()}
+}
+
 try{
+ await seasonalDraftScenario();
  await manualMaxReturnScenario();
  await directCheckoutScenario();
  for(const theme of ["light","dark"]){
