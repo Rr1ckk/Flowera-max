@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/check-hub-combined-candidate.py'
+      - 'scripts/check-combined-mobile-orders.mjs'
       - '.github/workflows/flowera-hub-combined-candidate.yml'
   workflow_dispatch:
 permissions:
@@ -11,7 +12,7 @@ permissions:
 jobs:
   offline-composition:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,16 +33,25 @@ jobs:
         run: docker run -d --rm --name flowera-combined-test-ydb --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
       - name: Install pinned SDK
         run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
-      - name: Test legacy/combined order compatibility then private draft storage on the same local DB
+      - name: Install pinned browser client and locate runner Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
+      - name: Test legacy/combined order compatibility, mobile checkout and private draft storage on one local DB
         env:
           NODE_PATH: ${{ runner.temp }}/flowera-ydb/node_modules
           FLOWERA_ISOLATED_DRAFT_TEST: "1"
+          FLOWERA_ISOLATED_BROWSER_TEST: "1"
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/flowera-combined"
           cd "$work"
           node check-hub-ydb-compatibility.mjs
           cd package-test
+          cp "$GITHUB_WORKSPACE/scripts/check-combined-mobile-orders.mjs" .
+          node check-combined-mobile-orders.mjs "$GITHUB_WORKSPACE/index.html"
           node ydb-catalog-drafts.integration.mjs
       - name: Stop disposable local database
         if: always()
