@@ -3,7 +3,7 @@
  async function mountHolidayCollection(config,holidayItems){
   const home=document.getElementById("home-shortcuts");
   if(!home||document.getElementById("newyearcollection"))return;
-  const response=await fetch("./data/flowera-catalog-draft.json",{cache:"no-store"});
+  const response=await fetch("./data/flowera-catalog-draft.json?v="+Date.now(),{cache:"no-store"});
   if(!response.ok)return;
   const data=await response.json();
   if(!Array.isArray(data.products))return;
@@ -17,7 +17,7 @@
   for(const p of list){
    const card=document.createElement("button");card.className="shelf-card holiday-card";card.type="button";card.addEventListener("click",()=>{if(typeof window.openProduct==="function")window.openProduct(String(p.productId));});
    const frame=document.createElement("span");frame.className="shelf-photo";
-   const image=document.createElement("img");image.src=p.images.find(u=>typeof u==="string"&&u.startsWith("https://"));image.alt="";image.loading="lazy";image.addEventListener("error",()=>{frame.classList.add("image-missing");image.remove()},{once:true});frame.append(image);
+   const image=document.createElement("img");image.src=p.images.find(u=>typeof u==="string"&&u.startsWith("https://"));image.alt="";image.loading="lazy";image.addEventListener("error",()=>{const exhausted=()=>{frame.classList.add("image-missing");image.remove()};if(typeof window.retryStorefrontPhoto==="function")window.retryStorefrontPhoto(image,p.images,exhausted);else exhausted()});frame.append(image);
    const name=document.createElement("span");name.className="shelf-card-name";name.textContent=p.name;
    const price=document.createElement("strong");price.className="shelf-card-price";price.textContent=new Intl.NumberFormat("ru-RU").format(Number(p.floweraPrice))+" ₽";
    card.append(frame,name,price);track.append(card);
