@@ -1,0 +1,44 @@
+name: Flowera — isolated icon-only HUB candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build-hub-icon-only-candidate.py'
+      - 'scripts/verify-hub-icon-only-candidate.mjs'
+      - 'scripts/hub-icon-response*.cjs'
+      - 'scripts/hub-assets/**'
+      - '.github/workflows/flowera-hub-icon-only-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify same reviewed icon response adapter
+        run: node --test scripts/hub-icon-response.test.cjs
+      - name: Build two exact icon-only copies of historical HUB
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/hub-icon-only"
+          mkdir -p "$work"
+          git worktree add --detach "$work/reviewed" 7c25720877ead5451cfaf9728b8ac98b631119cb
+          python3 "$work/reviewed/scripts/build-hub-brand-cloud-candidate.py" "$work/baseline.zip"
+          digest="$(sha256sum "$work/baseline.zip" | cut -d' ' -f1)"
+          python3 scripts/build-hub-icon-only-candidate.py "$work/baseline.zip" "$work/icon-a.zip" --baseline-sha256 "$digest"
+          python3 scripts/build-hub-icon-only-candidate.py "$work/baseline.zip" "$work/icon-b.zip" --baseline-sha256 "$digest"
+          cmp "$work/icon-a.zip" "$work/icon-b.zip"
+          mkdir "$work/extracted"
+          unzip -q "$work/icon-a.zip" -d "$work/extracted"
+          cp scripts/verify-hub-icon-only-candidate.mjs "$work/extracted/"
+          node --check "$work/extracted/index.js"
+          node "$work/extracted/verify-hub-icon-only-candidate.mjs"
+          sha256sum "$work/icon-a.zip"
