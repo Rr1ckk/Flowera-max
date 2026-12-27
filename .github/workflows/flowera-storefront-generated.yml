@@ -1,0 +1,46 @@
+name: Flowera — generated storefront consistency
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'data/flowera-catalog-draft.json'
+      - 'assets/seasonal/search-compositions.json'
+      - 'scripts/build-storefront-seo.py'
+      - 'scripts/storefront_release_reference.py'
+      - 'scripts/audit-hub-release-consistency.py'
+      - 'scripts/audit-storefront-generated.py'
+      - 'scripts/test-audit-storefront-generated.py'
+      - 'deploy/storefront-generated-audit.json'
+      - '.github/workflows/flowera-storefront-generated.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/storefront-generated-audit.json'
+permissions: {}
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 scripts/test-audit-hub-release-consistency.py
+          python3 scripts/test-audit-storefront-generated.py
+          python3 -c "import runpy; from pathlib import Path; a=runpy.run_path('scripts/storefront_release_reference.py'); source={p:Path(p).read_bytes() for p in ('index.html','data/flowera-catalog-draft.json')}; r=a['build_reference'](source); assert r['productCount']>0 and r['home']!=source['index.html']"
+  audit:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-storefront-generated.py

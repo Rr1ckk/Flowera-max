@@ -1,0 +1,53 @@
+name: Flowera — выпуск дизайна HUB
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/release-hub-brand.py'
+      - 'scripts/test-release-hub-brand.py'
+      - '.github/workflows/flowera-hub-brand-release.yml'
+      - 'deploy/hub-brand-release.json'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/hub-brand-release.json'
+permissions:
+  contents: read
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          python3 -m py_compile scripts/release-hub-brand.py
+          python3 scripts/test-release-hub-brand.py
+          PYTHONPATH=scripts python3 -c "from runpy import run_path; run_path('scripts/release-hub-brand.py')['verified_source']()"
+          node --test scripts/cloud-cabinet-ui.test.mjs
+          python3 scripts/build-hub-brand-cloud-candidate.py "$RUNNER_TEMP/hub-candidate.zip"
+  cloud:
+    needs: offline
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python3 scripts/release-hub-brand.py

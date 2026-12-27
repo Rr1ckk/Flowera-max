@@ -996,7 +996,10 @@ test("private page and home tile require a current owner session; unrelated and 
  assert.equal((await invoke(catalogPagePath,founderHash)).statusCode,200);
  assert.equal((await invoke(catalogPagePath,ownerHash,{event:event(catalogPagePath,"POST")})).statusCode,405);
  assert.equal((await invoke(catalogPagePath,ownerHash,{event:{...event(catalogPagePath),rawQueryString:"x=1"}})).statusCode,400);
- assert.match((await invoke("/cabinet")).body,/href="\/cabinet\/catalog"/);
+ const privateHome=await invoke("/cabinet");
+ assert.match(privateHome.body,/href="\/cabinet\/catalog"/);
+ assert.equal((privateHome.body.match(/href="\/cabinet\/catalog"/g)||[]).length,1);
+ assert.doesNotMatch(privateHome.body,/href="https:\/\/rr1ckk\.github\.io\/Flowera-max\/manager\.html"/);
  assert.equal(await invoke("/cabinet","e".repeat(64)),owner);
  assert.equal(await invoke("/cabinet",ownerHash,{createStore:()=>{throw Error("unavailable")}}),owner);
  assert.equal(await invoke("/cabinet/orders",ownerHash,{createStore:()=>{throw Error("must not access DB")}}),owner);

@@ -291,6 +291,71 @@ test("browser order has combined copy and chat navigation, no false submission, 
  assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
 });
 
+
+test("browser handoff recovers from copy and navigation failure and never claims receipt",async()=>{
+ const nodes=new Map();
+ const field=id=>{
+  if(!nodes.has(id))nodes.set(id,{value:"synthetic order",open:false,disabled:false,
+   classList:{toggle(){},contains(){return false}},
+   querySelector(){return this},addEventListener(k,v){this[k]=v},closest(){return field("orderalternatives")},focus(){},select(){},setSelectionRange(a,z){this.selectionEnd=z}});
+  return nodes.get(id);
+ };
+ let copied="",opened=0,failCopy=false,failNav=false;
+ const navigator={clipboard:{async writeText(t){if(failCopy)throw Error();copied=t}}};
+ const document={hidden:false,execCommand(){return false},addEventListener(k,v){this[k]=v}};
+ const window={location:{assign(url){assert.equal(url,"https://max.ru/id732811954585_bot");if(failNav)throw Error();opened++}},addEventListener(k,v){this[k]=v}};
+ vm.runInNewContext(slice("async function copyOrderText()","field(\"shareordermax\").addEventListener"),{field,navigator,document,window,toast(){}});
+ const click=()=>field("copyopenmax").click(),status=()=>field("maxorderstatus").textContent;
+ await click();assert.equal(copied,"synthetic order");assert.equal(opened,1);assert.match(status(),/ещё не отправлена/);
+ document.hidden=true;document.visibilitychange();assert.match(status(),/ещё не отправлена/);
+ document.hidden=false;document.visibilitychange();assert.match(status(),/Проверьте чат Flowera/);
+ failNav=true;await click();assert.match(status(),/Не удалось открыть MAX/);assert.equal(field("orderalternatives").open,true);
+ failCopy=true;field("orderalternatives").open=false;await click();assert.equal(opened,1);assert.equal(field("orderalternatives").open,true);assert.match(status(),/вручную/);
+ assert.equal(field("copyopenmax").disabled,false);
+});
+
+
+test("MAX history return rebuilds only a valid manual draft, once, with no contact data in history",()=>{
+ const state={DIRECT_ORDER_ENABLED:false,ORDER_DRAFT_STORAGE_KEY:"draft",orderDraftFields:["phone","address","method"],
+  fields:{phone:{type:"tel",value:"+70000000000"},address:{type:"text",value:"Synthetic address"},method:{type:"select-one",value:"Самовывоз"}},
+  entries:[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}],calls:[],valid:true,storageAvailable:true};
+ state.field=id=>state.fields[id];
+ state.sessionStorage={getItem:()=>state.storageAvailable?JSON.stringify(Object.fromEntries(Object.entries(state.fields).map(([id,el])=>[id,el.value]))):null};
+ state.window={history:{state:{unrelated:"keep"},replaceState(value){this.state=value}}};
+ state.cartEntries=()=>state.entries;
+ state.showSection=id=>state.calls.push("screen:"+id);
+ state.toast=message=>state.calls.push("toast:"+message);
+ state.syncDelivery=()=>{};state.validateOrder=()=>{};
+ state.orderForm={checkValidity:()=>state.valid};
+ state.prepareManualOrder=entries=>{state.calls.push("prepare:"+entries[0].p.id);return true};
+ state.setMaxOrderStatus=message=>state.calls.push("status:"+message);
+ vm.runInNewContext(slice("function maxReturnQuote(","function showMaxFallback()")+"\nthis.remember=rememberMaxReturn;this.restore=restoreMaxReturnAfterCatalog;this.take=takeMaxReturn;",state);
+ const history=state.window.history;
+ state.remember();
+ assert.ok(history.state.floweraMaxReturn);
+ assert.doesNotMatch(JSON.stringify(history.state),/70000000000|Synthetic address|Самовывоз/);
+ state.restore();state.restore();
+ assert.deepEqual(state.calls.slice(0,2),["screen:checkout","prepare:123"]);
+ assert.match(state.calls[2],/^status:Проверьте чат Flowera/);
+ assert.equal(state.calls.length,3);
+ assert.equal(history.state.unrelated,"keep");assert.equal(history.state.floweraMaxReturn,undefined);
+ for(const change of [
+  ()=>{state.entries[0].p.price=1390},
+  ()=>{state.entries[0].q=2},
+  ()=>{state.entries=[]},
+  ()=>{state.valid=false},
+  ()=>{state.DIRECT_ORDER_ENABLED=true}
+ ]){
+  state.entries=[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}];state.valid=true;state.DIRECT_ORDER_ENABLED=false;
+  state.calls=[];state.remember();change();state.restore();
+  assert.ok(!state.calls.some(x=>x.startsWith("prepare:")||x.startsWith("status:")));
+  assert.equal(history.state.floweraMaxReturn,undefined);
+ }
+ state.DIRECT_ORDER_ENABLED=false;state.entries=[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}];
+ state.calls=[];state.remember();history.state.floweraMaxReturn.at-=31*60*1000;state.restore();assert.deepEqual(state.calls,[]);
+ state.storageAvailable=false;state.remember();assert.equal(history.state.floweraMaxReturn,undefined);
+});
+
 test("flower fate obeys budget and avoids repeating the last bouquet when alternatives exist",()=>{
  const choose=vm.runInNewContext(slice("function chooseFlowerFate(","let pickerSelection=")+"\nchooseFlowerFate");
  const items=[{id:"1",name:"Маме",description:"Нежные розы",price:2000,image:"https://example.invalid/a.jpg"},{id:"2",name:"Нежный",price:3000,image:"https://example.invalid/b.jpg"},{id:"3",name:"Маме",price:6000,image:"https://example.invalid/c.jpg"},{id:"4",name:"Яркий",price:2000,image:"https://example.invalid/d.jpg"}];
@@ -331,8 +396,8 @@ test("order finish prioritizes one primary action and collapses fallback control
  const result=html.slice(html.indexOf('<section id="resultscreen"'),html.indexOf('<section class="panel" id="about"'));
  const details=result.slice(result.indexOf('<details class="result-preview"'),result.indexOf("</details>"));
  assert.match(result,/Заявка готова, но ещё не отправлена/);
- assert.match(result,/id="copyopenmax" type="button">Отправить через MAX/);
- assert.match(result,/id="shareordermax" class="primary hidden" type="button">Отправить через MAX/);
+ assert.match(result,/id="copyopenmax" type="button">Скопировать и открыть MAX/);
+ assert.match(result,/id="shareordermax" class="primary hidden" type="button">Выбрать чат в MAX/);
  assert.match(details,/id="copybtn"/);assert.match(details,/Открыть чат Flowera/);assert.match(details,/id="ordertext"/);
  assert.doesNotMatch(details,/<details[^>]*\sopen(?:\s|>)/);
  assert.match(result,/class="finish-call" href="tel:/);
@@ -546,4 +611,26 @@ test("link previews use opaque standalone Flowera brand artwork, not delivery ar
   assert.equal(png[25],2,"truecolor RGB without alpha channel");
   assert.equal(png.includes(Buffer.from("tRNS")),false);
  }
+});
+
+
+// Regression: bounded image recovery and catalog freshness.
+test("photo recovery retries once, then uses only another same-offer photo",()=>{
+ const timers=[],assigned=[];
+ const state={setTimeout:fn=>timers.push(fn),products:[{id:"1",images:["https://example.test/a.jpg","https://example.test/b.jpg"]},{id:"2",images:["https://example.test/other.jpg"]}]};
+ const f=vm.runInNewContext(slice("const photoRetries=","function productCard(")+"\n({retryStorefrontPhoto,productCoverError,formatCatalogSync})",state);
+ const img={isConnected:true,getAttribute:()=>"https://example.test/a.jpg",set src(v){assigned.push(v)},parentElement:{classList:{add:v=>assigned.push(v)}},remove:()=>assigned.push("removed")};
+ f.productCoverError(img,"1","shelf");f.productCoverError(img,"1","shelf");assert.equal(timers.length,1);
+ timers.shift()();assert.deepEqual(assigned,["https://example.test/a.jpg"]);
+ f.productCoverError(img,"1","shelf");timers.shift()();assert.deepEqual(assigned,["https://example.test/a.jpg","https://example.test/b.jpg"]);
+ f.productCoverError(img,"1","shelf");f.productCoverError(img,"1","shelf");assert.deepEqual(assigned,["https://example.test/a.jpg","https://example.test/b.jpg","image-missing","removed"]);assert.equal(timers.length,0);
+ const detached={...img,isConnected:false};f.retryStorefrontPhoto(detached,[],()=>assert.fail("detached image should not render fallback"));timers.shift()();assert.equal(assigned.length,4);
+ assert.match(f.formatCatalogSync("2026-12-26T12:56:18.210Z"),/16:56/);
+ assert.equal(f.formatCatalogSync("bad"),"Дата обновления неизвестна");
+});
+test("budget cards hide counts, catalog uses actual sync timestamp and cache-busting URL",()=>{
+ assert.match(slice("function renderBudgetCollections(","function openBudgetCollection("),/note\.textContent=collection\.label;/);
+ assert.doesNotMatch(slice("function renderBudgetCollections(","function openBudgetCollection("),/list\.length\+.*поз/);
+ assert.match(script,/catalogsynctime.*formatCatalogSync\(data\.syncedAt\)/);
+ assert.match(script,/flowera-catalog-draft\.json\?v="\+Date\.now\(\),\{cache:"no-store"\}/);
 });

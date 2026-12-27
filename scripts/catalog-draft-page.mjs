@@ -166,5 +166,9 @@ export async function routeDraftCabinet({event,origin,session,createStore,legacy
  const marker='</div><form method="post" action="/cabinet/logout">';
  if(!result.body.includes('<div class="fl-tiles">')||!result.body.includes(marker))return result;
  try{await createStore().get(session)}catch{return result}
- return {...result,body:result.body.replace(marker,tile+marker)};
+ // Replace the earlier local-draft shortcut when the shared editor is available;
+ // preserve it when access or the private store is unavailable.
+ const localTile=/<a class="fl-tile" href="https:\/\/rr1ckk\.github\.io\/Flowera-max\/manager\.html" rel="noreferrer">[^]*?<\/a>/;
+ const body=localTile.test(result.body)?result.body.replace(localTile,tile):result.body.replace(marker,tile+marker);
+ return {...result,body};
 }
