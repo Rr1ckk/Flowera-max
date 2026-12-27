@@ -1,0 +1,52 @@
+name: Flowera — HUB YDB schema and backup metadata
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-hub-ydb-schema.mjs'
+      - 'scripts/audit-hub-ydb-retention.py'
+      - 'deploy/hub-ydb-schema-retention-audit.json'
+      - '.github/workflows/flowera-hub-ydb-schema-retention.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/hub-ydb-schema-retention-audit.json'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node scripts/audit-hub-ydb-schema.mjs --self-test
+          python3 scripts/audit-hub-ydb-retention.py --self-test
+  audit:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned YDB SDK
+        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - name: Describe fixed schema and list backup metadata
+        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" python3 scripts/audit-hub-ydb-retention.py --live

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {homeResponse, useLegacyOverview, cabinetCss, cabinetStyleHash} from "./cloud-cabinet-ui.mjs";
+import {homeResponse, useLegacyOverview, cabinetCss, cabinetStyleHash, cabinetBrand} from "./cloud-cabinet-ui.mjs";
 import {createHash} from "node:crypto";
 import {createCloudOrders} from "./cloud-orders.mjs";
 const owner={id:"owner",role:"owner",name:"Макс"},founder={id:"founder",role:"owner",name:"Анна"},florist={id:"florist1",role:"florist",name:"Флорист"};
@@ -53,5 +53,36 @@ test("orders present useful status and totals without exposing florist prices",a
  assert.equal(result.body.includes('class="order-total"'),actor.role==="owner");
  assert.ok(!result.body.includes('name="to" value="cancelled"')||actor.role==="owner");
  if(actor.role==="owner")assert.ok(result.body.indexOf("Готовые букеты и остатки")>result.body.indexOf("Заказ · 8ADF7C90"));
+ }
+});
+
+test("HUB branding is scoped to the private cabinet and keeps the original mark",()=>{
+ const brand=cabinetBrand();
+ assert.match(brand,/class="hub-lockup"><svg[^>]+viewBox="0 0 1179 240"/);
+ assert.match(brand,/<span class="hub-word">HUB<\/span>/);
+ assert.match(brand,/<small>Рабочий кабинет<\/small>/);
+ assert.match(cabinetCss,/\.hub-word\{[^}]+color:#995a34/);
+ assert.match(cabinetCss,/prefers-color-scheme:dark\)\{\.hub-word\{color:#edb480/);
+ const html=homeResponse(owner).body;assert.match(html,/<title>Главная · Flowera HUB<\/title>/);
+ assert.ok(!html.includes("flowera-delivery"));
+});
+
+
+test("catalog editor is available from the home of both authenticated owners only",()=>{
+ const editorUrl="https://rr1ckk.github.io/Flowera-max/manager.html";
+ const link='class="fl-tile" href="'+editorUrl+'" rel="noreferrer"';
+ for(const actor of [owner,founder,florist,{id:"manager",role:"manager",name:"Менеджер"},{id:"founder",role:"florist",name:"Флорист"},{id:"other",role:"owner",name:"Другой"}]){
+  const response=homeResponse(actor),html=response.body;
+  const allowed=actor.role==="owner"&&["owner","founder"].includes(actor.id);
+  assert.equal(html.includes(link),allowed);
+  assert.equal(html.includes(editorUrl),allowed);
+  assert.equal(html.includes("Публикация отдельно."),allowed);
+  if(allowed){
+   assert.ok(html.indexOf('class="fl-tile" href="/cabinet/orders"')<html.indexOf(link));
+   assert.ok(html.indexOf(link)<html.indexOf('class="fl-tile" href="/cabinet/finance"'));
+   assert.match(html,/<strong>Ассортимент<\/strong>/);
+  }
+  assert.match(response.headers["Content-Security-Policy"],/form-action 'self'/);
+  assert.equal(response.headers["Referrer-Policy"],"same-origin");
  }
 });

@@ -1,0 +1,38 @@
+name: Flowera — isolated shared catalog drafts
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/catalog-draft-core.mjs'
+      - 'scripts/ydb-catalog-drafts.mjs'
+      - 'scripts/ydb-catalog-drafts.integration.mjs'
+      - 'scripts/catalog-edit-core.mjs'
+      - 'scripts/ydb-orders.mjs'
+      - 'scripts/ydb-staff.mjs'
+      - '.github/workflows/flowera-catalog-drafts-isolated.yml'
+permissions:
+  contents: read
+jobs:
+  local-ydb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing SDK version for disposable test
+        run: npm install --prefix "$RUNNER_TEMP/drafts-sdk" --ignore-scripts --no-audit --no-fund --save-exact ydb-sdk@5.11.1
+      - name: Start disposable local YDB
+        run: |
+          docker run -d --rm --name flowera-draft-test-ydb --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
+          docker image inspect ydbplatform/local-ydb:26.2.1.16 --format '{{json .RepoDigests}}'
+      - name: Verify real YQL and concurrent writes on synthetic accounts
+        run: |
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" NODE_PATH="$RUNNER_TEMP/drafts-sdk/node_modules" FLOWERA_ISOLATED_DRAFT_TEST=1 node scripts/ydb-catalog-drafts.integration.mjs
+          git diff --exit-code -- data assets index.html manager.html yandex.yml vk.yml
+      - name: Stop disposable database
+        if: always()
+        run: docker stop flowera-draft-test-ydb || true

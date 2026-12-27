@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { holidayPriority } from "../assets/seasonal/holiday-policy.mjs";
 
 const sourcePath = "data/flowera-catalog-draft.json";
 const outputPath = "vk.yml";
@@ -10,13 +11,7 @@ const hidden = new Set((Array.isArray(catalog.hiddenProductIds)?catalog.hiddenPr
 let seasonalPriority = [];
 try {
   const settings = JSON.parse(await readFile("assets/seasonal/settings.json", "utf8"));
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Ulyanovsk", year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(new Date()).map(p => [p.type, p.value]));
-  const today = parts.year + "-" + parts.month + "-" + parts.day;
-  if (settings.mode === "newyear" || (settings.mode === "auto" && today >= settings.from && today <= settings.through)) {
-    seasonalPriority = ["78126530", "78126431", "78030466", "78128976", "78130362"];
-  }
+  seasonalPriority=holidayPriority(catalog.products,hidden,settings);
 } catch { /* Missing seasonal settings must not interrupt normal catalog exports. */ }
 const seasonalRank = p => {
   const rank = seasonalPriority.indexOf(String(p.productId));

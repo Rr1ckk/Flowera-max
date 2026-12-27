@@ -1,0 +1,8 @@
+-- Test schema only. No automatic production migration or deletion.
+CREATE TABLE flowera_flowwow_fallback_attempts (
+    generation Utf8 NOT NULL,
+    outcome Utf8 NOT NULL,
+    created_at Timestamp NOT NULL,
+    updated_at Timestamp NOT NULL,
+    PRIMARY KEY (generation)
+);

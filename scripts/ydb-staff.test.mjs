@@ -71,3 +71,11 @@ test('mobile cabinet uses role-specific links and preserves owner overview',asyn
  assert.ok(!florist.body.includes('href="/cabinet/finance"'));
  assert.ok(!florist.body.includes('href="/cabinet/staff"'));
 });
+
+test('only an empty recipient lookup signals browser-only mode',async()=>{
+ const {adapter}=mock([[],[{identity:'notice:max:invalid'}],[{identity:'notice:max:1'},{identity:'notice:max:2'}]]);
+ assert.equal(await adapter.floristRecipient('browser'),false);
+ assert.equal(await adapter.floristRecipient('broken'),null);
+ assert.equal(await adapter.floristRecipient('ambiguous'),null);
+ await assert.rejects(adapter.floristRecipient('offline'),/unexpected query/);
+});

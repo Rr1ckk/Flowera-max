@@ -155,6 +155,30 @@ def reviewed_mixed_control(current, expected, source, baseline_version, gateway_
                         ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
 
 
+# Read-only audit is pinned to the reviewed closed catalog-active release.
+# Closed privacy release 49372518107 retained catalog activation and protected routes.
+def reviewed_launch_audit(current, expected, gateway_mode):
+    return (expected == "d4eeh1cam7u0ke8g6i6l"
+            and current.get("id") == expected
+            and current.get("description") == "Flowera orders 49372518107 catalog active"
+            and gateway_mode == "protected"
+            and not any(k in current.get("environment", {}) for k in
+                        ("FLOWERA_ORDER_CONTROL_OWNER_PIN", "FLOWERA_ORDER_CATALOG_URL")))
+
+
+def logging_summary(resource):
+    """Metadata only. Never inspect or print user log payloads or destination IDs."""
+    opts = resource.get("logOptions") or {}
+    if not isinstance(opts, dict):
+        return "unknown", "unknown"
+    if opts.get("disabled") is True:
+        return "disabled", "not applicable"
+    level = opts.get("minLevel")
+    if level not in ("TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"):
+        level = "unspecified"
+    return ("enabled" if opts.get("disabled") is False else "default/unspecified"), level
+
+
 def main():
     mode, expected = os.environ["MODE"], os.environ["EXPECTED_VERSION"]
     require(mode in {"preflight", "diagnose", "tls-diagnose", "max-diagnose", "max-cloud-diagnose", "tags-audit", "remove-tested-copy-tag", "finance-schema", "launch-audit", "founder-status", "founder-stage", "migrate", "stage", "stage-control", "control-existing", "verify", "rollback"} and re.fullmatch(ID, expected), "Invalid mode or baseline version.")
@@ -350,14 +374,47 @@ def main():
         child_env.update({"NODE_PATH": os.environ["RUNNER_TEMP"] + "/flowera-ydb/node_modules",
                           "YDB_CONNECTION_STRING": connection, "YDB_IAM_TOKEN": token})
     if mode == "launch-audit":
-        require(expected == "d4eqseflc16255ut4gtc" and current.get("description") == "Flowera orders 49040254529"
-                and gateway_mode == "protected", "Only the closed version verified by control run 49040254529 may be audited.")
-        environment = current.get("environment", {})
-        require("FLOWERA_ORDER_CONTROL_OWNER_PIN" not in environment and "FLOWERA_ORDER_CATALOG_URL" not in environment,
-                "Unexpected control overrides in final version.")
+        require(reviewed_launch_audit(current, expected, gateway_mode),
+                "Only the closed privacy release verified by run 49372518107 without control overrides may be audited.")
         result = subprocess.run(["node", "scripts/audit-order-readiness.mjs"], env=child_env, timeout=90)
         require(result.returncode == 0, "Read-only order readiness audit failed.")
         require(latest().get("id") == expected and closed_smoke(), "Cabinet or closed routes changed.")
+        from release_founder_gateway import gateway_spec, GATEWAY_URL, GATEWAY
+        from prepare_public_orders_gateway import build_public_orders_spec
+        original = gateway_spec(token, request)
+        candidate = build_public_orders_spec(original)
+        gateway = request(GATEWAY_URL, token)
+        require(gateway.get("id") == GATEWAY and gateway.get("status") == "ACTIVE",
+                "Gateway metadata unavailable or unexpected.")
+        for label, resource in (("Function", current), ("Gateway", gateway)):
+            state, level = logging_summary(resource)
+            print(label + " logging: " + state + "; minimum level: " + level)
+        # Private IAM invocation. Only preflight and early rejection paths;
+        # these never reach the limiter or database write code.
+        private_url = "https://functions.yandexcloud.net/" + FID + "?integration=raw"
+        def probe(method, origin, body=None):
+            event = {"version":"2.0", "rawPath":"/api/orders",
+                     "requestContext":{"http":{"method":method,"sourceIp":"192.0.2.42"}},
+                     "headers":{"origin":origin,"content-type":"application/json"}}
+            if body is not None:
+                event["body"] = body
+            return request(private_url, token, event)
+        cors = probe("OPTIONS", STOREFRONT)
+        headers = {str(k).lower():v for k,v in (cors.get("headers") or {}).items()}
+        require(cors.get("statusCode") == 204 and headers.get("access-control-allow-origin") == STOREFRONT,
+                "Private CORS preflight failed.")
+        require(probe("OPTIONS", "https://example.invalid").get("statusCode") == 403,
+                "Unexpected origin accepted.")
+        require(probe("POST", STOREFRONT, "{").get("statusCode") == 400,
+                "Malformed JSON not rejected.")
+        print("Private CORS and malformed JSON checks passed; no valid order was submitted.")
+        print("Logging metadata is not evidence of absent personal data in log entries.")
+        require(latest().get("id") == expected and gateway_spec(token, request) == original and closed_smoke(),
+                "Gateway or cabinet changed during planning.")
+        require(set(candidate["paths"]) - set(original["paths"]) == {"/api/orders"},
+                "Unexpected candidate route difference.")
+        print("Read-only Gateway candidate: add only OPTIONS and POST /api/orders; all cabinet routes preserved.")
+        print("No Gateway update attempted. Privacy review, log settings and explicit owner launch approval remain required.")
         print("Read-only audit completed; no order, stock or Gateway changes.")
         return
     if mode == "founder-status":

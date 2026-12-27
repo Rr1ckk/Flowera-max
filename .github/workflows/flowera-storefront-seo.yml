@@ -1,0 +1,42 @@
+name: Flowera — проверка страниц для поиска
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-storefront-seo.yml'
+      - '.github/workflows/flowera-pages.yml'
+      - 'scripts/build-storefront-seo.py'
+      - 'scripts/test-storefront-seo.py'
+      - 'assets/storefront-seo.css'
+      - 'assets/flowera-logo-horizontal.svg'
+      - 'assets/nunito-variable.ttf'
+      - 'index.html'
+      - 'data/flowera-catalog-draft.json'
+      - 'yandex.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate isolated HTML, structured data and sitemap
+        run: python3 scripts/test-storefront-seo.py -v
+      - name: Exercise storefront behaviour on the generated home page
+        run: |
+          site="$RUNNER_TEMP/_site"
+          mkdir -p "$site/data"
+          cp index.html "$site/"
+          cp -R assets "$site/"
+          cp data/flowera-catalog-draft.json "$site/data/"
+          python3 scripts/build-storefront-seo.py "$site"
+          cp "$site/index.html" index.html
+          node --test scripts/storefront-picker.test.mjs

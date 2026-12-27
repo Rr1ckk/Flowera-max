@@ -1,0 +1,35 @@
+name: Flowera — isolated catalog notice integration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/catalog-notices-core.mjs'
+      - 'scripts/ydb-catalog-notices.mjs'
+      - 'scripts/ydb-catalog-notices.integration.mjs'
+      - 'deploy/flowera-catalog-notices.yql'
+      - '.github/workflows/flowera-catalog-notices-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start disposable local YDB
+        run: |
+          docker run -d --rm --name flowera-test-ydb --hostname localhost --platform linux/amd64 -p 127.0.0.1:2136:2136 -e GRPC_PORT=2136 -e GRPC_TLS_PORT=2135 -e MON_PORT=8765 ydbplatform/local-ydb:26.2.1.16
+          docker image inspect ydbplatform/local-ydb:26.2.1.16 --format '{{json .RepoDigests}}'
+      - name: Install pinned SDK
+        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - name: Check isolated queue using synthetic recipients
+        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" node scripts/ydb-catalog-notices.integration.mjs
+      - name: Stop disposable database
+        if: always()
+        run: docker stop flowera-test-ydb || true

@@ -1,0 +1,52 @@
+name: Flowera — closed pickup privacy release
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preflight, release]
+        default: preflight
+      approval:
+        description: 'For release only: FLOWERA PICKUP PRIVACY APPROVED'
+        type: string
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/release-pickup-privacy.py'
+      - 'scripts/check-pickup-privacy-package.py'
+      - '.github/workflows/flowera-pickup-privacy-release.yml'
+permissions:
+  contents: read
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python3 -m py_compile scripts/release-pickup-privacy.py
+          python3 scripts/check-pickup-privacy-package.py
+          node --test scripts/made-to-order.test.mjs
+  cloud:
+    needs: offline
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/release-pickup-privacy.py
+        env:
+          MODE: ${{ inputs.mode }}
+          APPROVAL: ${{ inputs.approval }}

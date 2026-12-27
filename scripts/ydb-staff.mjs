@@ -123,6 +123,8 @@ export function createYdbStaff({run,attempt}){
   const rows=await execute(['id'],`SELECT i.identity_key AS identity FROM staff_identities AS i
  INNER JOIN staff_accounts AS a ON i.employee_id=a.employee_id
  WHERE a.employee_id=$id AND a.role='florist'u AND a.active=true AND i.identity_key LIKE 'notice:max:%'u LIMIT 2;`,{id});
+  // A successful empty lookup means browser-only. Keep ambiguous routes pending.
+  if(rows.length===0)return false;
   if(rows.length!==1||typeof rows[0].identity!=='string'||!rows[0].identity.startsWith(noticePrefix))return null;
   const value=Number(rows[0].identity.slice(noticePrefix.length));
   return Number.isSafeInteger(value)&&value>0?value:null;

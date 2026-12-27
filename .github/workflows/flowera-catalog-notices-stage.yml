@@ -1,0 +1,56 @@
+name: Flowera — catalog notices disabled stage
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: 'Type FLOWERA CATALOG STAGE APPROVED (schema and disabled handler only)'
+        required: true
+        type: string
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/stage-catalog-notices.py'
+      - 'scripts/check_catalog_notice_support.py'
+      - 'scripts/check-catalog-notice-release.py'
+      - 'scripts/create-catalog-notice-schema.mjs'
+      - 'scripts/test-catalog-notice-stage.py'
+      - '.github/workflows/flowera-catalog-notices-stage.yml'
+permissions:
+  contents: read
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python3 -m py_compile scripts/stage-catalog-notices.py scripts/check_catalog_notice_support.py
+          python3 scripts/test-catalog-notice-stage.py
+          node --check scripts/create-catalog-notice-schema.mjs
+          python3 scripts/check-catalog-notice-release.py
+  stage:
+    needs: offline
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - run: python3 scripts/stage-catalog-notices.py
+        env:
+          APPROVAL: ${{ inputs.approval }}

@@ -107,3 +107,107 @@ test("missing florist routing leaves delivery pending without repeating owner no
   assert.deepEqual(sends,[1,2,3]);
   assert.equal(marked,true);
 });
+
+
+test("pickup strips unrelated recipient and delivery address on the server, including replay", async () => {
+  let row, saved, writes = 0;
+  const store = {
+    find: async () => row,
+    create: async input => {
+      saved = input; writes++;
+      return row = {order_id:key, fingerprint:input.fingerprint, status:"received", total:input.total};
+    }
+  };
+  const submit = createOrderService({store,catalog:{products:[product(ordinary)]}});
+  const input = {key,method:"Самовывоз",phone:"+70000000000",customer:"Покупатель",items:[{id:ordinary,quantity:1,price:10000}],address:"Не нужен",recipient:"Другой человек",recipientphone:"+70000000001"};
+  const first = await submit(input);
+  assert.equal(saved.contact.address,"");
+  assert.equal(saved.contact.recipient,"");
+  assert.equal(saved.contact.recipientphone,"");
+  assert.equal(saved.contact.customer,"Покупатель");
+  assert.equal(saved.contact.phone,"+70000000000");
+  assert.deepEqual(await submit({...input,address:"",recipient:"",recipientphone:""}),first);
+  assert.equal(writes,1);
+  await assert.rejects(submit({...input,customer:"Другое имя"}),{code:"KEY_CONFLICT"});
+});
+
+test("delivery still requires recipient phone and address and retains necessary delivery fields", async () => {
+  let saved;
+  const store={find:async()=>null,create:async input=>{saved=input;return {order_id:key,fingerprint:input.fingerprint,status:"received",total:input.total};}};
+  const submit=createOrderService({store,catalog:{products:[product(ordinary)]}});
+  const input={key,method:"Доставка",phone:"+70000000000",items:[{id:ordinary,quantity:1,price:10000}],address:"Тестовый адрес",recipient:"Получатель",recipientphone:"+70000000001"};
+  await assert.rejects(submit({...input,recipientphone:""}),{code:"BAD_REQUEST"});
+  await assert.rejects(submit({...input,address:""}),{code:"BAD_REQUEST"});
+  await submit(input);
+  assert.equal(saved.contact.address,input.address);
+  assert.equal(saved.contact.recipient,input.recipient);
+  assert.equal(saved.contact.recipientphone,input.recipientphone);
+});
+
+test("browser-only florist completes after both owner receipts, retrying just the missing one", async () => {
+  const receipts = [], sends = [];
+  let marked = false;
+  const {deliver} = createCloudOrders({
+    catalog:{products:[]}, cabinetOrigin:"https://cabinet.example.invalid",
+    store:{
+      claim:async () => marked ? null : {id:key,employee:"browser"},
+      noticeReceipts:async () => receipts,
+      recordNotice:async receipt => receipts.push(receipt),
+      markNotified:async () => {marked=true;}
+    },
+    notifications:{owners:[1,2],forFlorist:async () => false,send:async id => {
+      sends.push(id);
+      if (id === 2 && sends.length === 2) throw Error("offline");
+    }}
+  });
+  await assert.rejects(deliver(),/Pending delivery/);
+  assert.equal(marked,false);
+  assert.equal(await deliver(),true);
+  assert.equal(await deliver(),false);
+  assert.deepEqual(sends,[1,2,2]);
+});
+
+
+test("empty identity preserves legacy MAX delivery and retries only its missing receipt", async () => {
+  const receipts = [], sends = [];
+  let marked = false;
+  const {deliver} = createCloudOrders({
+    catalog:{products:[]}, cabinetOrigin:"https://cabinet.example.invalid",
+    store:{
+      claim:async () => marked ? null : {id:key,employee:"legacy"},
+      noticeReceipts:async () => receipts,
+      recordNotice:async receipt => receipts.push(receipt),
+      markNotified:async () => {marked=true;}
+    },
+    notifications:{owners:[1,2],florists:{legacy:3},forFlorist:async () => false,send:async id => {
+      sends.push(id);
+      if (id === 3 && sends.length === 3) throw Error("offline");
+    }}
+  });
+  await assert.rejects(deliver(),/Pending delivery/);
+  assert.equal(marked,false);
+  assert.equal(await deliver(),true);
+  assert.equal(await deliver(),false);
+  assert.deepEqual(sends,[1,2,3,3]);
+});
+
+test("ambiguous identity stays pending despite legacy fallback; verified identity takes priority", async () => {
+  const receipts = [], sends = [];
+  let route = null, marked = false;
+  const {deliver} = createCloudOrders({
+    catalog:{products:[]}, cabinetOrigin:"https://cabinet.example.invalid",
+    store:{
+      claim:async () => marked ? null : {id:key,employee:"legacy"},
+      noticeReceipts:async () => receipts,
+      recordNotice:async receipt => receipts.push(receipt),
+      markNotified:async () => {marked=true;}
+    },
+    notifications:{owners:[1,2],florists:{legacy:3},forFlorist:async () => route,send:async id => sends.push(id)}
+  });
+  await assert.rejects(deliver(),/Pending delivery/);
+  assert.equal(marked,false);
+  assert.deepEqual(sends,[1,2]);
+  route = 4;
+  assert.equal(await deliver(),true);
+  assert.deepEqual(sends,[1,2,4]);
+});

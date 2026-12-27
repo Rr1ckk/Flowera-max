@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { buildCatalog } from "./catalog-auto-sync.mjs";
 
 const token = process.env.FLOWWOW_API_TOKEN;
 const shopId = process.env.FLOWWOW_SHOP_ID || "385598";
@@ -34,12 +35,13 @@ while (products.length < total) {
 
   total = Number(payload.total);
   products.push(...payload.items);
-  if (payload.items.length === 0 || products.length >= total) break;
+  if (payload.items.length === 0 && products.length < total) throw new Error("Incomplete Flowwow catalog response");
+  if (products.length >= total) break;
   page += 1;
 }
 
 // Keep Flowwow's source price and discount separately.
-// Do not calculate Flowera prices until the displayed-price semantics are verified.
+// Derive new Flowera prices from the undiscounted source price in buildCatalog.
 const normalized = products.map((p) => ({
   productId: p.productId ?? null,
   name: p.name ?? "",
@@ -67,54 +69,15 @@ const feed = {
   products: normalized
 };
 
-// Preserve Flowera's reviewed category and manually approved price across syncs.
+// Refuse to silently discard manual decisions if the existing snapshot is corrupt.
 let previousDraft = { products: [] };
 try {
   previousDraft = JSON.parse(await readFile("data/flowera-catalog-draft.json", "utf8"));
-} catch {
-  // First sync or missing draft: create a fresh review draft.
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
 }
-const previousById = new Map(
-  (Array.isArray(previousDraft.products) ? previousDraft.products : [])
-    .map((p) => [String(p.productId), p])
-);
-
-// Exclude individual wax-coated bulbs, not the entire seasonal category.
-const excludedBulbIds = new Set(["78013929", "78013956", "78013906"]);
-const draftProducts = normalized
-  .filter((p) => p.isActive && !p.isArchived && !excludedBulbIds.has(String(p.productId)) && !(String(p.sourceCategoryId) === "41" && /луковиц/iu.test(p.name)))
-  .map((p) => {
-    const previous = previousById.get(String(p.productId)) ?? {};
-    const hasApprovedPrice = previous.floweraPrice !== null
-      && previous.floweraPrice !== undefined
-      && Number(previous.floweraPrice) > 0
-      && (previous.reviewStatus === "price_approved"
-        || ["manual", "manual_approved", "approved_flowwow_ratio"].includes(previous.priceMode));
-    const hasReviewedCategory = typeof previous.floweraCategory === "string"
-      && previous.floweraCategory.length > 0;
-    return {
-      ...p,
-      floweraCategory: hasReviewedCategory ? previous.floweraCategory : "",
-      floweraPrice: hasApprovedPrice ? previous.floweraPrice : null,
-      priceMode: hasApprovedPrice ? (previous.priceMode ?? "manual_approved") : null,
-      priceSource: hasApprovedPrice ? (previous.priceSource ?? "manual_approved") : null,
-      reviewStatus: hasApprovedPrice && hasReviewedCategory
-        ? "price_approved"
-        : hasApprovedPrice
-          ? "price_approved_category_needed"
-          : hasReviewedCategory
-            ? "category_approved_price_needed"
-            : "needs_review"
-    };
-  });
-
-const draft = {
-  note: "Working draft only. Review assortment, assign Flowera categories and set Flowera prices before publishing.",
-  syncedAt: feed.syncedAt,
-  total: draftProducts.length,
-  ...(Array.isArray(previousDraft.hiddenProductIds)?{hiddenProductIds:[...new Set(previousDraft.hiddenProductIds.map(String).filter(id=>/^\d+$/.test(id)))]}:{}),
-  products: draftProducts
-};
+if (normalized.length !== total || new Set(normalized.map(p=>String(p.productId))).size !== normalized.length || normalized.some(p=>!/^\d+$/.test(String(p.productId)))) throw new Error("Incomplete or duplicate Flowwow catalog");
+const draft = buildCatalog(normalized, previousDraft, feed.syncedAt);
 
 await mkdir("data", { recursive: true });
 const outputs = [

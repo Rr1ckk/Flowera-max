@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
+import {holidayEnabled,holidayItems,holidayPriority} from "../assets/seasonal/holiday-policy.mjs";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 test("storefront inline script parses",()=>{new vm.Script(script)});
@@ -154,18 +155,37 @@ test("wedding screen requires manual sending, and edits invalidate previous mess
  assert.match(script,/if\(id==="wedding"\)document\.getElementById\("weddingdate"\)\.min=/);
 });
 
-test("holiday shelf selects five explicit active visible items and never invents prices",()=>{
+test("holiday policy ranks new products automatically and filters unapproved and hidden products",()=>{
+ const base={name:"Праздничный",isActive:true,isArchived:false,images:["https://example.invalid/photo.jpg"],floweraCategory:"Композиции",floweraPrice:2200,reviewStatus:"price_approved"};
+ const rows=[{...base,productId:99901,name:"Новая ёлочка"},{...base,productId:99902,name:"Нобилис"},
+  {...base,productId:99903,name:"Амариллис"},{...base,productId:99904,name:"Новогодняя композиция"},
+  {...base,productId:99905,name:"Зимнее утро"},{...base,productId:99906,name:"Венок",sourceCategoryId:41,sourceSubCategoryId:512},
+  {...base,productId:99907,name:"Роза",description:"Уход зимой, корзинка для мелочей"}, {...base,productId:99908,name:"Ёлочка",reviewStatus:"needs_review"},
+  {...base,productId:99909,name:"Ёлочка",isActive:false}, {...base,productId:99910,name:"Ёлочка",isArchived:true},
+  {...base,productId:99911,name:"Ёлочка",floweraPrice:null}, {...base,productId:99912,name:"Ёлочка",images:[]},
+  {...base,productId:99913,name:"Ёлочка"}, {...base,productId:99914,name:"Ёлочка"}];
+ const hidden=new Set(["99913"]);const settings={mode:"newyear",excludedProductIds:[99914]};
+ const expected=[99901,99902,99903,99904,99906,99905];
+ assert.deepEqual(holidayItems(rows,hidden,settings).map(p=>p.productId),expected);
+ assert.deepEqual(holidayPriority(rows,hidden,settings),expected.map(String));
+ assert.deepEqual(holidayPriority(rows,hidden,{mode:"off"}),[]);
+ assert.deepEqual(holidayPriority(rows,hidden,settings,new Date(),"off"),[]);
  const season=readFileSync(new URL("../assets/seasonal/season.js",import.meta.url),"utf8");
  new vm.Script(season);
- const a=season.indexOf("const holidayIds="),b=season.indexOf("async function mountHolidayCollection(");
- assert.ok(a>=0&&b>a);
- const select=vm.runInNewContext(season.slice(a,b)+"\nholidayItems");
- const base={name:"Праздничный",isActive:true,isArchived:false,images:["https://example.invalid/photo.jpg"]};
- const rows=[{...base,productId:78128976},{...base,productId:78126431},{...base,productId:78130362,isActive:false},{...base,productId:78126530,isArchived:true},{...base,productId:78030466},{...base,productId:123}];
- assert.deepEqual(Array.from(select(rows,new Set(["78126431"])),x=>x.productId),[78030466,78128976]);
+ assert.match(season,/holidayItems\(data.products,hidden,config\)/);
  assert.match(season,/home\.prepend\(section\)/);
- assert.match(season,/p\.reviewStatus==="price_approved"/);
- assert.match(season,/"Цена уточняется"/);
+ assert.match(script,/holidayPriority\(data.products,hidden,config,new Date\(\),preview\)/);
+ for(const generator of ["generate-vk-yml.mjs","generate-yandex-yml.mjs"]){
+  const src=readFileSync(new URL(generator,import.meta.url),"utf8");
+  assert.match(src,/holidayPriority\(catalog.products,hidden,settings\)/);
+ }
+});
+test("holiday policy respects dates and time in Ulyanovsk",()=>{
+ const config={mode:"auto",from:"2026-12-05",through:"2027-01-14"};
+ assert.equal(holidayEnabled(config,new Date("2026-12-04T20:00:00Z")),true);
+ assert.equal(holidayEnabled(config,new Date("2026-12-04T19:59:59Z")),false);
+ assert.equal(holidayEnabled(config,new Date("2027-01-14T20:00:00Z")),false);
+ assert.equal(holidayEnabled({mode:"off"},new Date(),"newyear"),true);
 });
 
 test("delivery requires recipient phone, pickup does not, and both validate supplied numbers",()=>{
@@ -223,10 +243,11 @@ test("all gift hint tones retain only the public product link",()=>{
 });
 
 test("warm palette reduces dark green surfaces and preserves navigation and logo",()=>{
- assert.match(html,/--linen:#202622!important;--white:#2d3630!important/);
+ assert.match(html,/--linen:#222622!important;--white:#353934!important/);
+ assert.equal((html.match(/--linen:#222622!important/g)||[]).length,1);
  assert.match(html,/#home-shortcuts \.help-choice\{background:#f0ded1/);
  assert.match(html,/#home-shortcuts \.remember-home\{background:#e2e9dc/);
- assert.match(html,/\.bottom-nav button\.nav-active>span\{background:#4a352b!important/);
+ assert.match(html,/\.bottom-nav button\.nav-active>span\{background:var\(--warm-surface\)!important/);
  assert.equal((html.match(/data-screen="(?:home-shortcuts|catalog|favorites|cart|profile)"/g)||[]).length,5);
  assert.match(html,/assets\/flowera-logo-horizontal\.svg/);
  assert.match(html,/font-family:"Nunito"/);
@@ -236,9 +257,9 @@ test("product category and availability use paired colors in dark and light them
  const css=html.slice(html.indexOf('<style id="flowera-category-contrast">'),html.indexOf('<style id="flowera-brand-balance-v2">'));
  assert.match(css,/#productdetail \.detail-category\{background:#f0ded1!important;color:#533c2d!important;-webkit-text-fill-color:#533c2d!important/);
  assert.match(css,/@layer flowera-adaptive\s*\{\s*@media\(prefers-color-scheme:dark\)/);
- assert.match(css,/#productdetail \.detail-category\{background:#39342f!important;color:#f2ebdd!important;-webkit-text-fill-color:#f2ebdd!important/);
+ assert.match(css,/#productdetail \.detail-category\{background:var\(--dark-soft\)!important;color:var\(--ink\)!important;-webkit-text-fill-color:var\(--ink\)!important/);
  const lum=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
- for(const [bg,fg] of [["f0ded1","533c2d"],["39342f","f2ebdd"]]){
+ for(const [bg,fg] of [["f0ded1","533c2d"],["3C403B","EFE8D8"]]){
   const pair=[lum(bg),lum(fg)].sort((a,b)=>b-a);
   assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5);
  }
@@ -268,6 +289,71 @@ test("browser order has combined copy and chat navigation, no false submission, 
  assert.match(script,/Заявка скопирована, но ещё не отправлена/);
  assert.match(script,/window\.location\.assign\("https:\/\/max\.ru\/id732811954585_bot"\)/);
  assert.match(script,/field\("copyopenmax"\)\.classList\.toggle\("hidden",enabled\)/);
+});
+
+
+test("browser handoff recovers from copy and navigation failure and never claims receipt",async()=>{
+ const nodes=new Map();
+ const field=id=>{
+  if(!nodes.has(id))nodes.set(id,{value:"synthetic order",open:false,disabled:false,
+   classList:{toggle(){},contains(){return false}},
+   querySelector(){return this},addEventListener(k,v){this[k]=v},closest(){return field("orderalternatives")},focus(){},select(){},setSelectionRange(a,z){this.selectionEnd=z}});
+  return nodes.get(id);
+ };
+ let copied="",opened=0,failCopy=false,failNav=false;
+ const navigator={clipboard:{async writeText(t){if(failCopy)throw Error();copied=t}}};
+ const document={hidden:false,execCommand(){return false},addEventListener(k,v){this[k]=v}};
+ const window={location:{assign(url){assert.equal(url,"https://max.ru/id732811954585_bot");if(failNav)throw Error();opened++}},addEventListener(k,v){this[k]=v}};
+ vm.runInNewContext(slice("async function copyOrderText()","field(\"shareordermax\").addEventListener"),{field,navigator,document,window,toast(){}});
+ const click=()=>field("copyopenmax").click(),status=()=>field("maxorderstatus").textContent;
+ await click();assert.equal(copied,"synthetic order");assert.equal(opened,1);assert.match(status(),/ещё не отправлена/);
+ document.hidden=true;document.visibilitychange();assert.match(status(),/ещё не отправлена/);
+ document.hidden=false;document.visibilitychange();assert.match(status(),/Проверьте чат Flowera/);
+ failNav=true;await click();assert.match(status(),/Не удалось открыть MAX/);assert.equal(field("orderalternatives").open,true);
+ failCopy=true;field("orderalternatives").open=false;await click();assert.equal(opened,1);assert.equal(field("orderalternatives").open,true);assert.match(status(),/вручную/);
+ assert.equal(field("copyopenmax").disabled,false);
+});
+
+
+test("MAX history return rebuilds only a valid manual draft, once, with no contact data in history",()=>{
+ const state={DIRECT_ORDER_ENABLED:false,ORDER_DRAFT_STORAGE_KEY:"draft",orderDraftFields:["phone","address","method"],
+  fields:{phone:{type:"tel",value:"+70000000000"},address:{type:"text",value:"Synthetic address"},method:{type:"select-one",value:"Самовывоз"}},
+  entries:[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}],calls:[],valid:true,storageAvailable:true};
+ state.field=id=>state.fields[id];
+ state.sessionStorage={getItem:()=>state.storageAvailable?JSON.stringify(Object.fromEntries(Object.entries(state.fields).map(([id,el])=>[id,el.value]))):null};
+ state.window={history:{state:{unrelated:"keep"},replaceState(value){this.state=value}}};
+ state.cartEntries=()=>state.entries;
+ state.showSection=id=>state.calls.push("screen:"+id);
+ state.toast=message=>state.calls.push("toast:"+message);
+ state.syncDelivery=()=>{};state.validateOrder=()=>{};
+ state.orderForm={checkValidity:()=>state.valid};
+ state.prepareManualOrder=entries=>{state.calls.push("prepare:"+entries[0].p.id);return true};
+ state.setMaxOrderStatus=message=>state.calls.push("status:"+message);
+ vm.runInNewContext(slice("function maxReturnQuote(","function showMaxFallback()")+"\nthis.remember=rememberMaxReturn;this.restore=restoreMaxReturnAfterCatalog;this.take=takeMaxReturn;",state);
+ const history=state.window.history;
+ state.remember();
+ assert.ok(history.state.floweraMaxReturn);
+ assert.doesNotMatch(JSON.stringify(history.state),/70000000000|Synthetic address|Самовывоз/);
+ state.restore();state.restore();
+ assert.deepEqual(state.calls.slice(0,2),["screen:checkout","prepare:123"]);
+ assert.match(state.calls[2],/^status:Проверьте чат Flowera/);
+ assert.equal(state.calls.length,3);
+ assert.equal(history.state.unrelated,"keep");assert.equal(history.state.floweraMaxReturn,undefined);
+ for(const change of [
+  ()=>{state.entries[0].p.price=1390},
+  ()=>{state.entries[0].q=2},
+  ()=>{state.entries=[]},
+  ()=>{state.valid=false},
+  ()=>{state.DIRECT_ORDER_ENABLED=true}
+ ]){
+  state.entries=[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}];state.valid=true;state.DIRECT_ORDER_ENABLED=false;
+  state.calls=[];state.remember();change();state.restore();
+  assert.ok(!state.calls.some(x=>x.startsWith("prepare:")||x.startsWith("status:")));
+  assert.equal(history.state.floweraMaxReturn,undefined);
+ }
+ state.DIRECT_ORDER_ENABLED=false;state.entries=[{p:{id:"123",price:1190,name:"Мини ёлочка"},q:1}];
+ state.calls=[];state.remember();history.state.floweraMaxReturn.at-=31*60*1000;state.restore();assert.deepEqual(state.calls,[]);
+ state.storageAvailable=false;state.remember();assert.equal(history.state.floweraMaxReturn,undefined);
 });
 
 test("flower fate obeys budget and avoids repeating the last bouquet when alternatives exist",()=>{
@@ -310,8 +396,8 @@ test("order finish prioritizes one primary action and collapses fallback control
  const result=html.slice(html.indexOf('<section id="resultscreen"'),html.indexOf('<section class="panel" id="about"'));
  const details=result.slice(result.indexOf('<details class="result-preview"'),result.indexOf("</details>"));
  assert.match(result,/Заявка готова, но ещё не отправлена/);
- assert.match(result,/id="copyopenmax" type="button">Отправить через MAX/);
- assert.match(result,/id="shareordermax" class="primary hidden" type="button">Отправить через MAX/);
+ assert.match(result,/id="copyopenmax" type="button">Скопировать и открыть MAX/);
+ assert.match(result,/id="shareordermax" class="primary hidden" type="button">Выбрать чат в MAX/);
  assert.match(details,/id="copybtn"/);assert.match(details,/Открыть чат Flowera/);assert.match(details,/id="ordertext"/);
  assert.doesNotMatch(details,/<details[^>]*\sopen(?:\s|>)/);
  assert.match(result,/class="finish-call" href="tel:/);
@@ -406,4 +492,145 @@ test("recipient coordination omits stale address and time only in compatible man
  assert.match(script,/Адрес: согласовать с получателем/);
  assert.match(script,/Дата и время: согласовать с получателем/);
  assert.match(html,/class="checkout-dock"/);
+});
+
+
+test("checkout draft contains contact data only in tab session storage; legacy copy is removed",()=>{
+ const legacy=new Map([["draft","old-private-data"]]),session=new Map();
+ const state={ORDER_DRAFT_STORAGE_KEY:"draft",orderDraftFields:["phone","address"],field:id=>fields[id],
+  localStorage:{removeItem:key=>legacy.delete(key),setItem:()=>{throw Error("no persistent contact storage")}},
+  sessionStorage:{setItem:(k,v)=>session.set(k,v),getItem:k=>session.get(k)||null,removeItem:k=>session.delete(k)}};
+ const fields={phone:{type:"tel",value:"+79000000000"},address:{type:"text",value:"test address"}};
+ vm.runInNewContext(slice("function saveOrderDraft()","const CARD_LINES=")+"\nthis.save=saveOrderDraft;this.restore=restoreOrderDraft;",state);
+ state.save();assert.equal(JSON.parse(session.get("draft")).phone,"+79000000000");
+ assert.equal(legacy.get("draft"),"old-private-data");
+ fields.phone.value="";fields.address.value="";state.restore();assert.equal(fields.phone.value,"+79000000000");
+ assert.match(script,/try\{localStorage\.removeItem\(ORDER_DRAFT_STORAGE_KEY\)\}catch\{\}/);
+ assert.doesNotMatch(script,/localStorage\.(?:setItem|getItem)\(ORDER_DRAFT_STORAGE_KEY/);
+ assert.equal((script.match(/sessionStorage\.removeItem\(ORDER_DRAFT_STORAGE_KEY\)/g)||[]).length,2);
+ assert.match(script,/const DIRECT_ORDER_ENABLED=false;/);
+});
+
+test("approved brand uses explicit light and dark image assets with the original vector fallback",()=>{
+ assert.match(html,/<picture class="brand-picture"><source media="\(prefers-color-scheme: dark\)" srcset="assets\/flowera-brand-dark.png"><source srcset="assets\/flowera-brand-light.png"><img class="brand-logo" src="assets\/flowera-logo-horizontal.svg"/);
+ assert.match(html,/#homeheader \.brand-lockup \.brand-logo\{filter:none!important\}/);
+ for(const name of ["flowera-brand-light.png","flowera-brand-dark.png","flowera-delivery-light.png","flowera-delivery-dark.png"]){
+  const png=readFileSync(new URL("../assets/"+name,import.meta.url));
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.ok(png.length<100000);
+ }
+});
+
+test("receipt method choices require explicit selection and keep the existing select as the source of truth",()=>{
+ const screen=html.slice(html.indexOf('<section id="checkout"'),html.indexOf('<section id="resultscreen"'));
+ assert.match(screen,/<fieldset id="methodchoices" class="method-choices hidden" disabled>/);
+ assert.match(screen,/<select id="method" required><option value="">/);
+ assert.match(screen,/<input id="methoddelivery" type="radio" name="receipt-method" value="Доставка"[^>]+ required>/);
+ assert.match(screen,/<input id="methodpickup" type="radio" name="receipt-method" value="Самовывоз" required>/);
+ assert.doesNotMatch(screen,/<input id="method(?:delivery|pickup)"[^>]+ checked/);
+ assert.match(screen,/id="deliverynote" class="delivery-note hidden"/);
+ const fields={};const listeners={};
+ const el=(id,extra={})=>{
+  const classes=new Set(["hidden"]);
+  return fields[id]={...extra,classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),toggle:(c,yes)=>yes?classes.add(c):classes.delete(c),contains:c=>classes.has(c)},addEventListener:(type,fn)=>listeners[type]=fn};
+ };
+ el("method",{value:"",required:true});el("methodfallback").classList.remove("hidden");
+ el("methodchoices",{disabled:true});
+ const delivery=el("methoddelivery",{id:"methoddelivery",value:"Доставка",checked:false});
+ const pickup=el("methodpickup",{id:"methodpickup",value:"Самовывоз",checked:false});
+ el("deliverynote");
+ const state={field:id=>fields[id],directOrderBusy:false};
+ vm.runInNewContext(slice("function syncMethodChoices()","function syncDelivery()")+"\nthis.init=initMethodChoices;this.sync=syncMethodChoices;",state);
+ state.init();state.sync();
+ assert.equal(fields.method.required,false);
+ assert.equal(fields.methodchoices.disabled,false);
+ assert.equal(fields.methodchoices.classList.contains("hidden"),false);
+ assert.equal(fields.methodfallback.classList.contains("hidden"),true);
+ assert.equal(delivery.checked,false);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+ // Target/fieldset input event occurs before the existing order form sync.
+ delivery.checked=true;listeners.input({target:delivery});state.sync();
+ assert.equal(fields.method.value,"Доставка");
+ assert.equal(fields.deliverynote.classList.contains("hidden"),false);
+ pickup.checked=true;listeners.change({target:pickup});state.sync();
+ assert.equal(fields.method.value,"Самовывоз");
+ assert.equal(delivery.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+ // Draft restore uses the select, not an independent radio state.
+ fields.method.value="Доставка";state.sync();
+ assert.equal(delivery.checked,true);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),false);
+ state.directOrderBusy=true;pickup.checked=true;listeners.change({target:pickup});state.sync();
+ assert.equal(fields.method.value,"Доставка");
+ // Reset must clear both choices and conceal the delivery note.
+ state.directOrderBusy=false;fields.method.value="";state.sync();
+ assert.equal(delivery.checked,false);assert.equal(pickup.checked,false);
+ assert.equal(fields.deliverynote.classList.contains("hidden"),true);
+});
+
+test("Samsung contrast fallback is separate from the approved light and dark logos",()=>{
+ assert.match(html,/SamsungBrowser\\\//);
+ assert.match(html,/flowera-samsung-contrast/);
+ assert.match(html,/\.brand-adaptive\{display:block!important;mix-blend-mode:difference!important/);
+ assert.match(html,/\.delivery-adaptive-mark\{mix-blend-mode:difference!important/);
+ assert.match(html,/class="delivery-adaptive-arrow" src="assets\/flowera-delivery-arrow.png"/);
+ for(const name of ["flowera-brand-contrast.png","flowera-delivery-contrast.png","flowera-delivery-arrow.png"]){
+  const png=readFileSync(new URL("../assets/"+name,import.meta.url));
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.ok(png.length<100000);
+ }
+});
+
+
+test("shared switch tokens retain contrast against both reference themes",()=>{
+ const vars=Object.fromEntries([...html.matchAll(/--(switch-off|switch-on|switch-thumb-off|switch-thumb-on|switch-on-edge):#([0-9a-f]{6})/gi)].map(m=>[m[1],m[2]]));
+ assert.deepEqual(vars,{"switch-off":"81776B","switch-on":"C88A58","switch-thumb-off":"FFFAF2","switch-thumb-on":"253326","switch-on-edge":"805334"});
+ const l=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+ const contrast=(a,b)=>(Math.max(l(a),l(b))+.05)/(Math.min(l(a),l(b))+.05);
+ for(const [a,b] of [[vars["switch-off"],"EFE8D8"],[vars["switch-off"],"222622"],[vars["switch-thumb-off"],vars["switch-off"]],[vars["switch-thumb-on"],vars["switch-on"]],[vars["switch-on-edge"],"EFE8D8"],[vars["switch-on"],"222622"]])assert.ok(contrast(a,b)>=3,`switch contrast ${a}/${b}`);
+ assert.match(html,/\.toggle-line input\[type=checkbox\]:checked::before\{background:var\(--switch-thumb-on\)!important\}/);
+ assert.match(html,/prefers-reduced-motion: reduce/);
+});
+
+test("link previews use opaque standalone Flowera brand artwork, not delivery artwork",()=>{
+ const head=html.split("</head>")[0];
+ const imageUrl="https://rr1ckk.github.io/Flowera-max/assets/flowera-social-card-v1.png";
+ for(const property of ["og:image","twitter:image"]){
+  const name=property.startsWith("og:")?"property":"name";
+  assert.ok(head.includes(`<meta ${name}="${property}" content="${imageUrl}">`));
+ }
+ assert.ok(head.includes('<meta property="og:title" content="Flowera — цветы рядом">'));
+ assert.ok(head.includes('<meta property="og:image:width" content="1200">'));
+ assert.ok(head.includes('<meta property="og:image:height" content="630">'));
+ assert.ok(head.includes('<link rel="icon" type="image/png" sizes="192x192" href="assets/flowera-catalog-icon-v1.png">'));
+ assert.doesNotMatch(head.match(/<meta (?:property|name)="(?:og:|twitter:)[^"]+"[^>]*>/g).join(" "),/flowera-delivery|цветы в пути/);
+ for(const [file,w,h] of [["flowera-social-card-v1.png",1200,630],["flowera-catalog-icon-v1.png",192,192]]){
+  const png=readFileSync(new URL("../assets/"+file,import.meta.url));
+  assert.equal(png.subarray(1,4).toString(),"PNG");
+  assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
+  assert.equal(png[25],2,"truecolor RGB without alpha channel");
+  assert.equal(png.includes(Buffer.from("tRNS")),false);
+ }
+});
+
+
+// Regression: bounded image recovery and catalog freshness.
+test("photo recovery retries once, then uses only another same-offer photo",()=>{
+ const timers=[],assigned=[];
+ const state={setTimeout:fn=>timers.push(fn),products:[{id:"1",images:["https://example.test/a.jpg","https://example.test/b.jpg"]},{id:"2",images:["https://example.test/other.jpg"]}]};
+ const f=vm.runInNewContext(slice("const photoRetries=","function productCard(")+"\n({retryStorefrontPhoto,productCoverError,formatCatalogSync})",state);
+ const img={isConnected:true,getAttribute:()=>"https://example.test/a.jpg",set src(v){assigned.push(v)},parentElement:{classList:{add:v=>assigned.push(v)}},remove:()=>assigned.push("removed")};
+ f.productCoverError(img,"1","shelf");f.productCoverError(img,"1","shelf");assert.equal(timers.length,1);
+ timers.shift()();assert.deepEqual(assigned,["https://example.test/a.jpg"]);
+ f.productCoverError(img,"1","shelf");timers.shift()();assert.deepEqual(assigned,["https://example.test/a.jpg","https://example.test/b.jpg"]);
+ f.productCoverError(img,"1","shelf");f.productCoverError(img,"1","shelf");assert.deepEqual(assigned,["https://example.test/a.jpg","https://example.test/b.jpg","image-missing","removed"]);assert.equal(timers.length,0);
+ const detached={...img,isConnected:false};f.retryStorefrontPhoto(detached,[],()=>assert.fail("detached image should not render fallback"));timers.shift()();assert.equal(assigned.length,4);
+ assert.match(f.formatCatalogSync("2026-12-26T12:56:18.210Z"),/16:56/);
+ assert.equal(f.formatCatalogSync("bad"),"Дата обновления неизвестна");
+});
+test("budget cards hide counts, catalog uses actual sync timestamp and cache-busting URL",()=>{
+ assert.match(slice("function renderBudgetCollections(","function openBudgetCollection("),/note\.textContent=collection\.label;/);
+ assert.doesNotMatch(slice("function renderBudgetCollections(","function openBudgetCollection("),/list\.length\+.*поз/);
+ assert.match(script,/catalogsynctime.*formatCatalogSync\(data\.syncedAt\)/);
+ assert.match(script,/flowera-catalog-draft\.json\?v="\+Date\.now\(\),\{cache:"no-store"\}/);
 });

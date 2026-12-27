@@ -1,0 +1,39 @@
+name: Flowera — inspect HUB retention only
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-hub-reserve-inspect.yml'
+      - 'scripts/preserve-hub-version.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-hub-reserve-inspect.yml'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/preserve-hub-version.py --self-test
+  inspect:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/preserve-hub-version.py --read-only-inspection

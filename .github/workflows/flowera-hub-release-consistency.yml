@@ -1,0 +1,41 @@
+name: Flowera — HUB release consistency audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-hub-release-consistency.py'
+      - 'scripts/test-audit-hub-release-consistency.py'
+      - 'deploy/hub-release-consistency-audit.json'
+      - '.github/workflows/flowera-hub-release-consistency.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/hub-release-consistency-audit.json'
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-audit-hub-release-consistency.py
+  audit:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Rr1ckk/Flowera-max'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-hub-release-consistency.py
