@@ -53,3 +53,20 @@ test("storage failure does not expose exception or pretend success",async()=>{
  const handle=createFinancePage({origin,clock:()=>new Date("2026-12-10T08:00:00Z"),store:{list:async()=>{throw Error("private diagnostic")},save:async()=>{throw Error("private diagnostic")}}});
  for(const request of [get(),post({date:today,version:"0"})]){const r=await handle(request,session);assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/private diagnostic|Данные сохранены/)}
 });
+
+test("plan explains elapsed calendar days and does not claim progress on incomplete sales",async()=>{
+ const {handle}=mock({entries:[{record,version:2}]});
+ const body=await (await handle(get(),session)).text();
+ assert.match(body,/01\.12\.2026 — 10\.12\.2026/);
+ assert.match(body,/План: 7\s000\s₽ × 10 календ\. дн\./);
+ assert.match(body,/Выполнение плана за период:<\/strong> Не рассчитано/);
+ assert.match(body,/Выполнение плана за день:<\/strong> Не рассчитано/);
+ assert.ok(body.indexOf("План за период")<body.indexOf("Заполнить день"));
+});
+test("complete sales show both day and period progress",async()=>{
+ const entries=Array.from({length:10},(_,i)=>({version:1,record:normalizeDaily({date:"2026-12-"+String(i+1).padStart(2,"0"),cashSales:840000,cardSales:0,transferSales:0,marketplaceSales:0,salesRefunds:0,salesComplete:true},today)}));
+ const {handle}=mock({entries});
+ const body=await (await handle(get(),session)).text();
+ assert.match(body,/Выполнение плана за день:<\/strong> 120%/);
+ assert.match(body,/Выполнение плана за период:<\/strong> 120%/);
+});
