@@ -6,5 +6,6 @@
   "schemaCheckRun": 52338970548,
   "reserveTag": "hub-stage-a-reserve-20261228",
   "candidateSha256": "edc7a8da82142866fb1dda1e9cab65cd9c21e8c686652ecb30ac0a853b2a5084",
-  "approvalDate": "2026-12-28"
+  "approvalDate": "2026-12-28",
+  "resumeAfterRun": 52344220592
 }
