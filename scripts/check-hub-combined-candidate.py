@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EDITOR = runpy.run_path(str(ROOT / "scripts/build-hub-editor-release-candidate.py"))
 ORDER_HEAD = "ff8e94f23aa31c9640875c42b9ce030826ad7e83"
 HUB_HEAD = "7c25720877ead5451cfaf9728b8ac98b631119cb"
+LIVE_ICON_SHA = "4ba7633c2d9f3774b6196f4be71ff1a3ad9974a4baee2ad03f5a5a34638fe0bb"
 EDITOR_SHA = "b5fc15651a41799f60969461f87556b3d587938c1a46003e768d4db60c3bcbbf"
 
 def checked_head(path, expected):
@@ -57,6 +58,22 @@ def main(work):
         or not set(base) <= set(proposed)
         or {name for name in base if base[name] != proposed[name]} != modules | {"index.js"}):
         raise ValueError("Combined archive changed outside independently reviewed deltas")
+    # Release #147 made the icon-only ZIP the active baseline. Reconstruct the exact
+    # artifact digest recorded by successful run 52281479780, not a guessed overlay.
+    live_zip = work / "released-icon-baseline.zip"
+    runpy.run_path(str(ROOT / "scripts/build-hub-icon-only-candidate.py"))["build"](baseline, live_zip, digest)
+    if hashlib.sha256(live_zip.read_bytes()).hexdigest() != LIVE_ICON_SHA:
+        raise ValueError("Released icon-only archive digest differs")
+    live = EDITOR["entries"](live_zip.read_bytes())
+    additions = EDITOR["ADDED"] - {"hub-icon-response.cjs", EDITOR["ICON"]}
+    editor_overlay = runpy.run_path(str(ROOT / "scripts/build-orders-draft-candidate.py"))
+    if (set(proposed) - set(live) != additions
+        or not set(live) <= set(proposed)
+        or {name for name in live if live[name] != proposed[name]} != modules | {"index.js"}
+        or proposed["index.js"] != live["index.js"].replace(editor_overlay["OLD"], editor_overlay["NEW"], 1)
+        or live["index.js"].count(editor_overlay["OLD"]) != 1):
+        raise ValueError("Combined package differs unexpectedly from released icon baseline")
+    print("PASS exact released icon baseline digest; icon bytes and decorator preserved, only reviewed editor/order deltas.")
     first, second = work / "combined-a.zip", work / "combined-b.zip"
     write_archive(first, proposed)
     write_archive(second, proposed)
@@ -64,7 +81,7 @@ def main(work):
         raise ValueError("Combined archive reproducibility mismatch")
     print("Combined SHA256:", hashlib.sha256(first.read_bytes()).hexdigest())
     package = work / "package-test"
-    extract(base, work / "baseline-test")
+    extract(live, work / "baseline-test")
     extract(proposed, package)
     tests = {"made-to-order.test.mjs": draft, "catalog-marketing.test.mjs": draft,
              "ydb-staff.test.mjs": draft, "verify-hub-editor-release-candidate.mjs": ROOT,
