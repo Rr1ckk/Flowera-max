@@ -1,0 +1,82 @@
+name: Flowera HUB stage D owner drafts
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/release-hub-stage-d.py'
+      - '.github/workflows/flowera-hub-stage-d-release.yml'
+      - 'deploy/hub-stage-d-release.json'
+  push:
+    branches: [main]
+    paths: ['deploy/hub-stage-d-release.json']
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check only new Stage D guards
+        run: |
+          python3 -m py_compile scripts/release-hub-stage-d.py
+          python3 scripts/release-hub-stage-d.py --self-test
+  artifact:
+    needs: guards
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct exact previously tested ZIP (no scenario suites)
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/hub-stage-d"
+          mkdir -p "$work"
+          git worktree add --detach "$work/review" daf44b7d33059cc77c3fd890404bb26bd1c7c4a9
+          git worktree add --detach "$work/hub-release" 7c25720877ead5451cfaf9728b8ac98b631119cb
+          git worktree add --detach "$work/order-review" ff8e94f23aa31c9640875c42b9ce030826ad7e83
+          python3 scripts/build-hub-stage-a.py "$work"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-hub-148-stage-d
+          path: ${{ runner.temp }}/hub-stage-d/combined-a.zip
+          retention-days: 1
+          if-no-files-found: error
+  cloud:
+    needs: artifact
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-hub-148-stage-d
+          path: ${{ runner.temp }}/hub-stage-d
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned YDB SDK for metadata only
+        run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - name: Enable owner drafts and verify rollback if needed
+        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" python3 scripts/release-hub-stage-d.py "$RUNNER_TEMP/hub-stage-d/combined-a.zip"
