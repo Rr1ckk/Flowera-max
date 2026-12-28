@@ -18,3 +18,8 @@
 6. Roll back to the verified reserve and prior Gateway spec if checks fail; retain any shared draft table/data. If rollback cannot be verified, stop and report rather than retry blindly. Confirm post-release actual working HUB on owners' devices and keep direct public order intake disabled pending its separate P0 gates.
 
 Open blocker: isolated Monium project previously returned HTTP 404; support request pending. This is not evidence of a production outage or privacy leak. No new cloud expense, IAM, migration, route or release authorized by this document.
+
+
+## 28.12.2026 — baseline after icon-only release #147
+
+Successful release [52281479780](https://github.com/Rr1ckk/Flowera-max/actions/runs/52281479780) created ACTIVE version `d4efgcm12tsf9k9mjrf2` and verified guest HTML containing the approved icon. The known deployed artifact SHA256 is `4ba7633c2d9f3774b6196f4be71ff1a3ad9974a4baee2ad03f5a5a34638fe0bb`. The prior reserved version is now a rollback anchor, not the active version. Reconstruct the released artifact and compare the combined package directly to it; the icon and decorator must remain byte-identical, and baseline YDB compatibility tests must use the released icon artifact. This is an offline check, not fresh production metadata, privacy certification or approval to stage/migrate/enable the editor. Before the next release establish a verified rollback anchor for the then-current version; do not overwrite the existing reserve. Do not change any cloud data or routes here.
