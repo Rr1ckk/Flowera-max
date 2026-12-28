@@ -1,0 +1,42 @@
+name: Flowera HUB stage C disabled Gateway
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/release-hub-stage-c.py'
+      - 'deploy/hub-stage-c-gateway.json'
+      - '.github/workflows/flowera-hub-stage-c-gateway.yml'
+  push:
+    branches: [main]
+    paths: ['deploy/hub-stage-c-gateway.json']
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m py_compile scripts/release-hub-stage-c.py
+          python3 scripts/release-hub-stage-c.py --self-test
+  gateway:
+    needs: guard
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply only disabled editor routes and verify
+        run: python3 scripts/release-hub-stage-c.py
