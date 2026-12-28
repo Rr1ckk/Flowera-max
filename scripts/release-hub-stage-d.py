@@ -25,7 +25,7 @@ GATEWAY_SHA="28945d0d69a20163e43c38e0327714bbd7ce90d1440bd8298314c36a0ec63060"
 FLAG="FLOWERA_CATALOG_DRAFTS_ENABLED"
 MANIFEST={"change":"hub-stage-d-owner-drafts","approvedPr":148,"stageAVersion":ACTIVE,
           "stageCGatewayRun":52343217490,"schemaCheckRun":52338970548,"reserveTag":TAG,
-          "candidateSha256":DIGEST,"approvalDate":"2026-12-28"}
+          "candidateSha256":DIGEST,"approvalDate":"2026-12-28","resumeAfterRun":52344220592}
 class Stop(ValueError):pass
 def require(ok,reason):
     if not ok:raise Stop(reason)
@@ -62,7 +62,6 @@ def live(package):
     stage=runpy.run_path("scripts/release-hub-stage-a.py")
     c=runpy.run_path("scripts/release-hub-stage-c.py")
     inv=runpy.run_path("scripts/audit_orders_tags.py")
-    quota=runpy.run_path("scripts/audit-hub-tag-quota.py")
     token=r["oidc"]();req=r["request"];fid=r["FID"];api=r["FUNCTION"];opener=r["opener"]
     def cloud(path,data=None):return req(api+path,token,data)
     def by_tag(tag):return cloud("/versions:byTag?"+urllib.parse.urlencode({"functionId":fid,"tag":tag}))
@@ -138,16 +137,9 @@ def live(package):
             op=req(r["OPERATIONS"]+"/"+oid,token)
         raise Stop(label+" operation timeout; inspect before retry")
     _,tags=inv["inventory"](cloud,ACTIVE)
-    require(TAG not in tags or tags[TAG]==ACTIVE,"Reserve tag belongs to another version")
-    if TAG not in tags:
-        print("STAGE D checking live reserve tag quota.",flush=True)
-        q=quota["quota"](req,token,r["FOLDER"])
-        require(q["usage"]+1<=q["limit"],"No available tag quota")
-        print("STAGE D TAG QUOTA:",q["usage"],"/",q["limit"],flush=True)
-        require(base_live() and inv["inventory"](cloud,ACTIVE)[1]==tags,"Concurrent change before tag")
-        wait(cloud("/versions/"+ACTIVE+":setTag",{"tag":TAG}),"Reserve")
+    require(tags.get(TAG)==ACTIVE,"Owner-created reserve missing or on another version; no changes")
     _,after=inv["inventory"](cloud,ACTIVE)
-    require(after=={**tags,TAG:ACTIVE},"Tag inventory differs")
+    require(after==tags,"Tag inventory changed; no changes")
     def anchor():return stage["tagged"](by_tag(TAG),ACTIVE,TAG,r,settings) and older()
     require(anchor() and base_live(),"Disabled version reserve not verified")
     print("STAGE D RESERVE VERIFIED:",TAG,flush=True)
