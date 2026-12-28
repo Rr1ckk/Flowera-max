@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-27T22:11:58.089Z",
-  "total": 297,
+  "syncedAt": "2026-12-28T06:16:41.539Z",
+  "total": 298,
   "products": [
     {
       "productId": 77701685,
@@ -5790,6 +5790,24 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/33/1792946970_22045433.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/tri-zhelaniya-7248"
+    },
+    {
+      "productId": 78427100,
+      "name": "Три поцелуя",
+      "description": "",
+      "isActive": false,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [],
+      "flowwowUrl": "https://flowwow.com/tri-poceluya"
     },
     {
       "productId": 78036632,
