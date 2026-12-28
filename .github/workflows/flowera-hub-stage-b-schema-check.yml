@@ -1,0 +1,48 @@
+name: Flowera HUB stage B read-only outcome
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/flowera-hub-stage-b-schema-check.yml'
+      - 'deploy/hub-stage-b-schema-check.json'
+  push:
+    branches: [main]
+    paths: ['deploy/hub-stage-b-schema-check.json']
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 -m py_compile scripts/run-hub-stage-b-schema.py
+          node scripts/create-hub-stage-b-schema.mjs --inspect-test
+  inspect:
+    needs: guard
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/flowera-ydb" --ignore-scripts --no-audit --no-fund ydb-sdk@5.11.1
+      - name: Read-only outcome check after uncertain DDL
+        run: NODE_PATH="$RUNNER_TEMP/flowera-ydb/node_modules" python3 scripts/run-hub-stage-b-schema.py --inspect

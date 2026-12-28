@@ -20,12 +20,16 @@ OLDER_TAG="hub-reserve-20261225"
 MANIFEST={"change":"hub-stage-b-schema-only","approvedPr":148,"stageAVersion":ACTIVE,"stageARun":52336990285,
           "table":"flowera_catalog_drafts","approvalDate":"2026-12-28"}
 
+CHECK_MANIFEST={"change":"hub-stage-b-readonly-outcome","stageAVersion":ACTIVE,"uncertainRun":52338384361,
+                "table":"flowera_catalog_drafts","requestDate":"2026-12-28"}
+
 class Stop(ValueError):pass
 def require(ok,reason):
     if not ok:raise Stop(reason)
 
-def live():
-    require(json.loads(Path("deploy/hub-stage-b-schema.json").read_text())==MANIFEST,"Unexpected manifest")
+def live(inspect=False):
+    manifest="deploy/hub-stage-b-schema-check.json" if inspect else "deploy/hub-stage-b-schema.json"
+    require(json.loads(Path(manifest).read_text())==(CHECK_MANIFEST if inspect else MANIFEST),"Unexpected manifest")
     require(os.environ.get("GITHUB_EVENT_NAME")=="push" and os.environ.get("GITHUB_REF")=="refs/heads/main"
             and os.environ.get("GITHUB_REPOSITORY")=="Rr1ckk/Flowera-max"
             and os.environ.get("GITHUB_RUN_ATTEMPT")=="1","Not approved first main run")
@@ -67,7 +71,7 @@ def live():
     child.update({"YDB_IAM_TOKEN":token,"YDB_CONNECTION_STRING":connection,"YDB_LOG_LEVEL":"none"})
     print("STAGE B PREFLIGHT PASS: exact active version, both reserves, closed Gateway, existing database; editor OFF.",flush=True)
     try:
-        result=subprocess.run(["node","scripts/create-hub-stage-b-schema.mjs","--live"],env=child,timeout=100,check=False).returncode
+        result=subprocess.run(["node","scripts/create-hub-stage-b-schema.mjs","--describe-only" if inspect else "--live"],env=child,timeout=100,check=False).returncode
     except subprocess.TimeoutExpired:
         raise Stop("Schema operation timeout; inspect metadata without retry") from None
     require(baseline_ok(),"After schema attempt, version or Gateway metadata changed; inspect")
@@ -75,7 +79,9 @@ def live():
     require(result==0,"Schema unconfirmed; do not retry or change permissions automatically")
 
 if __name__=="__main__":
-    try:live()
+    try:
+        require(sys.argv[1:] in ([],["--inspect"]),"Unexpected mode")
+        live(sys.argv[1:]==["--inspect"])
     except Stop as error:raise SystemExit("STAGE B STOP: "+str(error)) from None
     except urllib.error.HTTPError as error:raise SystemExit("STAGE B Cloud HTTP "+str(error.code)+"; inspect, no retry.") from None
     except (Exception,SystemExit):raise SystemExit("STAGE B stopped; inspect safely, no blind retry.") from None

@@ -65,6 +65,18 @@ async function migrate({list,describe,create,schemeError}){
   return "CREATED";
 }
 
+async function inspect({list,describe,schemeError}){
+  const listed=directoryPresence(await list());
+  let d;
+  try{d=await describe()}catch(e){
+    if(!listed&&schemeError(e))return "ABSENT";
+    throw new Stop("DESCRIBE_UNCONFIRMED");
+  }
+  require(listed&&d,"DIRECTORY_DESCRIBE_DISAGREE");
+  verify(d);
+  return "PRESENT_MATCH";
+}
+
 async function selfTest(){
   const good={self:{name:TABLE,type:2},storeType:1,primaryKey:["draft_key"],columns:Object.entries(TYPES).map(([name,typeId])=>({name,type:{typeId},notNull:true})),indexes:[],changefeeds:[],attributes:{},columnFamilies:[{name:"default"}]};
   assert.equal(verify(good),true);
@@ -96,7 +108,20 @@ async function selfTest(){
   console.log("New Stage B metadata, drift, absence, race, denial and no-op assertions passed.");
 }
 
-async function live(){
+async function inspectTest(){
+  const good={self:{name:TABLE,type:2},storeType:1,primaryKey:["draft_key"],columns:Object.entries(TYPES).map(([name,typeId])=>({name,type:{typeId},notNull:true})),indexes:[],changefeeds:[],attributes:{},columnFamilies:[]};
+  const missing=Error("missing");
+  const emptyRoot=async()=>({self:{type:4},children:[]});
+  const listed=async()=>({self:{type:4},children:[{name:TABLE,type:2}]});
+  assert.equal(await inspect({list:listed,describe:async()=>good}),"PRESENT_MATCH");
+  assert.equal(await inspect({list:emptyRoot,describe:async()=>{throw missing},schemeError:e=>e===missing}),"ABSENT");
+  await assert.rejects(()=>inspect({list:listed,describe:async()=>({...good,ttlSettings:{}})}),Stop);
+  await assert.rejects(()=>inspect({list:emptyRoot,describe:async()=>good}),Stop);
+  await assert.rejects(()=>inspect({list:emptyRoot,describe:async()=>{throw Error("denied")},schemeError:()=>false}),Stop);
+  console.log("5 new read-only outcome checks passed; no DDL.");
+}
+
+async function live(readOnly=false){
   const sdk=createRequire(import.meta.url)("ydb-sdk");
   const url=new URL(process.env.YDB_CONNECTION_STRING);
   const databases=url.searchParams.getAll("database");
@@ -108,10 +133,16 @@ async function live(){
   let submitted=false;
   try{
     require(await driver.ready(10000),"DB_UNAVAILABLE");
-    const result=await migrate({
+    const readOps={
       list:()=>driver.schemeClient.listDirectory(""),
       describe:()=>driver.tableClient.withSession(s=>s.describeTable(TABLE)),
-      schemeError:e=>e.constructor?.status===sdk.StatusCode.SCHEME_ERROR,
+      schemeError:e=>e.constructor?.status===sdk.StatusCode.SCHEME_ERROR
+    };
+    if(readOnly){
+      console.log("STAGE B READONLY: "+await inspect(readOps)+"; no DDL or row operations.");
+      return;
+    }
+    const result=await migrate({...readOps,
       create:async ddl=>{
         require(ddl===DDL&&!submitted,"UNEXPECTED_OR_REPEATED_DDL");
         await driver.queryClient.do({idempotent:false,timeout:30000,fn:async session=>{
@@ -132,6 +163,8 @@ async function live(){
 }
 try{
   if(process.argv[2]==="--self-test")await selfTest();
+  else if(process.argv[2]==="--inspect-test")await inspectTest();
+  else if(process.argv[2]==="--describe-only")await live(true);
   else if(process.argv[2]==="--live")await live();
   else throw new Stop("MODE_REQUIRED");
 }catch(e){console.error("Stage B stopped: "+(e instanceof Stop?e.message:"UNCONFIRMED"));process.exitCode=1}
