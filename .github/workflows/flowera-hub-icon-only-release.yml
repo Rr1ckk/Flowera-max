@@ -1,0 +1,83 @@
+name: Flowera — release only HUB icon
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/release-hub-icon-only.py'
+      - '.github/workflows/flowera-hub-icon-only-release.yml'
+      - 'deploy/hub-icon-only-release.json'
+  push:
+    branches: [main]
+    paths: ['deploy/hub-icon-only-release.json']
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify release guards
+        run: python3 scripts/release-hub-icon-only.py --self-test
+      - name: Build and validate reviewed package twice
+        id: build
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/hub-icon-release"
+          mkdir -p "$work"
+          git worktree add --detach "$work/base" 7c25720877ead5451cfaf9728b8ac98b631119cb
+          git worktree add --detach "$work/overlay" 569e34466170dee52ad3a4aa25890908068491fd
+          python3 "$work/base/scripts/build-hub-brand-cloud-candidate.py" "$work/baseline.zip"
+          digest="$(sha256sum "$work/baseline.zip" | cut -d' ' -f1)"
+          node --test "$work/overlay/scripts/hub-icon-response.test.cjs"
+          python3 "$work/overlay/scripts/build-hub-icon-only-candidate.py" "$work/icon-a.zip" --baseline-sha256 "$digest"
+          python3 "$work/overlay/scripts/build-hub-icon-only-candidate.py" "$work/icon-b.zip" --baseline-sha256 "$digest"
+          cmp "$work/icon-a.zip" "$work/icon-b.zip"
+          mkdir "$work/extracted"
+          unzip -q "$work/icon-a.zip" -d "$work/extracted"
+          cp "$work/overlay/scripts/verify-hub-icon-only-candidate.mjs" "$work/extracted/"
+          node --check "$work/extracted/index.js"
+          node "$work/extracted/verify-hub-icon-only-candidate.mjs"
+          echo "digest=$(sha256sum "$work/icon-a.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-hub-icon-only
+          path: ${{ runner.temp }}/hub-icon-release/icon-a.zip
+          retention-days: 1
+          if-no-files-found: error
+  cloud:
+    needs: offline
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-hub-icon-only
+          path: ${{ runner.temp }}/hub-icon-release
+      - name: Check exact artifact and run guarded release
+        env:
+          EXPECTED_DIGEST: ${{ needs.offline.outputs.digest }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/hub-icon-release/icon-a.zip"
+          test "$(sha256sum "$archive" | cut -d' ' -f1)" = "$EXPECTED_DIGEST"
+          python3 scripts/release-hub-icon-only.py "$archive"
