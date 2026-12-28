@@ -1,0 +1,80 @@
+name: Flowera — HUB #148 stage A disabled release
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build-hub-stage-a.py'
+      - 'scripts/release-hub-stage-a.py'
+      - 'scripts/test-release-hub-stage-a.py'
+      - '.github/workflows/flowera-hub-stage-a-release.yml'
+      - 'deploy/hub-stage-a-release.json'
+  push:
+    branches: [main]
+    paths: ['deploy/hub-stage-a-release.json']
+permissions: {}
+concurrency:
+  group: flowera-cabinet-cloud-update
+  cancel-in-progress: false
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check only new Stage A guards
+        run: |
+          python3 -m py_compile scripts/build-hub-stage-a.py scripts/release-hub-stage-a.py
+          python3 scripts/release-hub-stage-a.py --self-test
+          python3 scripts/test-release-hub-stage-a.py
+  artifact:
+    needs: guards
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct exact previously tested ZIP (no scenario suites)
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/hub-stage-a"
+          mkdir -p "$work"
+          git worktree add --detach "$work/review" daf44b7d33059cc77c3fd890404bb26bd1c7c4a9
+          git worktree add --detach "$work/hub-release" 7c25720877ead5451cfaf9728b8ac98b631119cb
+          git worktree add --detach "$work/order-review" ff8e94f23aa31c9640875c42b9ce030826ad7e83
+          python3 scripts/build-hub-stage-a.py "$work"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-hub-148-stage-a
+          path: ${{ runner.temp }}/hub-stage-a/combined-a.zip
+          retention-days: 1
+          if-no-files-found: error
+  cloud:
+    needs: artifact
+    if: github.event_name == 'push' && github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-hub-148-stage-a
+          path: ${{ runner.temp }}/hub-stage-a
+      - name: Execute owner-approved disabled stage and verify rollback if needed
+        run: python3 scripts/release-hub-stage-a.py "$RUNNER_TEMP/hub-stage-a/combined-a.zip"
