@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import {canTransitionOrder} from "./order-service.mjs";
 import {setTimeout as delay} from "node:timers/promises";
 
 export function createOrderQuery(driver, {StatusCode, TypedData, TypedValues}, {allResults=false} = {}) {
@@ -193,6 +194,7 @@ UPDATE flowera_orders ON SELECT order_id,$florist AS assigned_florist_id,
       return Number(rows[0]?.n) === 1;
     },
     async transition({session, id, from, to}) {
+      if (!canTransitionOrder(from, to)) return false;
       const rows = await execute(`
 $actor=${principal};
 $eligible=SELECT o.order_id AS order_id,a.id AS actor FROM flowera_orders AS o CROSS JOIN $actor AS a
