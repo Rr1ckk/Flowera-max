@@ -1076,3 +1076,28 @@ test("rendered client runs its search, selection, shared save and conflict handl
  assert.equal(state.version,2);assert.equal(el("price").value,"2500");assert.equal(el("save").disabled,true);assert.match(el("status").textContent,/Данные изменились/);
  assert.deepEqual(requests,["GET","POST","POST"]);
 });
+
+for(const stage of ["source","candidate","feeds"]){
+  test("guarded CLI reports only the failed stage and preserves files: "+stage,()=>sandbox(async dir=>{
+    await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify({...validDraftFixture(),syncedAt:"2020-01-01T00:00:00Z"}));
+    if(stage==="feeds")await writeFile(join(dir,"assets","seasonal","settings.json"),JSON.stringify({mode:"invalid"}));
+    const paths=["data/flowwow-products.json","yandex.yml","vk.yml"];
+    for(const path of paths)await writeFile(join(dir,path),"previous");
+    paths.push("data/flowera-catalog-draft.json");
+    const snapshot=()=>Promise.all(paths.map(path=>readFile(join(dir,path))));
+    const before=await snapshot();
+    const items=stage==="candidate"?[]:[101,102].map(id=>candidateRaw(id));
+    const mock=stage==="source"
+      ? 'throw new Error("https://example.invalid/?token=private&shopId=777")'
+      : 'return Response.json('+JSON.stringify({total:items.length,items,private:"payload"})+')';
+    const preload="data:text/javascript,"+encodeURIComponent("globalThis.fetch=async()=>{"+mock+"}");
+    const result=spawnSync(process.execPath,["--import",preload,join(root,"flowwow-guarded-sync.mjs")],{
+      cwd:dir,encoding:"utf8",timeout:10000,
+      env:{FLOWWOW_API_TOKEN:"private",FLOWWOW_SHOP_ID:"777",FLOWWOW_MIN_RETAINED_FRACTION:"1"}
+    });
+    assert.equal(result.status,1);
+    assert.equal(result.stdout,"");
+    assert.equal(result.stderr,"Guarded Flowwow sync stopped (stage="+stage+"); no publication should be attempted.\n");
+    assert.deepEqual(await snapshot(),before);
+  }));
+}
