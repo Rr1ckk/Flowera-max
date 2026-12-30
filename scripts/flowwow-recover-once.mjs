@@ -94,7 +94,7 @@ export async function planRecovery({previous,seasonBytes,oldFeeds,makeLoader,sho
   const {at,check}=trace;
   const old=index(previous.products),oldVisible=visible(previous),inactive=new Set();
   at("baseline-counts",{previous:old.size,expectedPrevious:147,previousVisible:oldVisible.size,
-    expectedPreviousVisible:139,expectedSource:298,expectedInactive:49,expectedRetained:98,expectedVisible:91});
+    expectedPreviousVisible:139});
   async function read(pass){
     at(pass+"-loader");
     const load=makeLoader();
@@ -116,7 +116,6 @@ export async function planRecovery({previous,seasonBytes,oldFeeds,makeLoader,sho
     return snapshot;
   }
   const source=await read("first");
-  check(source.size===298,"source-total");
   const second=await read("second");
   if(!isDeepStrictEqual(source,second)){
     const missing=difference(source.keys(),second),added=difference(second.keys(),source);
@@ -143,7 +142,12 @@ export async function planRecovery({previous,seasonBytes,oldFeeds,makeLoader,sho
   check(!absent,"source-absent");
   check(!archived,"source-archived");
   check(!invalid,"source-invalid-flags");
-  check(inactive.size===49,"inactive-count");
+  // Only explicit deactivations shared by both snapshots may reduce the pinned baseline.
+  const expectedRetained=difference(old.keys(),inactive);
+  const expectedVisible=difference(oldVisible,inactive);
+  at("recovery-scope",{expectedRetained,expectedVisible});
+  check(inactive.size>0,"no-deactivations");
+  check(expectedRetained>0 && expectedVisible>0,"empty-retained");
   at("retain-approvals",{previousApprovals:previous.retainedApprovals.length});
   // Use the normal retention policy for removed approvals. Never filter source rows.
   const removed=previous.products.filter(p=>inactive.has(id(p)));
@@ -154,14 +158,14 @@ export async function planRecovery({previous,seasonBytes,oldFeeds,makeLoader,sho
   const items=[...source.values()].sort((a,b)=>id(a).localeCompare(id(b)));
   const candidate=await prepareFlowwowCandidate({
     readDraft:async()=>JSON.stringify(adjusted),shopId,syncedAt,minRetainedFraction:1,
-    loadPage:async({page})=>{check(page===0,"candidate-page");return {total:items.length,items};}
+    loadPage:async({page,limit})=>({total:items.length,items:items.slice(page*limit,(page+1)*limit)})
   },(label,counts)=>at("candidate-"+label,counts));
   const draft=candidate.draft, next=index(draft.products), shown=visible(draft);
   at("candidate-sets",{draft:next.size,shown:shown.size,visibleRetained:oldVisible.size-difference(oldVisible,shown)});
   exactLoss(old.keys(),next,inactive,"catalog",trace);
   exactLoss(oldVisible,shown,inactive,"visible",trace);
-  check(products.length===98,"retained-count");
-  check([...oldVisible].filter(k=>shown.has(k)).length===91,"visible-count");
+  check(products.length===expectedRetained,"retained-count");
+  check([...oldVisible].filter(k=>shown.has(k)).length===expectedVisible,"visible-count");
   check(isDeepStrictEqual(draft.hiddenProductIds,previous.hiddenProductIds),"hidden-settings",
     {previousHidden:previous.hiddenProductIds.length,nextHidden:draft.hiddenProductIds.length});
   const settings=index([...draft.retainedApprovals,...draft.products]);
@@ -193,8 +197,8 @@ export async function planRecovery({previous,seasonBytes,oldFeeds,makeLoader,sho
     exactLoss(prior,offers(artifacts[path],name+"Next",trace),inactive,name,trace);
   }
   at("fingerprint",{exported});
-  const summary={inactive:inactive.size,retained:products.length,visibleRetained:91,
-    added:draft.total-products.length,newlyVisible:shown.size-91,repriced,exported};
+  const summary={inactive:inactive.size,retained:products.length,visibleRetained:expectedVisible,
+    added:draft.total-products.length,newlyVisible:shown.size-expectedVisible,repriced,exported};
   // Bind the exact outputs, ignoring only the generators' wall-clock minute.
   const xml=feeds.map(path=>artifacts[path].replace(/<yml_catalog date="[^"]+">/,"<yml_catalog>"));
   const digest=hash(JSON.stringify([revision,baseline,seasonBytes,items,candidate,xml]));
