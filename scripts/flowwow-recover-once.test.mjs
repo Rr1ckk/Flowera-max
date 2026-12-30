@@ -68,3 +68,82 @@ test("approval expires and rejects malformed or future timestamps",()=>{
   for(const time of [0,1801001])assert.throws(()=>approvalTime(token,time));
   assert.throws(()=>approvalTime("wrong"));
 });
+
+import {diagnostics} from "./flowwow-recover-once.mjs";
+async function refusal(change){
+  const f=fixture(),trace=diagnostics();
+  change(f);
+  try{await planRecovery(f.args,trace);}
+  catch(error){
+    const report=trace.report(error);
+    for(const [key,value] of Object.entries(report))if(key!=="code")assert.ok(Number.isSafeInteger(value));
+    return report;
+  }
+  assert.fail("unexpected recovery");
+}
+
+test("recovery diagnostics distinguish source failures without disclosing errors",async()=>{
+  for(const [message,code] of [["https://example.invalid/?secret=private","first-request"],
+    ["Flowwow HTTP retries exhausted: 503","first-request-http-retries"]]){
+    const r=await refusal(f=>{f.args.makeLoader=()=>async()=>{throw Error(message);};});
+    assert.equal(r.code,code);
+    assert.doesNotMatch(JSON.stringify(r),/private|secret|503/);
+  }
+  const short=await refusal(f=>f.rows.pop());
+  assert.equal(short.code,"first-pagination-page-size");
+  const changed=await refusal(f=>{
+    let pass=0;
+    f.args.makeLoader=()=>async()=>{f.rows[0].name="private"+(++pass);return {total:298,items:structuredClone(f.rows)};};
+  });
+  assert.equal(changed.code,"source-content");
+  assert.equal(changed.changed,1);
+  assert.equal(changed.changedText,1);
+  assert.equal(changed.firstTotal,298);
+  const absent=await refusal(f=>{f.rows[0].productId=991234;f.rows[1].isArchived=true;});
+  assert.equal(absent.code,"source-absent");
+  assert.equal(absent.absent,1);
+  assert.equal(absent.archived,1);
+  assert.equal(absent.inactive,47);
+});
+
+test("recovery diagnostics preserve counts through candidate and export guards",async()=>{
+  const filtered=await refusal(f=>Object.assign(f.rows[49],{categoryId:41,name:"луковица"}));
+  assert.equal(filtered.code,"candidate-catalog-retention");
+  assert.equal(filtered.catalogRetained,97);
+  const visible=await refusal(f=>f.rows[49].images=[]);
+  assert.equal(visible.code,"candidate-visible-retention");
+  assert.equal(visible.visibleRetained,90);
+  const feed=await refusal(f=>f.rows[48].images=[]);
+  assert.equal(feed.code,"feeds-retention");
+  assert.equal(feed.exportRequired,91);
+  assert.equal(feed.exportRetained,90);
+  const prior=await refusal(f=>f.args.oldFeeds["vk.yml"]+='<offer id="999999"></offer>');
+  assert.equal(prior.code,"vk-prior-membership");
+  assert.equal(prior.vkPriorExtra,1);
+  assert.equal(prior.yandexVerified,242);
+  assert.equal(prior.vkVerified,242);
+  assert.doesNotMatch(JSON.stringify(prior),/999999/);
+});
+
+test("recovery diagnostics distinguish approval format, time and expiry",()=>{
+  const token=approvalTime("",1000)+"@"+"a".repeat(64);
+  for(const [input,time,code] of [["private",0,"approval-format"],[token,0,"approval-time"],[token,1801001,"approval-expired"]]){
+    const trace=diagnostics();
+    assert.throws(()=>approvalTime(input,time,trace));
+    assert.deepEqual(trace.report(),{code});
+  }
+});
+
+test("recovery diagnostics identify dropped publication settings and visible count drift",async()=>{
+  const settings=await refusal(f=>f.args.previous.retainedApprovals.push({
+    productId:999999,firstPublishedAt:"2025-01-01T00:00:00Z",floweraCategory:"",
+    floweraPrice:null,priceMode:null,priceSource:null,reviewStatus:"needs_review"
+  }));
+  assert.equal(settings.code,"first-published");
+  assert.equal(settings.publishedMismatch,1);
+  assert.equal(settings.manualMismatch,0);
+  const counts=await refusal(f=>{f.rows[146].isActive=true;f.rows[49].isActive=false;});
+  assert.equal(counts.code,"visible-count");
+  assert.equal(counts.visibleRetained,90);
+  assert.equal(counts.expectedVisible,91);
+});
