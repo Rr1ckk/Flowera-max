@@ -27,7 +27,8 @@ function expectedOffers(d){
     Array.isArray(p.images) && p.images.some(u=>typeof u==="string" && /^https:\/\//i.test(u)))
     .map(p=>[String(p.productId),[p.floweraPrice,categoryIds.get(p.floweraCategory)]]));
 }
-function verifyGeneratedOffers(xml,expected){
+function verifyGeneratedOffers(xml,expected,name,at){
+  at(name+"-format",{[name+"Offers"]:(xml.match(/<offer\s/g)||[]).length});
   // The format is produced by our own generators; verify offer membership and prices.
   // This is not a general XML parser.
   if(!xml.startsWith('<?xml version="1.0"') || !xml.trimEnd().endsWith("</yml_catalog>") ||
@@ -37,15 +38,23 @@ function verifyGeneratedOffers(xml,expected){
   for(const m of xml.matchAll(/<offer id="(\d+)"(?: available="true")?>([\s\S]*?)<\/offer>/g)){
     const [,id,body]=m;const entry=expected.get(id);
     if(!entry || found.has(id) || !body.includes("<price>"+entry[0]+"</price>") ||
-       !body.includes("<categoryId>"+entry[1]+"</categoryId>"))throw new Error("Generated feed does not match candidate");
+       !body.includes("<categoryId>"+entry[1]+"</categoryId>")){
+      const reason=!entry?"extra":found.has(id)?"duplicate":!body.includes("<price>"+entry[0]+"</price>")?"price":"category";
+      at(name+"-"+reason,{[name+"Verified"]:found.size});
+      throw new Error("Generated feed does not match candidate");
+    }
     found.add(id);
   }
+  at(name+"-incomplete",{[name+"Verified"]:found.size});
   if(found.size!==expected.size || (xml.match(/<offer\s/g)||[]).length!==expected.size)
     throw new Error("Generated feed is incomplete");
 }
-export async function stageFlowwowArtifacts({candidate,previousDraft,seasonalSettings,minRetainedFraction}){
+export async function stageFlowwowArtifacts({candidate,previousDraft,seasonalSettings,minRetainedFraction},at=()=>{}){
+  at("feeds-draft");
   const draft=validatePreviousDraft(candidate?.draft);
+  at("feeds-previous");
   const old=validatePreviousDraft(previousDraft);
+  at("feeds-input");
   const feed=candidate.feed;
   if(!feed || !Array.isArray(feed.products) || feed.total!==feed.products.length ||
      feed.syncedAt!==draft.syncedAt || Date.parse(draft.syncedAt)<=Date.parse(old.syncedAt) ||
@@ -53,9 +62,13 @@ export async function stageFlowwowArtifacts({candidate,previousDraft,seasonalSet
      !seasonalSettings || !["auto","newyear","off"].includes(seasonalSettings.mode))
     throw new Error("Invalid staging input");
   const expected=expectedOffers(draft),oldOffers=expectedOffers(old);
-  if(!expected.size || (oldOffers.size && [...oldOffers.keys()].filter(id=>expected.has(id)).length/oldOffers.size<minRetainedFraction))
+  const retained=[...oldOffers.keys()].filter(id=>expected.has(id)).length;
+  at(expected.size?"feeds-retention":"feeds-empty",{exportRequired:oldOffers.size,exportRetained:retained,exportExpected:expected.size});
+  if(!expected.size || (oldOffers.size && retained/oldOffers.size<minRetainedFraction))
     throw new Error("Unexpected loss of exportable products");
+  at("yandex-season");
   const expectedYandex=await yandexExpectedOffers(expected);
+  at("feeds-staging");
   const artifacts={"data/flowwow-products.json":json(feed),"data/flowera-catalog-draft.json":json(draft)};
   const dir=await mkdtemp(join(tmpdir(),"flowera-flowwow-stage-"));
   try{
@@ -64,13 +77,18 @@ export async function stageFlowwowArtifacts({candidate,previousDraft,seasonalSet
     await writeFile(join(dir,"data","flowera-catalog-draft.json"),artifacts["data/flowera-catalog-draft.json"]);
     await writeFile(join(dir,"assets","seasonal","settings.json"),json(seasonalSettings));
     for(const name of ["yandex","vk"]){
+      at(name+"-generate");
       const script=fileURLToPath(new URL("./generate-"+name+"-yml.mjs",import.meta.url));
       try{await exec(process.execPath,[script],{cwd:dir,env:{},timeout:15000,maxBuffer:65536});}
       catch{throw new Error("Failed to generate "+name+" feed");}
       const path=name+".yml";
+      at(name+"-output");
       artifacts[path]=await readFile(join(dir,path),"utf8");
-      verifyGeneratedOffers(artifacts[path],name==="yandex"?expectedYandex:expected);
+      verifyGeneratedOffers(artifacts[path],name==="yandex"?expectedYandex:expected,name,at);
     }
     return {artifacts,hashes:Object.fromEntries(Object.entries(artifacts).map(([k,v])=>[k,sha(v)])),offers:expected.size};
-  }finally{await rm(dir,{recursive:true,force:true});}
+  }finally{
+    try{await rm(dir,{recursive:true,force:true});}
+    catch(error){at("feeds-cleanup");throw error;}
+  }
 }
