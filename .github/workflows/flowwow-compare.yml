@@ -1,0 +1,24 @@
+name: Compare Flowwow snapshots (read only)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: github.repository == 'Rr1ckk/Flowera-max' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare two independent reads in memory
+        env:
+          FLOWWOW_API_TOKEN: ${{ secrets.FLOWWOW_API_TOKEN }}
+          FLOWWOW_SHOP_ID: '385598'
+        run: node --permission --allow-fs-read=scripts --allow-fs-read=data/flowera-catalog-draft.json scripts/flowwow-compare.mjs
