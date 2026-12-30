@@ -41,11 +41,11 @@ test("two reads, exact loss, retained manual approvals and stable fingerprint",a
   assert.notEqual(changed.approval,plan.approval);
 });
 
-test("absent, archived, filtered, changed counts, hidden loss swaps and visibility loss stop",async()=>{
+test("absent, archived, filtered, empty survivors and visibility loss stop",async()=>{
   for(const mutate of [
-    r=>r[0].productId=999,r=>r[0].isArchived=true,r=>r[0].isActive=true,
+    r=>r[0].productId=999,r=>r[0].isArchived=true,r=>r.forEach(p=>p.isActive=true),
     r=>Object.assign(r[49],{categoryId:41,name:"луковица"}),
-    r=>{r[146].isActive=true;r[49].isActive=false;},r=>r[49].images=[],
+    r=>r.slice(0,139).forEach(p=>p.isActive=false),r=>r[49].images=[],
     r=>r[48].images=[]
   ]){
     const f=fixture();mutate(f.rows);
@@ -134,7 +134,7 @@ test("recovery diagnostics distinguish approval format, time and expiry",()=>{
   }
 });
 
-test("recovery diagnostics identify dropped publication settings and visible count drift",async()=>{
+test("recovery diagnostics identify dropped publication settings and dynamic visible coverage",async()=>{
   const settings=await refusal(f=>f.args.previous.retainedApprovals.push({
     productId:999999,firstPublishedAt:"2025-01-01T00:00:00Z",floweraCategory:"",
     floweraPrice:null,priceMode:null,priceSource:null,reviewStatus:"needs_review"
@@ -142,8 +142,46 @@ test("recovery diagnostics identify dropped publication settings and visible cou
   assert.equal(settings.code,"first-published");
   assert.equal(settings.publishedMismatch,1);
   assert.equal(settings.manualMismatch,0);
-  const counts=await refusal(f=>{f.rows[146].isActive=true;f.rows[49].isActive=false;});
-  assert.equal(counts.code,"visible-count");
+  const f=fixture(),trace=diagnostics();
+  f.rows[146].isActive=true;
+  f.rows[49].isActive=false;
+  const {summary}=await planRecovery(f.args,trace);
+  const counts=trace.report();
+  assert.equal(summary.visibleRetained,90);
   assert.equal(counts.visibleRetained,90);
-  assert.equal(counts.expectedVisible,91);
+  assert.equal(counts.expectedVisible,90);
+});
+
+test("dynamic recovery accepts 50 inactive including 49 visible and binds the exact set",async()=>{
+  const f=fixture(),trace=diagnostics();
+  f.rows[49].isActive=false;
+  const plan=await planRecovery(f.args,trace).catch(error=>assert.fail(trace.report(error).code));
+  assert.equal(f.calls(),2);
+  assert.deepEqual(plan.summary,{inactive:50,retained:97,visibleRetained:90,added:151,
+    newlyVisible:151,repriced:0,exported:241});
+  f.rows[1].isActive=true;
+  f.rows[50].isActive=false;
+  const swapped=await planRecovery(f.args);
+  assert.deepEqual(swapped.summary,plan.summary);
+  assert.notEqual(swapped.approval,plan.approval);
+});
+
+test("dynamic recovery handles a different paginated total and rejects second-read drift",async()=>{
+  const f=fixture();
+  while(f.rows.length<1001)f.rows.push({...f.rows[200],productId:f.rows.length+1,isActive:false});
+  let reads=0;
+  f.args.makeLoader=()=>async({page,limit})=>{
+    reads++;
+    return {total:f.rows.length,items:structuredClone(f.rows.slice(page*limit,(page+1)*limit))};
+  };
+  const plan=await planRecovery(f.args);
+  assert.equal(reads,4);
+  assert.equal(JSON.parse(plan.artifacts["data/flowwow-products.json"]).total,1001);
+  f.args.makeLoader=()=>{
+    f.rows[0].isActive=!f.rows[0].isActive;
+    return async({page,limit})=>({total:f.rows.length,items:structuredClone(f.rows.slice(page*limit,(page+1)*limit))});
+  };
+  const trace=diagnostics();
+  await assert.rejects(planRecovery(f.args,trace));
+  assert.equal(trace.report().code,"source-content");
 });
