@@ -1077,23 +1077,37 @@ test("rendered client runs its search, selection, shared save and conflict handl
  assert.deepEqual(requests,["GET","POST","POST"]);
 });
 
-for(const stage of ["source","candidate","feeds"]){
+const completePage=[candidateRaw(101),candidateRaw(102)];
+for(const [stage,items] of [
+  ["source",completePage],
+  ["candidate reason=configuration",completePage],
+  ["candidate reason=previous",completePage],
+  ["candidate reason=freshness",completePage],
+  ["candidate reason=snapshot",[]],
+  ["candidate reason=availability",[candidateRaw(101,{isActive:"private"})]],
+  ["candidate reason=draft",[candidateRaw(101,{isActive:false})]],
+  ["candidate reason=catalog-retention",[candidateRaw(101)]],
+  ["candidate reason=visible-retention",[candidateRaw(101),candidateRaw(102,{images:[]})]],
+  ["feeds",completePage]
+]){
   test("guarded CLI reports only the failed stage and preserves files: "+stage,()=>sandbox(async dir=>{
-    await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify({...validDraftFixture(),syncedAt:"2020-01-01T00:00:00Z"}));
+    const previous={...validDraftFixture(),syncedAt:"2020-01-01T00:00:00Z"};
+    if(stage==="candidate reason=previous")previous.total=0;
+    if(stage==="candidate reason=freshness")previous.syncedAt="2999-01-01T00:00:00Z";
+    await writeFile(join(dir,"data","flowera-catalog-draft.json"),JSON.stringify(previous));
     if(stage==="feeds")await writeFile(join(dir,"assets","seasonal","settings.json"),JSON.stringify({mode:"invalid"}));
     const paths=["data/flowwow-products.json","yandex.yml","vk.yml"];
     for(const path of paths)await writeFile(join(dir,path),"previous");
     paths.push("data/flowera-catalog-draft.json");
     const snapshot=()=>Promise.all(paths.map(path=>readFile(join(dir,path))));
     const before=await snapshot();
-    const items=stage==="candidate"?[]:[101,102].map(id=>candidateRaw(id));
     const mock=stage==="source"
       ? 'throw new Error("https://example.invalid/?token=private&shopId=777")'
       : 'return Response.json('+JSON.stringify({total:items.length,items,private:"payload"})+')';
     const preload="data:text/javascript,"+encodeURIComponent("globalThis.fetch=async()=>{"+mock+"}");
     const result=spawnSync(process.execPath,["--import",preload,join(root,"flowwow-guarded-sync.mjs")],{
       cwd:dir,encoding:"utf8",timeout:10000,
-      env:{FLOWWOW_API_TOKEN:"private",FLOWWOW_SHOP_ID:"777",FLOWWOW_MIN_RETAINED_FRACTION:"1"}
+      env:{FLOWWOW_API_TOKEN:"private",FLOWWOW_SHOP_ID:"777",FLOWWOW_MIN_RETAINED_FRACTION:stage==="candidate reason=configuration"?"0":"1"}
     });
     assert.equal(result.status,1);
     assert.equal(result.stdout,"");
