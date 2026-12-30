@@ -13,14 +13,14 @@ export async function runGuardedSync({root,loadPage,shopId,syncedAt,minRetainedF
   const seasonBytes=await readFile(seasonPath,"utf8");
   const previousDraft=JSON.parse(previousBytes);
   const seasonalSettings=JSON.parse(seasonBytes);
-  setStage("candidate");
   const fetchPage=async request=>{
     setStage("source");
     const page=await loadPage(request);
-    setStage("candidate");
+    setStage("candidate","snapshot");
     return page;
   };
-  const candidate=await prepareFlowwowCandidate({readDraft:async()=>previousBytes,loadPage:fetchPage,shopId,syncedAt,minRetainedFraction,pagination});
+  const candidate=await prepareFlowwowCandidate({readDraft:async()=>previousBytes,loadPage:fetchPage,shopId,syncedAt,minRetainedFraction,pagination},
+    check=>setStage("candidate",check));
   setStage("feeds");
   const result=await stageFlowwowArtifacts({candidate,previousDraft,seasonalSettings,minRetainedFraction});
   setStage("baseline");
@@ -39,7 +39,9 @@ if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).
     const token=process.env.FLOWWOW_API_TOKEN,shopId=process.env.FLOWWOW_SHOP_ID;
     const minRetainedFraction=Number(process.env.FLOWWOW_MIN_RETAINED_FRACTION);
     const loadPage=createFlowwowPageLoader({token,shopId});
-    const result=await runGuardedSync({root:process.cwd(),loadPage,shopId,syncedAt:new Date().toISOString(),minRetainedFraction},value=>{stage=value;});
+    const result=await runGuardedSync({root:process.cwd(),loadPage,shopId,syncedAt:new Date().toISOString(),minRetainedFraction},(value,check)=>{
+      stage=check ? value+" reason="+check : value;
+    });
     console.log("Validated catalog: "+result.total+" entries, "+result.offers+" exportable offers.");
   }catch{
     // Do not dump arbitrary source errors or credentials to public CI logs.

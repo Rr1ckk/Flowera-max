@@ -2,14 +2,19 @@
 import {collectFlowwowSnapshot} from "./flowwow-snapshot-guard.mjs";
 import {loadPreviousDraft,validatePreviousDraft} from "./flowwow-previous-draft-guard.mjs";
 import {buildCatalog} from "./catalog-auto-sync.mjs";
-export async function prepareFlowwowCandidate({readDraft,loadPage,shopId,syncedAt,minRetainedFraction,pagination}){
+export async function prepareFlowwowCandidate({readDraft,loadPage,shopId,syncedAt,minRetainedFraction,pagination},onCheck=()=>{}){
+  onCheck("configuration");
   if (!/^\d+$/.test(String(shopId)) || !Number.isSafeInteger(Number(shopId)) || Number(shopId)<1 ||
       typeof syncedAt!=="string" || !Number.isFinite(Date.parse(syncedAt)) ||
       typeof minRetainedFraction!=="number" || !Number.isFinite(minRetainedFraction) ||
       minRetainedFraction<=0 || minRetainedFraction>1) throw new Error("Invalid candidate configuration");
+  onCheck("previous");
   const previous=await loadPreviousDraft(readDraft);
+  onCheck("freshness");
   if(Date.parse(syncedAt)<=Date.parse(previous.syncedAt))throw new Error("Candidate snapshot is not newer");
+  onCheck("snapshot");
   const products=await collectFlowwowSnapshot(loadPage,pagination);
+  onCheck("availability");
   const normalized=products.map(p=>{
     if(typeof p.isActive!=="boolean" || typeof p.isArchived!=="boolean")
       throw new Error("Invalid Flowwow availability flags");
@@ -22,11 +27,14 @@ export async function prepareFlowwowCandidate({readDraft,loadPage,shopId,syncedA
       flowwowCurrency:p.currency_code??null,images:Array.isArray(p.images)?p.images:[],flowwowUrl:p.url??""
     };
   });
+  onCheck("draft");
   const draft=validatePreviousDraft(buildCatalog(normalized,previous,syncedAt));
+  onCheck("catalog-retention");
   const candidateIds=new Set(draft.products.map(p=>String(p.productId)));
   const retained=previous.products.filter(p=>candidateIds.has(String(p.productId))).length;
   if(retained/previous.products.length<minRetainedFraction)
     throw new Error("Unexpected loss of previous catalog products");
+  onCheck("visible-retention");
   const visibleIds=d=>new Set(d.products.filter(p=>p.isActive===true && p.isArchived!==true &&
     p.reviewStatus==="price_approved" && Number(p.floweraPrice)>0 &&
     !d.hiddenProductIds.map(String).includes(String(p.productId))).map(p=>String(p.productId)));
