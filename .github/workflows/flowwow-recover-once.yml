@@ -1,0 +1,78 @@
+name: Flowwow one-time inactive recovery
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preview, apply]
+        required: true
+        default: preview
+      approval:
+        description: Leave empty for preview. Apply only with the owner's approved preview fingerprint.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: >-
+      github.repository == 'Rr1ckk/Flowera-max' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.run_attempt == 1 && inputs.mode == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Validate source, catalog and both feeds
+        env:
+          FLOWWOW_API_TOKEN: ${{ secrets.FLOWWOW_API_TOKEN }}
+          FLOWWOW_SHOP_ID: '385598'
+          MODE: ${{ inputs.mode }}
+          APPROVAL: ${{ inputs.approval }}
+        run: node scripts/flowwow-recover-once.mjs
+  recover:
+    if: >-
+      github.repository == 'Rr1ckk/Flowera-max' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.run_attempt == 1 && inputs.mode == 'apply'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Validate source, catalog and both feeds
+        env:
+          FLOWWOW_API_TOKEN: ${{ secrets.FLOWWOW_API_TOKEN }}
+          FLOWWOW_SHOP_ID: '385598'
+          MODE: ${{ inputs.mode }}
+          APPROVAL: ${{ inputs.approval }}
+        run: node scripts/flowwow-recover-once.mjs
+      - name: Commit only the four verified files once, without retry
+        if: success() && inputs.mode == 'apply'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$GITHUB_SHA"
+          git add -- data/flowwow-products.json data/flowera-catalog-draft.json yandex.yml vk.yml
+          test "$(git diff --cached --name-only | wc -l)" = 4
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm 'Recover confirmed inactive Flowwow catalog once'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push --quiet origin HEAD:refs/heads/main
