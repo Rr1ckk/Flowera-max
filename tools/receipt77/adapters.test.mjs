@@ -4,7 +4,7 @@ import {digestOrder} from "../../scripts/order-service.mjs";
 import {dispatch} from "./dispatch.mjs";
 import {mobile} from "./mobile.mjs";
 import {storage} from "./store.mjs";
-const id=randomUUID(),number="FL-"+id.toUpperCase(),origin="https://test.apigw.yandexcloud.net";
+const id=randomUUID(),number="FL-"+id.toUpperCase(),origin="https://d5d00000000000000000.abcdefgh.apigw.yandexcloud.net";
 const meta={isolatedFolder:true,noProductionRoles:true,privateFunctions:true,noTriggers:true,
  logsDisabled:true,cleanupArmed:true,noPayloadRead:true,onlyPinnedBindings:true,
  senderNotRoutable:true,closedStorefront:true,currentOwnerBindings:true};

@@ -25,11 +25,14 @@ function page(review){
       catch{out.textContent="Нет подтверждения. Не повторяйте отправку."}
     }</script></html>`};
 }
+export function validOrigin(value){
+  return typeof value==="string" && /^https:\/\/[a-z0-9]{20}\.[a-z0-9]{8}\.apigw\.yandexcloud\.net$/.test(value);
+}
 export function mobile({enabled,origin,id,db}){
   return async e=>{
     try{
       if(enabled!==true||typeof id!=="string"||!orderKey.test(id)||
-        !/^https:\/\/[a-z0-9-]+\.apigw\.yandexcloud\.net$/.test(origin)||
+        !validOrigin(origin)||
         e.version!=="2.0"||!["/pickup","/review"].includes(e.rawPath)||e.rawQueryString)return closed;
       const review=e.rawPath==="/review",method=e.requestContext.http.method;
       if(method==="GET")return page(review);

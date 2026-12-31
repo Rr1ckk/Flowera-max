@@ -43,16 +43,19 @@ class Stage(unittest.TestCase):
                     return
                 if service.endswith("version"):
                     self.assertIn("--no-logging",args)
-                    return dict(function_id=val("--function-id"),log_options={"disabled":True})
+                    return dict(function_id=val("--function-id"),log_options={"disabled":True},
+                                service_account_id=val("--service-account-id"),status="ACTIVE",
+                                runtime="nodejs22",entrypoint="index.handler")
                 self.assertEqual(act,"create")
                 kind=val("--name").split("-")[-1]
                 if fail and kind=="gw":raise RuntimeError("injected")
                 row=dict(name=val("--name"),id=kind,folder_id=c.FOLDER,
                          ydb_full_endpoint="grpcs://ydb.serverless.yandexcloud.net:2135/?database=/ru-central1/test/db",
-                         domain="fixture.apigw.yandexcloud.net",log_options={"disabled":True})
+                         domain="d5d00000000000000000.abcdefgh.apigw.yandexcloud.net",log_options={"disabled":True})
                 if kind=="gw":
+                    row["id"]="d5d00000000000000000"
                     self.assertEqual(set(json.loads(Path(val("--spec")).read_text())["paths"]),{"/pickup","/review"})
-                objects[kind]=(service,row)
+                objects[row["id"]]=(service,row)
                 return row
             with tempfile.TemporaryDirectory() as d, patch.object(c,"yc",fake), patch.object(c,"watchdog") as timer, patch.object(c,"process",return_value=b"fixture"), patch.object(c.time,"sleep",side_effect=KeyboardInterrupt):
                 root=Path(d)
@@ -149,3 +152,33 @@ class DatabasePathFix(unittest.TestCase):
             ({"endpoint":base,"database_path":"/ru-central1/other/etntest"},"DB_PATH_CONFLICT")]:
             with self.assertRaisesRegex(c.Stop,"^"+code+"$"):
                 c.database_path(row,"etntest")
+
+class RemainingContracts(unittest.TestCase):
+    def test_gateway(self):
+        gid="d5d"+"0"*17
+        host=gid+".abcdefgh.apigw.yandexcloud.net"
+        gw=dict(domain=host,log_options={"disabled":True})
+        self.assertEqual(c.gateway_host(gw,gid),host)
+        for bad in (host+".invalid",host.replace(".abcdefgh",""),host+".",
+                    "https://"+host,"a."+host,host.replace("abc","a-c"),"z"+host[1:]):
+            with self.assertRaises(c.Stop):
+                c.gateway_host(dict(gw,domain=bad),gid)
+        for value in (None,{},{"disabled":"true"},{"disabled":False}):
+            with self.assertRaisesRegex(c.Stop,"GATEWAY_LOGGING"):
+                c.gateway_host(dict(gw,log_options=value),gid)
+
+    def test_version_and_seed(self):
+        run=dict(fn="fn",runtime="sa")
+        v=dict(function_id="fn",service_account_id="sa",runtime="nodejs22",
+               entrypoint="index.handler",status="ACTIVE",log_options={"disabled":True})
+        c.verify_version(v,run)
+        for key in v:
+            with self.assertRaises(c.Stop):
+                c.verify_version(dict(v,**{key:None}),run)
+        with self.assertRaisesRegex(c.Stop,"VERSION_SECRETS"):
+            c.verify_version(dict(v,secrets=[{}]),run)
+        c.verify_seed({"seeded":True})
+        c.verify_seed('{"seeded":true}')
+        for bad in ({"seeded":1},{"seeded":True,"error":True},{"body":"ok"},None,"private-marker"):
+            with self.assertRaisesRegex(c.Stop,"^SEED_(JSON|RESPONSE)$"):
+                c.verify_seed(bad)

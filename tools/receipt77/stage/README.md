@@ -93,3 +93,23 @@ finally и независимый от терминала наблюдатель
 Трафик, повторы SDK, хранение, системная телеметрия и задержка удаления
 могут тарифицироваться. Предложение до 1 ₽ до гранта не является аппаратной
 отсечкой. До разрешения бюджет 0 ₽. Контроллер не проверялся в живом облаке.
+
+### Контракты после создания шлюза
+
+- [Пример CLI Gateway](https://yandex.cloud/en/docs/tutorials/serverless/streaming-openai-agent)
+  показывает две метки. Пилот принимает узкий профиль примера (20 и 8
+  строчных латинских букв или цифр), первая метка равна ID созданного шлюза.
+  Это ограничение пилота, не гарантия неизменности длин у провайдера.
+- [CLI версии](https://yandex.cloud/en/docs/functions/operations/function/version-manage)
+  и [схема версии](https://yandex.cloud/en/docs/functions/functions/api-ref/Function/getVersion).
+  Для CLI json требуем snake_case, ACTIVE, ожидаемые функцию, SA, runtime и
+  entrypoint, отсутствие секретов. Для [Gateway](https://yandex.cloud/en/docs/api-gateway/apigateway/api-ref/ApiGateway/get)
+  и версии обязательно log_options.disabled=true. Отсутствие поля не подтверждает отключение.
+- [Вызов CLI](https://yandex.cloud/en/docs/functions/concepts/function-invoke)
+  использует integration=raw. Только объект с единственным seeded=true
+  (допускается один дополнительный уровень JSON-текста), без HTTP-обёртки.
+- [Привязка функции](https://yandex.cloud/en/docs/cli/cli-ref/serverless/cli-ref/function/add-access-binding)
+  остаётся объектной. Для add-access-binding и delete без --async допускается
+  пустой stdout при успешном exit или JSON. Удаление подтверждается списками,
+  а не телом ответа. Реальные форматы установленной CLI, задержка IAM, DDL,
+  прохождение запроса через Gateway и seed требуют отдельной проверки.

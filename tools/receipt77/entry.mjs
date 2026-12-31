@@ -2,7 +2,7 @@ import {admit} from "./budget.mjs";
 // Mobile package must exclude dispatch.mjs and every MAX module.
 import {createRequire} from "node:module";
 import {storage} from "./store.mjs";
-import {mobile} from "./mobile.mjs";
+import {mobile,validOrigin} from "./mobile.mjs";
 const require=createRequire(import.meta.url);
 let driver;
 export async function handler(event){
@@ -11,7 +11,7 @@ export async function handler(event){
   try{
     if(e.PILOT_ENABLED!=="1"||e.FLOWERA_BOT_TOKEN||e.FLOWERA_ORDER_OWNER_IDS||
        !/^\/ru-central1\/[a-z0-9]+\/[a-z0-9]+$/.test(e.PILOT_DB)||
-       !/^https:\/\/[a-z0-9-]+\.apigw\.yandexcloud\.net$/.test(e.PILOT_ORIGIN)||
+       !validOrigin(e.PILOT_ORIGIN)||
        !/^\d{13}$/.test(e.PILOT_START)||Date.now()<Number(e.PILOT_START)||
        Date.now()>=Number(e.PILOT_START)+600000)return closed;
     const sdk=require("ydb-sdk");

@@ -187,6 +187,35 @@ def database_path(db, db_id):
     check(len(set(paths))==1,"DB_PATH_CONFLICT")
     return paths[0]
 
+def disabled_logging(resource,code):
+    options=resource.get("log_options")
+    check(isinstance(options,dict) and options.get("disabled") is True,code)
+
+def gateway_host(gateway,expected_id):
+    host=gateway.get("domain")
+    check(isinstance(host,str) and re.fullmatch(
+        r"[a-z0-9]{20}[.][a-z0-9]{8}[.]apigw[.]yandexcloud[.]net",host),"GATEWAY_HOST")
+    check(host.split(".",1)[0]==expected_id,"GATEWAY_DOMAIN_ID")
+    disabled_logging(gateway,"GATEWAY_LOGGING")
+    return host
+
+def verify_version(version,run):
+    check(isinstance(version,dict) and version.get("function_id")==run["fn"],"VERSION_FUNCTION")
+    check(version.get("service_account_id")==run["runtime"],"VERSION_ACCOUNT")
+    check(version.get("status")=="ACTIVE" and version.get("entrypoint")=="index.handler"
+          and version.get("runtime")=="nodejs22","VERSION_RUNTIME")
+    check(version.get("secrets",[])==[],"VERSION_SECRETS")
+    disabled_logging(version,"VERSION_LOGGING")
+
+def verify_seed(result):
+    if isinstance(result,str):
+        try:
+            result=json.loads(result)
+        except ValueError:
+            raise Stop("SEED_JSON") from None
+    check(isinstance(result,dict) and set(result)=={"seeded"} and result["seeded"] is True,
+          "SEED_RESPONSE")
+
 def launch(state, work):
     run={"until":int(time.time())+540,"mono":time.monotonic()+540,"folder":FOLDER,"prefix":"p77-"+secrets.token_hex(8)}
     save(state,run)
@@ -210,9 +239,7 @@ def launch(state, work):
            "--subject","serviceAccount:"+run["runtime"])
         (work/"spec.json").write_text(json.dumps(spec(run["fn"],run["invoke"])))
         gw=create("gw","--spec",str(work/"spec.json"),"--no-logging")
-        host=gw["domain"]
-        check(re.fullmatch("[a-z0-9-]+[.]apigw[.]yandexcloud[.]net",host),"GATEWAY_HOST")
-        check(gw["log_options"]["disabled"] is True,"GATEWAY_LOGGING")
+        host=gateway_host(gw,run["gw"])
         guard(state,run,95)
         key=str(uuid.uuid4())
         data={"id":key,"database":path}
@@ -228,12 +255,10 @@ def launch(state, work):
              "--entrypoint","index.handler","--memory","256m","--execution-timeout","30s",
              "--service-account-id",run["runtime"],"--no-logging","--source-path",str(work/"app.zip"),
              "--environment",",".join(k+"="+v for k,v in env.items()))
-        check(v["function_id"]==run["fn"] and v["log_options"]["disabled"] is True and not v.get("secrets"),"FUNCTION_METADATA")
+        verify_version(v,run)
         guard(state,run,95)
         result=yc("serverless function invoke","--id",run["fn"],"--data",'{"stageA":"initialize"}')
-        if isinstance(result,str):
-            result=json.loads(result)
-        check(result=={"seeded":True},"SEED_RESPONSE")
+        verify_seed(result)
         guard(state,run,95)
         yc("serverless function add-access-binding","--id",run["fn"],"--role",
            "functions.functionInvoker","--subject","serviceAccount:"+run["invoke"])
