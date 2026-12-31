@@ -31,6 +31,7 @@ class Stage(unittest.TestCase):
                 if cmd=="resource-manager cloud get":return dict(name="flowera-isolated-test")
                 if cmd.endswith("list-access-bindings"):return []
                 service,act=cmd.rsplit(" ",1)
+                if act=="invoke":return {"seeded": True}
                 if act=="list":return [r for s,r in objects.values() if s==service]
                 if act=="delete":
                     self.assertEqual(objects.pop(val("--id"))[0],service)
@@ -53,11 +54,14 @@ class Stage(unittest.TestCase):
                 return row
             with tempfile.TemporaryDirectory() as d, patch.object(c,"yc",fake), patch.object(c,"watchdog") as timer, patch.object(c,"process",return_value=b"fixture"), patch.object(c.time,"sleep",side_effect=KeyboardInterrupt):
                 root=Path(d)
+                (root/"ready").touch()
                 c.preflight()
                 self.assertFalse(any(cmd.endswith("create") for cmd in seq))
                 with self.assertRaises(RuntimeError if fail else KeyboardInterrupt):
                     c.launch(root,root)
                 self.assertTrue(timer.called)
+                if not fail:
+                    self.assertLess(seq.index("serverless function invoke"),seq.index("serverless function add-access-binding"))
                 self.assertFalse(objects)
                 self.assertFalse((root/"guest").exists())
                 c.cleanup(root)
@@ -66,3 +70,31 @@ class Stage(unittest.TestCase):
         with patch.object(c,"yc",return_value={"cloud_id":"wrong"}):
             with self.assertRaises(RuntimeError):
                 c.preflight()
+
+    def test_watchdog(self):
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d)
+            run=dict(mono=c.time.monotonic()+540,until=c.time.time()+540)
+            c.save(state,run)
+            (state/"parent").touch()
+            def tick(_):
+                c.guard(state,run)
+                (state/"stop").touch()
+            with patch.object(c,"scope"),patch.object(c,"cleanup") as stop,patch.object(c.time,"sleep",tick):
+                c.watch(state)
+                stop.assert_called_once_with(state)
+            with self.assertRaises(RuntimeError):
+                c.guard(state,run)
+
+    def test_no_ready_no_writes(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(c,"watchdog"),patch.object(c,"yc") as yc,patch.object(c,"cleanup"):
+            with self.assertRaises(FileNotFoundError):
+                c.launch(Path(d),Path(d))
+            yc.assert_not_called()
+
+    def test_deadline(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(c,"scope"),patch.object(c,"cleanup") as stop:
+            state=Path(d)
+            c.save(state,dict(mono=0,until=0))
+            c.watch(state)
+            stop.assert_called_once_with(state)

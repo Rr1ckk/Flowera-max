@@ -1,5 +1,5 @@
 """Stage A. Linux operator console only. No production configuration imports."""
-import argparse, hashlib, json, os, re, secrets, subprocess, sys, time, uuid, zipfile
+import fcntl, argparse, hashlib, json, os, re, secrets, subprocess, sys, time, uuid, zipfile
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from tempfile import TemporaryDirectory
@@ -10,7 +10,7 @@ CLOUD = "b1gq8379gi3npgqt8kd0"
 FOLDER = "b1ge29f741u5e2f711ri"
 KINDS = {"gw":"serverless api-gateway", "fn":"serverless function",
          "db":"ydb database", "invoke":"iam service-account", "runtime":"iam service-account"}
-FILES = ["tools/receipt77/"+f+".mjs" for f in ("entry","store","mobile","budget")] + [
+FILES = ["tools/receipt77/stage/init.mjs","tools/receipt77/schema.sql"] + ["tools/receipt77/"+f+".mjs" for f in ("entry","store","mobile","budget")] + [
     "scripts/"+f+".mjs" for f in ("order-service","ydb-orders","cloud-cabinet-ui")]
 
 def check(ok):
@@ -24,7 +24,7 @@ def process(argv, data=None, timeout=90):
 
 def yc(cmd, *args):
     raw = process(["yc", *cmd.split(), *args, "--cloud-id", CLOUD, "--folder-id", FOLDER,
-                   "--format","json"])
+                   "--format","json"], timeout=35 if cmd.endswith(" delete") else 5 if cmd.endswith((" list"," get")) else 90)
     return json.loads(raw or b"null")
 
 def inventory():
@@ -75,6 +75,14 @@ def save(state, run):
     tmp.replace(state/"manifest")
 
 def cleanup(state):
+    with (state/"lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        (state/"stop").touch()
+        _cleanup(state)
+        (state/"empty").touch()
+        (state/"attention").unlink(missing_ok=True)
+
+def _cleanup(state):
     run=json.loads((state/"manifest").read_text())
     prefix=run["prefix"]
     check(re.fullmatch("p77-[a-f0-9]{16}",prefix) and run["folder"]==FOLDER)
@@ -94,20 +102,50 @@ def cleanup(state):
     check(not any(inventory().values()) and not failed)
     print("EMPTY: gateway, function, database, service accounts")
 
-def watchdog(state, seconds):
-    unit="flowera-"+state.name+"-"+secrets.token_hex(5)
-    process(["systemd-run","--user","--unit",unit,"--on-active="+str(seconds)+"s",
-             "--timer-property=AccuracySec=1s",sys.executable,str(Path(__file__).resolve()),
-             "cleanup",str(state)])
-    process(["systemctl","--user","is-active",unit+".timer"])
+def watch(state):
+    run=json.loads((state/"manifest").read_text())
+    scope()  # verify inherited authorization before acknowledging readiness
+    while time.time()<run["until"] and time.monotonic()<run["mono"]:
+        if (state/"empty").exists():
+            return
+        if (state/"stop").exists() or time.time()-(state/"parent").stat().st_mtime>110:
+            break
+        (state/"ready").touch()
+        time.sleep(2)
+    for attempt in range(2):
+        if attempt and time.time()>run["until"]+60:
+            break
+        try:
+            cleanup(state)
+            return
+        except Exception:
+            (state/"attention").touch()
+            time.sleep(5)
+
+def watchdog(state):
+    (state/"parent").touch()
+    with open(os.devnull,"rb") as null:
+        child=subprocess.Popen(["nohup","setsid","-w",sys.executable,str(Path(__file__).resolve()),
+                                "watch",str(state)],stdin=null,stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL,close_fds=True)
+    for _ in range(60):
+        check(child.poll() is None)
+        if (state/"ready").exists():
+            return
+        time.sleep(.5)
+    raise RuntimeError("watchdog unavailable")
+
+def guard(state,run,margin=0):
+    check(time.monotonic()+margin<run["mono"] and time.time()+margin<run["until"])
+    check(not (state/"stop").exists() and time.time()-(state/"ready").stat().st_mtime<10)
+    (state/"parent").touch()
 
 def launch(state, work):
-    run={"folder":FOLDER,"prefix":"p77-"+secrets.token_hex(8)}
+    run={"until":int(time.time())+540,"mono":time.monotonic()+540,"folder":FOLDER,"prefix":"p77-"+secrets.token_hex(8)}
     save(state,run)
-    deadline=time.monotonic()+1200
-    watchdog(state,1210)
+    watchdog(state)
     def create(kind,*args):
-        check(time.monotonic()<deadline)
+        guard(state,run,95)
         name=run["prefix"]+"-"+kind
         row=yc(KINDS[kind]+" create","--name",name,*args)
         check(row["folder_id"]==FOLDER and row["name"]==name and re.fullmatch("[a-z0-9]+",row["id"]))
@@ -124,38 +162,43 @@ def launch(state, work):
             path=parse_qs(endpoint.query)["database"][0]
         check(re.fullmatch("/ru-central1/[a-z0-9]+/"+run["db"],path))
         create("fn")
-        for kind,who,role in [("db","runtime","ydb.editor"),("fn","invoke","functions.functionInvoker")]:
-            yc(KINDS[kind]+" add-access-binding","--id",run[kind],"--role",role,
-               "--subject","serviceAccount:"+run[who])
+        guard(state,run,95)
+        yc("ydb database add-access-binding","--id",run["db"],"--role","ydb.editor",
+           "--subject","serviceAccount:"+run["runtime"])
         (work/"spec.json").write_text(json.dumps(spec(run["fn"],run["invoke"])))
         gw=create("gw","--spec",str(work/"spec.json"),"--no-logging")
         host=gw["domain"]
         check(re.fullmatch("[a-z0-9-]+[.]apigw[.]yandexcloud[.]net",host))
         check(gw["log_options"]["disabled"] is True)
-        check(time.monotonic()<deadline)
+        guard(state,run,95)
         key=str(uuid.uuid4())
         data={"id":key,"database":path}
         for role in ("guest","reviewer"):
             code=secrets.token_hex(32)
             (state/role).write_text(code)
             data[role]=hashlib.sha256(code.encode()).hexdigest()
-        data["token"]=process(["yc","iam","create-token"]).decode().strip()
-        process(["node",str(HERE/"init.mjs")],json.dumps(data).encode(),45)
-        start=int(time.time()*1000)
-        deadline=min(deadline,time.monotonic()+600)
-        watchdog(state,610)
-        check(time.monotonic()<deadline)
+        start=(run["until"]-600)*1000
         env=dict(PILOT_ENABLED="1",PILOT_START=str(start),PILOT_DB=path,
-                 PILOT_ORIGIN="https://"+host,PILOT_UUID=key)
+                 PILOT_ORIGIN="https://"+host,PILOT_UUID=key,
+                 PILOT_GUEST_HASH=data["guest"],PILOT_REVIEW_HASH=data["reviewer"])
         v=yc("serverless function version create","--function-id",run["fn"],"--runtime","nodejs22",
-             "--entrypoint","index.handler","--memory","256m","--execution-timeout","5s",
+             "--entrypoint","index.handler","--memory","256m","--execution-timeout","30s",
              "--service-account-id",run["runtime"],"--no-logging","--source-path",str(work/"app.zip"),
              "--environment",",".join(k+"="+v for k,v in env.items()))
         check(v["function_id"]==run["fn"] and v["log_options"]["disabled"] is True and not v.get("secrets"))
-        check(time.monotonic()<deadline)
+        guard(state,run,95)
+        result=yc("serverless function invoke","--id",run["fn"],"--data",'{"stageA":"initialize"}')
+        if isinstance(result,str):
+            result=json.loads(result)
+        check(result=={"seeded":True})
+        guard(state,run,95)
+        yc("serverless function add-access-binding","--id",run["fn"],"--role",
+           "functions.functionInvoker","--subject","serviceAccount:"+run["invoke"])
+        guard(state,run,30)
         print("https://"+host+"/pickup","https://"+host+"/review",flush=True)
         print("Private codes in operator directory. Ctrl-C closes early.",flush=True)
-        while time.monotonic()<deadline:
+        while time.monotonic()<run["mono"]-3:
+            guard(state,run)
             time.sleep(2)
     finally:
         cleanup(state)
@@ -163,7 +206,7 @@ def launch(state, work):
 def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser()
-    parser.add_argument("mode",choices=["preflight","launch","cleanup"])
+    parser.add_argument("mode",choices=["preflight","launch","cleanup","watch"])
     parser.add_argument("directory",nargs="?")
     parser.add_argument("--approve")
     a=parser.parse_args()
@@ -172,12 +215,11 @@ def main():
         print("Empty isolated scope verified")
         return
     state=Path(a.directory).resolve()
-    if a.mode=="cleanup":
+    if a.mode in ("watch","cleanup"):
         check(state.stat().st_uid==os.getuid() and state.stat().st_mode&0o077==0)
-        cleanup(state)
+        (watch if a.mode=="watch" else cleanup)(state)
         return
     check(a.approve=="STAGE-A-ONLY-"+FOLDER and not state.exists())
-    check(process(["loginctl","show-user",str(os.getuid()),"-p","Linger","--value"]).strip()==b"yes")
     preflight()
     with TemporaryDirectory() as temp:
         work=Path(temp)

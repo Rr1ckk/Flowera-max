@@ -18,6 +18,10 @@ export async function handler(event){
     driver??=new sdk.Driver({endpoint:"grpcs://ydb.serverless.yandexcloud.net:2135",
       database:e.PILOT_DB,authService:new sdk.MetadataAuthService()});
     if(!await driver.ready(2000))return closed;
+    if(event?.stageA==="initialize" && Object.keys(event).length===1){
+      const {initialize}=await import("./stage/init.mjs");
+      return await initialize(driver,storage(driver,sdk,e.PILOT_UUID),e);
+    }
     if(!await admit(driver,sdk,e.PILOT_UUID))return closed;
     return await mobile({enabled:true,origin:e.PILOT_ORIGIN,id:e.PILOT_UUID,
       db:storage(driver,sdk,e.PILOT_UUID)})(event);
