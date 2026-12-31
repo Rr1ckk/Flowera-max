@@ -160,6 +160,33 @@ def guard(state,run,margin=0):
     check(not (state/"stop").exists() and time.time()-(state/"ready").stat().st_mtime<10,"HEARTBEAT")
     (state/"parent").touch()
 
+def database_path(db, db_id):
+    # yc ydb database create --serverless returns a connection URI in endpoint.
+    # Only extract a path. Never use a response-supplied host for authentication.
+    paths=[]
+    if db.get("database_path"):
+        paths.append(db["database_path"])
+    for field in ("endpoint", "ydb_full_endpoint"):
+        if field not in db:
+            continue
+        raw=db[field]
+        check(isinstance(raw,str) and raw.isascii() and raw.isprintable(),"DB_ENDPOINT_FORMAT")
+        try:
+            uri=urlsplit(raw)
+        except ValueError:
+            raise Stop("DB_ENDPOINT_FORMAT") from None
+        check(uri.scheme=="grpcs" and uri.netloc=="ydb.serverless.yandexcloud.net:2135"
+              and uri.path in ("","/") and not uri.fragment,"DB_ENDPOINT_TARGET")
+        values=parse_qs(uri.query,keep_blank_values=True).get("database",[])
+        check(len(values)==1 and values[0],"DB_ENDPOINT_DATABASE")
+        paths.append(values[0])
+    check(paths,"DB_ENDPOINT_MISSING")
+    for path in paths:
+        check(isinstance(path,str) and re.fullmatch("/ru-central1/[a-z0-9]+/"+re.escape(db_id),path),
+              "DB_PATH")
+    check(len(set(paths))==1,"DB_PATH_CONFLICT")
+    return paths[0]
+
 def launch(state, work):
     run={"until":int(time.time())+540,"mono":time.monotonic()+540,"folder":FOLDER,"prefix":"p77-"+secrets.token_hex(8)}
     save(state,run)
@@ -176,11 +203,7 @@ def launch(state, work):
         create("runtime")
         create("invoke")
         db=create("db","--serverless")
-        path=db.get("database_path")
-        if not path:
-            endpoint=urlsplit(db["ydb_full_endpoint"])
-            path=parse_qs(endpoint.query)["database"][0]
-        check(re.fullmatch("/ru-central1/[a-z0-9]+/"+run["db"],path),"DB_PATH")
+        path=database_path(db,run["db"])
         create("fn")
         guard(state,run,95)
         yc("ydb database add-access-binding","--id",run["db"],"--role","ydb.editor",

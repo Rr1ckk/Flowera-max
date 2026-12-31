@@ -128,3 +128,24 @@ class ScopeFix(unittest.TestCase):
             c.yc("ydb database create")
         with patch.object(c.sys,"argv",["controller.py","launch","private-marker"]),self.assertRaisesRegex(c.Stop,"^LAUNCH_APPROVAL$"):
             c.main()
+
+class DatabasePathFix(unittest.TestCase):
+    def test_cli_endpoint_and_compatibility(self):
+        path="/ru-central1/testcloud/etntest"
+        uri="grpcs://ydb.serverless.yandexcloud.net:2135/?database="+path
+        for row in [{"endpoint":uri},{"endpoint":uri.replace(path,path.replace("/","%2F"))},
+                    {"database_path":path},{"ydb_full_endpoint":uri}]:
+            self.assertEqual(c.database_path(row,"etntest"),path)
+
+    def test_rejection_codes(self):
+        base="grpcs://ydb.serverless.yandexcloud.net:2135/?database=/ru-central1/testcloud/etntest"
+        for row,code in [
+            ({},"DB_ENDPOINT_MISSING"),
+            ({"endpoint":None},"DB_ENDPOINT_FORMAT"),
+            ({"endpoint":base.replace("grpcs","grpc")},"DB_ENDPOINT_TARGET"),
+            ({"endpoint":base.replace("database=","other=")},"DB_ENDPOINT_DATABASE"),
+            ({"endpoint":base+"&database=private-marker"},"DB_ENDPOINT_DATABASE"),
+            ({"endpoint":base+"different"},"DB_PATH"),
+            ({"endpoint":base,"database_path":"/ru-central1/other/etntest"},"DB_PATH_CONFLICT")]:
+            with self.assertRaisesRegex(c.Stop,"^"+code+"$"):
+                c.database_path(row,"etntest")
