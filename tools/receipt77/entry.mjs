@@ -1,3 +1,4 @@
+import {admit} from "./budget.mjs";
 // Mobile package must exclude dispatch.mjs and every MAX module.
 import {createRequire} from "node:module";
 import {storage} from "./store.mjs";
@@ -17,6 +18,7 @@ export async function handler(event){
     driver??=new sdk.Driver({endpoint:"grpcs://ydb.serverless.yandexcloud.net:2135",
       database:e.PILOT_DB,authService:new sdk.MetadataAuthService()});
     if(!await driver.ready(2000))return closed;
+    if(!await admit(driver,sdk,e.PILOT_UUID))return closed;
     return await mobile({enabled:true,origin:e.PILOT_ORIGIN,id:e.PILOT_UUID,
       db:storage(driver,sdk,e.PILOT_UUID)})(event);
   }catch{return closed}

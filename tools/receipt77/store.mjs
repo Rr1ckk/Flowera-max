@@ -19,12 +19,12 @@ DECLARE $id AS Utf8;
 DECLARE $hash AS Utf8;
 DECLARE $number AS Utf8;
 $ok=SELECT id,calls FROM pickup77 WHERE id=$id AND phase='${before}'u
- AND ${proof} AND ${match} AND guest!=reviewer AND calls<12ul
+ AND ${proof} AND ${match} AND guest!=reviewer AND calls<=12ul
  AND started<=CurrentUtcTimestamp()
  AND started+Interval('PT10M')>CurrentUtcTimestamp();
 SELECT id FROM $ok;
 UPDATE pickup77 ON SELECT id,'${after}'u AS phase,$number AS receipt,
- 150000ul AS total,calls+1ul AS calls FROM $ok;`,{id,hash,number});
+ 150000ul AS total,calls AS calls FROM $ok;`,{id,hash,number});
     return rows.length===1&&rows[0].id===id;
   }
   return {
