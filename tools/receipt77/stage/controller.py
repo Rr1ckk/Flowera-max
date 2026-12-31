@@ -13,9 +13,12 @@ KINDS = {"gw":"serverless api-gateway", "fn":"serverless function",
 FILES = ["tools/receipt77/stage/init.mjs","tools/receipt77/schema.sql"] + ["tools/receipt77/"+f+".mjs" for f in ("entry","store","mobile","budget")] + [
     "scripts/"+f+".mjs" for f in ("order-service","ydb-orders","cloud-cabinet-ui")]
 
-def check(ok):
+class Stop(RuntimeError):
+    """Only controller-defined codes, never provider output."""
+
+def check(ok, code="GUARD"):
     if not ok:
-        raise RuntimeError("guard failed")
+        raise Stop(code)
 
 def process(argv, data=None, timeout=90):
     p = subprocess.run(argv, input=data, capture_output=True, timeout=timeout, check=False)
@@ -23,43 +26,60 @@ def process(argv, data=None, timeout=90):
     return p.stdout
 
 def yc(cmd, *args):
-    raw = process(["yc", *cmd.split(), *args, "--cloud-id", CLOUD, "--folder-id", FOLDER,
-                   "--format","json"], timeout=35 if cmd.endswith(" delete") else 5 if cmd.endswith((" list"," get")) else 90)
-    return json.loads(raw or b"null")
+    # cmd is a static operation name. Never include args, output or exceptions.
+    operation = "YC_" + cmd.upper().replace(" ", "_").replace("-", "_")
+    try:
+        raw = process(["yc", *cmd.split(), *args, "--cloud-id", CLOUD, "--folder-id", FOLDER,
+                       "--format","json"], timeout=35 if cmd.endswith(" delete") else 5 if cmd.endswith((" list"," get")) else 90)
+        return json.loads(raw or b"null")
+    except subprocess.TimeoutExpired:
+        raise Stop(operation+"_TIMEOUT") from None
+    except OSError:
+        raise Stop("YC_UNAVAILABLE") from None
+    except ValueError:
+        raise Stop(operation+"_JSON") from None
+    except Stop:
+        raise Stop(operation+"_FAILED") from None
 
 def inventory():
     result = {}
     for service in dict.fromkeys(KINDS.values()):
         rows = yc(service+" list")
-        check(isinstance(rows,list))
+        check(isinstance(rows,list),"INVENTORY_FORMAT")
         result[service] = rows
     return result
 
 def scope():
     f = yc("resource-manager folder get","--id",FOLDER)
-    check(f["cloud_id"]==CLOUD and f["id"]==FOLDER and f["status"]=="ACTIVE")
-    check(yc("resource-manager cloud get","--id",CLOUD)["name"]=="flowera-isolated-test")
+    check(f["cloud_id"]==CLOUD and f["id"]==FOLDER and f["status"]=="ACTIVE","FOLDER_SCOPE")
+    check(yc("resource-manager cloud get","--id",CLOUD)["name"]=="flowera-isolated-test","CLOUD_SCOPE")
 
 def preflight():
     scope()
-    check(not any(inventory().values()))
-    for kind, key in [("cloud",CLOUD),("folder",FOLDER)]:
+    for service, rows in inventory().items():
+        check(not rows, "NONEMPTY_"+service.upper().replace(" ","_").replace("-","_"))
+    for kind,key,role in [("cloud",CLOUD,"resource-manager.clouds.owner"),
+                          ("folder",FOLDER,"monium.viewer")]:
         bindings = yc("resource-manager "+kind+" list-access-bindings","--id",key)
-        check(isinstance(bindings,list))
-        for b in bindings:
-            check(b["subject"]["type"]=="userAccount" and b["role_id"] in ("owner","monium.viewer"))
-    check("const DIRECT_ORDER_ENABLED=false;" in (ROOT/"index.html").read_text())
+        code = "IAM_"+kind.upper()
+        check(isinstance(bindings,list) and len(bindings)==1, code+"_COUNT")
+        binding = bindings[0]
+        check(isinstance(binding,dict) and isinstance(binding.get("subject"),dict)
+              and binding["subject"].get("type")=="userAccount", code+"_SUBJECT")
+        check(binding.get("role_id")==role, code+"_ROLE")
+    check("const DIRECT_ORDER_ENABLED=false;" in (ROOT/"index.html").read_text(),"INTAKE_FLAG")
+
 
 def bundle(path):
     deps = HERE/"node_modules"
-    check(json.loads((deps/"ydb-sdk/package.json").read_text())["version"]=="5.11.1")
+    check(json.loads((deps/"ydb-sdk/package.json").read_text())["version"]=="5.11.1","SDK_VERSION")
     with zipfile.ZipFile(path,"x",zipfile.ZIP_DEFLATED) as z:
         z.writestr("index.js",'exports.handler=async e=>(await import("./tools/receipt77/entry.mjs")).handler(e);')
         for name in FILES:
             z.write(ROOT/name,name)
         for item in deps.rglob("*"):
             if item.is_file() and ".bin" not in item.parts:
-                check(not item.is_symlink())
+                check(not item.is_symlink(),"PACKAGE_SYMLINK")
                 z.write(item,item.relative_to(HERE))
 
 def spec(fn, invoker):
@@ -85,7 +105,7 @@ def cleanup(state):
 def _cleanup(state):
     run=json.loads((state/"manifest").read_text())
     prefix=run["prefix"]
-    check(re.fullmatch("p77-[a-f0-9]{16}",prefix) and run["folder"]==FOLDER)
+    check(re.fullmatch("p77-[a-f0-9]{16}",prefix) and run["folder"]==FOLDER,"MANIFEST_SCOPE")
     for file in ["guest","reviewer"]:
         (state/file).unlink(missing_ok=True)
     scope()
@@ -95,11 +115,11 @@ def _cleanup(state):
             for row in yc(service+" list"):
                 if row["name"]!=prefix+"-"+kind:
                     continue
-                check(row["folder_id"]==FOLDER and run.get(kind)==row["id"])
+                check(row["folder_id"]==FOLDER and run.get(kind)==row["id"],"RESOURCE_SCOPE")
                 yc(service+" delete","--id",row["id"])
         except Exception:
             failed=True
-    check(not any(inventory().values()) and not failed)
+    check(not any(inventory().values()) and not failed,"CLEANUP_INCOMPLETE")
     print("EMPTY: gateway, function, database, service accounts")
 
 def watch(state):
@@ -129,15 +149,15 @@ def watchdog(state):
                                 "watch",str(state)],stdin=null,stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL,close_fds=True)
     for _ in range(60):
-        check(child.poll() is None)
+        check(child.poll() is None,"WATCHDOG_EXIT")
         if (state/"ready").exists():
             return
         time.sleep(.5)
-    raise RuntimeError("watchdog unavailable")
+    raise Stop("WATCHDOG_TIMEOUT")
 
 def guard(state,run,margin=0):
-    check(time.monotonic()+margin<run["mono"] and time.time()+margin<run["until"])
-    check(not (state/"stop").exists() and time.time()-(state/"ready").stat().st_mtime<10)
+    check(time.monotonic()+margin<run["mono"] and time.time()+margin<run["until"],"DEADLINE")
+    check(not (state/"stop").exists() and time.time()-(state/"ready").stat().st_mtime<10,"HEARTBEAT")
     (state/"parent").touch()
 
 def launch(state, work):
@@ -148,7 +168,7 @@ def launch(state, work):
         guard(state,run,95)
         name=run["prefix"]+"-"+kind
         row=yc(KINDS[kind]+" create","--name",name,*args)
-        check(row["folder_id"]==FOLDER and row["name"]==name and re.fullmatch("[a-z0-9]+",row["id"]))
+        check(row["folder_id"]==FOLDER and row["name"]==name and re.fullmatch("[a-z0-9]+",row["id"]),"CREATED_RESOURCE")
         run[kind]=row["id"]
         save(state,run)
         return row
@@ -160,7 +180,7 @@ def launch(state, work):
         if not path:
             endpoint=urlsplit(db["ydb_full_endpoint"])
             path=parse_qs(endpoint.query)["database"][0]
-        check(re.fullmatch("/ru-central1/[a-z0-9]+/"+run["db"],path))
+        check(re.fullmatch("/ru-central1/[a-z0-9]+/"+run["db"],path),"DB_PATH")
         create("fn")
         guard(state,run,95)
         yc("ydb database add-access-binding","--id",run["db"],"--role","ydb.editor",
@@ -168,8 +188,8 @@ def launch(state, work):
         (work/"spec.json").write_text(json.dumps(spec(run["fn"],run["invoke"])))
         gw=create("gw","--spec",str(work/"spec.json"),"--no-logging")
         host=gw["domain"]
-        check(re.fullmatch("[a-z0-9-]+[.]apigw[.]yandexcloud[.]net",host))
-        check(gw["log_options"]["disabled"] is True)
+        check(re.fullmatch("[a-z0-9-]+[.]apigw[.]yandexcloud[.]net",host),"GATEWAY_HOST")
+        check(gw["log_options"]["disabled"] is True,"GATEWAY_LOGGING")
         guard(state,run,95)
         key=str(uuid.uuid4())
         data={"id":key,"database":path}
@@ -185,12 +205,12 @@ def launch(state, work):
              "--entrypoint","index.handler","--memory","256m","--execution-timeout","30s",
              "--service-account-id",run["runtime"],"--no-logging","--source-path",str(work/"app.zip"),
              "--environment",",".join(k+"="+v for k,v in env.items()))
-        check(v["function_id"]==run["fn"] and v["log_options"]["disabled"] is True and not v.get("secrets"))
+        check(v["function_id"]==run["fn"] and v["log_options"]["disabled"] is True and not v.get("secrets"),"FUNCTION_METADATA")
         guard(state,run,95)
         result=yc("serverless function invoke","--id",run["fn"],"--data",'{"stageA":"initialize"}')
         if isinstance(result,str):
             result=json.loads(result)
-        check(result=={"seeded":True})
+        check(result=={"seeded":True},"SEED_RESPONSE")
         guard(state,run,95)
         yc("serverless function add-access-binding","--id",run["fn"],"--role",
            "functions.functionInvoker","--subject","serviceAccount:"+run["invoke"])
@@ -214,12 +234,14 @@ def main():
         preflight()
         print("Empty isolated scope verified")
         return
+    check(a.directory,"STATE_DIRECTORY_REQUIRED")
     state=Path(a.directory).resolve()
     if a.mode in ("watch","cleanup"):
-        check(state.stat().st_uid==os.getuid() and state.stat().st_mode&0o077==0)
+        check(state.stat().st_uid==os.getuid() and state.stat().st_mode&0o077==0,"STATE_PERMISSIONS")
         (watch if a.mode=="watch" else cleanup)(state)
         return
-    check(a.approve=="STAGE-A-ONLY-"+FOLDER and not state.exists())
+    check(a.approve=="STAGE-A-ONLY-"+FOLDER,"LAUNCH_APPROVAL")
+    check(not state.exists(),"STATE_EXISTS")
     preflight()
     with TemporaryDirectory() as temp:
         work=Path(temp)
@@ -230,5 +252,11 @@ def main():
 if __name__=="__main__":
     try:
         main()
+    except Stop as error:
+        sys.exit("STOP "+str(error))
+    except (KeyError, TypeError, AttributeError, ValueError):
+        sys.exit("STOP RESPONSE_OR_CONFIG_FORMAT")
+    except OSError:
+        sys.exit("STOP LOCAL_IO")
     except Exception:
-        sys.exit("STOP: verify inventory and cleanup manifest privately")
+        sys.exit("STOP UNEXPECTED")

@@ -29,7 +29,9 @@ class Stage(unittest.TestCase):
                 if cmd=="resource-manager folder get":
                     return dict(id=c.FOLDER,cloud_id=c.CLOUD,status="ACTIVE")
                 if cmd=="resource-manager cloud get":return dict(name="flowera-isolated-test")
-                if cmd.endswith("list-access-bindings"):return []
+                if cmd.endswith("list-access-bindings"):
+                    role="resource-manager.clouds.owner" if " cloud " in cmd else "monium.viewer"
+                    return [{"subject":{"type":"userAccount"},"role_id":role}]
                 service,act=cmd.rsplit(" ",1)
                 if act=="invoke":return {"seeded": True}
                 if act=="list":return [r for s,r in objects.values() if s==service]
@@ -98,3 +100,31 @@ class Stage(unittest.TestCase):
             c.save(state,dict(mono=0,until=0))
             c.watch(state)
             stop.assert_called_once_with(state)
+
+class ScopeFix(unittest.TestCase):
+    def test_exact_roles(self):
+        def binding(role, subject="userAccount"):
+            return {"role_id":role,"subject":{"type":subject}}
+        cloud=binding("resource-manager.clouds.owner")
+        folder=binding("monium.viewer")
+        with patch.object(c,"scope"),patch.object(c,"inventory",return_value={}):
+            with patch.object(c,"yc",side_effect=[[cloud],[folder]]):
+                c.preflight()
+            for rows,code in [
+                ([[binding("owner")]],"CLOUD_ROLE"),
+                ([[folder]],"CLOUD_ROLE"),
+                ([[cloud],[cloud]],"FOLDER_ROLE"),
+                ([[cloud],[binding("owner")]],"FOLDER_ROLE"),
+                ([[cloud],[]],"FOLDER_COUNT"),
+                ([[cloud,cloud]],"CLOUD_COUNT"),
+                ([[cloud],[binding("monium.viewer","serviceAccount")]],"FOLDER_SUBJECT")]:
+                with patch.object(c,"yc",side_effect=rows),self.assertRaisesRegex(c.Stop,"^IAM_"+code+"$"):
+                    c.preflight()
+
+    def test_safe_reasons(self):
+        with patch.object(c,"process",return_value=b"private-marker"),self.assertRaisesRegex(c.Stop,"^YC_SERVERLESS_FUNCTION_CREATE_JSON$"):
+            c.yc("serverless function create","--name","private-marker")
+        with patch.object(c,"process",side_effect=c.Stop("private-marker")),self.assertRaisesRegex(c.Stop,"^YC_YDB_DATABASE_CREATE_FAILED$"):
+            c.yc("ydb database create")
+        with patch.object(c.sys,"argv",["controller.py","launch","private-marker"]),self.assertRaisesRegex(c.Stop,"^LAUNCH_APPROVAL$"):
+            c.main()
