@@ -1,7 +1,7 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2026-12-31T14:26:29.117Z",
-  "total": 109,
+  "syncedAt": "2026-12-31T23:31:22.785Z",
+  "total": 111,
   "hiddenProductIds": [],
   "retainedApprovals": [
     {
@@ -1818,6 +1818,34 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 78459426,
+      "name": "Малиновая лада",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "4750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1798729751_67796414.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1798729754_68951932.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1798729749_11706467.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/malinovaya-lada-4258",
+      "firstPublishedAt": "2026-12-31T23:31:22.785Z",
+      "floweraCategory": "Монобукеты",
+      "floweraPrice": 3400,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
       "productId": 76351068,
       "name": "Малиновый вечер",
       "description": "яркие розы, более 40+ бутонов",
@@ -1840,6 +1868,33 @@
       "firstPublishedAt": "2026-12-30T16:19:42.053Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3100,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78459398,
+      "name": "Малиновый рассвет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "2950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1798729456_67057580.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/81/1798729453_50237781.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/malinoviy-rassvet-9432",
+      "firstPublishedAt": "2026-12-31T23:31:22.785Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2100,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"

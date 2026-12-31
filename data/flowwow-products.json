@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2026-12-31T14:26:29.117Z",
-  "total": 297,
+  "syncedAt": "2026-12-31T23:31:22.785Z",
+  "total": 299,
   "products": [
     {
       "productId": 77701685,
@@ -2054,6 +2054,28 @@
       "flowwowUrl": "https://flowwow.com/malinki-3996"
     },
     {
+      "productId": 78459426,
+      "name": "Малиновая лада",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 1,
+      "flowwowPrice": "4750.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/14/1798729751_67796414.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/32/1798729754_68951932.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/67/1798729749_11706467.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/malinovaya-lada-4258"
+    },
+    {
       "productId": 77597632,
       "name": "Малиновое вино",
       "description": "очень яркий большой букет",
@@ -2182,6 +2204,27 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/33/1793451290_85981133.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/malinoviy-puh"
+    },
+    {
+      "productId": 78459398,
+      "name": "Малиновый рассвет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "2950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1798729456_67057580.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/81/1798729453_50237781.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/malinoviy-rassvet-9432"
     },
     {
       "productId": 77943706,

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-31 14:26">
+<yml_catalog date="2026-12-31 23:31">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -463,6 +463,15 @@
         <description>большой букет с чудесным ароматом лилий</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=77575744</url>
       </offer>
+      <offer id="78459426">
+        <name>Малиновая лада</name>
+        <vendor>Flowera</vendor>
+        <price>3400</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/14/1798729751_67796414.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78459426</url>
+      </offer>
       <offer id="76351068">
         <name>Малиновый вечер</name>
         <vendor>Flowera</vendor>
@@ -472,6 +481,15 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/40/1783246070_45528440.jpg</picture>
         <description>яркие розы, более 40+ бутонов</description>
         <url>https://rr1ckk.github.io/Flowera-max/?bouquet=76351068</url>
+      </offer>
+      <offer id="78459398">
+        <name>Малиновый рассвет</name>
+        <vendor>Flowera</vendor>
+        <price>2100</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/80/1798729456_67057580.jpg</picture>
+        <url>https://rr1ckk.github.io/Flowera-max/?bouquet=78459398</url>
       </offer>
       <offer id="77943706">
         <name>Мама в восторге</name>
