@@ -1,7 +1,7 @@
 {
   "note": "New supported active offers publish automatically; manual approvals and hidden IDs are preserved. Legacy held or unsupported offers require review.",
-  "syncedAt": "2027-01-02T06:00:22.617Z",
-  "total": 112,
+  "syncedAt": "2027-01-02T13:36:29.520Z",
+  "total": 116,
   "hiddenProductIds": [],
   "retainedApprovals": [
     {
@@ -845,15 +845,6 @@
       "firstPublishedAt": "2026-12-22T23:00:04.400Z"
     },
     {
-      "productId": 78459398,
-      "floweraCategory": "Авторские букеты",
-      "floweraPrice": 2100,
-      "priceMode": "auto_flowwow_ratio",
-      "priceSource": "auto_flowwow_ratio",
-      "reviewStatus": "price_approved",
-      "firstPublishedAt": "2026-12-31T23:31:22.785Z"
-    },
-    {
       "productId": 76781348,
       "floweraCategory": "Авторские букеты",
       "floweraPrice": 4100,
@@ -881,6 +872,15 @@
       "reviewStatus": "price_approved",
       "firstPublishedAt": "2026-12-13T13:21:09.908Z",
       "descriptionOverride": "Букет для моментов, которые хочется сделать чуть ярче. Подарите его на праздник или просто превратите обычный день в приятное событие."
+    },
+    {
+      "productId": 78461249,
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 1900,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved",
+      "firstPublishedAt": "2027-01-01T19:47:36.223Z"
     }
   ],
   "products": [
@@ -1644,6 +1644,33 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 78463385,
+      "name": "Золото",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2170.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1798887657_23906399.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/34/1798887653_64219334.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zoloto-8040",
+      "firstPublishedAt": "2027-01-02T13:36:29.520Z",
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1550,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
       "productId": 78415976,
       "name": "Золотые розы",
       "description": "",
@@ -1941,6 +1968,33 @@
       "firstPublishedAt": "2026-12-30T16:19:42.053Z",
       "floweraCategory": "Монобукеты",
       "floweraPrice": 3100,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78459398,
+      "name": "Малиновый рассвет",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "2950.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/80/1798729456_67057580.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/81/1798729453_50237781.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/malinoviy-rassvet-9432",
+      "firstPublishedAt": "2026-12-31T23:31:22.785Z",
+      "floweraCategory": "Авторские букеты",
+      "floweraPrice": 2100,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"
@@ -2687,6 +2741,33 @@
       "reviewStatus": "price_approved"
     },
     {
+      "productId": 78463406,
+      "name": "Орхидея на снегу",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2590.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1798887924_25064599.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1798887921_10010873.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/orhideya-na-snegu-4660",
+      "firstPublishedAt": "2027-01-02T13:36:29.520Z",
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1850,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
       "productId": 75992384,
       "name": "Первое свидание",
       "description": "композиция в шляпной коробке",
@@ -2884,8 +2965,8 @@
       "reviewStatus": "price_approved"
     },
     {
-      "productId": 78461249,
-      "name": "Розы с мороза",
+      "productId": 78463553,
+      "name": "Розовый снег",
       "description": "",
       "isActive": true,
       "isArchived": false,
@@ -2893,20 +2974,47 @@
       "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
-      "flowwowPrice": "2650.00",
+      "flowwowPrice": "4190.00",
       "flowwowPriceNumeric": null,
       "flowwowDiscount": "0",
       "flowwowDiscountFraction": null,
       "flowwowCurrency": null,
       "images": [
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/68/1798828335_90220368.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/46/1798828338_73886146.jpg",
-        "https://content2.flowwow-images.com/data/flowers/1000x1000/16/1798828333_69441016.jpg"
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1798889319_59037942.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1798889323_41509888.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1798889316_25087363.jpg"
       ],
-      "flowwowUrl": "https://flowwow.com/rozy-s-moroza",
-      "firstPublishedAt": "2027-01-01T19:47:36.223Z",
+      "flowwowUrl": "https://flowwow.com/buket-1485",
+      "firstPublishedAt": "2027-01-02T13:36:29.520Z",
       "floweraCategory": "Авторские букеты",
-      "floweraPrice": 1900,
+      "floweraPrice": 3000,
+      "priceMode": "auto_flowwow_ratio",
+      "priceSource": "auto_flowwow_ratio",
+      "reviewStatus": "price_approved"
+    },
+    {
+      "productId": 78463366,
+      "name": "Розовый фламинго",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "1890.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1798887450_60325341.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1798887448_10937519.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/kompoziciya-3776",
+      "firstPublishedAt": "2027-01-02T13:36:29.520Z",
+      "floweraCategory": "Композиции",
+      "floweraPrice": 1350,
       "priceMode": "auto_flowwow_ratio",
       "priceSource": "auto_flowwow_ratio",
       "reviewStatus": "price_approved"

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2027-01-02 06:00">
+<yml_catalog date="2027-01-02 13:36">
   <shop>
     <name>Flowera</name>
     <company>Flowera</company>
@@ -191,6 +191,16 @@
         <categoryId>4</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/31/1797969705_48099931.jpg</picture>
         <description>композиция для новогоднего настроения</description>
+      </offer>
+      <offer id="78463366" available="true">
+        <name>Розовый фламинго</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78463366</vendorCode>
+        <price>1350</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/41/1798887450_60325341.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="78412851" available="true">
         <name>Скоро новый год</name>
@@ -412,6 +422,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/20/1797102922_41730920.jpg</picture>
         <description>«Золотая ромашка» — цветочный комплимент для хорошего настроения. Идея на случай, когда не хочется приходить с пустыми руками.</description>
       </offer>
+      <offer id="78463385" available="true">
+        <name>Золото</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78463385</vendorCode>
+        <price>1550</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1798887657_23906399.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
       <offer id="78415976" available="true">
         <name>Золотые розы</name>
         <vendor>Flowera</vendor>
@@ -511,6 +531,16 @@
         <categoryId>2</categoryId>
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/40/1783246070_45528440.jpg</picture>
         <description>яркие розы, более 40+ бутонов</description>
+      </offer>
+      <offer id="78459398" available="true">
+        <name>Малиновый рассвет</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78459398</vendorCode>
+        <price>2100</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/80/1798729456_67057580.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="77943706" available="true">
         <name>Мама в восторге</name>
@@ -692,6 +722,16 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/09/1783013371_45549609.jpg</picture>
         <description>Нежнейшая стойкая корзиночка</description>
       </offer>
+      <offer id="78463406" available="true">
+        <name>Орхидея на снегу</name>
+        <vendor>Flowera</vendor>
+        <vendorCode>78463406</vendorCode>
+        <price>1850</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/99/1798887924_25064599.jpg</picture>
+        <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
+      </offer>
       <offer id="75992384" available="true">
         <name>Первое свидание</name>
         <vendor>Flowera</vendor>
@@ -732,14 +772,14 @@
         <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/41/1783752928_59031741.jpg</picture>
         <description>Композиция в шляпной коробке — оригинальный подарок, который не требует вазы и сразу готов занять своё место.</description>
       </offer>
-      <offer id="78461249" available="true">
-        <name>Розы с мороза</name>
+      <offer id="78463553" available="true">
+        <name>Розовый снег</name>
         <vendor>Flowera</vendor>
-        <vendorCode>78461249</vendorCode>
-        <price>1900</price>
+        <vendorCode>78463553</vendorCode>
+        <price>3000</price>
         <currencyId>RUB</currencyId>
         <categoryId>1</categoryId>
-        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/68/1798828335_90220368.jpg</picture>
+        <picture>https://content2.flowwow-images.com/data/flowers/1000x1000/42/1798889319_59037942.jpg</picture>
         <description>Букет от Flowera. Состав, наличие и актуальную стоимость уточняйте у менеджера перед заказом.</description>
       </offer>
       <offer id="78188570" available="true">

@@ -1,8 +1,8 @@
 {
   "source": "Flowwow Seller API",
   "shopId": 385598,
-  "syncedAt": "2027-01-02T06:00:22.617Z",
-  "total": 302,
+  "syncedAt": "2027-01-02T13:36:29.520Z",
+  "total": 306,
   "products": [
     {
       "productId": 77701685,
@@ -1554,6 +1554,27 @@
       "flowwowUrl": "https://flowwow.com/zolotaya-romashka-8414"
     },
     {
+      "productId": 78463385,
+      "name": "Золото",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2170.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1798887657_23906399.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/34/1798887653_64219334.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/zoloto-8040"
+    },
+    {
       "productId": 78415976,
       "name": "Золотые розы",
       "description": "",
@@ -2230,10 +2251,10 @@
       "productId": 78459398,
       "name": "Малиновый рассвет",
       "description": "",
-      "isActive": false,
+      "isActive": true,
       "isArchived": false,
-      "available": 2,
-      "stock": 0,
+      "available": 3,
+      "stock": 1,
       "sourceCategoryId": 1,
       "sourceSubCategoryId": 2,
       "flowwowPrice": "2950.00",
@@ -3437,6 +3458,27 @@
       "flowwowUrl": "https://flowwow.com/orhideya-v-noviy-god"
     },
     {
+      "productId": 78463406,
+      "name": "Орхидея на снегу",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 3,
+      "flowwowPrice": "2590.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/99/1798887924_25064599.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/73/1798887921_10010873.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/orhideya-na-snegu-4660"
+    },
+    {
       "productId": 77677739,
       "name": "Осеннее волшебство",
       "description": "",
@@ -4311,6 +4353,28 @@
       "flowwowUrl": "https://flowwow.com/rozoviy-rassvet-6827"
     },
     {
+      "productId": 78463553,
+      "name": "Розовый снег",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 1,
+      "sourceSubCategoryId": 2,
+      "flowwowPrice": "4190.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/42/1798889319_59037942.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/88/1798889323_41509888.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/63/1798889316_25087363.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/buket-1485"
+    },
+    {
       "productId": 77503800,
       "name": "Розовый сон",
       "description": "размер сумочки 15*12 см, ручки 20 см.",
@@ -4331,6 +4395,27 @@
         "https://content2.flowwow-images.com/data/flowers/1000x1000/54/1792832264_55515154.jpg"
       ],
       "flowwowUrl": "https://flowwow.com/rozoviy-son-3875"
+    },
+    {
+      "productId": 78463366,
+      "name": "Розовый фламинго",
+      "description": "",
+      "isActive": true,
+      "isArchived": false,
+      "available": 3,
+      "stock": 1,
+      "sourceCategoryId": 41,
+      "sourceSubCategoryId": 452,
+      "flowwowPrice": "1890.00",
+      "flowwowPriceNumeric": null,
+      "flowwowDiscount": "0",
+      "flowwowDiscountFraction": null,
+      "flowwowCurrency": null,
+      "images": [
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/41/1798887450_60325341.jpg",
+        "https://content2.flowwow-images.com/data/flowers/1000x1000/19/1798887448_10937519.jpg"
+      ],
+      "flowwowUrl": "https://flowwow.com/kompoziciya-3776"
     },
     {
       "productId": 76858769,
@@ -4357,7 +4442,7 @@
       "productId": 78461249,
       "name": "Розы с мороза",
       "description": "",
-      "isActive": true,
+      "isActive": false,
       "isArchived": false,
       "available": 3,
       "stock": 1,
